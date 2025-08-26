@@ -1,3 +1,6 @@
+`ifndef FSM_DEFINED
+`define FSM_DEFINED
+
 typedef enum reg [2:0] {
     STATE_FETCH,
     STATE_DECODE,
@@ -21,3 +24,4 @@ module control_unit (
     end
     
 endmodule
+`endif

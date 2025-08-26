@@ -1,6 +1,4 @@
-`ifndef ALU_DEFINED
 `include "src/alu.sv"
-`endif
 
 `define DWIDTH 32
 `timescale 1ns/1ns

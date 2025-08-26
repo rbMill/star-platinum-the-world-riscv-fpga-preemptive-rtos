@@ -1,3 +1,6 @@
+`ifndef REGFILE_DEFINED
+`define REGFILE_DEFINED
+
 module regfile #(
     parameter AWIDTH = 5,
     parameter DWIDTH = 32
@@ -33,3 +36,4 @@ module regfile #(
     assign data2 = data2_en ? mem[data2_ptr] : 'bz;
     
 endmodule
+`endif

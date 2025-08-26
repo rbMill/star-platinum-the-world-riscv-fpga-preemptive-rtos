@@ -1,3 +1,6 @@
+`ifndef TOP_DEFINED
+`define TOP_DEFINED
+
 `include "src/alu.sv"
 `include "src/regfile.sv"
 
@@ -39,3 +42,4 @@ alu u1 (
 );
     
 endmodule
+`endif
