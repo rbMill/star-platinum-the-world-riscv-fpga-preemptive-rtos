@@ -1,0 +1,6 @@
+src/alu.sv
+src/control.sv
+src/pc.sv
+src/regfile.sv
+src/top.sv
+test/alu_test.sv
