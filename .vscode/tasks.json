@@ -4,7 +4,7 @@
         {
             "label": "SV Run Tests",
             "type": "shell",
-            "command": "C:\\iverilog\\bin\\iverilog -g2012 -o testbuild\\arch.vvp -ffilelist | vvp testbuild\\arch.vvp",
+            "command": "Measure-Command { C:\\iverilog\\bin\\iverilog -g2012 -o testbuild\\arch.vvp -ffilelist | vvp testbuild\\arch.vvp | Out-Default }",
             "group": {
                 "kind": "test",
                 "isDefault": true

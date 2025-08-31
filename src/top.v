@@ -1,8 +1,9 @@
 `ifndef TOP_DEFINED
 `define TOP_DEFINED
 
-`include "src/alu.sv"
-`include "src/regfile.sv"
+`include "src/pc.v"
+`include "src/alu.v"
+`include "src/regfile.v"
 
 module top #(
     parameter AWIDTH = 32,
@@ -17,6 +18,15 @@ reg  [DWIDTH-1:0] inst;
 wire [DWIDTH-1:0] dbus1;
 wire [DWIDTH-1:0] dbus2;
 wire [DWIDTH-1:0] alu_out;
+
+pc pc1 (
+    .clk (clk),
+    .rst (rst),
+    .cnt_en (),
+    .ld (),
+    .addr_in (),
+    .addr_out ()
+);
 
 regfile rf1 (
     .clk (clk),

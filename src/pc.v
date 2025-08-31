@@ -14,7 +14,7 @@ module pc #(
 
     always @(posedge clk) begin
         if (rst)
-            addr_out = 'b0;
+            addr_out = {AWIDTH{1'b0}};
         else if (ld)
             addr_out = addr_in;
         else if (cnt_en)
