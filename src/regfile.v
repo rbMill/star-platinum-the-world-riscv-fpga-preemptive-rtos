@@ -8,32 +8,35 @@ module regfile #(
     input                   clk,
     input                   rst,
     input                   wr,
-    input                   data1_en,
-    input                   data2_en,
-    input      [AWIDTH-1:0] data1_ptr,
-    input      [AWIDTH-1:0] data2_ptr,
-    input      [AWIDTH-1:0] wr_ptr,
+    input      [AWIDTH-1:0] ad1,
+    input      [AWIDTH-1:0] ad2,
+    // input      [AWIDTH-1:0] ad3,
+    input      [AWIDTH-1:0] rd,
     input      [DWIDTH-1:0] data_in,
     output reg [DWIDTH-1:0] data1,
     output reg [DWIDTH-1:0] data2
+    // output reg [DWIDTH-1:0] data3
 );
 
     integer i;
-    reg [DWIDTH-1:0] mem [2**AWIDTH-1:0];
+    reg [DWIDTH-1:0] array [2**AWIDTH-1:0];
 
     always @(posedge clk) begin
 
         if (rst)
             for (i = 0; i < 2**AWIDTH; i++) begin
-                mem[i] = 0;
+                array[i] = 0;
             end
-        else if (wr && wr_ptr > 0)
-            mem[wr_ptr] = data_in;
+        else if (wr && rd > 0)
+            array[rd] = data_in;
 
     end
 
-    assign data1 = data1_en ? mem[data1_ptr] : 'bz;
-    assign data2 = data2_en ? mem[data2_ptr] : 'bz;
+    always @(negedge clk) begin
+        data1 <= array[ad1];
+        data2 <= array[ad2];
+        // data3 <= array[ad3];
+    end
     
 endmodule
 `endif

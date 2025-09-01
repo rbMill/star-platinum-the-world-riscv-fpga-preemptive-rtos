@@ -27,7 +27,6 @@
                 "clear": true
             },
             "runOptions": {
-                "runOn": "folderOpen",
                 "instancePolicy": "terminateOldest"
             }
         },

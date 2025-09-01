@@ -1,6 +1,3 @@
-src/alu.v
-src/control.v
-src/pc.v
+src/extend.sv
 src/regfile.v
-src/top.v
-test/alu_test.sv
+src/risc.v
