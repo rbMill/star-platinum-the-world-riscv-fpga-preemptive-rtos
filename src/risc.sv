@@ -59,6 +59,7 @@ module risc #(
 
     wire [6:0] opcode     = instr_decode[ 6: 0];
     wire [2:0] funct3     = instr_decode[14:12];
+    wire [6:0] funct7     = instr_decode[31:25];
     wire [4:0] rs1_decode = instr_decode[19:15];
     wire [4:0] rs2_decode = instr_decode[24:20];
     wire [4:0] rd_decode  = instr_decode[11: 7];
@@ -69,7 +70,6 @@ module risc #(
     wire [1:0] result_src_decode;
     wire [1:0] alu_ctrl_decode;
     
-    wire funct7_5 = instr_decode[5];
     wire pc_target_exec = pc_exec + imm_ext_exec;
     wire pc_src_exec = branch_exec & alu_zero_exec | jump_exec;
     wire stall_fetch, stall_decode;
@@ -81,8 +81,9 @@ module risc #(
     wire alu_src_decode;
     wire alu_zero_exec;
     
-
-    assign instr_addr = pc_fetch;
+    assign instr_addr  = pc_fetch;
+    assign instr_fetch = instr_mem;
+    assign data_addr   = alu_result_mem;
 
     always @(posedge clk) begin
         if (!stall_fetch)

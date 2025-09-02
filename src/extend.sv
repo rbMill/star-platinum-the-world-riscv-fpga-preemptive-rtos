@@ -1,3 +1,6 @@
+`ifndef EXTEND_DEFINED
+`define EXTEND_DEFINED
+
 module extend (
     input  logic [31:7] instr,
     input  logic [ 1:0] immsrc,
@@ -18,3 +21,4 @@ module extend (
             default: immext = 32'bx;
         endcase
 endmodule
+`endif
