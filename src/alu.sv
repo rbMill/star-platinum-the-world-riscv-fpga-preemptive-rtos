@@ -1,71 +1,36 @@
 `ifndef ALU_DEFINED
 `define ALU_DEFINED
-`timescale 1ns/1ns
+`include "src/constants.vh"
 
-module alu #(
-    parameter WIDTH = 32
-) (
-    input         [6:0]       opcode,
-    input         [2:0]       funct3,
-    input         [6:0]       funct7,
-    input         [WIDTH-1:0] in_a,
-    input         [WIDTH-1:0] in_b,
-    output reg    [WIDTH-1:0] out
+
+module alu # (parameter DWIDTH = 32) (
+    input       [3:0]           alu_cntrl_i,
+    input       [DWIDTH-1:0]    srcA_i,
+    input       [DWIDTH-1:0]    srcB_i,
+    output                      zero_o,
+    output reg  [DWIDTH-1:0]    alu_out
 );
 
-    always_comb begin
-        case (funct3)
-            3'b000 : case (funct7)
-                7'b0000000 : out = in_a + in_b;
-                // 7'b0000001 : out = in_a * in_b;
-                7'b0100000 : out = in_a - in_b;
-                default: out = 'b0;
-            endcase
+    wire signed [DWIDTH-1:0] signedA;
+    wire signed [DWIDTH-1:0] signedB;
+    assign signedA = srcA_i;
+    assign signedB = srcB_i;
+    assign zero_o  = alu_out == 'b0;
 
-            3'b001 : case (funct7)
-                7'b0000000 : out = in_a << in_b;
-                // 7'b0000001 : out = in_a * in_b >> 32;
-                default: out = 'b0;
-            endcase
-
-            3'b010 : case (funct7)
-                7'b0000000 : out = in_a < in_b ? 'b1 : {WIDTH{1'b0}};
-                // 7'b0000001 : out = in_a * in_b >> 32;
-                default: out = 'b0;
-            endcase
-
-            3'b011 : case (funct7)
-                7'b0000000 : out = in_a < in_b ? 'b1 : {WIDTH{1'b0}};
-                // 7'b0000001 : out = in_a * in_b >> 32;
-                default: out = 'b0;
-            endcase
-
-            3'b100 : case (funct7)
-                7'b0000000 : out = in_a ^ in_b;
-                // 7'b0000001 : out = in_a / in_b;
-                default: out = 'b0;
-            endcase
-
-            3'b101 : case (funct7)
-                7'b0000000 : out = in_a >> in_b;
-                // 7'b0000001 : out = in_a / in_b;
-                7'b0100000 : out = in_a >>> in_b;
-                default: out = 'b0;
-            endcase
-
-            3'b110 : case (funct7)
-                7'b0000000 : out = in_a | in_b;
-                // 7'b0000001 : out = in_a % in_b;
-                default: out = 'b0;
-            endcase
-
-            3'b111 : case (funct7)
-                7'b0000000 : out = in_a & in_b;
-                // 7'b0000001 : out = in_a % in_b;
-                default: out = 'b0;
-            endcase
+    always @*
+        case (alu_cntrl_i)
+            `ALU_ADD     :   alu_out = srcA_i + srcB_i;
+            `ALU_SUB     :   alu_out = srcA_i - srcB_i;
+            `ALU_XOR     :   alu_out = srcA_i ^ srcB_i;
+            `ALU_OR      :   alu_out = srcA_i | srcB_i;
+            `ALU_AND     :   alu_out = srcA_i & srcB_i;
+            `ALU_SLL     :   alu_out = srcA_i << srcB_i[4:0];
+            `ALU_SRL     :   alu_out = srcA_i >> srcB_i[4:0];
+            `ALU_SRA     :   alu_out = srcA_i >>> srcB_i[4:0];
+            `ALU_SLT     :   alu_out = signedA < signedB;
+            `ALU_SLTU    :   alu_out = srcA_i < srcB_i;
         endcase
-    end
-    
+
 endmodule
+
 `endif

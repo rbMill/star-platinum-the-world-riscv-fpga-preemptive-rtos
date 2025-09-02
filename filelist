@@ -1,4 +1,5 @@
 src/extend.sv
 src/mux.sv
 src/regfile.v
+src/alu.sv
 src/risc.sv
