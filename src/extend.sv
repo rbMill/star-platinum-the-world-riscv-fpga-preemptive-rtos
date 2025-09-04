@@ -7,7 +7,7 @@ module extend (
     output logic [31:0] immext
 );
     
-    always_comb
+    always @*
         case(immsrc)
             // I−type
             2'b00: immext = {{20{instr[31]}}, instr[31:20]};

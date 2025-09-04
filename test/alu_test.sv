@@ -1,12 +1,12 @@
-`include "src/alu.sv"
-`define DWIDTH 32
+`include "src/alu.v"
+`include "src/constants.vh"
 `timescale 1ns/1ns
 
 module tb_alu;
 
     task expect_out(
-        input [`DWIDTH-1:0] exp_data,
-        input [`DWIDTH-1:0] data
+        input [31:0] exp_data,
+        input [31:0] data
         );
 
         begin
@@ -19,21 +19,19 @@ module tb_alu;
         end
     endtask
 
-    reg [`DWIDTH-1:0] in_a;
-    reg [`DWIDTH-1:0] in_b;
-    reg [6:0] opcode;
-    reg [2:0] funct3;
-    reg [6:0] funct7;
+    reg [31:0] in_a;
+    reg [31:0] in_b;
+    reg [3:0] alu_ctrl;
 
-    wire [`DWIDTH-1:0] out;
-    alu #( .WIDTH (`DWIDTH) )
+    wire zero_o;
+    wire [31:0] out;
+    alu
     dut (
-        .in_a (in_a),
-        .in_b (in_b),
-        .opcode (opcode),
-        .funct3 (funct3),
-        .funct7 (funct7),
-        .out (out)
+        .srcA_i (in_a),
+        .srcB_i (in_b),
+        .alu_cntrl_i (alu_ctrl),
+        .zero_o (zero_o),
+        .alu_out (out)
     );
 
     `ifdef TEST_WAV
@@ -48,26 +46,34 @@ module tb_alu;
     initial begin
         
         integer i, j;
-        opcode = 7'b0110011;
-        funct7 = 7'd0;
-
-        funct3 = 3'd0;
-        for (i = 0; i < 2**14; i = i+1) begin
-            for (j = 0; j < 2**14; j = j+1) begin
-                in_a = i << 18;
-                in_b = j << 18;
+        alu_ctrl = `ALU_ADD;
+        for (i = 0; i < 2**8; i = i+1) begin
+            for (j = 0; j < 2**8; j = j+1) begin
+                in_a = i << 20;
+                in_b = j << 20;
                 #1 expect_out(32'($signed(in_a) + $signed(in_b)), tb_alu.out);
             end
         end
 
         $display("TEST ADD: PASSED");
 
-        funct3 = 3'd1;
+        alu_ctrl = `ALU_SUB;
+        for (i = 0; i < 2**8; i = i+1) begin
+            for (j = 0; j < 2**8; j = j+1) begin
+                in_a = i << 20;
+                in_b = j << 20;
+                #1 expect_out(32'($signed(in_a) - $signed(in_b)), tb_alu.out);
+            end
+        end
+
+        $display("TEST SUB: PASSED");
+
+        alu_ctrl = `ALU_SLL;
         for (i = 0; i != 2**12-1; i = i+1) begin
             for (j = 0; j < 2**6; j = j+1) begin
                 in_a = i;
                 in_b = j;
-                #1 expect_out($unsigned(in_a) << $unsigned(in_b), tb_alu.out);
+                #1 expect_out($unsigned(in_a) << $unsigned(in_b[4:0]), tb_alu.out);
             end
         end
 

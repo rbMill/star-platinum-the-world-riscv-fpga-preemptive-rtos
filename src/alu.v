@@ -1,6 +1,7 @@
 `ifndef ALU_DEFINED
 `define ALU_DEFINED
 `include "src/constants.vh"
+`timescale 1ns/1ns
 
 
 module alu # (parameter DWIDTH = 32) (
@@ -27,8 +28,9 @@ module alu # (parameter DWIDTH = 32) (
             `ALU_SLL     :   alu_out = srcA_i << srcB_i[4:0];
             `ALU_SRL     :   alu_out = srcA_i >> srcB_i[4:0];
             `ALU_SRA     :   alu_out = srcA_i >>> srcB_i[4:0];
-            `ALU_SLT     :   alu_out = signedA < signedB;
-            `ALU_SLTU    :   alu_out = srcA_i < srcB_i;
+            `ALU_SLT     :   alu_out = {31'b0, signedA < signedB};
+            `ALU_SLTU    :   alu_out = {31'b0, srcA_i < srcB_i};
+            default      :   alu_out = 'bX;
         endcase
 
 endmodule

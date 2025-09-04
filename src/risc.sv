@@ -4,7 +4,7 @@
 `include "src/extend.sv"
 `include "src/regfile.v"
 `include "src/mux.sv"
-`include "src/alu.sv"
+`include "src/alu.v"
 `include "src/control.v"
 
 module risc #(
