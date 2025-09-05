@@ -6,15 +6,13 @@ module pipereg_if_id #(
     input                    rst_n,
     input                    stall_decode_n,
     input                    flush_decode,
-
     input       [AWIDTH-1:0] instr_fetch,
-    output reg  [AWIDTH-1:0] instr_decode,
-
     input       [AWIDTH-1:0] pc_fetch,
-    output reg  [AWIDTH-1:0] pc_decode,
-
     input       [AWIDTH-1:0] pc_next_fetch,
+    output reg  [AWIDTH-1:0] instr_decode,
+    output reg  [AWIDTH-1:0] pc_decode,
     output reg  [AWIDTH-1:0] pc_next_decode
+
 );
 
     task reset;

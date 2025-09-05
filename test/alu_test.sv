@@ -1,6 +1,5 @@
 `include "src/alu.v"
 `include "src/constants.vh"
-`timescale 1ns/1ns
 
 module tb_alu;
 

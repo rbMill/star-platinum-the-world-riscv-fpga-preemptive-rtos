@@ -1,7 +1,7 @@
 `ifndef ALU_DEFINED
 `define ALU_DEFINED
 `include "src/constants.vh"
-`timescale 1ns/1ns
+
 
 
 module alu # (parameter DWIDTH = 32) (

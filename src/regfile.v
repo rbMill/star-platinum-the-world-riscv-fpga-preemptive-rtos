@@ -6,7 +6,7 @@ module regfile #(
     parameter DWIDTH = 32
 ) (
     input                   clk,
-    input                   rst,
+    input                   rst_n,
     input                   wr,
     input      [AWIDTH-1:0] ad1,
     input      [AWIDTH-1:0] ad2,
@@ -23,7 +23,7 @@ module regfile #(
 
     always @(posedge clk) begin
 
-        if (rst)
+        if (!rst_n)
             for (i = 0; i < 2**AWIDTH; i++) begin
                 array[i] = 0;
             end

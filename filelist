@@ -1,3 +1,4 @@
+src/pc.v
 src/extend.sv
 src/mux.sv
 src/regfile.v
