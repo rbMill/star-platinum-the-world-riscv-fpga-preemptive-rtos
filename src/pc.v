@@ -1,3 +1,6 @@
+`ifndef PC_DEFINED
+`define PC_DEFINED
+
 module pc #(
     parameter AWIDTH = 32
 ) (
@@ -21,3 +24,4 @@ module pc #(
     end
     
 endmodule
+`endif

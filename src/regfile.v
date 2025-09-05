@@ -7,15 +7,13 @@ module regfile #(
 ) (
     input                   clk,
     input                   rst_n,
-    input                   wr,
-    input      [AWIDTH-1:0] ad1,
-    input      [AWIDTH-1:0] ad2,
-    // input      [AWIDTH-1:0] ad3,
-    input      [AWIDTH-1:0] rd,
-    input      [DWIDTH-1:0] data_in,
-    output reg [DWIDTH-1:0] data1,
-    output reg [DWIDTH-1:0] data2
-    // output reg [DWIDTH-1:0] data3
+    input                   wr_i,
+    input      [AWIDTH-1:0] ad1_i,
+    input      [AWIDTH-1:0] ad2_i,
+    input      [AWIDTH-1:0] rd_i,
+    input      [DWIDTH-1:0] data_i,
+    output reg [DWIDTH-1:0] data1_o,
+    output reg [DWIDTH-1:0] data2_o
 );
 
     integer i;
@@ -27,15 +25,14 @@ module regfile #(
             for (i = 0; i < 2**AWIDTH; i++) begin
                 array[i] = 0;
             end
-        else if (wr && rd > 0)
-            array[rd] = data_in;
+        else if (wr_i && rd_i > 0)
+            array[rd_i] = data_i;
 
     end
 
     always @(negedge clk) begin
-        data1 <= array[ad1];
-        data2 <= array[ad2];
-        // data3 <= array[ad3];
+        data1_o <= array[ad1_i];
+        data2_o <= array[ad2_i];
     end
     
 endmodule

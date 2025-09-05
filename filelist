@@ -1,7 +1,1 @@
-src/pc.v
-src/extend.sv
-src/mux.sv
-src/regfile.v
-src/alu.v
 src/risc.sv
-test/alu_test.sv

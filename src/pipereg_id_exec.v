@@ -1,63 +1,45 @@
+`ifndef REG_ID_EXEC
+`define REG_ID_EXEC
+
 module pipereg_id_exec #(
     parameter AWIDTH = 32,
     parameter DWIDTH = 32
 ) (
-
-    // Register Control Signals
-    input               clk,
-    input               rst_n,
-    input               flush_exec,
-
-    // Control Unit Signals
-    input               regwrite_decode,
-    output reg          regwrite_exec,
-
-    input       [1:0]   result_src_decode,
-    output reg  [1:0]   result_src_exec,
-
-    input               mem_write_decode,
-    output reg          mem_write_exec,
-
-    input       [1:0]   jump_decode,
-    output reg  [1:0]   jump_exec,
-
-    input               branch_decode,
-    output reg          branch_exec,
-
-    input               upper_imm_decode,
-    output reg          upper_imm_exec,
-
-    input       [3:0]   alu_ctrl_decode,
-    output reg  [3:0]   alu_ctrl_exec,
-
-    input               alu_src_decode,
-    output reg          alu_src_exec,
-
-    // Data and Address
+    input                       clk,
+    input                       rst_n,
+    input                       flush_exec,
+    input                       regwrite_decode,
+    input       [       1:0]    result_src_decode,
+    input                       mem_write_decode,
+    input       [       1:0]    jump_decode,
+    input                       branch_decode,
+    input                       upper_imm_decode,
+    input       [       3:0]    alu_ctrl_decode,
+    input                       alu_src_decode,
     input       [DWIDTH-1:0]    rdata1_decode,
-    output reg  [DWIDTH-1:0]    rdata1_exec,
-
     input       [DWIDTH-1:0]    rdata2_decode,
-    output reg  [DWIDTH-1:0]    rdata2_exec,
-
     input       [AWIDTH-1:0]    pc_decode,
-    output reg  [AWIDTH-1:0]    pc_exec,
-
     input       [       4:0]    rs1_decode,
-    output reg  [       4:0]    rs1_exec,
-
     input       [       4:0]    rs2_decode,
-    output reg  [       4:0]    rs2_exec,
-
     input       [       4:0]    rd_decode,
-    output reg  [       4:0]    rd_exec,
-
     input       [DWIDTH-1:0]    imm_ext_decode,
-    output reg  [DWIDTH-1:0]    imm_ext_exec,
-
     input       [AWIDTH-1:0]    pc_next_decode,
+    output reg                  regwrite_exec,
+    output reg  [       1:0]    result_src_exec,
+    output reg                  mem_write_exec,
+    output reg  [       1:0]    jump_exec,
+    output reg                  branch_exec,
+    output reg                  upper_imm_exec,
+    output reg  [       3:0]    alu_ctrl_exec,
+    output reg                  alu_src_exec,
+    output reg  [DWIDTH-1:0]    rdata1_exec,
+    output reg  [DWIDTH-1:0]    rdata2_exec,
+    output reg  [AWIDTH-1:0]    pc_exec,
+    output reg  [       4:0]    rs1_exec,
+    output reg  [       4:0]    rs2_exec,
+    output reg  [       4:0]    rd_exec,
+    output reg  [DWIDTH-1:0]    imm_ext_exec,
     output reg  [AWIDTH-1:0]    pc_next_exec
-
 );
     
     task reset;
@@ -108,3 +90,4 @@ module pipereg_id_exec #(
     end
 
 endmodule
+`endif

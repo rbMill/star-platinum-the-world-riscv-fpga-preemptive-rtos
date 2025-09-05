@@ -1,3 +1,6 @@
+`ifndef REG_IF_ID
+`define REG_IF_ID
+
 module pipereg_if_id #(
     parameter AWIDTH = 32,
     parameter DWIDTH = 32
@@ -40,3 +43,4 @@ module pipereg_if_id #(
     end
     
 endmodule
+`endif
