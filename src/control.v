@@ -5,45 +5,51 @@ module control_unit (
     input      [ 6: 0] op,
     input      [14:12] funct3,
     input      [ 6: 0] funct7,
-    output reg [ 1: 0] u_type_sel,
     output reg         regwrite,
     output reg [ 1: 0] result_src,
     output reg         mem_write,
-    output reg         jump,
+    output reg [ 1: 0] jump,
     output reg         branch,
+    output reg         upper_imm,
     output reg [ 3: 0] alu_ctrl,
     output reg         alu_src,
-    output reg [ 1: 0] imm_src,
-    output reg         jalr
+    output reg [ 2: 0] imm_src
 );
 
     always @* begin
         
-        if (op == 7'b0010011)
-            u_type_sel <= 2'b01;
-        else if (op == 7'b0110111)
-            u_type_sel <= 2'b10;
+        // REGWRITE Decision
+        regwrite = (op[5:2] != 4'b1000);
+
+        // RESULT_SRC Decision
+        if (op[6:3] == 4'b0000)                  result_src = 2'b01;
+        else if ({op[6:4], op[2]} == 4'b1101)    result_src = 2'b10;
+        else                                     result_src = 2'b00;
+
+        // MEM_WRITE Decision
+        if (op[6:3] == 4'b0100) mem_write = 1'b1;
+        else                    mem_write = 1'b0;
+
+        // JUMP Decision
+        if ({op[6:4], op[2]} == 4'b1101) begin
+            jump[1] = 1'b1;
+            jump[0] = !op[3];
+        end
+        else jump = 2'b00;
+
+        // BRANCH Decision
+        branch = op[6:2] == 5'b11000;
+
+        // UPPER_IMM Decision
+        if ({op[6], op[4:2]} == 4'b0101) upper_imm = 1'b1;
+        else                             upper_imm = 1'b0;
+
+        // ALU_SRC Decision
+        // With Register + Immediate
+        if (({op[6:4],op[2]} == 4'b0010) || ({op[6:4],op[2]} == 4'b0000) || ({op[6:4],op[2]} == 4'b0100) || ({op[6:4],op[2]} == 4'b0011))
+            alu_src <= 1'b1;
         else
-            u_type_sel <= 2'b00;
-
-        if (op[1:0] == 2'b11 & ({op[6], op[4:3]} == 3'b010 | {op[6:5], op[3:2]} == 4'b0000 | {op[6:4], op[2]} == 4'b1101 | op[5:2] == 4'b1011))
-            regwrite = 1'b1;
-        else regwrite = 1'b0;
-
-        // R-type, U-type, Immediate Instructions
-        if ({op[6], op[4:3], op[1:0]} == 5'b01011)
-            result_src <= 2'b00;
-        // LOAD Instructions
-        else if (op == 7'b0000011)
-            result_src <= 2'b01;
-        // J-type Instructions
-        else if ({op[6:4], op[2:0]} == 6'b110111)
-            result_src <= 2'b10;
-
-        if (op == 7'b0100011)
-            mem_write <= 1'b1;
-        else mem_write <= 1'b0;
-
+            alu_src <= 1'b0;
 
     end
     
