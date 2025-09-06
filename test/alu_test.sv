@@ -26,9 +26,10 @@ module tb_alu;
     wire [31:0] out;
     alu
     dut (
+        .branch_n_i (),
         .srcA_i (in_a),
         .srcB_i (in_b),
-        .alu_cntrl_i (alu_ctrl),
+        .alu_ctrl_i (alu_ctrl),
         .zero_o (zero_o),
         .alu_out (out)
     );

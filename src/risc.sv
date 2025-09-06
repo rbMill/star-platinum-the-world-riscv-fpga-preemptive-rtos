@@ -11,6 +11,7 @@
 `include "src/mux.v"
 `include "src/alu.v"
 `include "src/pipereg_exec_mem.v"
+`include "src/pipereg_mem_write.v"
 
 module risc #(
     parameter AWIDTH = 32,
@@ -18,10 +19,12 @@ module risc #(
 ) (
     input               clk,
     input               rst_n,
-    input  [DWIDTH-1:0] instr_mem,
-    input  [DWIDTH-1:0] data_mem,
-    output [AWIDTH-1:0] instr_addr,
-    output [AWIDTH-1:0] data_addr
+    input  [DWIDTH-1:0] instr_mem_i,
+    input  [DWIDTH-1:0] data_mem_i,
+    output [       2:0] data_mem_ld_store_o,
+    output [AWIDTH-1:0] instr_addr_o,
+    output [AWIDTH-1:0] data_mem_addr_o,
+    output [DWIDTH-1:0] data_mem_data_o
 );
 
     // Instruction Fetch connections
@@ -54,6 +57,7 @@ module risc #(
     wire       id_regwrite;
     wire [1:0] id_result_src;
     wire       id_mem_write;
+    wire [2:0] id_ld_store;
     wire [1:0] id_jump;
     wire [1:0] id_branch;
     wire       id_upper_imm;
@@ -91,6 +95,7 @@ module risc #(
     wire       ex_regwrite;
     wire [1:0] ex_result_src;
     wire       ex_mem_write;
+    wire [2:0] ex_ld_store;
     wire [1:0] ex_jump;
     wire [1:0] ex_branch;
     wire       ex_upper_imm;
@@ -101,14 +106,40 @@ module risc #(
     wire       ex_pc_sel;
 
     // Memory Access connections
+    wire [AWIDTH-1:0] mem_pc_next;
+
+    wire [DWIDTH-1:0] mem_alu_result;
+    wire [DWIDTH-1:0] mem_write_data;
+    wire [DWIDTH-1:0] mem_read_data;
+    wire [       4:0] mem_rd;
+
+    // Memory Access control lines
+    wire mem_flush;
+
+    wire       mem_regwrite;
+    wire [1:0] mem_result_src;
+    wire       mem_write_mem;
+    wire [2:0] mem_ld_store;
 
 
     // Write Back connections
+    wire [AWIDTH-1:0] wb_pc_next;
 
+    wire [DWIDTH-1:0] wb_alu_result;
+    wire [DWIDTH-1:0] wb_read_data;
+    wire [DWIDTH-1:0] wb_result;
+
+    wire [4:0] wb_rd;
+
+    // Write Back control lines
+    wire       wb_regwrite;
+    wire [1:0] wb_result_src;
+    
+    wire wb_flush;
 
     // Wire assignments for indexed buses
-    assign instr_addr = if_pc;
-    assign if_inst    = instr_mem;
+    assign instr_addr_o = if_pc;
+    assign if_inst    = instr_mem_i;
 
     assign id_op     = id_inst[ 6: 0];
     assign id_funct3 = id_inst[14:12];
@@ -121,6 +152,11 @@ module risc #(
     assign ex_pc_sel    = ex_upper_imm | ex_jump[1];
     assign ex_pc_src    = ex_jump[1] | ex_branch & ex_alu_zero;
     assign ex_pc_target = ex_jump_selPC + ex_imm_ext;
+
+    assign data_mem_ld_store_o = mem_ld_store;
+    assign data_mem_addr_o     = mem_alu_result;
+    assign data_mem_data_o     = mem_write_data;
+    assign mem_read_data       = data_mem_i;
 
     pc #(
         .AWIDTH (AWIDTH)
@@ -158,6 +194,7 @@ module risc #(
         .regwrite       (id_regwrite    ),
         .result_src     (id_result_src  ),
         .mem_write      (id_mem_write   ),
+        .load_store     (id_ld_store    ),
         .jump           (id_jump        ),
         .branch         (id_branch      ),
         .upper_imm      (id_upper_imm   ),
@@ -172,11 +209,11 @@ module risc #(
     rf_int (
         .clk            (clk        ),
         .rst_n          (rst_n      ),
-        .wr_i           (),
+        .wr_i           (wb_regwrite),
         .ad1_i          (id_rs1     ),
         .ad2_i          (id_rs2     ),
-        .rd_i           (),
-        .data_i         (),
+        .rd_i           (wb_rd      ),
+        .data_i         (wb_result  ),
         .data1_o        (id_rdata1  ),
         .data2_o        (id_rdata2  )
     );
@@ -198,6 +235,7 @@ module risc #(
         .regwrite_decode    (id_regwrite    ),
         .result_src_decode  (id_result_src  ),
         .mem_write_decode   (id_mem_write   ),
+        .load_store_decode  (id_ld_store    ),
         .jump_decode        (id_jump        ),
         .branch_decode      (id_branch      ),
         .upper_imm_decode   (id_upper_imm   ),
@@ -214,6 +252,7 @@ module risc #(
         .regwrite_exec      (ex_regwrite    ),
         .result_src_exec    (ex_result_src  ),
         .mem_write_exec     (ex_mem_write   ),
+        .load_store_exec    (ex_ld_store    ),
         .jump_exec          (ex_jump        ),
         .branch_exec        (ex_branch      ),
         .upper_imm_exec     (ex_upper_imm   ),
@@ -244,8 +283,8 @@ module risc #(
     )
     mux_alu_src_a (
         .src1_i     (ex_jump_selA   ),
-        .src2_i     (),
-        .src3_i     (),
+        .src2_i     (wb_result      ),
+        .src3_i     (mem_alu_result ),
         .src4_i     ('b0            ),
         .select_i   (ex_forward_a   ),
         .mux_out    (ex_srcA_sel    )
@@ -256,8 +295,8 @@ module risc #(
     )
     mux_alu_wd (
         .src1_i     (ex_rdata2      ),
-        .src2_i     (),
-        .src3_i     (),
+        .src2_i     (wb_result      ),
+        .src3_i     (mem_alu_result ),
         .src4_i     ('b0            ),
         .select_i   (ex_forward_b   ),
         .mux_out    (ex_write_data  )
@@ -278,7 +317,7 @@ module risc #(
     )
     alu_i (
         .alu_ctrl_i (ex_alu_ctrl    ),
-        .branch_n_i (),
+        .branch_n_i (ex_branch[0]   ),
         .srcA_i     (ex_srcA_sel    ),
         .srcB_i     (ex_srcB_sel    ),
         .zero_o     (ex_alu_zero    ),
@@ -295,7 +334,65 @@ module risc #(
         .mux_out    (ex_jump_selPC  )
     );
 
-    
+    pipereg_exec_mem #(
+        .AWIDTH (AWIDTH),
+        .DWIDTH (DWIDTH)
+    )
+    reg_exec_mem (
+        .clk                (clk            ),
+        .rst_n              (rst_n          ),
+        .flush_mem          (mem_flush      ),
+        .regwrite_exec      (ex_regwrite    ),
+        .result_src_exec    (ex_result_src  ),
+        .mem_write_exec     (ex_mem_write   ),
+        .load_store_exec    (ex_ld_store    ),
+        .alu_result_exec    (ex_alu_result  ),
+        .write_data_exec    (ex_write_data  ),
+        .rd_exec            (ex_rd          ),
+        .pc_next_exec       (ex_pc_next     ),
+        .regwrite_mem       (mem_regwrite   ),
+        .result_src_mem     (mem_result_src ),
+        .mem_write_mem      (mem_write_mem  ),
+        .load_store_mem     (mem_ld_store   ),
+        .alu_result_mem     (mem_alu_result ),
+        .write_data_mem     (mem_write_data ),
+        .rd_mem             (mem_rd         ),
+        .pc_next_mem        (mem_pc_next    )
+    );
+
+    pipereg_mem_write #(
+        .AWIDTH (AWIDTH),
+        .DWIDTH (DWIDTH)
+    )
+    reg_mem_wb (
+        .clk                (clk            ),
+        .rst_n              (rst_n          ),
+        .flush_write        (wb_flush       ),
+        .regwrite_mem       (mem_regwrite   ),
+        .result_src_mem     (mem_result_src ),
+        .alu_result_mem     (mem_alu_result ),
+        .read_data_mem      (mem_read_data  ),
+        .rd_mem             (mem_rd         ),
+        .pc_next_mem        (mem_pc_next    ),
+        .regwrite_write     (wb_regwrite    ),
+        .result_src_write   (wb_result_src  ),
+        .alu_result_write   (wb_alu_result  ),
+        .read_data_write    (wb_read_data   ),
+        .rd_write           (wb_rd          ),
+        .pc_next_write      (wb_pc_next     )
+    );
+
+    mux4 #(
+        .WIDTH (DWIDTH)
+    )
+    mux_res_sel (
+        .src1_i     (wb_alu_result  ),
+        .src2_i     (wb_read_data   ),
+        .src3_i     (wb_pc_next     ),
+        .src4_i     ('b0            ),
+        .select_i   (wb_result_src  ),
+        .mux_out    (wb_result      )
+    );
     
 endmodule
 `endif
