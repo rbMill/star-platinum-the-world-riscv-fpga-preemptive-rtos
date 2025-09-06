@@ -4,9 +4,12 @@
 
 `include "src/pc.v"
 `include "src/pipereg_if_id.v"
-`include "src/pipereg_id_exec.v"
-`include "src/extend.sv"
+`include "src/control.v"
+`include "src/extend.v"
 `include "src/regfile.v"
+`include "src/pipereg_id_exec.v"
+`include "src/mux.v"
+`include "src/alu.v"
 
 module risc #(
     parameter AWIDTH = 32,
@@ -51,7 +54,7 @@ module risc #(
     wire [1:0] id_result_src;
     wire       id_mem_write;
     wire [1:0] id_jump;
-    wire       id_branch;
+    wire [1:0] id_branch;
     wire       id_upper_imm;
     wire [3:0] id_alu_ctrl;
     wire       id_alu_src;
@@ -62,14 +65,16 @@ module risc #(
     // Execute connections
     wire [AWIDTH-1:0] ex_pc;
     wire [AWIDTH-1:0] ex_pc_next;
+    wire [AWIDTH-1:0] ex_pc_target;
 
     wire [DWIDTH-1:0] ex_rdata1;
     wire [DWIDTH-1:0] ex_rdata2;
     wire [DWIDTH-1:0] ex_imm_ext;
     wire [DWIDTH-1:0] ex_write_data;
+    wire [DWIDTH-1:0] ex_alu_result;
 
     wire [DWIDTH-1:0] ex_jump_selA;
-    wire [DWIDTH-1:0] ex_jump_selB;
+    wire [DWIDTH-1:0] ex_jump_selPC;
     wire [DWIDTH-1:0] ex_srcA_sel;
     wire [DWIDTH-1:0] ex_srcB_sel;
 
@@ -78,18 +83,21 @@ module risc #(
     wire [       4:0] ex_rd;
 
     // Execute control lines
-    wire ex_flush;
+    wire       ex_flush;
+    wire [1:0] ex_forward_a;
+    wire [1:0] ex_forward_b;
 
     wire       ex_regwrite;
     wire [1:0] ex_result_src;
     wire       ex_mem_write;
     wire [1:0] ex_jump;
-    wire       ex_branch;
+    wire [1:0] ex_branch;
     wire       ex_upper_imm;
     wire [3:0] ex_alu_ctrl;
     wire       ex_alu_src;
     wire       ex_pc_src;
     wire       ex_alu_zero;
+    wire       ex_pc_sel;
 
     // Memory Access connections
 
@@ -109,22 +117,25 @@ module risc #(
     assign id_rd     = id_inst[11: 7];
     assign id_imm    = id_inst[31: 7];
 
+    assign ex_pc_src    = ex_jump[1] | ex_branch & ex_alu_zero;
+    assign ex_pc_target = ex_jump_selPC + ex_imm_ext;
+
     pc #(
         .AWIDTH (AWIDTH)
-        )
+    )
     pc_i (
-        .clk        (clk        ),
-        .ld_i       (ex_pc_src  ),
-        .cnt_en_n   (if_stall   ),
-        .addr_i     (),
-        .pc_o       (if_pc      ),
-        .pc_next_o  (if_pc_next )
+        .clk        (clk            ),
+        .ld_i       (ex_pc_src      ),
+        .cnt_en_n   (if_stall       ),
+        .addr_i     (ex_pc_target   ),
+        .pc_o       (if_pc          ),
+        .pc_next_o  (if_pc_next     )
     );
 
     pipereg_if_id #(
         .AWIDTH (AWIDTH),
         .DWIDTH (DWIDTH)
-        )
+    )
     reg_if_id (
         .clk            (clk        ),
         .rst_n          (rst_n      ),
@@ -138,9 +149,24 @@ module risc #(
         .pc_next_decode (id_pc_next )
     );
 
+    control_unit cu_i (
+        .op             (id_op          ),
+        .funct3         (id_funct3      ),
+        .funct7         (id_funct7      ),
+        .regwrite       (id_regwrite    ),
+        .result_src     (id_result_src  ),
+        .mem_write      (id_mem_write   ),
+        .jump           (id_jump        ),
+        .branch         (id_branch      ),
+        .upper_imm      (id_upper_imm   ),
+        .alu_ctrl       (id_alu_ctrl    ),
+        .alu_src        (id_alu_src     ),
+        .imm_src        (id_imm_src     )
+    );
+
     regfile #(
         .DWIDTH (DWIDTH)
-        )
+    )
     rf_int (
         .clk            (clk        ),
         .rst_n          (rst_n      ),
@@ -162,7 +188,7 @@ module risc #(
     pipereg_id_exec #(
         .AWIDTH (AWIDTH),
         .DWIDTH (DWIDTH)
-        )
+    )
     reg_id_exec (
         .clk                (clk            ),
         .rst_n              (rst_n          ),
@@ -201,7 +227,71 @@ module risc #(
         .pc_next_exec       (ex_pc_next     )
     );
 
+    mux2 #(
+        .WIDTH (DWIDTH)
+    )
+    mux_j_sel_a (
+        .src1_i     (ex_rdata1      ),
+        .src2_i     (ex_pc          ),
+        .select_i   (ex_pc_sel      ),
+        .mux_out    (ex_jump_selA   )
+    );
 
+    mux4 #(
+        .WIDTH (DWIDTH)
+    )
+    mux_alu_src_a (
+        .src1_i     (ex_jump_selA   ),
+        .src2_i     (),
+        .src3_i     (),
+        .src4_i     ('b0            ),
+        .select_i   (ex_forward_a   ),
+        .mux_out    (ex_srcA_sel    )
+    );
+
+    mux4 #(
+        .WIDTH (DWIDTH)
+    )
+    mux_alu_wd (
+        .src1_i     (ex_rdata2      ),
+        .src2_i     (),
+        .src3_i     (),
+        .src4_i     ('b0            ),
+        .select_i   (ex_forward_b   ),
+        .mux_out    (ex_write_data  )
+    );
+
+    mux2 #(
+        .WIDTH (DWIDTH)
+    )
+    mux_alu_src_b (
+        .src1_i     (ex_write_data  ),
+        .src2_i     (ex_imm_ext     ),
+        .select_i   (ex_alu_src     ),
+        .mux_out    (ex_srcB_sel    )
+    );
+
+    alu #(
+        .DWIDTH (DWIDTH)
+    )
+    alu_i (
+        .alu_ctrl_i (ex_alu_ctrl    ),
+        .branch_n_i (),
+        .srcA_i     (ex_srcA_sel    ),
+        .srcB_i     (ex_srcB_sel    ),
+        .zero_o     (ex_alu_zero    ),
+        .alu_out    (ex_alu_result  )
+    );
+
+    mux2 #(
+        .WIDTH (DWIDTH)
+    )
+    mux_j_sel_pc (
+        .src1_i     (ex_pc          ),
+        .src2_i     (ex_rdata1      ),
+        .select_i   (ex_jump[0]     ),
+        .mux_out    (ex_jump_selPC  )
+    );
     
 endmodule
 `endif

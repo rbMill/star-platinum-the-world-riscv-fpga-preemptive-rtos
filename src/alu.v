@@ -4,9 +4,11 @@
 
 
 
-module alu # (parameter DWIDTH = 32) (
+module alu #(
+    parameter DWIDTH = 32
+) (
     input                       branch_n_i,
-    input       [3:0]           alu_cntrl_i,
+    input       [3:0]           alu_ctrl_i,
     input       [DWIDTH-1:0]    srcA_i,
     input       [DWIDTH-1:0]    srcB_i,
     output                      zero_o,
@@ -25,7 +27,7 @@ module alu # (parameter DWIDTH = 32) (
     // 2. 0 + imm << 12                                //
     /////////////////////////////////////////////////////
     always @*
-        case (alu_cntrl_i)
+        case (alu_ctrl_i)
             `ALU_ADD     :   alu_out = srcA_i + srcB_i;
             `ALU_SUB     :   alu_out = srcA_i - srcB_i;
             `ALU_XOR     :   alu_out = srcA_i ^ srcB_i;
