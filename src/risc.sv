@@ -10,6 +10,7 @@
 `include "src/pipereg_id_exec.v"
 `include "src/mux.v"
 `include "src/alu.v"
+`include "src/pipereg_exec_mem.v"
 
 module risc #(
     parameter AWIDTH = 32,
@@ -117,6 +118,7 @@ module risc #(
     assign id_rd     = id_inst[11: 7];
     assign id_imm    = id_inst[31: 7];
 
+    assign ex_pc_sel    = ex_upper_imm | ex_jump[1];
     assign ex_pc_src    = ex_jump[1] | ex_branch & ex_alu_zero;
     assign ex_pc_target = ex_jump_selPC + ex_imm_ext;
 
@@ -292,6 +294,8 @@ module risc #(
         .select_i   (ex_jump[0]     ),
         .mux_out    (ex_jump_selPC  )
     );
+
+    
     
 endmodule
 `endif

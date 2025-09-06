@@ -2,32 +2,22 @@ module pipereg_exec_mem #(
     parameter AWIDTH = 32,
     parameter DWIDTH = 32
 ) (
-    // Register Control Signals
-    input               clk,
-    input               rst_n,
-    input               flush_mem,
-
-    // Control Unit Signals
-    input               regwrite_exec,
-    output reg          regwrite_mem,
-
-    input       [1:0]   result_src_exec,
-    output reg  [1:0]   result_src_mem,
-
-    input               mem_write_exec,
-    output reg          mem_write_mem,
-
-    // Data and Address
+    input                       clk,
+    input                       rst_n,
+    input                       flush_mem,
+    input                       regwrite_exec,
+    input       [       1:0]    result_src_exec,
+    input                       mem_write_exec,
     input       [DWIDTH-1:0]    alu_result_exec,
-    output reg  [DWIDTH-1:0]    alu_result_mem,
-
     input       [DWIDTH-1:0]    write_data_exec,
-    output reg  [DWIDTH-1:0]    write_data_mem,
-    
     input       [       4:0]    rd_exec,
-    output reg  [       4:0]    rd_mem,
-
     input       [AWIDTH-1:0]    pc_next_exec,
+    output reg                  regwrite_mem,
+    output reg  [       1:0]    result_src_mem,
+    output reg                  mem_write_mem,
+    output reg  [DWIDTH-1:0]    alu_result_mem,
+    output reg  [DWIDTH-1:0]    write_data_mem,
+    output reg  [       4:0]    rd_mem,
     output reg  [AWIDTH-1:0]    pc_next_mem
 );
     
