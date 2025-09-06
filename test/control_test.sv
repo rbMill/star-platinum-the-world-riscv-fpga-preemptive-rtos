@@ -6,34 +6,40 @@ module tb_control;
         input       regwrite,
         input [1:0] result_src,
         input       mem_write,
+        input [2:0] load_store,
         input [1:0] jump,
-        input       branch,
+        input [1:0] branch,
         input       upper_imm,
         input       alu_src,
         input       exp_regwrite,
         input [1:0] exp_result_src,
         input       exp_mem_write,
+        input [2:0] exp_load_store,
         input [1:0] exp_jump,
-        input       exp_branch,
+        input [1:0] exp_branch,
         input       exp_upper_imm,
         input       exp_alu_src
     );
         begin
-            assert ({regwrite, result_src, mem_write, jump, branch, upper_imm,alu_src} 
+            assert (
+                    ({regwrite, result_src, mem_write, jump, branch, upper_imm,alu_src} 
                     == {exp_regwrite, exp_result_src, exp_mem_write, exp_jump, exp_branch, exp_upper_imm, exp_alu_src})
+                    && (load_store === exp_load_store)
+                    )
                     begin
                         $fdisplay(file, "Passed");
                     end
             else begin
                 $fdisplay(file, "Failed");
                 $error("\nTest Failed");
-                $fdisplay(file, "regwrite   : Act = %2b , Exp = %2b", regwrite, exp_regwrite);
-                $fdisplay(file, "result_src : Act = %2b , Exp = %2b", result_src, exp_result_src);
-                $fdisplay(file, "mem_write  : Act = %2b , Exp = %2b", mem_write, exp_mem_write);
-                $fdisplay(file, "jump       : Act = %2b , Exp = %2b", jump, exp_jump);
-                $fdisplay(file, "branch     : Act = %2b , Exp = %2b", branch, exp_branch);
-                $fdisplay(file, "upper_imm  : Act = %2b , Exp = %2b", upper_imm, exp_upper_imm);
-                $fdisplay(file, "alu_src    : Act = %2b , Exp = %2b", alu_src, exp_alu_src);
+                $fdisplay(file, "regwrite   : Act = %3b , Exp = %3b", regwrite, exp_regwrite);
+                $fdisplay(file, "result_src : Act = %3b , Exp = %3b", result_src, exp_result_src);
+                $fdisplay(file, "mem_write  : Act = %3b , Exp = %3b", mem_write, exp_mem_write);
+                $fdisplay(file, "load_store : Act = %3b , Exp = %3b", load_store, exp_load_store);
+                $fdisplay(file, "jump       : Act = %3b , Exp = %3b", jump, exp_jump);
+                $fdisplay(file, "branch     : Act = %3b , Exp = %3b", branch, exp_branch);
+                $fdisplay(file, "upper_imm  : Act = %3b , Exp = %3b", upper_imm, exp_upper_imm);
+                $fdisplay(file, "alu_src    : Act = %3b , Exp = %3b", alu_src, exp_alu_src);
                 $fclose(file);
                 $finish(1);
             end 
@@ -48,8 +54,9 @@ module tb_control;
     wire        regwrite;
     wire [1:0]  result_src;
     wire        mem_write;
+    wire [2:0]  load_store;
     wire [1:0]  jump;
-    wire        branch;
+    wire [1:0]  branch;
     wire        upper_imm;
     wire [3:0]  alu_ctrl;
     wire        alu_src;
@@ -62,6 +69,7 @@ module tb_control;
         .regwrite(regwrite),
         .result_src(result_src),
         .mem_write(mem_write),
+        .load_store(load_store),
         .jump(jump),
         .branch(branch),
         .upper_imm(upper_imm),
@@ -111,67 +119,49 @@ module tb_control;
             #1;
             case (op)
                 7'b0110011: begin 
-                    // $write("%7d : R-Type -> ", test_count);
                     $fwrite(file , "%7d : %6s -> ", test_count, "R-Type");
-                    expect_out(regwrite, result_src, mem_write, jump, branch, upper_imm, alu_src, 
-                                1'b1,     2'b00,      1'b0,    2'b00, 1'b0,    1'b0,     1'b0);
-                    
+                    expect_out(regwrite, result_src, mem_write, load_store, jump, branch, upper_imm, alu_src, 
+                                1'b1,     2'b00,      1'b0,        3'bZ,    2'b00, 2'b00,    1'b0,     1'b0);
                 end
                 7'b0010011: begin
-                    // $write("%7d : I-Type -> ", test_count);
-                    // $fwrite(file , "%7d : I-Type -> ", test_count);
                     $fwrite(file , "%7d : %6s -> ", test_count, "I-Type");
-                    expect_out(regwrite, result_src, mem_write, jump, branch, upper_imm, alu_src, 
-                                1'b1,     2'b00,      1'b0,    2'b00, 1'b0,    1'b0,     1'b1);
+                    expect_out(regwrite, result_src, mem_write, load_store, jump, branch, upper_imm, alu_src, 
+                                1'b1,     2'b00,      1'b0,        3'bZ,    2'b00, 2'b00,    1'b0,     1'b1);
                 end
                 7'b0000011: begin
-                    // $write("%7d : L-Type -> ", test_count);
-                    // $fwrite(file , "%7d : L-Type -> ", test_count);
                     $fwrite(file , "%7d : %6s -> ", test_count, "L-Type");
-                    expect_out(regwrite, result_src, mem_write, jump, branch, upper_imm, alu_src, 
-                                1'b1,     2'b01,      1'b0,    2'b00, 1'b0,    1'b0,     1'b1);
+                    expect_out(regwrite, result_src, mem_write, load_store, jump, branch, upper_imm, alu_src, 
+                                1'b1,     2'b01,      1'b0,       3'b000,    2'b00, 2'b00,    1'b0,     1'b1);
                 end
                 7'b0100011: begin 
-                    // $write("%7d : S-Type -> ", test_count);
-                    // $fwrite(file , "%7d : S-Type -> ", test_count);
                     $fwrite(file , "%7d : %6s -> ", test_count, "S-Type");
-                    expect_out(regwrite, result_src, mem_write, jump, branch, upper_imm, alu_src, 
-                                 1'b0,     2'b00,      1'b1,    2'b00, 1'b0,    1'b0,     1'b1);
+                    expect_out(regwrite, result_src, mem_write, load_store, jump, branch, upper_imm, alu_src, 
+                                 1'b0,     2'b00,      1'b1,      3'b100,  2'b00, 2'b00,    1'b0,     1'b1);
                 end
                 7'b1100011: begin 
-                    // $write("%7d : B-Type -> ", test_count);
-                    // $fwrite(file , "%7d : B-Type -> ", test_count);
                     $fwrite(file , "%7d : %6s -> ", test_count, "B-Type");
-                    expect_out(regwrite, result_src, mem_write, jump, branch, upper_imm, alu_src, 
-                                 1'b0,     2'b00,      1'b0,    2'b00, 1'b1,    1'b0,     1'b0);
+                    expect_out(regwrite, result_src, mem_write, load_store, jump, branch, upper_imm, alu_src, 
+                                 1'b0,     2'b00,      1'b0,       3'bZ,    2'b00, 2'b10,    1'b0,     1'b0);
                 end
                 7'b1101111: begin
-                    // $write("%7d : JAL -> ", test_count);
-                    // $fwrite(file , "%7d : JAL -> ", test_count);
                     $fwrite(file , "%7d : %6s -> ", test_count, "JAL");
-                    expect_out(regwrite, result_src, mem_write, jump, branch, upper_imm, alu_src, 
-                                 1'b1,     2'b10,      1'b0,    2'b10, 1'b0,    1'b0,     1'b0);
+                    expect_out(regwrite, result_src, mem_write, load_store, jump, branch, upper_imm, alu_src, 
+                                 1'b1,     2'b10,      1'b0,       3'bZ,    2'b10, 2'b00,    1'b0,     1'b0);
                 end
                 7'b1100111: begin
-                    // $write("%7d : JALR -> ", test_count);
-                    // $fwrite(file , "%7d : JALR -> ", test_count);
                     $fwrite(file , "%7d : %6s -> ", test_count, "JALR");
-                    expect_out(regwrite, result_src, mem_write, jump, branch, upper_imm, alu_src, 
-                                 1'b1,     2'b10,      1'b0,    2'b11, 1'b0,    1'b0,     1'b0);
+                    expect_out(regwrite, result_src, mem_write, load_store, jump, branch, upper_imm, alu_src, 
+                                 1'b1,     2'b10,      1'b0,       3'bZ,    2'b11, 2'b00,    1'b0,     1'b0);
                 end
                 7'b0110111: begin
-                    // $write("%7d : LUI -> ", test_count);
-                    // $fwrite(file , "%7d : LUI -> ", test_count);
                     $fwrite(file , "%7d : %6s -> ", test_count, "LUI");
-                    expect_out(regwrite, result_src, mem_write, jump, branch, upper_imm, alu_src, 
-                                 1'b1,     2'b00,      1'b0,    2'b00, 1'b0,    1'b1,     1'b0);
+                    expect_out(regwrite, result_src, mem_write, load_store, jump, branch, upper_imm, alu_src, 
+                                 1'b1,     2'b00,      1'b0,       3'bZ,    2'b00, 2'b00,    1'b1,     1'b0);
                 end
                 7'b0010111: begin
-                    // $write("%7d : AUIPC -> ", test_count);
-                    // $fwrite(file , "%7d : AUIPC -> ", test_count);
                     $fwrite(file , "%7d : %6s -> ", test_count, "AUIPC");
-                    expect_out(regwrite, result_src, mem_write, jump, branch, upper_imm, alu_src, 
-                                 1'b1,     2'b00,      1'b0,    2'b00, 1'b0,    1'b1,     1'b1);
+                    expect_out(regwrite, result_src, mem_write, load_store, jump, branch, upper_imm, alu_src, 
+                                 1'b1,     2'b00,      1'b0,       3'bZ,    2'b00, 2'b00,    1'b1,     1'b1);
                 end
             endcase
         end

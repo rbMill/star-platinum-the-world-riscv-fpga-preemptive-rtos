@@ -8,8 +8,9 @@ module control_unit (
     output reg         regwrite,
     output reg [ 1: 0] result_src,
     output reg         mem_write,
+    output reg [ 2: 0] load_store,
     output reg [ 1: 0] jump,
-    output reg         branch,
+    output reg [ 1: 0] branch,
     output reg         upper_imm,
     output reg [ 3: 0] alu_ctrl,
     output reg         alu_src,
@@ -18,6 +19,8 @@ module control_unit (
 
     always @* begin
         
+        // To implement Flags for Memory Access
+
         // REGWRITE Decision
         regwrite = (op[5:2] != 4'b1000);
 
@@ -32,13 +35,17 @@ module control_unit (
 
         // JUMP Decision
         if ({op[6:4], op[2]} == 4'b1101) begin
-            jump[1] = 1'b1;
-            jump[0] = !op[3];
+            jump[1] <= 1'b1;
+            jump[0] <= !op[3];
         end
         else jump = 2'b00;
 
         // BRANCH Decision
-        branch = op[6:2] == 5'b11000;
+        if (op[6:2] == 5'b11000) begin
+            branch[1] <= 1'b1;
+            branch[0] <= funct3[12];
+        end
+        else branch = 2'b00;
 
         // UPPER_IMM Decision
         if ({op[6], op[4:2]} == 4'b0101) upper_imm = 1'b1;
@@ -50,6 +57,30 @@ module control_unit (
             alu_src <= 1'b1;
         else
             alu_src <= 1'b0;
+
+        // Load-Store Type
+        if ({op[6], op[4:2]} == 4'b0000) begin
+            load_store[2] = (funct3 == 3'd5) ? 1'b1 : op[5];
+            load_store[1:0] = (funct3 < 3'd3) ? funct3[13:12] : 2'b11; 
+
+            //////////////////////////////////////////////////////////////////////     
+            //                             DERIVATION                          ///
+            //////////////////////////////////////////////////////////////////////        
+            //        case          funct3                                      //
+            //      0 - 000 - lb     000 /                                      //
+            //      1 - 001 - lh     001 / -> load_store[1:0] = funct3[1:0]     //
+            //      2 - 010 - lw     010 /                                      //
+            //      3 - 011 - lbu    100      load_store[1:0] = 2'b11           //
+            //      4 - 100 - sb     000 /                                      //
+            //      5 - 101 - sh     001 / -> load_store[1:0] = funct3[1:0]     //
+            //      6 - 110 - sw     010 /                                      //
+            //      7 - 111 - lhu    101      load_store[1:0] = 2'b11           //
+            //////////////////////////////////////////////////////////////////////
+        end
+        else load_store = 3'bZ;
+
+        // ALU_CTRL Decision
+        // if ()
 
     end
     
