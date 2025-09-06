@@ -10,3 +10,4 @@
 `define ALU_SRA 4'd7
 `define ALU_SLT 4'd8
 `define ALU_SLTU 4'd9
+`define ALU_LUI 4'd10
