@@ -1,8 +1,8 @@
 testbuild
 testbuild/*
-a.out
 **.out
 **.vvp
 **.vp
 **.vcd
 **.txt
+uvm_**
