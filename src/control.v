@@ -1,4 +1,4 @@
-`include "src/constants.vh"
+`include "include/constants.vh"
 
 `ifndef CONTROL_DEFINED
 `define CONTROL_DEFINED

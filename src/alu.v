@@ -1,6 +1,6 @@
 `ifndef ALU_DEFINED
 `define ALU_DEFINED
-`include "src/constants.vh"
+`include "include/constants.vh"
 
 
 
