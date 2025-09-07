@@ -1,7 +1,6 @@
 `include "src/control.v"
 `timescale 1ps/1ps
-
-`include "src/constants.vh"
+`include "include/constants.vh"
 
 module tb_control;
 
