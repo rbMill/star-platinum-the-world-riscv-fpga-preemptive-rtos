@@ -1,3 +1,5 @@
+`include "src/constants.vh"
+
 `ifndef CONTROL_DEFINED
 `define CONTROL_DEFINED
 
@@ -25,7 +27,7 @@ module control_unit (
         regwrite = (op[5:2] != 4'b1000);
 
         // RESULT_SRC Decision
-        if (op[6:3] == 4'b0000)                  result_src = 2'b01;
+        if      (op[6:3] == 4'b0000)             result_src = 2'b01;
         else if ({op[6:4], op[2]} == 4'b1101)    result_src = 2'b10;
         else                                     result_src = 2'b00;
 
@@ -76,11 +78,25 @@ module control_unit (
             //      6 - 110 - sw     010 /                                      //
             //      7 - 111 - lhu    101      load_store[1:0] = 2'b11           //
             //////////////////////////////////////////////////////////////////////
+        
+            alu_ctrl = `ALU_ADD;
+        
         end
         else load_store = 3'bZ;
 
         // ALU_CTRL Decision
-        // if ()
+        if ({op[6], op[4:2]} == 4'b0100) begin
+            case (funct3)
+                3'd0:   alu_ctrl = funct7[5] ? `ALU_SUB : `ALU_ADD; 
+                3'd1:   alu_ctrl = `ALU_SLL;
+                3'd2:   alu_ctrl = `ALU_SLT;
+                3'd3:   alu_ctrl = `ALU_SLTU;
+                3'd4:   alu_ctrl = `ALU_XOR;
+                3'd5:   alu_ctrl = funct7[5] ? `ALU_SRA : `ALU_SRL;
+                3'd6:   alu_ctrl = `ALU_OR;
+                3'd7:   alu_ctrl = `ALU_AND; 
+            endcase
+        end
 
     end
     
