@@ -1,3 +1,7 @@
-testbuild
-testbuild/*
+# testbuild
+# testbuild/*
 a.out
+**.out
+**.vvp
+**.vp
+**.vcd

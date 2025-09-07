@@ -139,7 +139,7 @@ module risc #(
 
     // Wire assignments for indexed buses
     assign instr_addr_o = if_pc;
-    assign if_inst    = instr_mem_i;
+    assign if_inst      = instr_mem_i;
 
     assign id_op     = id_inst[ 6: 0];
     assign id_funct3 = id_inst[14:12];
@@ -149,7 +149,7 @@ module risc #(
     assign id_rd     = id_inst[11: 7];
     assign id_imm    = id_inst[31: 7];
 
-    assign ex_pc_sel    = ex_upper_imm | ex_jump[1];
+    assign ex_pc_sel    = ex_upper_imm;
     assign ex_pc_src    = ex_jump[1] | ex_branch & ex_alu_zero;
     assign ex_pc_target = ex_jump_selPC + ex_imm_ext;
 
