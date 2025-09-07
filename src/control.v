@@ -35,31 +35,6 @@ module control_unit (
         if (op[6:3] == 4'b0100) mem_write = 1'b1;
         else                    mem_write = 1'b0;
 
-        // JUMP Decision
-        if ({op[6:4], op[2]} == 4'b1101) begin
-            jump[1] <= 1'b1;
-            jump[0] <= !op[3];
-        end
-        else jump = 2'b00;
-
-        // BRANCH Decision
-        if (op[6:2] == 5'b11000) begin
-            branch[1] <= 1'b1;
-            branch[0] <= funct3[12];
-        end
-        else branch = 2'b00;
-
-        // UPPER_IMM Decision
-        if ({op[6], op[4:2]} == 4'b0101) upper_imm = 1'b1;
-        else                             upper_imm = 1'b0;
-
-        // ALU_SRC Decision
-        // With Register + Immediate
-        if (({op[6:4],op[2]} == 4'b0010) || ({op[6:4],op[2]} == 4'b0000) || ({op[6:4],op[2]} == 4'b0100) || ({op[6:4],op[2]} == 4'b0011))
-            alu_src <= 1'b1;
-        else
-            alu_src <= 1'b0;
-
         // Load-Store Type
         if ({op[6], op[4:2]} == 4'b0000) begin
             load_store[2] = (funct3 == 3'd5) ? 1'b1 : op[5];
@@ -82,7 +57,38 @@ module control_unit (
             alu_ctrl = `ALU_ADD;
         
         end
-        else load_store = 3'bZ;
+        else load_store = 3'b010;
+
+        // JUMP Decision
+        if ({op[6:4], op[2]} == 4'b1101) begin
+            jump[1] <= 1'b1;
+            jump[0] <= !op[3];
+            imm_src <= {2'b0, {2{op[3]}}};
+            alu_ctrl <= 4'b0000;
+        end
+        else jump = 2'b00;
+
+        // BRANCH Decision
+        if (op[6:2] == 5'b11000) begin
+            branch[1] <= 1'b1;
+            branch[0] <= funct3[12];
+            imm_src <= 3'b010;
+            case (funct3[14:13])
+                2'b00:  alu_ctrl = `ALU_SUB;
+                2'b10:  alu_ctrl = `ALU_SLT;
+                2'b11:  alu_ctrl = `ALU_SLTU;
+                default: alu_ctrl = `ALU_SUB;
+            endcase
+        end
+        else branch = 2'b00;
+
+        // UPPER_IMM Decision
+        if ({op[6], op[4:2]} == 4'b0101) begin
+            upper_imm <= 1'b1;
+            alu_ctrl <= op[5] ? `ALU_LUI : 4'b0000;
+            imm_src <= 3'b100;
+        end
+        else upper_imm = 1'b0;
 
         // ALU_CTRL Decision
         if ({op[6], op[4:2]} == 4'b0100) begin
@@ -97,6 +103,18 @@ module control_unit (
                 3'd7:   alu_ctrl = `ALU_AND; 
             endcase
         end
+
+        // ALU_SRC Decision
+        // With Register + Immediate
+        if (({op[6:4],op[2]} == 4'b0010) || ({op[6:4],op[2]} == 4'b0000) || ({op[6:4],op[2]} == 4'b0100) || ({op[6:4],op[2]} == 4'b0011))
+            alu_src <= 1'b1;
+        else
+            alu_src <= 1'b0;
+
+        // IMM_SRC Decision
+        if      ({op[6:5], op[3:2]} == 4'b0000) imm_src <= 3'b000;
+        else if (op[6:3] == 4'b0100) imm_src <= 3'b001;
+        else if (op[5:2] == 4'b1100) imm_src <= 3'b000;
 
     end
     
