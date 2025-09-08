@@ -6,3 +6,4 @@ testbuild/*
 **.vcd
 **.txt
 uvm_**
+**.drawio.svg
