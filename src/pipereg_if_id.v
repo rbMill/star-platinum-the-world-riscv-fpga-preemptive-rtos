@@ -26,8 +26,8 @@ module pipereg_if_id #(
     end
     endtask
 
-    // Resets the register at time 0
-    initial reset;
+    // // Resets the register at time 0
+    // initial reset;
 
     always @(posedge clk) begin
         // Flush_decode -> resetting the pipeline register fetch-decode

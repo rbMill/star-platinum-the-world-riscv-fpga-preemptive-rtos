@@ -22,7 +22,7 @@ module regfile #(
     always @(posedge clk) begin
 
         if (!rst_n)
-            for (i = 0; i < 2**AWIDTH; i++) begin
+            for (i = 0; i < 2**AWIDTH; i=i+1) begin
                 array[i] = 0;
             end
         else if (wr_i && rd_i > 0)

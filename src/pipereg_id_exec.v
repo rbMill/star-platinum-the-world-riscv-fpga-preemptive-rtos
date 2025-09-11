@@ -65,8 +65,6 @@ module pipereg_id_exec #(
     end
     endtask
 
-    initial reset;
-
     always @(posedge clk) begin
 
         if(!rst_n || flush_exec) reset;

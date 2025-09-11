@@ -35,8 +35,6 @@ module pipereg_exec_mem #(
     end
     endtask
 
-    initial reset;
-
     always @(posedge clk) begin
 
         if (!rst_n || flush_mem) reset;

@@ -2,7 +2,6 @@ module data_mem #(
     parameter DWIDTH = 32,
     parameter AWIDTH = 32
 ) (
-
     input                   clk,
     input                   write_en,
     input      [AWIDTH-1:0] addr_i,

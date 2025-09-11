@@ -1,14 +1,14 @@
 `ifndef TOP_DEFINED
 `define TOP_DEFINED
 
-
 `include "src/pc.v"
 `include "src/pipereg_if_id.v"
 `include "src/control.v"
 `include "src/extend.v"
 `include "src/regfile.v"
 `include "src/pipereg_id_exec.v"
-`include "src/mux.v"
+`include "src/mux4_1.v"
+`include "src/mux2_1.v"
 `include "src/alu.v"
 `include "src/pipereg_exec_mem.v"
 `include "src/pipereg_mem_write.v"
@@ -150,7 +150,7 @@ module risc #(
     assign id_imm    = id_inst[31: 7];
 
     assign ex_pc_sel    = ex_upper_imm;
-    assign ex_pc_src    = ex_jump[1] | ex_branch & ex_alu_zero;
+    assign ex_pc_src    = ex_jump[1] | ex_branch[1] & ex_alu_zero;
     assign ex_pc_target = ex_jump_selPC + ex_imm_ext;
 
     assign data_mem_ld_store_o = mem_ld_store;

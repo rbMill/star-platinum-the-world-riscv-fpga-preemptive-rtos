@@ -31,7 +31,7 @@ module pipereg_mem_write #(
     end
     endtask
 
-    initial reset;
+    // initial reset;
 
     always @(posedge clk) begin
         

@@ -8,9 +8,6 @@ module inst_mem #(
 
     reg [DWIDTH-1:0] mem [0:2**AWIDTH-1];
 
-    initial begin
-        $readmemh("src/inst.mem", mem, 0, 7);
-    end
-
     assign data_o = mem[addr_i];
+    
 endmodule

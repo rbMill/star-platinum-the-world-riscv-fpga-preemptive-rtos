@@ -7,6 +7,5 @@ module hazard_unit (
     output reg       wb_stall
 );
 
-
     
 endmodule
