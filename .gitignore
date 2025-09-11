@@ -7,3 +7,4 @@ testbuild/*
 **.txt
 uvm_**
 **.drawio.svg
+obj_dir/

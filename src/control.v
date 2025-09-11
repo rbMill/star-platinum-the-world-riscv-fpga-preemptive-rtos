@@ -1,4 +1,5 @@
 `include "include/constants.vh"
+`timescale 1ps/1ps
 
 `ifndef CONTROL_DEFINED
 `define CONTROL_DEFINED

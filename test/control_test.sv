@@ -60,6 +60,9 @@ module tb_control;
     reg [6:0] op;
     reg [2:0] funct3;
     reg [6:0] funct7;
+    reg [31:0] funct3_buf;
+    reg [31:0] funct7_index;
+    reg [31:0] op_index;
     
     wire        regwrite;
     wire [1:0]  result_src;
@@ -105,17 +108,17 @@ module tb_control;
     integer seed, file, test_count, total_test;
     initial begin
         
-        op_list[0] <= 7'b0110011; 
-        op_list[1] <= 7'b0010011; 
-        op_list[2] <= 7'b0000011; 
-        op_list[3] <= 7'b0100011; 
-        op_list[4] <= 7'b1100011; 
-        op_list[5] <= 7'b1101111; 
-        op_list[6] <= 7'b1100111; 
-        op_list[7] <= 7'b0110111; 
-        op_list[8] <= 7'b0010111; 
-        funct7_list[0]  <= 7'b0000000;
-        funct7_list[1]  <= 7'b0100000;
+        op_list[1] = 7'b0010011; 
+        op_list[0] = 7'b0110011; 
+        op_list[2] = 7'b0000011; 
+        op_list[3] = 7'b0100011; 
+        op_list[4] = 7'b1100011; 
+        op_list[5] = 7'b1101111; 
+        op_list[6] = 7'b1100111; 
+        op_list[7] = 7'b0110111; 
+        op_list[8] = 7'b0010111; 
+        funct7_list[0]  = 7'b0000000;
+        funct7_list[1]  = 7'b0100000;
 
         file = $fopen("test/controller_result.txt");
 
@@ -128,29 +131,36 @@ module tb_control;
         for(test_count = 1 ; test_count <= total_test ; test_count += 1) begin
 
             // Generates OpCodes, Funct3 and Funct7
-            op = op_list[$urandom(seed) % 9];
+            op_index = $urandom(seed) % 9;
+            op = op_list[op_index[3:0]];
+            funct7_index = $urandom(seed) % 2;
             case (op)
                 7'b0110011: begin
-                    funct3 = $urandom(seed) % 8;
-                    if   (!funct3 || (funct3 == 3'd5))  funct7 = funct7_list[$urandom(seed) % 2];
+                    funct3_buf = $urandom(seed) % 8;
+                    funct3 = funct3_buf[2:0];
+                    if   ((funct3 == 3'd0) || (funct3 == 3'd5))  funct7 = funct7_list[funct7_index[0]];
                     else                                funct7 = 7'd0;
                 end
                 7'b0010011: begin
-                    funct3 = $urandom(seed) % 8;
-                    if   (funct3 == 3'd5)  funct7 = funct7_list[$urandom(seed) % 2];
+                    funct3_buf = $urandom(seed) % 8;
+                    funct3 = funct3_buf[2:0];
+                    if   (funct3 == 3'd5)  funct7 = funct7_list[funct7_index[0]];
                     else                   funct7 = 7'd0;
                 end
                 7'b0000011: begin
-                    funct3 = $urandom(seed) % 6;
+                    funct3_buf = $urandom(seed) % 6;
+                    funct3 = funct3_buf[2:0];
                     funct3 = (funct3 == 3'd3) ? 3'd0 : funct3;
                     funct7 = 7'd0;
                 end
                 7'b0100011: begin 
-                    funct3 = $urandom(seed) % 3; 
+                    funct3_buf = $urandom(seed) % 3;
+                    funct3 = funct3_buf[2:0];
                     funct7 = 7'd0;
                 end
                 7'b1100011: begin
-                    funct3 = $urandom(seed) % 8;
+                    funct3_buf = $urandom(seed) % 8;
+                    funct3 = funct3_buf[2:0];
                     funct3 = (funct3 == 3'd2 || funct3 == 3'd3) ? 3'd0 : funct3;
                     funct7 = 7'd0;
                 end
