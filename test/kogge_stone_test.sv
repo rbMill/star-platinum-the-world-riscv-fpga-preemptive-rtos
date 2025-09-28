@@ -6,15 +6,15 @@ module kogge_test;
     logic [DWIDTH - 1 : 0] inA, inB;
     logic [DWIDTH - 1 : 0] out;
 
-    kogge_stone ks (.*);
+    kogge_stone #DWIDTH ks (.*);
 
     initial begin
         repeat (10) begin
             inA = $urandom;
             inB = $urandom;
-
+            #1
             assert (inA + inB == out) 
-            else   $display("%d %d : %b", inA, inB, out);
+            else   $display("%d %d : %d", inA, inB, out);
         end
     end
     
