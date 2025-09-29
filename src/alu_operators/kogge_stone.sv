@@ -32,7 +32,7 @@ module kogge #(
         end
         genc[$clog2(DWIDTH)][0] = genc[0][0];
 
-        // Post-Processing Stage
+        // Post-Processing Stages
         sum[0] = prop[0][0];
         for (int i = 1 ; i < DWIDTH ; i++)begin
             sum[i] = prop[0][i] ^ genc[$clog2(DWIDTH)][i-1];
