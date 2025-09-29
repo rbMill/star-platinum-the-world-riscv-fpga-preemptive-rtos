@@ -3,19 +3,28 @@
 module kogge_test;
 
     localparam DWIDTH = 32;
-    logic [DWIDTH - 1 : 0] inA, inB;
-    logic [DWIDTH - 1 : 0] out;
+    logic [DWIDTH - 1 : 0] op_a, op_b, sum;
+    logic [DWIDTH - 1 : 0] exp, act;
 
-    kogge_stone #DWIDTH ks (.*);
+    kogge ks (.*);
 
     initial begin
-        repeat (10) begin
-            inA = $urandom;
-            inB = $urandom;
-            #1
-            assert (inA + inB == out) 
-            else   $display("%d %d : %d", inA, inB, out);
+        repeat (1000) begin
+            op_a = $urandom;
+            op_b = $urandom;
+            #1;
+            exp = op_a + op_b;
+            act = sum;
+            assert (act == exp) begin
+                $display("Passed: %d %d : %d exp: %d", op_a, op_b, act, exp);
+            end
+            else   begin 
+                $display("Test Failed\n");
+                $display("%d %d : %d exp: %d", op_a, op_b, act, exp);
+                $finish;
+            end
+        
         end
     end
-    
+
 endmodule
