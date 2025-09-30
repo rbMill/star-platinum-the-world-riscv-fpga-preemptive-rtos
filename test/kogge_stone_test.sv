@@ -1,15 +1,15 @@
 `include "src/alu_operators/kogge_stone.sv"
 
-module kogge_test;
+module kogge_stone_test;
 
     localparam DWIDTH = 32;
     logic [DWIDTH - 1 : 0] op_a, op_b, sum;
     logic [DWIDTH - 1 : 0] exp, act;
 
-    kogge ks (.*);
+    kogge_stone ks (.*);
 
     initial begin
-        repeat (1000) begin
+        repeat (2**24) begin
             op_a = $urandom;
             op_b = $urandom;
             #1;
@@ -28,3 +28,4 @@ module kogge_test;
     end
 
 endmodule
+
