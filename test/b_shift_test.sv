@@ -15,7 +15,7 @@ module b_shift_test;
 
     initial begin
 
-        repeat (2**10) begin
+        repeat (2**15) begin
             in = $random;
             s = 5'($random);
             lr = 1'($random);
@@ -23,7 +23,7 @@ module b_shift_test;
 
             exp = lr ? ( m ? ( in >>> s ) : ( in >> s ) ) : (in << s);
             #5;
-            $display("In = %32b", in);
+            // $display("In = %32b", in);
             assert (out == exp) begin
                 $display("lr = %1b, m = %1b, s = %0d, Exp = %32b, Act = %32b -> PASSED", lr, m, s, exp, out);
             end
