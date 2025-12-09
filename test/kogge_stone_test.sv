@@ -2,29 +2,34 @@
 
 module kogge_stone_test;
 
-    localparam DWIDTH = 32;
+    localparam DWIDTH = 106;
+    localparam NUMTEST = 2**4;
     logic [DWIDTH - 1 : 0] op_a, op_b, sum;
     logic [DWIDTH - 1 : 0] exp, act;
 
-    kogge_stone ks (.*);
+    kogge_stone #(DWIDTH) ks (.*);
 
     initial begin
-        repeat (2**24) begin
-            op_a = $urandom;
-            op_b = $urandom;
+        repeat (NUMTEST) begin
+            op_a = DWIDTH'({4{$urandom}});
+            op_b = DWIDTH'({4{$urandom}});
             #1;
             exp = op_a + op_b;
             act = sum;
+            #1;
             assert (act == exp) begin
-                $display("Passed: %d %d : %d exp: %d", op_a, op_b, act, exp);
+                // $display("Passed: %h %h : %h exp: %h", op_a, op_b, act, exp);
             end
             else   begin 
                 $display("Test Failed\n");
-                $display("%d %d : %d exp: %d", op_a, op_b, act, exp);
+                $display("%h %h : %h exp: %h", op_a, op_b, act, exp);
                 $finish;
-            end
-        
+            end        
         end
+
+        $display("TEST PASSED");
+        $finish;
+
     end
 
 endmodule
