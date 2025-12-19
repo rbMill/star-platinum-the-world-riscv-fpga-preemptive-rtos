@@ -8,7 +8,7 @@
         If the number is all 0's, the output will be {{DWIDTH{1'b1}}, 1'b0}
             example: 0000 0000 ===> Output = 1110
         Otherwise, the output wil be the normal count of leading 0's {1'b0, count}
-            example: 0000 1000 ===> Output = 1000 or 4
+            example: 0000 1000 ===> Output = 0100 or 4
             example: 1000 0000 ===> Output = 0000 or 0
 
 */
