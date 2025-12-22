@@ -1,4 +1,4 @@
-module kogge_stone #(
+module kogge #(
     parameter DWIDTH = 32
 ) (
     input   logic [DWIDTH-1:0] op_a,

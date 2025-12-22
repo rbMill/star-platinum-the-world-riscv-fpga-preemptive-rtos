@@ -1,7 +1,7 @@
-`include "src/alu_operators/leading_zero_counter.sv"
+`include "src/alu_operators/lzc.sv"
 `timescale 1ns/100ps
 
-module leading_zero_test;
+module lzc_test;
     
     `ifdef BIT16
         localparam DWIDTH = 16;
@@ -17,7 +17,7 @@ module leading_zero_test;
 
     logic [$clog2(DWIDTH):0] exp;
 
-    leading_zero_counter #(DWIDTH) zero (.*);
+    lzc #(DWIDTH) zero (.*);
 
     int testcount = 0;
 
@@ -49,8 +49,8 @@ module leading_zero_test;
     end
 
     task automatic GetZeroCount (input logic [DWIDTH-1:0] in, output [$clog2(DWIDTH):0] out);
-        bit [$clog2(DWIDTH):0] count = 0;
-        bit current_bit;
+        bit [$clog2(DWIDTH):0]  count = 0;
+        bit                     current_bit;
 
         for (int i = 0 ; i < DWIDTH ; i++) begin
             if (in[(DWIDTH-1)-i] == 0) begin

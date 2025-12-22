@@ -1,13 +1,13 @@
-`include "src/alu_operators/kogge_stone.sv"
+`include "src/alu_operators/kogge.sv"
 
-module kogge_stone_test;
+module kogge_test;
 
     localparam DWIDTH = 106;
     localparam NUMTEST = 2**4;
     logic [DWIDTH - 1 : 0] op_a, op_b, sum;
     logic [DWIDTH - 1 : 0] exp, act;
 
-    kogge_stone #(DWIDTH) ks (.*);
+    kogge #(DWIDTH) ks (.*);
 
     initial begin
         repeat (NUMTEST) begin

@@ -13,7 +13,7 @@
 
 */
 
-module leading_zero_counter #(
+module lzc #(
     parameter DWIDTH = 8, 
     localparam EXACT_BASE2 = 2**$clog2(DWIDTH),
     localparam DIFF_FROM_BASE2 = 2**$clog2(DWIDTH) - DWIDTH
