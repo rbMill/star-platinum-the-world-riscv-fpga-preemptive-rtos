@@ -2,8 +2,8 @@
 
 module kogge_test;
 
-    localparam DWIDTH = 106;
-    localparam NUMTEST = 2**4;
+    localparam DWIDTH = 3;
+    localparam NUMTEST = 2**24;
     logic [DWIDTH - 1 : 0] op_a, op_b, sum;
     logic [DWIDTH - 1 : 0] exp, act;
 

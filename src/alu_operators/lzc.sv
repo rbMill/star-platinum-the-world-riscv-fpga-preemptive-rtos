@@ -1,7 +1,7 @@
 `timescale 1ns/100ps
 
 /*
-
+    Leading Zero Counter
     Based on the Paper: https://doi.org/10.22214/ijraset.2025.68534
 
     Output: {v, z} where v is the overflow and z is the normal count
@@ -10,7 +10,6 @@
         Otherwise, the output wil be the normal count of leading 0's {1'b0, count}
             example: 0000 1000 ===> Output = 0100 or 4
             example: 1000 0000 ===> Output = 0000 or 0
-
 */
 
 module lzc #(
@@ -38,6 +37,7 @@ module lzc #(
         end
     end
 
+    // Higher Bit Leading Zero Counter
     always_comb begin
         for (int i = 1; i < $clog2(DWIDTH) ; i++) begin             
             for (int j = 0;  j < (EXACT_BASE2 >> (i+1)); j++) begin    

@@ -1,3 +1,11 @@
+`timescale 1ns/100ps
+
+/*
+
+    WARNING: DOES NOT WORK ON DWIDTH < 5
+
+ */
+
 module kogge #(
     parameter DWIDTH = 32
 ) (

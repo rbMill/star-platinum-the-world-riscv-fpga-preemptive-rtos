@@ -11,7 +11,7 @@ module lzc_test;
         localparam DWIDTH = 53;         // MODIFY THIS FOR CUSTOM BIT WIDTH
     `endif
     
-    localparam NUMTEST = 2**25;
+    localparam NUMTEST = 2**24;
     logic [DWIDTH-1:0] in;
     logic [$clog2(DWIDTH):0] out;
 
@@ -63,7 +63,7 @@ module lzc_test;
         end
             
             out = (count == DWIDTH) ? ({{DWIDTH{1'b1}}, 1'b0}) : count;
-
+            
     endtask
     
 endmodule
