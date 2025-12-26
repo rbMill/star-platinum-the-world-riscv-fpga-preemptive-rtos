@@ -13,7 +13,6 @@
 */
 
 module norm_add #(
-    localparam DWIDTH = 53,
     localparam MWIDTH = 52,
     localparam EWIDTH = 11,
     localparam FULL_WIDTH = 57,     // 2-Bit Result of Hidden Bits (53rd bit of each operand) , Mantissa (52-bit Max) , GRS
@@ -27,7 +26,7 @@ module norm_add #(
     output logic [           2:0]   grs_o
 );
 
-    logic           lr;
+    logic             lr;
     logic [SWIDTH:0]  zero_count;
     logic [SWIDTH:0]  shift_count;
     logic [    54:0]  prep_unnormalized;
