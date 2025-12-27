@@ -1,14 +1,13 @@
 `include "src/alu_operators/fa.sv"
-`include "src/alu_operators/ha.sv"
 `include "src/alu_operators/kogge_stone.sv"
+`timescale 1ns/100ps
 
-module wallace (
+module wallace #(localparam DWIDTH = 53)
+(
     input  logic [DWIDTH-1  :0] op_a,
     input  logic [DWIDTH-1  :0] op_b,
     output logic [2*DWIDTH-1:0] prod
 );
-
-  localparam DWIDTH = 53;
 
   logic [52 : 0] x;
   logic [52 : 0] y;
@@ -21,6 +20,9 @@ module wallace (
   logic [2907 : 0] C;
 
   kogge_stone #(2*DWIDTH) ks (z0, z1, prod);
+
+  assign x = op_a;
+  assign y = op_b;
 
   assign P[0][0] = x[0] & y[0];
   assign P[0][1] = x[0] & y[1];

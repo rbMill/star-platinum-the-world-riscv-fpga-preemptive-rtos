@@ -1,4 +1,5 @@
 `include "src/alu_operators/ha.sv"
+`timescale 1ns/100ps
 
 module fa
 (

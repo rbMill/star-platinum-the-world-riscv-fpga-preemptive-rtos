@@ -1,0 +1,32 @@
+`timescale 1ns/100ps
+
+// Reversible Barrel Shifter
+module b_shift #(parameter DWIDTH = 32, localparam SWIDTH = $clog2(DWIDTH)) (
+    input  logic [DWIDTH - 1 : 0] in,
+    input  logic [SWIDTH - 1 : 0] s,
+    input  logic                  lr,     // lr = 0 -> Left Shift ; lr = 1 -> Right Shift
+    input  logic                  m,      // Mode: 0 -> Logical Right Shift
+    output logic [DWIDTH - 1 : 0] out     // Mode: 1 -> Arithmetic Right Shift
+);
+    
+    logic [DWIDTH - 1 : 0] mux [SWIDTH - 1 : 0];
+
+    always_comb begin
+        mux[0][         0] = s[0] ? ( lr ? in[1] :             0 ) : in[         0];
+        mux[0][DWIDTH - 1] = s[0] ? ( lr ? (m & in[DWIDTH-1]) : in[DWIDTH - 2]) : in[DWIDTH - 1];
+        for (int i = 1 ; i < (DWIDTH - 1) ; i++ ) begin
+            mux[0][i] = s[0] ? ( lr ? in[i+1] : in[i-1] ) : in[i];
+        end 
+
+        for (int i = 1 ; i < SWIDTH ; i++ ) begin
+            for (int j = 0; j < DWIDTH ; j++ ) begin
+                if      (j < 2**i)             mux[i][j] = s[i] ? ( lr ? mux[i-1][2**i + j] : 0)                  : mux[i-1][j];
+                else if (j >= (DWIDTH - 2**i)) mux[i][j] = s[i] ? ( lr ? (m & in[DWIDTH-1]) : mux[i-1][j - 2**i]) : mux[i-1][j];
+                else                           mux[i][j] = s[i] ? ( lr ? mux[i-1][j + 2**i] : mux[i-1][j - 2**i]) : mux[i-1][j];
+            end
+        end
+        
+        out = mux[SWIDTH-1];
+    end
+
+endmodule

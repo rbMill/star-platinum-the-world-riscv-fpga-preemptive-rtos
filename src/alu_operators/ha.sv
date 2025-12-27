@@ -1,3 +1,4 @@
+`timescale 1ns/100ps
 module ha
 (
 	input  logic [0 : 0] a,
@@ -5,8 +6,6 @@ module ha
 	output logic [0 : 0] s,
 	output logic [0 : 0] c
 );
-	timeunit 1ps;
-	timeprecision 1ps;
 
 	assign s = a ^ b;
 	assign c = a & b;
