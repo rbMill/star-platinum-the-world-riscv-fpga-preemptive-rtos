@@ -19,21 +19,8 @@
 
 */
 import func_cov::*;
+import param::*;
 module norm_test;
-
-    `ifdef MUL
-        localparam FACTOR   = 2;
-    `else
-        localparam FACTOR   = 1;
-    `endif
-    localparam TESTNUM      = 2**15;
-    localparam MIN_COVER    = 2**20;
-    localparam MWIDTH       = 52*FACTOR;
-    localparam SM_WIDTH     = 23*FACTOR;
-    localparam EWIDTH       = 11;
-    localparam GRSWIDTH     = 3;
-    localparam EFF_WIDTH    = MWIDTH + GRSWIDTH;
-    localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH;
 
     logic                    funct7_0;
     logic [            2:0]  grs_o;

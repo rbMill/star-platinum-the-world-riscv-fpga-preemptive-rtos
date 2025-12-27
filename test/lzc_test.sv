@@ -3,15 +3,6 @@
 
 module lzc_test;
     
-    `ifdef BIT16
-        localparam DWIDTH = 16;
-    `elsif BIT8
-        localparam DWIDTH = 8;
-    `else
-        localparam DWIDTH = 53;         // MODIFY THIS FOR CUSTOM BIT WIDTH
-    `endif
-    
-    localparam NUMTEST = 2**24;
     logic [DWIDTH-1:0] in;
     logic [$clog2(DWIDTH):0] out;
 
@@ -22,12 +13,12 @@ module lzc_test;
     int testcount = 0;
 
     initial begin
-        repeat (NUMTEST) begin
+        repeat (TESTNUM) begin
             // in = testcount;
             if (testcount == 0)
                 in = DWIDTH'(0);
             else
-                in = DWIDTH'({2{$urandom}});
+                in = DWIDTH'({6{$urandom}});
             #1;
             GetZeroCount(in, exp);
             #1;
@@ -35,7 +26,9 @@ module lzc_test;
             testcount++;
 
             assert (exp == out)
-                // $display("%3d PASSED -> In: %h Out: %2d Exp: %2d", testcount-1, in, out, exp); 
+                `ifdef PASS
+                    $display("%3d PASSED -> In: %h Out: %2d Exp: %2d", testcount-1, in, out, exp); 
+                `endif
             else begin
                 $display("%3d FAILED -> In: %h Out: %2d Exp: %2d", testcount-1, in, out, exp); 
                 $finish;

@@ -1,24 +1,22 @@
 `include "src/alu_operators/lzc.sv"
 `include "src/alu_operators/b_shift.sv"
+`include "src/alu_operators/param.sv"
 
 /*
 
-    NOTE: Unnormalized Single Precision Mantissa must fill the upper bits of the Unnormalized Input
-        Example -   0x4048F5C3 (3.14) where Mantissa = 23'h48F5C3
-                    Input to the normalizer : unnormalized = {1.Mantissa, 23'd0};
+    NOTE: 
+        Unnormalized Single Precision Mantissa must fill the upper bits of the Unnormalized Input
+            Example -   0x4048F5C3 (3.14) where Mantissa = 23'h48F5C3
+                        Input to the normalizer : unnormalized = {Carry, Hidden Bit ,Mantissa, GRS, 'd0};
+
+        Unnormalized Double Precision
+                        Input to the normalizer : unnormalized = {Carry, Hidden Bit ,Mantissa, GRS};
 
 */
 
-module normalizer #(
-    parameter FACTOR        = 1,
-    localparam MWIDTH       = 52*FACTOR,                                                  
-    localparam SM_WIDTH     = 23*FACTOR,                           // Single Precision Mantissa Width                 
-    localparam EWIDTH       = 11,
-    localparam GRSWIDTH     = 3,
-    localparam EFF_WIDTH    = MWIDTH + GRSWIDTH,            // FULL_WIDTH w/o MSB and Sticky Bit 
-    localparam SWIDTH       = $clog2(EFF_WIDTH),
-    localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH
-) (
+import param::*;
+module normalizer #(param) 
+(
     input  logic                    funct7_0,
     input  logic [FULL_WIDTH-1:0]   unnormalized,
     input  logic [    EWIDTH  :0]   old_exp,                // MSB accounts for the Exponent Overflow in Multiplication

@@ -1,0 +1,36 @@
+package param;
+
+    // Integer Parameters
+
+    `ifdef B106
+        parameter DWIDTH = 106;
+    `elsif B64
+        parameter DWIDTH = 64;
+    `elsif B53
+        parameter DWIDTH = 53;
+    `elsif B4
+        parameter DWIDTH = 4;
+    `else
+        parameter DWIDTH = 32;
+    `endif
+
+    localparam INT_SWIDTH = $clog2(DWIDTH);
+
+    // Floating Point Parameters
+    `ifdef MUL
+        parameter FACTOR   = 2;
+    `else
+        parameter FACTOR   = 1;
+    `endif
+    localparam MWIDTH       = 52*FACTOR;                    // Double Precision Mantissa Width                         
+    localparam SM_WIDTH     = 23*FACTOR;                    // Single Precision Mantissa Width                 
+    localparam EWIDTH       = 11;                           // Double Precision Exponent Width
+    localparam GRSWIDTH     = 3;                            // Guard, Round, Sticky Bit
+    localparam EFF_WIDTH    = MWIDTH + GRSWIDTH;            // FULL_WIDTH without MSB (Carry) and Sticky Bit 
+    localparam SWIDTH       = $clog2(EFF_WIDTH);            // Shift Width of the Effective Width
+    localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH;        // Width of the Unnormalized Input
+
+    // Test Number and Coverage Parameters
+    localparam TESTNUM      = 2**20;
+    localparam MIN_COVER    = 2**20;
+endpackage
