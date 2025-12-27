@@ -1,5 +1,4 @@
 `timescale 1ns/100ps
-`include "src/alu_operators/param.sv"
 /*
     Leading Zero Counter
     Based on the Paper: https://doi.org/10.22214/ijraset.2025.68534
@@ -12,9 +11,8 @@
             example: 1000 0000 ===> Output = 0000 or 0
 */
 
-import param::*;
 module lzc #(
-    param, 
+    parameter  DWIDTH = 32, 
     localparam EXACT_BASE2 = 2**$clog2(DWIDTH),
     localparam DIFF_FROM_BASE2 = 2**$clog2(DWIDTH) - DWIDTH
 )(

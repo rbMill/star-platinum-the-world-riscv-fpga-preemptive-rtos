@@ -1,14 +1,15 @@
 `timescale 1ns/100ps
-`include "src/alu_operators/param.sv"
 
-import param::*;
 // Reversible Barrel Shifter
-module b_shift #(param) (
-    input  logic [DWIDTH - 1 : 0] in,
-    input  logic [INT_SWIDTH - 1 : 0] s,
-    input  logic                  lr,     // lr = 0 -> Left Shift ; lr = 1 -> Right Shift
-    input  logic                  m,      // Mode: 0 -> Logical Right Shift
-    output logic [DWIDTH - 1 : 0] out     // Mode: 1 -> Arithmetic Right Shift
+module b_shift #(
+    parameter       DWIDTH = 32,
+    localparam  INT_SWIDTH = $clog2(DWIDTH)
+) (
+    input  logic [      DWIDTH - 1 : 0] in,
+    input  logic [  INT_SWIDTH - 1 : 0] s,
+    input  logic                        lr,     // lr = 0 -> Left Shift ; lr = 1 -> Right Shift
+    input  logic                        m,      // Mode: 0 -> Logical Right Shift
+    output logic [      DWIDTH - 1 : 0] out     // Mode: 1 -> Arithmetic Right Shift
 );
     
     logic [DWIDTH - 1 : 0] mux [INT_SWIDTH - 1 : 0];

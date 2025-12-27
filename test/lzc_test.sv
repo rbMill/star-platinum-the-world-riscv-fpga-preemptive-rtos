@@ -1,6 +1,8 @@
 `include "src/alu_operators/lzc.sv"
+`include "test/packages/param.sv"
 `timescale 1ns/100ps
 
+import param::*;
 module lzc_test;
     
     logic [DWIDTH-1:0] in;

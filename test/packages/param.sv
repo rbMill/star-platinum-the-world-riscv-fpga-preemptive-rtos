@@ -14,7 +14,7 @@ package param;
         parameter DWIDTH = 32;
     `endif
 
-    localparam INT_SWIDTH = $clog2(DWIDTH);
+    localparam  INT_SWIDTH = $clog2(DWIDTH);
 
     // Floating Point Parameters
     `ifdef MUL
@@ -31,6 +31,11 @@ package param;
     localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH;        // Width of the Unnormalized Input
 
     // Test Number and Coverage Parameters
-    localparam TESTNUM      = 2**20;
-    localparam MIN_COVER    = 2**20;
+    `ifdef SIMPLE_TEST
+        localparam TESTNUM      = 2**10;
+        localparam MIN_COVER    = 100;
+    `else
+        localparam TESTNUM      = 2**20;
+        localparam MIN_COVER    = 2**20;
+    `endif
 endpackage

@@ -1,8 +1,6 @@
 `timescale 1ns/100ps
-`include "src/alu_operators/param.sv"
 
-import param::*;
-module kogge #(DWIDTH) (
+module kogge #(parameter DWIDTH = 32) (
     input   logic               cin = 0,
     input   logic [DWIDTH-1:0]  op_a,
     input   logic [DWIDTH-1:0]  op_b,

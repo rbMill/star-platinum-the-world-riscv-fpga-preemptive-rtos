@@ -1,5 +1,7 @@
 `include "src/alu_operators/kogge.sv"
+`include "test/packages/param.sv"
 
+import param::*;
 module kogge_test;
 
     logic                  cin;
