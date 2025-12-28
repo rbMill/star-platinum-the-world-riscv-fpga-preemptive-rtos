@@ -8,31 +8,32 @@ module kogge_test;
     logic [DWIDTH - 1 : 0] op_a, op_b, sum;
     logic [DWIDTH - 1 : 0] exp, act;
 
+    bit new_input = 0;
+
     kogge #(DWIDTH) ks (.*);
 
     class randclass;
         rand bit                  cin;
         rand bit [DWIDTH - 1 : 0] op_a;
         rand bit [DWIDTH - 1 : 0] op_b;
-
-        function new();
-            
-        endfunction //new()
-
     endclass //className
 
     randclass rndm = new();
 
     initial begin
+        int count = 0;
         repeat (TESTNUM) begin
             void'(rndm.randomize());
-            cin  = rndm.cin;
-            op_a = rndm.op_a;
-            op_b = rndm.op_b;
+            cin  = count < 20 ? 0: rndm.cin;
+            op_a = count < 20 ? 0: rndm.op_a;
+            op_b = count < 20 ? 0: rndm.op_b;
             #1;
+            new_input = 1;
             exp = op_a + op_b + cin;
             act = sum;
             #1;
+            new_input = 0;
+            count++;
             assert (act == exp) begin
                 `ifdef PASS
                     $display("Passed: %b %d %d : %d exp: %d", cin, op_a, op_b, act, exp);
@@ -49,6 +50,10 @@ module kogge_test;
         $finish;
 
     end
+
+    zero_c      : cover property (@(posedge new_input) op_a == 0);
+    nonzero_c   : cover property (@(posedge new_input) op_a > 0);
+    cin_c       : cover property (@(posedge new_input) cin == 1);
 
 endmodule
 

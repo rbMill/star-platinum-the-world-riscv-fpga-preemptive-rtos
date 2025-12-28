@@ -8,3 +8,5 @@ testbuild/*
 uvm_**
 **.drawio.svg
 obj_dir/
+coverage**
+profile.vlt
