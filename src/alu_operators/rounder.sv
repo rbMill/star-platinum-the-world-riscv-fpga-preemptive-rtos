@@ -1,7 +1,214 @@
+`include "src/alu_operators/kogge.sv"
+`include "src/alu_operators/b_shift.sv"
+`include "src/alu_operators/typedefs.sv"
+`timescale 1ns/100ps
+/*******************************************************
+
+    INPUT: Double
+        unrounded = 52-bit Mantissa
+    INPUT: Single
+        unrounded = {23-bit Mantissa, 29'd0}
+
+    Rounding Modes (rm):
+    0. RNE : Round To Nearest, Ties to Even
+    1. RTZ : Round Towards Zero (Truncate)
+    2. RDN : Round Down (To -Infinity) 
+    3. RUP : Round Up   (To +Infinity) 
+    4. RMM : Round to Nearest, Ties to Max Magnitude
+
+********************************************************/
+
+/********************************************************
+
+    ROUNDING CONDITIONS
+
+    RNE:
+    If      grs_i > 3'b100, unrounded + 1
+    Else if grs_i < 3'b100, unrounded
+    Else                  , unrounded + unrounded[0]
+
+        // More Than Half Way
+            01.11_110 -> 10.00 (Up / or plus 1)
+
+        // Less Than Half Way
+            01.11_010 -> 01.11 (Down / Truncate)
+
+        // HalfWay
+            01.11_100 -> 10.00 (Up)
+            01.10_100 -> 01.10 (Down / Truncate)
+
+    RDN:
+    If Negative, unrounded + 1
+    Else         unrounded
+
+    RUP:
+    If Positive, unrounded + 1
+    Else         unrounded
+
+    RMM:
+    If      grs_i > 3'b100, unrounded + 1
+    Else if grs_i < 3'b100, unrounded
+    Else                  , 
+
+        // More Than or Equal to Half Way
+            01.11_110 -> 10.00 (Up / plus 1)
+
+        // Less Than Half Way
+            01.11_010 -> 01.11 (Down / Truncate)
+
+********************************************************/
+import typedefs::*;
 module rounder #(
-    parameter = ,
+    localparam MWIDTH       = 52,                    // Double Precision Mantissa Width                         
+    localparam SM_WIDTH     = 23,                    // Single Precision Mantissa Width                 
+    localparam EWIDTH       = 11,                    // Double Precision Exponent Width
+    localparam GRSWIDTH     = 3,                     // Guard, Round, Sticky Bit
+    localparam RMWIDTH      = 3
 ) (
-    ports
+    input   logic                sign,              // 0 - Positive     1 - Negative
+    input   logic                funct7_0,          // 0 - Single       1 - Double
+    input   rm_t                 rm,
+    input   logic [GRSWIDTH-1:0] grs_i,
+    input   logic [  MWIDTH-1:0] unrounded,
+    input   logic [  EWIDTH-1:0] old_exp,
+    output  logic [  MWIDTH-1:0] rounded,
+    output  logic [  EWIDTH-1:0] new_exp,
+    output  logic                overflow,
+    output  logic                underflow,
+    output  logic                inexact
+    // Include output signals for overflow, underflow, inexact
+
 );
     
+    logic                   hbit;               // Hidden Bit
+    logic                   s_rbit;             // Bit to Add to Round
+    logic                   d_rbit;             // Bit to Add to Round
+    logic [  MWIDTH+1:0]    unnorm_rounded;     // Unnormalized Rounded Result (Carry, Hidden Bit, Mantissa)
+    logic [  MWIDTH+1:0]    norm_rounded;       // Normalized   Rounded Result (Carry, Hidden Bit, Mantissa)
+    logic [  EWIDTH  :0]    new_exp_buf;        
+
+    // Adds 1 to round up, if needed
+    kogge #(MWIDTH+2) rounder ( .op_a({hbit, unrounded}),
+                                .op_b({23'd0, s_rbit, 28'd0, d_rbit}),
+                                .cin(0),
+                                .sum(unnorm_rounded));
+
+    // When unnorm_rounded[53](carry), new_exp = old_exp + 1;    
+    kogge #(EWIDTH+1) exp_add ( .op_a({1'b0, old_exp}),
+                                .op_b(12'd0),
+                                .cin(unnorm_rounded[53]),
+                                .sum(new_exp_buf));
+
+    // When unnorm_rounded[53](carry), norm_rounded = unnorm_rounded >> 1;
+    b_shift #(MWIDTH+2) bs    ( .in(unnorm_rounded),
+                                .s(unnorm_rounded[53]),
+                                .lr(1),
+                                .m(0),
+                                .out(norm_rounded)); 
+
+    always_comb begin : HIDDEN_BIT
+        hbit = |old_exp;
+    end
+
+    always_comb begin : SINGLE_DOUBLE_ROUNDBITS
+
+        case (rm)
+            0:  begin   :RNE
+                    if (grs_i > 3'b100) begin
+                        s_rbit = !funct7_0;
+                        d_rbit = funct7_0;
+                    end
+                    else if (grs_i < 3'b100) begin
+                        s_rbit = 0;
+                        d_rbit = 0;
+                    end
+                    else begin
+                        s_rbit = !funct7_0 && unrounded[29];
+                        d_rbit = funct7_0 && unrounded[0];                        
+                    end
+                end     :RNE
+
+            1:  begin   :RTZ
+                    s_rbit = 0;
+                    d_rbit = 0;
+                end     :RTZ
+
+            2:  begin   :RDN
+                    if (sign && |grs_i) begin
+                        s_rbit = !funct7_0;
+                        d_rbit = funct7_0;
+                    end
+                    else begin
+                        s_rbit = 0;
+                        d_rbit = 0;
+                    end
+                end     :RDN
+                
+            3:  begin   :RUP
+                    if (!sign && |grs_i) begin
+                        s_rbit = !funct7_0;
+                        d_rbit = funct7_0;
+                    end
+                    else begin
+                        s_rbit = 0;
+                        d_rbit = 0;
+                    end
+                end     :RUP
+
+            4:  begin   :RMM
+                    if (grs_i >= 3'b100) begin
+                        s_rbit = !funct7_0;
+                        d_rbit = funct7_0;
+                    end
+                    else begin
+                        s_rbit = 0;
+                        d_rbit = 0;
+                    end
+                end     :RMM
+
+            default: begin
+                s_rbit = 0;
+                d_rbit = 0;
+            end
+        endcase
+    end
+
+    always_comb begin : ROUNDED__NEW_EXP_OUTPUTS
+
+        // Checks for the unused round mode combinations
+        if (rm inside {[0:4]}) begin
+
+            // Overflow Checker
+            if ((funct7_0 && (new_exp_buf[EWIDTH] || &new_exp_buf[10:0])) ||
+                (!funct7_0 && (new_exp_buf[8] || &new_exp_buf[7:0]))) begin
+                rounded = 0;
+                new_exp = {EWIDTH{1'b1}};
+            end
+            else begin
+                rounded = norm_rounded;
+                new_exp = new_exp_buf;
+            end
+            
+        end
+        
+        else begin
+            rounded = 0;
+            new_exp = 0;
+        end
+
+    end             : ROUNDED__NEW_EXP_OUTPUTS
+
+    always_comb begin : STATUS_FLAGS
+
+        // Overflow Condition: new_exp is all 1's
+        overflow    = (rm inside {[0:4]}) && &new_exp;
+
+        // Inexact Condition : Input needs rounding
+        inexact     = (rm inside {[0:4]}) && |grs_i; 
+
+        // Underflow Condition: Subnormal (exp is 0) and inexact
+        underflow   = (rm inside {[0:4]}) && (new_exp == 0) && inexact;
+
+    end
+
 endmodule

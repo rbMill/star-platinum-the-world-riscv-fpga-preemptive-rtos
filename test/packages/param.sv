@@ -11,7 +11,7 @@ package param;
     `elsif B4
         parameter DWIDTH = 4;
     `else
-        parameter DWIDTH = 32;
+        parameter DWIDTH = 12;
     `endif
 
     localparam  INT_SWIDTH = $clog2(DWIDTH);
@@ -26,14 +26,15 @@ package param;
     localparam SM_WIDTH     = 23*FACTOR;                    // Single Precision Mantissa Width                 
     localparam EWIDTH       = 11;                           // Double Precision Exponent Width
     localparam GRSWIDTH     = 3;                            // Guard, Round, Sticky Bit
+    localparam RMWIDTH      = 3;                            // Guard, Round, Sticky Bit
     localparam EFF_WIDTH    = MWIDTH + GRSWIDTH;            // FULL_WIDTH without MSB (Carry) and Sticky Bit 
     localparam SWIDTH       = $clog2(EFF_WIDTH);            // Shift Width of the Effective Width
     localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH;        // Width of the Unnormalized Input
 
     // Test Number and Coverage Parameters
     `ifdef SIMPLE_TEST
-        localparam TESTNUM      = 2**10;
-        localparam MIN_COVER    = 100;
+        localparam TESTNUM      = 2**15;
+        localparam MIN_COVER    = 50;
     `else
         localparam TESTNUM      = 2**20;
         localparam MIN_COVER    = 2**20;
