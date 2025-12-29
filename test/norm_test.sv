@@ -1,5 +1,5 @@
 `include "src/alu_operators/normalizer.sv"
-`include "test/packages/func_cov.sv"
+`include "test/func_coverage/norm_cov.sv"
 `include "test/packages/param.sv"
 
 /*
@@ -20,7 +20,7 @@
     6d. Zero x With GRS
 
 */
-import func_cov::*;
+import norm_cov::*;
 import param::*;
 module norm_test;
 

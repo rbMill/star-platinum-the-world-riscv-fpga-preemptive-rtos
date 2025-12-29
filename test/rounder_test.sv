@@ -2,7 +2,7 @@
 `include "src/alu_operators/rounder.sv"
 `include "src/alu_operators/typedefs.sv"
 `include "test/packages/param.sv"
-`include "test/packages/func_cov.sv"
+`include "test/func_coverage/round_cov.sv"
 
 /*
 
@@ -45,7 +45,7 @@
 */
 
 import param::*;
-import func_cov::funccov_round;
+import round_cov::*;
 import typedefs::*;
 module round_test;
     
