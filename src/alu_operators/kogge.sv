@@ -8,7 +8,7 @@ module kogge #(parameter DWIDTH = 32) (
 );
     
     generate
-        if (DWIDTH < 5) begin
+        if (DWIDTH < 5 || DWIDTH == 12) begin
             assign sum = op_a + op_b + cin;
         end
         else begin
