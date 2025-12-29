@@ -10,13 +10,14 @@
     2.  Subnormal
     3.  Zero
     4.  Overflow
-    5.  With Cin
-    6.  Subnormal x With Cin
-    7.  Zero x With Cin
-    8.  With GRS
-    9.  Normal x With GRS
-    10. Subnormal x With GRS
-    11. Zero x With GRS
+    5a. With Cin
+    5b. Normal x With Cin
+    5c. Subnormal x With Cin
+    5d. Zero x With Cin
+    6a. With GRS
+    6b. Normal x With GRS
+    6c. Subnormal x With GRS
+    6d. Zero x With GRS
 
 */
 import func_cov::*;
@@ -63,8 +64,8 @@ module norm_test;
                                 .normalized(normalized),
                                 .grs_o(grs_o));
     
-    funct_coverage single_class = new();
-    funct_coverage double_class = new();
+    funccov_norm single_class = new();
+    funccov_norm double_class = new();
 
     bit new_input;              // Used for coverpoint sampling
 
@@ -141,7 +142,7 @@ module norm_test;
                 // Gets the expected outputs given the inputs
                 #1; GetExpected(unnormalized, old_exp, funct7_0);
                 #1;
-                
+
                 // Samples the Coverpoint Conditions
                 normal_i_cond   = (funct7_0 && (single_class.old_exp inside {[1:2046]})) || (!funct7_0 && (single_class.old_exp inside {[1:254]}));
                 normal_o_cond   = (funct7_0 && (new_exp inside {[1:2046]})) || (!funct7_0 && (new_exp inside {[1:254]}));
@@ -227,10 +228,9 @@ module norm_test;
             // Displays the Results
             $display("\n\nTEST PASSED (Repeat Count = %d)", repeat_count);
             $display("COVERAGE: Single");
-            $$display(d_normal_i);
-            // single_class.print_cover();
+            single_class.print_cover();
             $display("\nCOVERAGE: Double");
-            // double_class.print_cover();
+            double_class.print_cover();
             $finish;
     end
 
