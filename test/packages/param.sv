@@ -8,10 +8,14 @@ package param;
         parameter DWIDTH = 64;
     `elsif B53
         parameter DWIDTH = 53;
+    `elsif B52
+        parameter DWIDTH = 52;
+    `elsif B11
+        parameter DWIDTH = 11;
     `elsif B4
         parameter DWIDTH = 4;
     `else
-        parameter DWIDTH = 12;
+        parameter DWIDTH = 32;
     `endif
 
     localparam  INT_SWIDTH = $clog2(DWIDTH);

@@ -31,7 +31,7 @@ module b_shift_test;
             end
             else begin
                 $display("lr = %b, m = %b, s = %0d, Exp = %b, Act = %b -> FAILED", lr, m, s, exp, out);
-                $finish;
+                $error("TEST FAILED");
             end
         end
 

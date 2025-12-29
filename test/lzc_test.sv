@@ -33,7 +33,7 @@ module lzc_test;
                 `endif
             else begin
                 $display("%3d FAILED -> In: %h Out: %2d Exp: %2d", testcount-1, in, out, exp); 
-                $finish;
+                $error("TEST FAILED");
             end
 
         end

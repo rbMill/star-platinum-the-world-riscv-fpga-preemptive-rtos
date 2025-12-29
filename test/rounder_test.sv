@@ -187,7 +187,7 @@ module round_test;
                     $display("FAILED -> Funct7_0: %b RM: %d Old Exp: %4d GRS: %3b Unrounded: %b_%b", round.funct7_0, round.rm, round.old_exp, round.grs_i, round.unrounded[51 -: 23], round.unrounded[0 +: 29]);
                     $display("          Funct7_0: %b RM: %d New Exp: %4d FLAG %3b Rounded:   %b_%b", single_class.funct7_0, single_class.rm, new_exp, {overflow, inexact, underflow}, rounded[51 -: 23], rounded[0 +: 29]);
                     $display("Expected: Funct7_0: %b RM: %d New Exp: %4d FLAG %3b Rounded:   %b_%b", single_class.funct7_0, single_class.rm, x_new_exp, {x_overflow, x_inexact, x_underflow}, x_rounded[51 -: 23], x_rounded[0 +: 29]);
-                    $finish();
+                    $error("TEST FAILED");
                 end
             end 
             `ifdef PARTIAL_COV

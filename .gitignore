@@ -10,3 +10,4 @@ uvm_**
 obj_dir/
 coverage**
 profile.vlt
+sim_logs

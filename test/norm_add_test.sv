@@ -121,7 +121,7 @@ module norm_test;
                                                                                                                 unnormalized[56:32],unnormalized[31:29], unnormalized[28:0]); 
                     $display("        Cin: %b , Funct7: %b , o_GRS: %b, New Exp: %4d ,   Normalized:   %b", single_class.cin, norm.funct7_0, norm.grs_o, norm.new_exp, norm.normalized); 
                     $display("        Cin: %b , Funct7: %b , X_GRS: %b,   X_Exp: %4d , X_Normalized:   %b", single_class.cin, funct7_0, x_grs_o, x_new_exp,    x_normalized);  
-                    $finish; 
+                    $error("TEST FAILED");
                 end
             end
 

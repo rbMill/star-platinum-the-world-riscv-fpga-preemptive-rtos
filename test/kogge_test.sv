@@ -42,7 +42,7 @@ module kogge_test;
             else   begin 
                 $display("Test Failed\n");
                 $display("%b %d %d : %d exp: %d", cin, op_a, op_b, act, exp);
-                $finish;
+                $error("TEST FAILED");
             end        
         end
 
