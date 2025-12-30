@@ -3,7 +3,8 @@
 /*
     IMPORTANT NOTE:
     Works on 5-8, 17 onwards but I haven't tried all the remaining bit widths
-        The higher bit widths that I testesd were 106, 64, 53, 52
+        The higher bit widths that I tested were 106, 64, 53, 52, 32
+        Run tests first if you are using bitwidths that I did not test.
 
     Does not work on 1-4,9-16, that is why I used DWIDTH = 17 for DWITDH = 9 to 16
 */
