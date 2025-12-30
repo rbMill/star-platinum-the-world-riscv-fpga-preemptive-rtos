@@ -10,10 +10,18 @@ package param;
         parameter DWIDTH = 53;
     `elsif B52
         parameter DWIDTH = 52;
+    `elsif B17
+        parameter DWIDTH = 17;
+    `elsif B16
+        parameter DWIDTH = 16;
+    `elsif B12
+        parameter DWIDTH = 12;
     `elsif B11
         parameter DWIDTH = 11;
     `elsif B4
         parameter DWIDTH = 4;
+    `elsif B1
+        parameter DWIDTH = 1;
     `else
         parameter DWIDTH = 32;
     `endif
