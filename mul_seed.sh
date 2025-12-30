@@ -21,15 +21,17 @@ for i in $(seq 1 $NUM_RUNS); do
     # Run the simulation with the specific seed and redirect output to a log file
     # The +verilator+seed+ option passes the seed to the simulator runtime
     $TESTBENCH_EXEC +verilator+seed+$SEED > "$LOG_FILE" 2>&1
-    
-    echo "SEED: $SEED" | tee -a "$LOG_FILE"
 
     # Check the exit status of the simulation
     if [ $? -eq 0 ]; then
         echo "PASSED : Simulation $i. Log: $LOG_FILE"
+        echo "SEED: $SEED" | tee -a "$LOG_FILE"
     else
         echo "FAILED : Simulation $i. Log: $LOG_FILE"
+        echo "SEED: $SEED" | tee -a "$LOG_FILE"
+        break
     fi
+
 done
 
 echo "All simulations finished."
