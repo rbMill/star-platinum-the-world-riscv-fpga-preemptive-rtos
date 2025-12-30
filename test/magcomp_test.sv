@@ -19,8 +19,14 @@ module addsub_test;
              int                            rand_count;
         
         function void post_randomize();
-            if (rand_count < 20) begin
+            if (rand_count inside {[0:20]}) begin
                 op_a = 0;
+                op_b = 0;
+            end
+            else if (rand_count inside {[21:40]}) begin
+                op_a = 0;
+            end
+            else if (rand_count inside {[41:60]}) begin
                 op_b = 0;
             end
             rand_count++;
@@ -84,8 +90,11 @@ module addsub_test;
 
     end
 
-    zero_c      : cover property (@(posedge new_input) op_a == 0);
-    nonzero_c   : cover property (@(posedge new_input) op_a > 0);
+    zeroA_c      : cover property (@(posedge new_input) op_a == 0);
+    nonzeroA_c   : cover property (@(posedge new_input) op_a > 0);
+    zeroB_c      : cover property (@(posedge new_input) op_b == 0);
+    nonzeroB_c   : cover property (@(posedge new_input) op_b > 0);
+    allzero_c    : cover property (@(posedge new_input) ((op_a == 0) && (op_b == 0)));
 
 endmodule
 
