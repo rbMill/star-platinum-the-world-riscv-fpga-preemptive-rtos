@@ -1,5 +1,13 @@
 `timescale 1ns/100ps
 
+/*
+    IMPORTANT NOTE:
+    Works on 5-8, 17 onwards but I haven't tried all the remaining bit widths
+        The higher bit widths that I testesd were 106, 64, 53, 52
+
+    Does not work on 1-4,9-16, that is why I used DWIDTH = 17 for DWITDH = 9 to 16
+*/
+
 module kogge #(parameter DWIDTH = 32) (
     input   logic               cin = 0,
     input   logic [DWIDTH-1:0]  op_a,
@@ -8,8 +16,11 @@ module kogge #(parameter DWIDTH = 32) (
 );
     
     generate
-        if (DWIDTH < 5 || DWIDTH == 12) begin
+        if (DWIDTH < 5) begin
             assign sum = op_a + op_b + cin;
+        end
+        else if (DWIDTH inside {[9:16]}) begin
+            kogge #(17) ks (.*);
         end
         else begin
             logic [DWIDTH - 1 : 0] prop [$clog2(DWIDTH) - 1 : 0];
