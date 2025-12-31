@@ -2,7 +2,7 @@
 `include "test/packages/param.sv"
 
 import param::*;
-module addsub_test;
+module magcomp_test;
 
     logic [DWIDTH - 1 : 0] op_a, op_b;
     logic                  gt, lt, eq;
