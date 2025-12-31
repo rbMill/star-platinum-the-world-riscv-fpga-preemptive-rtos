@@ -33,7 +33,7 @@
     5c. Most Negative - Positive Zero
     5d. Most Negative - Negative Zero
 
-    6. ZeroesisDouble
+    6. Zeroes
     6a. Positive Zero - Positive Zero
     6b. Positive Zero - Negative Zero
     6c. Negative Zero - Positive Zero
