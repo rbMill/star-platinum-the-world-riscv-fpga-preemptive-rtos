@@ -87,9 +87,10 @@ module int_comp_test;
     //  INSTANTIATED MODULE  //
     ///////////////////////////
     
-    
-
-
+    int_comp dut (  .op_a(comp.op_a),
+                    .op_b(comp.op_b),
+                    .ctrl(comp.ctrl),
+                    .out(out));
     
     /*
         TIMEOUT MECHANISM
@@ -234,10 +235,15 @@ module int_comp_test;
                     `endif
                 end
                 else begin
+                    int opa_disp    = (comp.ctrl inside {LTU, GTEQU})  ? $unsigned(comp.op_a)  : $signed(comp.op_a);
+                    int opb_disp    = (comp.ctrl inside {LTU, GTEQU})  ? $unsigned(comp.op_b)  : $signed(comp.op_b);
+                    int out_disp    = (comp.ctrl inside {MIN, MAX})    ? $signed(out)          : out;
+                    int x_out_disp  = (comp.ctrl inside {MIN, MAX})    ? $signed(x_out)        : x_out;
                     $display("TEST FAILED");
                     $display("CTRL: %d OpA: %b OpB: %b", comp.ctrl, comp.op_a, comp.op_b);
-                    $display("         Out: %b", out);
-                    $display("Expected_Out: %b", x_out);
+                    $display("CTRL: %d OpA: %d OpB: %d", comp.ctrl, opa_disp, opb_disp);
+                    $display("         Out: %d", out_disp);
+                    $display("Expected_Out: %d", x_out_disp);
                     $error("TEST FAILED");
                 end
 
