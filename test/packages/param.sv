@@ -45,10 +45,15 @@ package param;
     localparam SWIDTH       = $clog2(EFF_WIDTH);            // Shift Width of the Effective Width
     localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH;        // Width of the Unnormalized Input
 
+    localparam real EPSILON = 1.11e-16;
+
     // Test Number and Coverage Parameters
     `ifdef SIMPLE_TEST
         localparam TESTNUM      = 2**15;
         localparam MIN_COVER    = 50;
+    `elsif MEDIUM_TEST
+        localparam TESTNUM      = 2**15;
+        localparam MIN_COVER    = 500;
     `else
         localparam TESTNUM      = 2**20;
         localparam MIN_COVER    = 2**20;
