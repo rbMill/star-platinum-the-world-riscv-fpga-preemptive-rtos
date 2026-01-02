@@ -241,7 +241,7 @@ module norm_test;
     d_subnorm_i   : cover property (@(posedge new_input) (isDouble && subnorm_i_cond  ));
     d_subnorm_o   : cover property (@(posedge new_input) (isDouble && subnorm_o_cond  ));
     d_zero_i      : cover property (@(posedge new_input) (isDouble && zero_i_cond     ));
-    d_zero_o      : cover property (@(posedge new_input) (isDouble && zero_o_cond     ));`
+    d_zero_o      : cover property (@(posedge new_input) (isDouble && zero_o_cond     ));
     d_overf_i     : cover property (@(posedge new_input) (isDouble && overf_i_cond    ));
     d_overf_o     : cover property (@(posedge new_input) (isDouble && overf_o_cond    ));
     d_cin         : cover property (@(posedge new_input)  isDouble && cin_cond         );
