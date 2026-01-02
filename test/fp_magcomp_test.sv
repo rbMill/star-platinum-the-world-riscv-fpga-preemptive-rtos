@@ -29,7 +29,7 @@ module fp_magcomp_test;
 
     initial begin
         do begin
-            for (int i = 0; i < TESTNUM; i++) begin
+            repeat (TESTNUM) begin
                 void'(comp.randomize());
                 
                 #1; comp.GetExpected(x_gt, x_lt, x_eq);
