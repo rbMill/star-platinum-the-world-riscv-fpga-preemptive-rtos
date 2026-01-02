@@ -6,6 +6,8 @@ package param;
         parameter DWIDTH = 106;
     `elsif B64
         parameter DWIDTH = 64;
+    `elsif B56
+        parameter DWIDTH = 56;
     `elsif B53
         parameter DWIDTH = 53;
     `elsif B52
