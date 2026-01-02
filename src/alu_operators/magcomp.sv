@@ -1,4 +1,4 @@
-`include "addsub.sv"
+`include "src/alu_operators/addsub.sv"
 
 module magcomp #(
     parameter DWIDTH = 32
