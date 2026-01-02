@@ -1,5 +1,5 @@
 `include "include/param.sv"
-
+`include "include/typedefs.sv"
 /*
 
     FUNCTIONAL COVERAGE
@@ -42,6 +42,7 @@
 */
 
 import param::EPSILON;
+import typedefs::*;
 package fp_magcomp_pkg;
 
     class fp_magcomp_cov;
@@ -84,9 +85,9 @@ package fp_magcomp_pkg;
         bit zeroposB;
         bit zeronegB;
 
-        typedef int ass_array_t[string];
-        typedef ass_array_t category_array_t[int];
-        category_array_t cov_array[int];
+        // typedef int ass_array_t[string];
+        // typedef ass_array_t category_array_t[int];
+        cov_array_t cov_array;
 
         function new();
             

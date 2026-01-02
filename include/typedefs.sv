@@ -3,6 +3,9 @@ package typedefs;
     typedef enum logic [2:0] { RNE, RTZ, RDN, RUP, RMM } rm_t;
     typedef enum logic [2:0] { LT, LTU, GTEQ, GTEQU, EQ, NEQ, MIN, MAX} icomp_ctrl_t;
     
-    // For TB
+    // For Floating Point TB
+    typedef int ass_array_t[string];
+    typedef ass_array_t category_array_t[int];
+    typedef category_array_t cov_array_t[int];
 
 endpackage
