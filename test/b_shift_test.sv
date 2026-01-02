@@ -14,13 +14,24 @@ module b_shift_test;
 
     b_shift #(DWIDTH) b (.*);
 
-    initial begin
+    class rand_class;
 
+        rand bit signed [    DWIDTH-1:0] in;
+        rand bit        [INT_SWIDTH-1:0] s;
+        rand bit                         lr;
+        rand bit                         m;
+
+    endclass //rndm
+
+    rand_class rndm = new();
+
+    initial begin
         repeat (TESTNUM) begin
-            in  = $random;
-            s   = $random;
-            lr  = $random;
-            m   = $random;
+            void'(rndm.randomize());
+            in  = rndm.in;
+            s   = rndm.s;
+            lr  = rndm.lr;
+            m   = rndm.m;
 
             exp = lr ? ( m ? ( in >>> s ) : ( in >> s ) ) : (in << s);
             #5;
@@ -30,7 +41,7 @@ module b_shift_test;
                 `endif
             end
             else begin
-                $display("lr = %b, m = %b, s = %0d, Exp = %b, Act = %b -> FAILED", lr, m, s, exp, out);
+                $display("lr = %b, m = %b, s = %0d \nInp = %b \nExp = %b \nAct = %b -> FAILED", lr, m, s, rndm.in, exp, out);
                 $error("TEST FAILED");
             end
         end
