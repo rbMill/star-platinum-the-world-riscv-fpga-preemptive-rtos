@@ -24,7 +24,7 @@ import norm_cov::*;
 import param::*;
 module norm_test;
 
-    logic                    funct7_0;
+    logic                    isDouble;
     logic [            2:0]  grs_o;
     logic [            2:0]  x_grs_o;
     logic [ FULL_WIDTH-1:0]  unnormalized;
@@ -57,7 +57,7 @@ module norm_test;
     bit zero_grs_i_cond;
     bit zero_grs_o_cond;
 
-    normalizer #(FACTOR) norm ( .funct7_0(funct7_0),
+    normalizer #(FACTOR) norm ( .isDouble(isDouble),
                                 .unnormalized(unnormalized),
                                 .old_exp(old_exp),
                                 .new_exp(new_exp),
@@ -73,7 +73,7 @@ module norm_test;
 
         int repeat_count = 0;
 
-        // do begin
+        do begin
             repeat (TESTNUM) begin
                 // Randomizes Inputs
                 void'(single_class.randomize());
@@ -82,54 +82,54 @@ module norm_test;
                 if ((single_class.subnormal_i < MIN_COVER || double_class.subnormal_i < MIN_COVER  || 
                      single_class.subnormal_o < MIN_COVER || double_class.subnormal_o < MIN_COVER) && repeat_count != 0) begin
 
-                    single_class.custom_unnormalized(   .cin(0), .funct7_0(), 
+                    single_class.custom_unnormalized(   .cin(0), .isDouble(), 
                                                         .unnormalized_single(), .unnormalized_double(), 
                                                         .old_exp(0), .grs_i());
                 end
                 else if ((single_class.zero_i < MIN_COVER || double_class.zero_i < MIN_COVER  || 
                           single_class.zero_o < MIN_COVER || double_class.zero_o < MIN_COVER) && repeat_count != 0) begin
 
-                    single_class.custom_unnormalized(   .cin(), .funct7_0(), 
+                    single_class.custom_unnormalized(   .cin(), .isDouble(), 
                                                         .unnormalized_single(0), .unnormalized_double(0), 
                                                         .old_exp(0), .grs_i());
                 end
                 else if ((single_class.overflow_i < MIN_COVER || double_class.overflow_i < MIN_COVER  || 
                           single_class.overflow_o < MIN_COVER || double_class.overflow_o < MIN_COVER) && repeat_count != 0) begin
 
-                    single_class.custom_unnormalized(   .cin(), .funct7_0(), 
+                    single_class.custom_unnormalized(   .cin(), .isDouble(), 
                                                         .unnormalized_single(), .unnormalized_double(), 
                                                         .old_exp($urandom_range(2**12-1, 1)), .grs_i());
                 end
                 else if ((single_class.sub_cin < MIN_COVER || double_class.sub_cin < MIN_COVER ) && repeat_count != 0) begin
                           
-                    single_class.custom_unnormalized(   .cin(1), .funct7_0(), 
+                    single_class.custom_unnormalized(   .cin(1), .isDouble(), 
                                                         .unnormalized_single(), .unnormalized_double(), 
                                                         .old_exp(0), .grs_i());
                 end
                 else if ((single_class.zero_cin < MIN_COVER || double_class.zero_cin < MIN_COVER ) && repeat_count != 0) begin
                           
-                    single_class.custom_unnormalized(   .cin(1), .funct7_0(), 
+                    single_class.custom_unnormalized(   .cin(1), .isDouble(), 
                                                         .unnormalized_single(0), .unnormalized_double(0), 
                                                         .old_exp(0), .grs_i());
                 end
                 else if ((single_class.with_grs_i < MIN_COVER || double_class.with_grs_i < MIN_COVER  || 
                           single_class.with_grs_o < MIN_COVER || double_class.with_grs_o < MIN_COVER) && repeat_count != 0) begin
                           
-                    single_class.custom_unnormalized(   .cin(), .funct7_0(), 
+                    single_class.custom_unnormalized(   .cin(), .isDouble(), 
                                                         .unnormalized_single(), .unnormalized_double(), 
                                                         .old_exp(), .grs_i($urandom_range(1,7)));
                 end
                 else if ((single_class.sub_grs_i < MIN_COVER || double_class.sub_grs_i < MIN_COVER  || 
                           single_class.sub_grs_o < MIN_COVER || double_class.sub_grs_o < MIN_COVER) && repeat_count != 0) begin
 
-                    single_class.custom_unnormalized(   .cin(0), .funct7_0(), 
+                    single_class.custom_unnormalized(   .cin(0), .isDouble(), 
                                                         .unnormalized_single(), .unnormalized_double(), 
                                                         .old_exp(0), .grs_i($urandom_range(1,7)));
                 end
                 else if ((single_class.zero_grs_i < MIN_COVER || double_class.zero_grs_i < MIN_COVER  || 
                           single_class.zero_grs_o < MIN_COVER || double_class.zero_grs_o < MIN_COVER) && repeat_count != 0) begin
                           
-                    single_class.custom_unnormalized(   .cin(0), .funct7_0(), 
+                    single_class.custom_unnormalized(   .cin(0), .isDouble(), 
                                                         .unnormalized_single(0), .unnormalized_double(0), 
                                                         .old_exp(0), .grs_i($urandom_range(1,7)));
                 end
@@ -137,21 +137,21 @@ module norm_test;
                 // Assigns the Generated Inputs to the Test Bench
                 unnormalized    = single_class.unnormalized;
                 old_exp         = single_class.old_exp;
-                funct7_0        = single_class.funct7_0;
+                isDouble        = single_class.isDouble;
 
                 // Gets the expected outputs given the inputs
-                #1; GetExpected(unnormalized, old_exp, funct7_0);
+                #1; GetExpected(unnormalized, old_exp, isDouble);
                 #1;
 
                 // Samples the Coverpoint Conditions
-                normal_i_cond   = (funct7_0 && (single_class.old_exp inside {[1:2046]})) || (!funct7_0 && (single_class.old_exp inside {[1:254]}));
-                normal_o_cond   = (funct7_0 && (new_exp inside {[1:2046]})) || (!funct7_0 && (new_exp inside {[1:254]}));
+                normal_i_cond   = (isDouble && (single_class.old_exp inside {[1:2046]})) || (!isDouble && (single_class.old_exp inside {[1:254]}));
+                normal_o_cond   = (isDouble && (new_exp inside {[1:2046]})) || (!isDouble && (new_exp inside {[1:254]}));
                 subnorm_i_cond  = single_class.unnormalized_double > 0 && single_class.old_exp == 0;
                 subnorm_o_cond  = normalized > 0 && new_exp == 0;
                 zero_i_cond     = single_class.unnormalized_double == 0 && single_class.old_exp == 0;
                 zero_o_cond     = normalized == 0 && new_exp == 0;
-                overf_i_cond    = (funct7_0 && (single_class.old_exp >= 2047)) || (!funct7_0 && (single_class.old_exp >= 255));
-                overf_o_cond    = (funct7_0 && (new_exp >= 2047)) || ((!funct7_0 && (new_exp >= 255)));
+                overf_i_cond    = (isDouble && (single_class.old_exp >= 2047)) || (!isDouble && (single_class.old_exp >= 255));
+                overf_o_cond    = (isDouble && (new_exp >= 2047)) || ((!isDouble && (new_exp >= 255)));
                 cin_cond        = single_class.cin;
                 grs_i_cond      = single_class.grs_i > 0;
                 grs_o_cond      = grs_o > 0;
@@ -165,11 +165,11 @@ module norm_test;
                 zero_grs_i_cond = grs_i_cond && zero_i_cond;
                 zero_grs_o_cond = grs_o_cond && zero_o_cond;
 
-                if (funct7_0) begin
-                    double_class.sample(funct7_0, old_exp, unnormalized, new_exp, normalized, grs_o);
+                if (isDouble) begin
+                    double_class.sample(isDouble, old_exp, unnormalized, new_exp, normalized, grs_o);
                 end
                 else begin
-                    single_class.sample(funct7_0, old_exp, unnormalized, new_exp, normalized, grs_o);
+                    single_class.sample(isDouble, old_exp, unnormalized, new_exp, normalized, grs_o);
                 end
 
                 // Trigger For Coverpoint Sampling
@@ -177,13 +177,13 @@ module norm_test;
                 #1;new_input    = 0;
 
                 // Checks for Error
-                assert (( ((normalized == x_normalized) && funct7_0) || ((normalized[51 -: 23] == x_normalized[51 -: 23]) && !funct7_0) ) && 
+                assert (( ((normalized == x_normalized) && isDouble) || ((normalized[51 -: 23] == x_normalized[51 -: 23]) && !isDouble) ) && 
                         (new_exp == x_new_exp) && 
                         (grs_o == x_grs_o)) begin
                     `ifdef PASS
-                        $display("PASSED: Cin: %b , Funct7: %b , i_GRS: %b, Old Exp: %4d , Unnormalized: %b", single_class.cin, norm.funct7_0, single_class.grs_i, norm.old_exp, unnormalized); 
-                        $display("        Cin: %b , Funct7: %b , o_GRS: %b, New Exp: %4d ,   Normalized:   %b", single_class.cin, norm.funct7_0, norm.grs_o, norm.new_exp, norm.normalized); 
-                        $display("        Cin: %b , Funct7: %b , X_GRS: %b,   X_Exp: %4d , X_Normalized:   %b", single_class.cin, funct7_0, x_grs_o, x_new_exp,    x_normalized);  
+                        $display("PASSED: Cin: %b , Funct7: %b , i_GRS: %b, Old Exp: %4d , Unnormalized: %b", single_class.cin, norm.isDouble, single_class.grs_i, norm.old_exp, unnormalized); 
+                        $display("        Cin: %b , Funct7: %b , o_GRS: %b, New Exp: %4d ,   Normalized:   %b", single_class.cin, norm.isDouble, norm.grs_o, norm.new_exp, norm.normalized); 
+                        $display("        Cin: %b , Funct7: %b , X_GRS: %b,   X_Exp: %4d , X_Normalized:   %b", single_class.cin, isDouble, x_grs_o, x_new_exp,    x_normalized);  
                     `endif
                 end
                 else begin
@@ -191,21 +191,21 @@ module norm_test;
                         $display("\nLEAD1_POS = %b ZEROCOUNT = %b", lead1_pos, norm.zero_count);
                         $display("                                                    Prep_Unnormalized:  %h", norm.prep_unnormalized);
                         $display("                                                           Bshift_out:  %h", norm.bshift_out);
-                        $display("FAILED: Cin: %b , Funct7: %b , i_GRS: %b, Old Exp: %4d , Unnormalized:  %b", single_class.cin, single_class.funct7_0, single_class.grs_i, single_class.old_exp, 
+                        $display("FAILED: Cin: %b , Funct7: %b , i_GRS: %b, Old Exp: %4d , Unnormalized:  %b", single_class.cin, single_class.isDouble, single_class.grs_i, single_class.old_exp, 
                                                                                                                     unnormalized);
-                        $display("FUNCCOV Cin: %b , Funct7: %b , i_GRS: %b, Old Exp: %4d , Unnormalized:  %b", norm.unnormalized[FULL_WIDTH-1], norm.funct7_0, single_class.grs_i, norm.old_exp, 
+                        $display("FUNCCOV Cin: %b , Funct7: %b , i_GRS: %b, Old Exp: %4d , Unnormalized:  %b", norm.unnormalized[FULL_WIDTH-1], norm.isDouble, single_class.grs_i, norm.old_exp, 
                                                                                                                     unnormalized);
-                        $display("        Cin: %b , Funct7: %b , o_GRS: %b, New Exp: %4d ,   Normalized:    %b", single_class.cin, norm.funct7_0, norm.grs_o, norm.new_exp, norm.normalized); 
-                        $display("        Cin: %b , Funct7: %b , X_GRS: %b,   X_Exp: %4d , X_Normalized:    %b", single_class.cin, funct7_0, x_grs_o, x_new_exp,    x_normalized); 
+                        $display("        Cin: %b , Funct7: %b , o_GRS: %b, New Exp: %4d ,   Normalized:    %b", single_class.cin, norm.isDouble, norm.grs_o, norm.new_exp, norm.normalized); 
+                        $display("        Cin: %b , Funct7: %b , X_GRS: %b,   X_Exp: %4d , X_Normalized:    %b", single_class.cin, isDouble, x_grs_o, x_new_exp,    x_normalized); 
 
                     `else
                         $display("\nLEAD1_POS = %b ZEROCOUNT = %b", lead1_pos, norm.zero_count);
                         $display("                                                    Prep_Unnormalized:  %b", norm.prep_unnormalized);
                         $display("                                                           Bshift_out:  %b", norm.bshift_out);
-                        $display("FAILED: Cin: %b , Funct7: %b , i_GRS: %b, Old Exp: %4d , Unnormalized:  %b", single_class.cin, norm.funct7_0, single_class.grs_i, norm.old_exp, 
+                        $display("FAILED: Cin: %b , Funct7: %b , i_GRS: %b, Old Exp: %4d , Unnormalized:  %b", single_class.cin, norm.isDouble, single_class.grs_i, norm.old_exp, 
                                                                                                                     unnormalized);
-                        $display("        Cin: %b , Funct7: %b , o_GRS: %b, New Exp: %4d ,   Normalized:   %b", single_class.cin, norm.funct7_0, norm.grs_o, norm.new_exp, norm.normalized); 
-                        $display("        Cin: %b , Funct7: %b , X_GRS: %b,   X_Exp: %4d , X_Normalized:   %b", single_class.cin, funct7_0, x_grs_o, x_new_exp,    x_normalized);  
+                        $display("        Cin: %b , Funct7: %b , o_GRS: %b, New Exp: %4d ,   Normalized:   %b", single_class.cin, norm.isDouble, norm.grs_o, norm.new_exp, norm.normalized); 
+                        $display("        Cin: %b , Funct7: %b , X_GRS: %b,   X_Exp: %4d , X_Normalized:   %b", single_class.cin, isDouble, x_grs_o, x_new_exp,    x_normalized);  
                     `endif
                     $error("TEST FAILED");
                 end
@@ -222,8 +222,8 @@ module norm_test;
                 double_class.print_cover();
             `endif
 
-        // end
-        // while (single_class.checkcover(MIN_COVER) || double_class.checkcover(MIN_COVER));
+        end
+        while (single_class.checkcover(MIN_COVER) || double_class.checkcover(MIN_COVER));
 
             // Displays the Results
             $display("\n\nTEST PASSED (Repeat Count = %d)", repeat_count);
@@ -236,59 +236,59 @@ module norm_test;
 
     // FUNCTIONAL COVERAGE
     // Double Precision
-    d_normal_i    : cover property (@(posedge new_input) (funct7_0 && normal_i_cond   ));
-    d_normal_o    : cover property (@(posedge new_input) (funct7_0 && normal_o_cond   ));
-    d_subnorm_i   : cover property (@(posedge new_input) (funct7_0 && subnorm_i_cond  ));
-    d_subnorm_o   : cover property (@(posedge new_input) (funct7_0 && subnorm_o_cond  ));
-    d_zero_i      : cover property (@(posedge new_input) (funct7_0 && zero_i_cond     ));
-    d_zero_o      : cover property (@(posedge new_input) (funct7_0 && zero_o_cond     ));
-    d_overf_i     : cover property (@(posedge new_input) (funct7_0 && overf_i_cond    ));
-    d_overf_o     : cover property (@(posedge new_input) (funct7_0 && overf_o_cond    ));
-    d_cin         : cover property (@(posedge new_input)  funct7_0 && cin_cond         );
-    d_grs_i       : cover property (@(posedge new_input) (funct7_0 && grs_i_cond      ));
-    d_grs_o       : cover property (@(posedge new_input) (funct7_0 && grs_o_cond      ));
-    d_norm_cin    : cover property (@(posedge new_input) (funct7_0 && norm_cin_cond   ));
-    d_sub_cin     : cover property (@(posedge new_input) (funct7_0 && sub_cin_cond    ));
-    d_zero_cin    : cover property (@(posedge new_input) (funct7_0 && zero_cin_cond   ));
-    d_norm_grs_i  : cover property (@(posedge new_input) (funct7_0 && norm_grs_i_cond ));
-    d_norm_grs_o  : cover property (@(posedge new_input) (funct7_0 && norm_grs_o_cond ));
-    d_sub_grs_i   : cover property (@(posedge new_input) (funct7_0 && sub_grs_i_cond  ));
-    d_sub_grs_o   : cover property (@(posedge new_input) (funct7_0 && sub_grs_o_cond  ));
-    d_zero_grs_i  : cover property (@(posedge new_input) (funct7_0 && zero_grs_i_cond ));
-    d_zero_grs_o  : cover property (@(posedge new_input) (funct7_0 && zero_grs_o_cond ));
+    d_normal_i    : cover property (@(posedge new_input) (isDouble && normal_i_cond   ));
+    d_normal_o    : cover property (@(posedge new_input) (isDouble && normal_o_cond   ));
+    d_subnorm_i   : cover property (@(posedge new_input) (isDouble && subnorm_i_cond  ));
+    d_subnorm_o   : cover property (@(posedge new_input) (isDouble && subnorm_o_cond  ));
+    d_zero_i      : cover property (@(posedge new_input) (isDouble && zero_i_cond     ));
+    d_zero_o      : cover property (@(posedge new_input) (isDouble && zero_o_cond     ));`
+    d_overf_i     : cover property (@(posedge new_input) (isDouble && overf_i_cond    ));
+    d_overf_o     : cover property (@(posedge new_input) (isDouble && overf_o_cond    ));
+    d_cin         : cover property (@(posedge new_input)  isDouble && cin_cond         );
+    d_grs_i       : cover property (@(posedge new_input) (isDouble && grs_i_cond      ));
+    d_grs_o       : cover property (@(posedge new_input) (isDouble && grs_o_cond      ));
+    d_norm_cin    : cover property (@(posedge new_input) (isDouble && norm_cin_cond   ));
+    d_sub_cin     : cover property (@(posedge new_input) (isDouble && sub_cin_cond    ));
+    d_zero_cin    : cover property (@(posedge new_input) (isDouble && zero_cin_cond   ));
+    d_norm_grs_i  : cover property (@(posedge new_input) (isDouble && norm_grs_i_cond ));
+    d_norm_grs_o  : cover property (@(posedge new_input) (isDouble && norm_grs_o_cond ));
+    d_sub_grs_i   : cover property (@(posedge new_input) (isDouble && sub_grs_i_cond  ));
+    d_sub_grs_o   : cover property (@(posedge new_input) (isDouble && sub_grs_o_cond  ));
+    d_zero_grs_i  : cover property (@(posedge new_input) (isDouble && zero_grs_i_cond ));
+    d_zero_grs_o  : cover property (@(posedge new_input) (isDouble && zero_grs_o_cond ));
 
     // Single Precision
-    s_normal_i    : cover property (@(posedge new_input) (!funct7_0 && normal_i_cond   ));
-    s_normal_o    : cover property (@(posedge new_input) (!funct7_0 && normal_o_cond   ));
-    s_subnorm_i   : cover property (@(posedge new_input) (!funct7_0 && subnorm_i_cond  ));
-    s_subnorm_o   : cover property (@(posedge new_input) (!funct7_0 && subnorm_o_cond  ));
-    s_zero_i      : cover property (@(posedge new_input) (!funct7_0 && zero_i_cond     ));
-    s_zero_o      : cover property (@(posedge new_input) (!funct7_0 && zero_o_cond     ));
-    s_overf_i     : cover property (@(posedge new_input) (!funct7_0 && overf_i_cond    ));
-    s_overf_o     : cover property (@(posedge new_input) (!funct7_0 && overf_o_cond    ));
-    s_cin         : cover property (@(posedge new_input)  !funct7_0 && cin_cond         );
-    s_grs_i       : cover property (@(posedge new_input) (!funct7_0 && grs_i_cond      ));
-    s_grs_o       : cover property (@(posedge new_input) (!funct7_0 && grs_o_cond      ));
-    s_norm_cin    : cover property (@(posedge new_input) (!funct7_0 && norm_cin_cond   ));
-    s_sub_cin     : cover property (@(posedge new_input) (!funct7_0 && sub_cin_cond    ));
-    s_zero_cin    : cover property (@(posedge new_input) (!funct7_0 && zero_cin_cond   ));
-    s_norm_grs_i  : cover property (@(posedge new_input) (!funct7_0 && norm_grs_i_cond ));
-    s_norm_grs_o  : cover property (@(posedge new_input) (!funct7_0 && norm_grs_o_cond ));
-    s_sub_grs_i   : cover property (@(posedge new_input) (!funct7_0 && sub_grs_i_cond  ));
-    s_sub_grs_o   : cover property (@(posedge new_input) (!funct7_0 && sub_grs_o_cond  ));
-    s_zero_grs_i  : cover property (@(posedge new_input) (!funct7_0 && zero_grs_i_cond ));
-    s_zero_grs_o  : cover property (@(posedge new_input) (!funct7_0 && zero_grs_o_cond ));
+    s_normal_i    : cover property (@(posedge new_input) (!isDouble && normal_i_cond   ));
+    s_normal_o    : cover property (@(posedge new_input) (!isDouble && normal_o_cond   ));
+    s_subnorm_i   : cover property (@(posedge new_input) (!isDouble && subnorm_i_cond  ));
+    s_subnorm_o   : cover property (@(posedge new_input) (!isDouble && subnorm_o_cond  ));
+    s_zero_i      : cover property (@(posedge new_input) (!isDouble && zero_i_cond     ));
+    s_zero_o      : cover property (@(posedge new_input) (!isDouble && zero_o_cond     ));
+    s_overf_i     : cover property (@(posedge new_input) (!isDouble && overf_i_cond    ));
+    s_overf_o     : cover property (@(posedge new_input) (!isDouble && overf_o_cond    ));
+    s_cin         : cover property (@(posedge new_input)  !isDouble && cin_cond         );
+    s_grs_i       : cover property (@(posedge new_input) (!isDouble && grs_i_cond      ));
+    s_grs_o       : cover property (@(posedge new_input) (!isDouble && grs_o_cond      ));
+    s_norm_cin    : cover property (@(posedge new_input) (!isDouble && norm_cin_cond   ));
+    s_sub_cin     : cover property (@(posedge new_input) (!isDouble && sub_cin_cond    ));
+    s_zero_cin    : cover property (@(posedge new_input) (!isDouble && zero_cin_cond   ));
+    s_norm_grs_i  : cover property (@(posedge new_input) (!isDouble && norm_grs_i_cond ));
+    s_norm_grs_o  : cover property (@(posedge new_input) (!isDouble && norm_grs_o_cond ));
+    s_sub_grs_i   : cover property (@(posedge new_input) (!isDouble && sub_grs_i_cond  ));
+    s_sub_grs_o   : cover property (@(posedge new_input) (!isDouble && sub_grs_o_cond  ));
+    s_zero_grs_i  : cover property (@(posedge new_input) (!isDouble && zero_grs_i_cond ));
+    s_zero_grs_o  : cover property (@(posedge new_input) (!isDouble && zero_grs_o_cond ));
     
 
     task automatic GetExpected( logic [FULL_WIDTH-1:0] unnormalized, 
                                 logic [      EWIDTH:0] old_exp,
-                                logic funct7_0);
+                                logic isDouble);
         
         logic [FULL_WIDTH-2:0] norm;
         logic [ EFF_WIDTH-1:0] unnorm_grs;
 
         // OVERFLOW
-        if ((funct7_0 && (old_exp >= 2047)) || (!funct7_0 && (old_exp >= 255))) begin
+        if ((isDouble && (old_exp >= 2047)) || (!isDouble && (old_exp >= 255))) begin
             x_normalized    = 0;
             x_new_exp       = {EWIDTH{1'b1}};
             x_grs_o         = 0;
@@ -298,7 +298,7 @@ module norm_test;
 
             // WITH CIN
             if (unnormalized[FULL_WIDTH-1]) begin
-                if ((funct7_0 && (old_exp == 2046)) || (!funct7_0 && (old_exp == 254))) begin
+                if ((isDouble && (old_exp == 2046)) || (!isDouble && (old_exp == 254))) begin
                     x_normalized    = 0;
                     x_new_exp       = {EWIDTH{1'b1}};             // Overflow
                     x_grs_o         = 0;
@@ -306,7 +306,7 @@ module norm_test;
                 else begin
                     norm = unnormalized[FULL_WIDTH-1 : 1] << 1;
                     x_new_exp       = old_exp + 1;
-                    if (funct7_0) begin
+                    if (isDouble) begin
                         x_normalized    = norm[FULL_WIDTH-2 -: 52];
                         unnorm_grs      = {single_class.unnormalized_double, single_class.grs_i[2:1], 1'b0} >> 1;
                         x_grs_o[2:1]    = unnorm_grs[EFF_WIDTH-1-52 -: 2];
@@ -334,7 +334,7 @@ module norm_test;
                         x_grs_o         = single_class.grs_i;
                     end
                     else begin
-                        if (funct7_0) begin
+                        if (isDouble) begin
                             x_grs_o[2:1] = unnormalized[FULL_WIDTH-2-1-52 -: 2];
                             x_grs_o[  0] = |unnormalized[FULL_WIDTH-2-1-52-2 : 0];
                         end
@@ -349,7 +349,7 @@ module norm_test;
                 else begin
                     GetLead1Place(unnormalized[FULL_WIDTH-1:0], lead1_pos);
                     
-                    if (!funct7_0) begin
+                    if (!isDouble) begin
                         unnormalized[EFF_WIDTH - SM_WIDTH - GRSWIDTH] = 0;
                     end
 
@@ -360,7 +360,7 @@ module norm_test;
                         x_new_exp       = old_exp - lead1_pos;
                         x_normalized    = norm[FULL_WIDTH-2 -: 52];
 
-                        if (funct7_0) begin
+                        if (isDouble) begin
                             unnorm_grs      = {single_class.unnormalized_double, single_class.grs_i[2:1], 1'b0} << lead1_pos;
                             x_grs_o[2:1]    = unnorm_grs[EFF_WIDTH-1-52 -: 2];
                             x_grs_o[0]      = |{single_class.grs_i[0],unnorm_grs[EFF_WIDTH-1-52-2 : 0]};
@@ -385,7 +385,7 @@ module norm_test;
                         x_new_exp       = 0;
                         x_normalized    = norm[FULL_WIDTH-2 -: 52];
 
-                        if (funct7_0) begin
+                        if (isDouble) begin
                             unnorm_grs      = {single_class.unnormalized_double, single_class.grs_i[2:1], 1'b0} << old_exp;
                             x_grs_o[2:1]    = unnorm_grs[EFF_WIDTH-1-52 -: 2];
                             x_grs_o[0]      = |{single_class.grs_i[0],unnorm_grs[EFF_WIDTH-1-52-2 : 0]};

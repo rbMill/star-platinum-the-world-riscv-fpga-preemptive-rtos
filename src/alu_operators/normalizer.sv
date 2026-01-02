@@ -21,10 +21,10 @@ module normalizer #(
     localparam GRSWIDTH     = 3,                            // Guard, Round, Sticky Bit
     localparam EFF_WIDTH    = MWIDTH + GRSWIDTH,            // FULL_WIDTH without MSB (Carry) and Sticky Bit 
     localparam SWIDTH       = $clog2(EFF_WIDTH),            // Shift Width of the Effective Width
-    localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH         // Width of the Unnormalized Input
+    localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH         // Carry, Hidden, Mantissa, GRS
 ) 
 (
-    input  logic                    funct7_0,
+    input  logic                    isDouble,
     input  logic [FULL_WIDTH-1:0]   unnormalized,
     input  logic [    EWIDTH  :0]   old_exp,                // MSB accounts for the Exponent Overflow in Multiplication
     output logic [          51:0]   normalized,
@@ -54,7 +54,7 @@ module normalizer #(
     end    
 
     always_comb begin : SINGLE_PRECISION_PREPROCESSING
-        if (funct7_0) begin
+        if (isDouble) begin
             prep_unnormalized = unnormalized[FULL_WIDTH-2 -: ( MWIDTH + GRSWIDTH )];  // Truncates the MSB and Sticky Bit
         end
         else begin
@@ -64,13 +64,13 @@ module normalizer #(
 
     always_comb begin : NUMBER_OF_SHIFTS
         // OVERFLOW
-        if ((funct7_0 && (old_exp > 2046)) || (!funct7_0 && (old_exp > 254))) begin
+        if ((isDouble && (old_exp > 2046)) || (!isDouble && (old_exp > 254))) begin
             shift_count = 0;
         end
         
         // WITH CIN
         else if (unnormalized[FULL_WIDTH-1]) begin
-            if ((funct7_0 && (old_exp == 2046)) || (!funct7_0 && (old_exp == 254))) begin
+            if ((isDouble && (old_exp == 2046)) || (!isDouble && (old_exp == 254))) begin
                 shift_count = 0;
             end
             else begin
@@ -95,14 +95,14 @@ module normalizer #(
     always_comb begin   : NORMALIZED_AND_NEW_EXP_OUTPUTS
 
         // OVERFLOW
-        if ((funct7_0 && (old_exp > 2046)) || (!funct7_0 && (old_exp > 254))) begin
+        if ((isDouble && (old_exp > 2046)) || (!isDouble && (old_exp > 254))) begin
             normalized  = 0;
             new_exp     = {EWIDTH{1'b1}};
         end
         
         // WITH CIN
         else if (unnormalized[FULL_WIDTH-1]) begin
-            if ((funct7_0 && (old_exp == 2046)) || (!funct7_0 && (old_exp == 254))) begin
+            if ((isDouble && (old_exp == 2046)) || (!isDouble && (old_exp == 254))) begin
                 normalized  = 0;
                 new_exp     = {EWIDTH{1'b1}};
             end
@@ -133,17 +133,17 @@ module normalizer #(
         if (FACTOR == 1) begin  : FACTOR_EQ_1
             always_comb begin   : GRS_OUTPUT
                 // OVERFLOW
-                if ((funct7_0 && (old_exp > 2046)) || (!funct7_0 && (old_exp > 254))) begin
+                if ((isDouble && (old_exp > 2046)) || (!isDouble && (old_exp > 254))) begin
                     grs_o       = 3'd0;
                 end
                 
                 // WITH CIN
                 else if (unnormalized[FULL_WIDTH-1]) begin
-                    if ((funct7_0 && (old_exp == 2046)) || (!funct7_0 && (old_exp == 254))) begin
+                    if ((isDouble && (old_exp == 2046)) || (!isDouble && (old_exp == 254))) begin
                         grs_o       = 3'd0;
                     end
                     else begin
-                        if (funct7_0) begin
+                        if (isDouble) begin
                             grs_o[2:1]  = bshift_out[1:0];  // Gets the Normalized Guard and Round Bits (Double)
                             grs_o[0]    = |unnormalized[1:0];  // If sticky bit is set, it stays, otherwise...
                                                                             // it gets the Unnormalized Round Bit (Double)
@@ -159,7 +159,7 @@ module normalizer #(
                 // NO CIN
                 else begin
                     if (!zero_count[SWIDTH] && (old_exp > zero_count)) begin
-                        if (funct7_0) begin
+                        if (isDouble) begin
                             grs_o[2:1]  = bshift_out[1:0];               // Gets the Normalized Guard and Round Bits (Double)
                             grs_o[0]    = unnormalized[0];                  // Gets the Unnormalized Sticky Bit (Double)
                         end
@@ -169,7 +169,7 @@ module normalizer #(
                         end
                     end
                     else if (!zero_count[SWIDTH] && (old_exp <= zero_count)) begin
-                        if (funct7_0) begin
+                        if (isDouble) begin
                             grs_o[2:1]  = bshift_out[1:0];              // Gets the Normalized Guard and Round Bits (Double)
                             grs_o[0]    = unnormalized[0];                  // Gets the Unnormalized Sticky Bit (Double)
                         end
@@ -180,7 +180,7 @@ module normalizer #(
                     end
                     else begin
                         grs_o[2:1]  = 2'd0;
-                        if (funct7_0) begin
+                        if (isDouble) begin
                             grs_o[0]    = unnormalized[0];                  // Gets the Unnormalized Sticky Bit (Double)
                         end
                         else begin
@@ -194,25 +194,25 @@ module normalizer #(
         else begin              : FACTOR_GT_1
             always_comb begin   : GRS_OUTPUT
                 // OVERFLOW
-                if ((funct7_0 && (old_exp > 2046)) || (!funct7_0 && (old_exp > 254))) begin
+                if ((isDouble && (old_exp > 2046)) || (!isDouble && (old_exp > 254))) begin
                     grs_o       = 3'd0;
                 end
                 
                 // WITH CIN
                 else if (unnormalized[FULL_WIDTH-1]) begin
-                    if ((funct7_0 && (old_exp == 2046)) || (!funct7_0 && (old_exp == 254))) begin
+                    if ((isDouble && (old_exp == 2046)) || (!isDouble && (old_exp == 254))) begin
                         grs_o       = 3'd0;
                     end
                     else begin
-                        if (funct7_0) begin
-                            grs_o[2:1]  = bshift_out[53:52];  // Gets the Normalized Guard and Round Bits (Double)
-                            grs_o[0]    = |unnormalized[53:0];  // If sticky bit is set, it stays, otherwise...
-                                                                            // it gets the Unnormalized Round Bit (Double)
+                        if (isDouble) begin
+                            grs_o[2:1]  = bshift_out[53:52];            // Gets the Normalized Guard and Round Bits (Double)
+                            grs_o[0]    = |unnormalized[53:0];          // If sticky bit is set, it stays, otherwise...
+                                                                        // it gets the Unnormalized Round Bit (Double)
                         end
                         else begin
-                            grs_o[2:1]  = bshift_out[82:81];              // Gets the Normalized Guard and Round Bits (Single)
-                            grs_o[0]    = |unnormalized[82:0];           // If sticky bit is set, it stays, otherwise...
-                                                                            // it gets the Unnormalized Round Bit (Double)
+                            grs_o[2:1]  = bshift_out[82:81];            // Gets the Normalized Guard and Round Bits (Single)
+                            grs_o[0]    = |unnormalized[82:0];          // If sticky bit is set, it stays, otherwise...
+                                                                        // it gets the Unnormalized Round Bit (Double)
                         end
                     end
                 end
@@ -220,28 +220,28 @@ module normalizer #(
                 // NO CIN
                 else begin
                     if (!zero_count[SWIDTH] && (old_exp > zero_count)) begin
-                        if (funct7_0) begin
-                            grs_o[2:1]  = bshift_out[53:52];               // Gets the Normalized Guard and Round Bits (Double)
-                            grs_o[0]    = |unnormalized[52:0];                  // Gets the Unnormalized Sticky Bit (Double)
+                        if (isDouble) begin
+                            grs_o[2:1]  = bshift_out[53:52];              // Gets the Normalized Guard and Round Bits (Double)
+                            grs_o[0]    = |unnormalized[52:0];            // Gets the Unnormalized Sticky Bit (Double)
                         end
                         else begin
                             grs_o[2:1]  = bshift_out[82:81];              // Gets the Normalized Guard and Round Bits (Single)
-                            grs_o[0]    = |unnormalized[81:0];                 // Gets the Unnormalized Sticky Bit (Single)
+                            grs_o[0]    = |unnormalized[81:0];            // Gets the Unnormalized Sticky Bit (Single)
                         end
                     end
                     else if (!zero_count[SWIDTH] && (old_exp <= zero_count)) begin
-                        if (funct7_0) begin
+                        if (isDouble) begin
                             grs_o[2:1]  = bshift_out[53:52];              // Gets the Normalized Guard and Round Bits (Double)
-                            grs_o[0]    = |unnormalized[52:0];                  // Gets the Unnormalized Sticky Bit (Double)
+                            grs_o[0]    = |unnormalized[52:0];            // Gets the Unnormalized Sticky Bit (Double)
                         end
                         else begin
                             grs_o[2:1]  = bshift_out[82:81];              // Gets the Normalized Guard and Round Bits (Single)
-                            grs_o[0]    = |unnormalized[81:0];                 // Gets the Unnormalized Sticky Bit (Single)
+                            grs_o[0]    = |unnormalized[81:0];            // Gets the Unnormalized Sticky Bit (Single)
                         end
                     end
                     else begin
                         grs_o[2:1]  = 2'd0;
-                        if (funct7_0) begin
+                        if (isDouble) begin
                             grs_o[0]    = |unnormalized[52:0];                  // Gets the Unnormalized Sticky Bit (Double)
                         end
                         else begin

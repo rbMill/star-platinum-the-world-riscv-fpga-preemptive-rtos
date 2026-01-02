@@ -11,7 +11,7 @@ module fp_magcomp_test;
 
     fp_magcomp fp_mc (  .op_a(comp.op_a),
                         .op_b(comp.op_b),
-                        .funct7_0(comp.isDouble),
+                        .isDouble(comp.isDouble),
                         .gt(gt),
                         .lt(lt),
                         .eq(eq));

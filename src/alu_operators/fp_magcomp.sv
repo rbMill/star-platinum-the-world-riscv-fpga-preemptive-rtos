@@ -3,12 +3,12 @@
 /*
 
     INPUT: Double
-        funct7_0    = 1
+        isDouble    = 1
         op_a        = doubleA
         op_b        = doubleB
         
     INPUT: Single
-        funct7_0    = 0
+        isDouble    = 0
         op_a        = {32'd0, singleA}
         op_b        = {32'd0, singleB}
 
@@ -20,7 +20,7 @@ module fp_magcomp #(
 ) (
     input   logic [63:0] op_a,
     input   logic [63:0] op_b,
-    input   logic        funct7_0,
+    input   logic        isDouble,
     output  logic        gt,
     output  logic        lt,
     output  logic        eq
@@ -39,12 +39,12 @@ module fp_magcomp #(
     logic both_neg;
 
     always_comb begin   : PREPROCESSING
-        mant_a  = funct7_0 ? op_a[51: 0]    : op_a[22: 0];
-        mant_b  = funct7_0 ? op_b[51: 0]    : op_b[22: 0];
-        exp_a   = funct7_0 ? op_a[62:52]    : op_a[30:23];
-        exp_b   = funct7_0 ? op_b[62:52]    : op_b[30:23];
-        sign_a  = funct7_0 ? op_a[63   ]    : op_a[31];
-        sign_b  = funct7_0 ? op_b[63   ]    : op_b[31];
+        mant_a  = isDouble ? op_a[51: 0]    : op_a[22: 0];
+        mant_b  = isDouble ? op_b[51: 0]    : op_b[22: 0];
+        exp_a   = isDouble ? op_a[62:52]    : op_a[30:23];
+        exp_b   = isDouble ? op_b[62:52]    : op_b[30:23];
+        sign_a  = isDouble ? op_a[63   ]    : op_a[31];
+        sign_b  = isDouble ? op_b[63   ]    : op_b[31];
     end                 : PREPROCESSING
     
     always_comb begin   : SIGN_COMPARISON

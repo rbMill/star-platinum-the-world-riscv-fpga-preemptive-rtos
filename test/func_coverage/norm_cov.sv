@@ -7,7 +7,7 @@ package norm_cov;
         static  rand    bit [    MWIDTH-1:0] unnormalized_double;
         static  rand    bit [    EWIDTH  :0] old_exp;
         static  randc   bit                  cin;
-        static  randc   bit                  funct7_0;
+        static  randc   bit                  isDouble;
         static          bit [FULL_WIDTH-1:0] unnormalized;
 
         int normal_i    = 0;
@@ -32,7 +32,7 @@ package norm_cov;
 
         function void post_randomize();
 
-            if (funct7_0) begin
+            if (isDouble) begin
                 unnormalized[                    2:0] = grs_i;
                 unnormalized[FULL_WIDTH-3  -: MWIDTH] = unnormalized_double;
                 unnormalized[FULL_WIDTH-2           ] = old_exp != 0;
@@ -49,17 +49,17 @@ package norm_cov;
         endfunction
 
         static function void custom_unnormalized(   logic cin      = $urandom,
-                                                    logic funct7_0 = $urandom,  
+                                                    logic isDouble = $urandom,  
                                                     logic [SM_WIDTH-1:0] unnormalized_single  = {FACTOR{$urandom}}, 
                                                     logic [  MWIDTH-1:0] unnormalized_double  = {FACTOR{$urandom}}, 
                                                     logic [   EWIDTH :0] old_exp        = $urandom_range(2**12-1),
                                                     logic [         2:0] grs_i = $urandom);
             this.grs_i      = grs_i;
-            this.funct7_0 = funct7_0;
-            this.old_exp = old_exp;
+            this.isDouble   = isDouble;
+            this.old_exp    = old_exp;
             this.unnormalized_double = unnormalized_double;
             this.unnormalized_single = unnormalized_single;
-            if (funct7_0) begin
+            if (isDouble) begin
                 unnormalized[                    2:0] = grs_i;
                 unnormalized[FULL_WIDTH-3  -: MWIDTH] = unnormalized_double;
                 unnormalized[FULL_WIDTH-2           ] = old_exp != 0;
@@ -74,23 +74,23 @@ package norm_cov;
             end 
         endfunction
 
-        function void sample(logic funct7_0,logic [  EWIDTH  :0] old_exp, logic [FULL_WIDTH-1:0] unnormalized,
+        function void sample(logic isDouble,logic [  EWIDTH  :0] old_exp, logic [FULL_WIDTH-1:0] unnormalized,
                                             logic [  EWIDTH-1:0] new_exp, logic [          51:0] normalized,
                                             logic [GRSWIDTH-1:0] grs_o);
 
-            if ((funct7_0 && (old_exp inside {[1:2046]})) || (!funct7_0 && (old_exp inside {[1:254]}))) begin
+            if ((isDouble && (old_exp inside {[1:2046]})) || (!isDouble && (old_exp inside {[1:254]}))) begin
                 normal_i++;
             end
-            if ((funct7_0 && (new_exp inside {[1:2046]})) || (!funct7_0 && (new_exp inside {[1:254]}))) begin
+            if ((isDouble && (new_exp inside {[1:2046]})) || (!isDouble && (new_exp inside {[1:254]}))) begin
                 normal_o++;
             end
             if (unnormalized[FULL_WIDTH-1]) begin
                 with_cin++;
             end
-            if ((funct7_0 && (old_exp >= 2047 )) || (!funct7_0 && (old_exp >= 255))) begin
+            if ((isDouble && (old_exp >= 2047 )) || (!isDouble && (old_exp >= 255))) begin
                 overflow_i++;
             end
-            if ((funct7_0 && (new_exp >= 2047 )) || (!funct7_0 && (new_exp >= 255))) begin
+            if ((isDouble && (new_exp >= 2047 )) || (!isDouble && (new_exp >= 255))) begin
                 overflow_o++;
             end
             if (grs_i > 0) begin
@@ -100,7 +100,7 @@ package norm_cov;
                 with_grs_o++;
             end
             if (old_exp == 0) begin
-                if (funct7_0) begin
+                if (isDouble) begin
                     subnormal_i = (unnormalized_double > 0)                  ? subnormal_i + 1   : subnormal_i;
                     zero_i      = (unnormalized_double ==0)                  ? zero_i + 1        : zero_i;
                     sub_cin     = ((unnormalized_double > 0) && cin)         ? sub_cin + 1       : sub_cin;
@@ -119,7 +119,7 @@ package norm_cov;
             end
 
             if (new_exp == 0) begin
-                if (funct7_0) begin
+                if (isDouble) begin
                     subnormal_o = normalized > 0 ? subnormal_o + 1   : subnormal_o;
                     zero_o      = normalized ==0 ? zero_o + 1        : zero_o;
                     zero_grs_o  = ((normalized== 0) && (grs_o > 0))          ? zero_grs_o + 1    : zero_grs_o;
