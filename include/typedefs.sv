@@ -8,4 +8,8 @@ package typedefs;
     typedef ass_array_t category_array_t[int];
     typedef category_array_t cov_array_t[int];
 
+    typedef int iass_array_t[int];
+    typedef iass_array_t icategory_array_t[int];
+    typedef icategory_array_t icov_array_t[int];
+    
 endpackage
