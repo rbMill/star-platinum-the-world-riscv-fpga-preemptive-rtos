@@ -1,5 +1,8 @@
-import typedefs::*;
+`include "include/typedefs.sv"
+`include "include/param.sv"
 
+import typedefs::*;
+import param::*;
 package round_cov;
 
     class funccov_round;

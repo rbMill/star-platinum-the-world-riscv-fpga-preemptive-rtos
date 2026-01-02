@@ -1,5 +1,5 @@
 `include "src/alu_operators/norm_add.sv"
-`include "test/classes/func_cov.sv"
+`include "test/func_coverage/norm_cov.sv"
 
 /*
 
@@ -14,7 +14,7 @@
     7. Zero x With Cin
 
 */
-import func_cov::*;
+import norm_cov::*;
 module norm_test;
 
     localparam TESTNUM   = 2**15;

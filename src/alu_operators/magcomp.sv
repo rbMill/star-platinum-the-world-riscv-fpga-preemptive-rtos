@@ -25,7 +25,7 @@ module magcomp #(
         end
         else begin
             lt = 0;
-            eq = ~|diff[DWIDTH-1:0];    // If diff is all 0, op_a must be equal to op_b      
+            eq = ~|diff[DWIDTH-1:0];    // If diff is all 0, op_a must be equal to op_b
             gt = ~eq;                   
         end
     end

@@ -1,3 +1,6 @@
+`include "include/param.sv"
+
+import param::*;
 package norm_cov;
 
     class funccov_norm;

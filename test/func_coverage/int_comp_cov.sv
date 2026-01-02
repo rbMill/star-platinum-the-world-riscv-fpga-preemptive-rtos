@@ -1,5 +1,5 @@
-`include "src/alu_operators/typedefs.sv"
-`include "test/packages/param.sv"
+`include "include/typedefs.sv"
+`include "include/param.sv"
 
 import typedefs::*;
 import param::*;

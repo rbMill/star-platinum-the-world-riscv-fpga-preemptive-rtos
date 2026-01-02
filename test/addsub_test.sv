@@ -1,5 +1,5 @@
 `include "src/alu_operators/addsub.sv"
-`include "test/packages/param.sv"
+`include "include/param.sv"
 
 import param::*;
 module addsub_test;

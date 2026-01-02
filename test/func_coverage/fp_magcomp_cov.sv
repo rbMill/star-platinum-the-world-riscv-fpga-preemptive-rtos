@@ -1,4 +1,4 @@
-`include "test/packages/param.sv"
+`include "include/param.sv"
 
 /*
 

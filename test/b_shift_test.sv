@@ -1,5 +1,5 @@
 `include "src/alu_operators/b_shift.sv"
-`include "test/packages/param.sv"
+`include "include/param.sv"
 `timescale 1ns/100ps
 
 import param::*;

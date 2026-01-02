@@ -1,5 +1,5 @@
 `include "src/alu_operators/kogge.sv"
-`include "test/packages/param.sv"
+`include "include/param.sv"
 
 import param::*;
 module kogge_test;

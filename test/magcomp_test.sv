@@ -1,5 +1,5 @@
 `include "src/alu_operators/magcomp.sv"
-`include "test/packages/param.sv"
+`include "include/param.sv"
 
 import param::*;
 module magcomp_test;

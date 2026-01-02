@@ -1,7 +1,7 @@
 `timescale 1ns/100ps
 `include "src/alu_operators/rounder.sv"
-`include "src/alu_operators/typedefs.sv"
-`include "test/packages/param.sv"
+`include "include/typedefs.sv"
+`include "include/param.sv"
 `include "test/func_coverage/round_cov.sv"
 
 /*

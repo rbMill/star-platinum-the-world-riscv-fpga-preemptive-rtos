@@ -1,5 +1,5 @@
 `include "test/func_coverage/int_comp_cov.sv"
-`include "test/packages/param.sv"
+`include "include/param.sv"
 `include "src/alu_operators/int_comp.sv"
 
 `timescale 1ns/100ps

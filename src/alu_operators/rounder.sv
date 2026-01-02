@@ -1,6 +1,6 @@
 `include "src/alu_operators/kogge.sv"
 `include "src/alu_operators/b_shift.sv"
-`include "src/alu_operators/typedefs.sv"
+`include "include/typedefs.sv"
 `timescale 1ns/100ps
 /*******************************************************
 

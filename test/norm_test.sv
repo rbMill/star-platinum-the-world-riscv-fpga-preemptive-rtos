@@ -1,6 +1,6 @@
 `include "src/alu_operators/normalizer.sv"
 `include "test/func_coverage/norm_cov.sv"
-`include "test/packages/param.sv"
+`include "include/param.sv"
 
 /*
 
