@@ -1,4 +1,4 @@
-`include "src/alu_operators/magcomp.sv"
+`include "magcomp.sv"
 
 
 module int_comp (

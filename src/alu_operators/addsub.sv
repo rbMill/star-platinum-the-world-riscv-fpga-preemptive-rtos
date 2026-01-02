@@ -1,4 +1,4 @@
-`include "src/alu_operators/kogge.sv"
+`include "kogge.sv"
 
 module addsub #(
     parameter DWIDTH = 32
