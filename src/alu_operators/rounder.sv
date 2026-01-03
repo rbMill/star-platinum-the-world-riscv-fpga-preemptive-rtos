@@ -62,8 +62,7 @@ module rounder #(
     localparam MWIDTH       = 52,                    // Double Precision Mantissa Width                         
     localparam SM_WIDTH     = 23,                    // Single Precision Mantissa Width                 
     localparam EWIDTH       = 11,                    // Double Precision Exponent Width
-    localparam GRSWIDTH     = 3,                     // Guard, Round, Sticky Bit
-    localparam RMWIDTH      = 3
+    localparam GRSWIDTH     = 3                     // Guard, Round, Sticky Bit
 ) (
     input   logic                sign,              // 0 - Positive     1 - Negative
     input   logic                funct7_0,          // 0 - Single       1 - Double
@@ -76,8 +75,6 @@ module rounder #(
     output  logic                overflow,
     output  logic                underflow,
     output  logic                inexact
-    // Include output signals for overflow, underflow, inexact
-
 );
     
     logic                   hbit;               // Hidden Bit
