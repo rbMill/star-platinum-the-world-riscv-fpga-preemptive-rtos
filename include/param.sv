@@ -42,7 +42,7 @@ package param;
     localparam SM_WIDTH     = 23*FACTOR;                    // Single Precision Mantissa Width                 
     localparam EWIDTH       = 11;                           // Double Precision Exponent Width
     localparam GRSWIDTH     = 3;                            // Guard, Round, Sticky Bit
-    localparam RMWIDTH      = 3;                            // Guard, Round, Sticky Bit
+    localparam RMWIDTH      = 3;                            // Rounding Mode Width
     localparam EFF_WIDTH    = MWIDTH + GRSWIDTH;            // Hidden Bit, Mantissa, Guard, Round Bits
     localparam SWIDTH       = $clog2(EFF_WIDTH);            // Shift Width of the Effective Width
     localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH;        // Carry, Hidden Bit, Mantissa, GRS
