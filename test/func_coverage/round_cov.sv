@@ -13,7 +13,7 @@ package round_cov;
         static  rand    bit [    MWIDTH-1:0] unrounded_double;
         static  rand    bit [    EWIDTH  :0] old_exp;
         static  randc   bit                  sign;
-        static  randc   bit                  funct7_0;
+        static  randc   bit                  isDouble;
         static          bit [    MWIDTH-1:0] unrounded;
         
         static          bit print_cover_count = 0;
@@ -118,8 +118,8 @@ package round_cov;
 
 
         function void post_randomize();
-            unrounded = funct7_0 ? unrounded_double : {unrounded_single, 29'd0};
-            old_exp   = funct7_0 ? old_exp : $urandom_range(255);
+            unrounded = isDouble ? unrounded_double : {unrounded_single, 29'd0};
+            old_exp   = isDouble ? old_exp : $urandom_range(255);
         endfunction
 
         function void sample(   bit isOutput, 
@@ -134,12 +134,12 @@ package round_cov;
                                 ref ass_arr_t arr);
 
             exp_buf = isOutput ? new_exp : old_exp;
-            unrounded_rounded_buf = isOutput ? rounded : (funct7_0 ? unrounded_double : {unrounded_single, 29'd0});
+            unrounded_rounded_buf = isOutput ? rounded : (isDouble ? unrounded_double : {unrounded_single, 29'd0});
             
             nr_cond         = grs_i == 0;
             zero_cond       = (exp_buf == 0) && (unrounded_rounded_buf == 0);
-            of_cond         = ((funct7_0 && (exp_buf >= 2047)) || (!funct7_0 && (exp_buf >= 255)));
-            nof_cond        = ((funct7_0 && (exp_buf < 2047)) || (!funct7_0 && (exp_buf < 255)));
+            of_cond         = ((isDouble && (exp_buf >= 2047)) || (!isDouble && (exp_buf >= 255)));
+            nof_cond        = ((isDouble && (exp_buf < 2047)) || (!isDouble && (exp_buf < 255)));
             gt_cond         = grs_i > 3'b100;
             lt_cond         = grs_i < 3'b100;
             eq_cond         = grs_i == 3'b100;

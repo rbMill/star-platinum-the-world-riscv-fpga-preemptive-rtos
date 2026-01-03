@@ -55,7 +55,7 @@ module round_test;
     typedef logic [GRSWIDTH-1:0] grs_t;
 
     logic       sign;              // 0 - Positive     1 - Negative
-    logic       funct7_0;          // 0 - Single       1 - Double
+    logic       isDouble;          // 0 - Single       1 - Double
     rm_t        rm;
     grs_t       grs_i;
     mantissa_t  unrounded;
@@ -73,7 +73,7 @@ module round_test;
 
     rounder round ( .*
                     // .sign       (single_class.sign),
-                    // .funct7_0   (single_class.funct7_0),
+                    // .isDouble   (single_class.isDouble),
                     // .rm         (single_class.rm),
                     // .grs_i      (single_class.grs_i),
                     // .unrounded  (single_class.unrounded),
@@ -113,7 +113,7 @@ module round_test;
                 end
 
                     sign        = single_class.sign;
-                    funct7_0    = single_class.funct7_0;
+                    isDouble    = single_class.isDouble;
                     rm          = single_class.rm;
                     grs_i       = single_class.grs_i;
                     unrounded   = single_class.unrounded;
@@ -125,9 +125,9 @@ module round_test;
                                 .grs_i              (single_class.grs_i),
                                 .rm                 (single_class.rm),
                                 .sign               (single_class.sign),
-                                .funct7_0           (single_class.funct7_0));
+                                .isDouble           (single_class.isDouble));
                 #1;
-                if (funct7_0) begin
+                if (isDouble) begin
                     double_class.sample(.isOutput(0),
                                         .isSingle(0),
                                         .rup_flag(rup_flag),
@@ -175,7 +175,7 @@ module round_test;
 
                 #1;
                 assert ((new_exp == x_new_exp) && 
-                        ((funct7_0 && (rounded == x_rounded)) || (!funct7_0 && (rounded[51 -: 23] == x_rounded[51 -: 23]))) && 
+                        ((isDouble && (rounded == x_rounded)) || (!isDouble && (rounded[51 -: 23] == x_rounded[51 -: 23]))) && 
                         ({overflow, inexact, underflow} == {x_overflow, x_inexact, x_underflow}))  begin
                     `ifdef PASS
                         $display("PASSED -> Old Exp: %4d GRS: %3b Unrounded: %b", round.old_exp, round.grs_i, round.unrounded);
@@ -184,9 +184,9 @@ module round_test;
                 end
                 else   begin
                     $display("TEST FAILED");
-                    $display("FAILED -> Funct7_0: %b RM: %d Old Exp: %4d GRS: %3b Unrounded: %b_%b", round.funct7_0, round.rm, round.old_exp, round.grs_i, round.unrounded[51 -: 23], round.unrounded[0 +: 29]);
-                    $display("          Funct7_0: %b RM: %d New Exp: %4d FLAG %3b Rounded:   %b_%b", single_class.funct7_0, single_class.rm, new_exp, {overflow, inexact, underflow}, rounded[51 -: 23], rounded[0 +: 29]);
-                    $display("Expected: Funct7_0: %b RM: %d New Exp: %4d FLAG %3b Rounded:   %b_%b", single_class.funct7_0, single_class.rm, x_new_exp, {x_overflow, x_inexact, x_underflow}, x_rounded[51 -: 23], x_rounded[0 +: 29]);
+                    $display("FAILED -> isDouble: %b RM: %d Old Exp: %4d GRS: %3b Unrounded: %b_%b", round.isDouble, round.rm, round.old_exp, round.grs_i, round.unrounded[51 -: 23], round.unrounded[0 +: 29]);
+                    $display("          isDouble: %b RM: %d New Exp: %4d FLAG %3b Rounded:   %b_%b", single_class.isDouble, single_class.rm, new_exp, {overflow, inexact, underflow}, rounded[51 -: 23], rounded[0 +: 29]);
+                    $display("Expected: isDouble: %b RM: %d New Exp: %4d FLAG %3b Rounded:   %b_%b", single_class.isDouble, single_class.rm, x_new_exp, {x_overflow, x_inexact, x_underflow}, x_rounded[51 -: 23], x_rounded[0 +: 29]);
                     $error("TEST FAILED");
                 end
             end 
@@ -210,7 +210,7 @@ module round_test;
                                 grs_t       grs_i,
                                 rm_t        rm,
                                 bit         sign,
-                                bit         funct7_0);
+                                bit         isDouble);
 
         logic [53:0] unrounded_buf;
 
@@ -229,26 +229,26 @@ module round_test;
             case (rm)
                 RNE : begin
                     if (grs_i > 3'b100)begin
-                        unrounded_buf = funct7_0 ? (unrounded_double + 1) : {unrounded_single + 1, 29'd0};
+                        unrounded_buf = isDouble ? (unrounded_double + 1) : {unrounded_single + 1, 29'd0};
                         x_rounded = unrounded_buf >> unrounded_buf[53];
                         x_new_exp = old_exp + unrounded_buf[53];
                         rup_flag = 1;
                         rdn_flag = 0;
                     end
                     else if (grs_i < 3'b100) begin
-                        x_rounded = funct7_0 ? unrounded_double : {unrounded_single, 29'd0};
+                        x_rounded = isDouble ? unrounded_double : {unrounded_single, 29'd0};
                         x_new_exp = old_exp;
                         rup_flag = 0;
                         rdn_flag = 1;
                     end
                     else begin
-                        if ((funct7_0 && unrounded_double[0]) || (!funct7_0 && unrounded_single[0])) begin
-                            unrounded_buf = funct7_0 ? (unrounded_double + 1) : {(unrounded_single + 1), 29'd0};
+                        if ((isDouble && unrounded_double[0]) || (!isDouble && unrounded_single[0])) begin
+                            unrounded_buf = isDouble ? (unrounded_double + 1) : {(unrounded_single + 1), 29'd0};
                             rup_flag = 1;
                             rdn_flag = 0;
                         end
                         else begin
-                            unrounded_buf = funct7_0 ? unrounded_double : {unrounded_single, 29'd0};
+                            unrounded_buf = isDouble ? unrounded_double : {unrounded_single, 29'd0};
                             rup_flag = 0;
                             rdn_flag = 1;
                         end
@@ -258,7 +258,7 @@ module round_test;
                 end
 
                 RTZ : begin
-                    unrounded_buf = funct7_0 ? unrounded_double: {unrounded_single, 29'd0};
+                    unrounded_buf = isDouble ? unrounded_double: {unrounded_single, 29'd0};
                     x_rounded = unrounded_buf;
                     x_new_exp = old_exp;
                     rup_flag = 0;
@@ -267,14 +267,14 @@ module round_test;
 
                 RDN : begin
                     if (sign) begin
-                        unrounded_buf = funct7_0 ? (unrounded_double + 1) : {unrounded_single + 1, 29'd0};
+                        unrounded_buf = isDouble ? (unrounded_double + 1) : {unrounded_single + 1, 29'd0};
                         x_rounded = unrounded_buf >> unrounded_buf[53];
                         x_new_exp = old_exp + unrounded_buf[53];
                         rup_flag = 1;
                         rdn_flag = 0;
                     end
                     else begin
-                        unrounded_buf = funct7_0 ? unrounded_double: {unrounded_single, 29'd0};
+                        unrounded_buf = isDouble ? unrounded_double: {unrounded_single, 29'd0};
                         x_rounded = unrounded_buf;
                         x_new_exp = old_exp;                    
                         rup_flag = 0;
@@ -284,14 +284,14 @@ module round_test;
 
                 RUP : begin
                     if (!sign) begin
-                        unrounded_buf = funct7_0 ? (unrounded_double + 1) : {unrounded_single + 1, 29'd0};
+                        unrounded_buf = isDouble ? (unrounded_double + 1) : {unrounded_single + 1, 29'd0};
                         x_rounded = unrounded_buf >> unrounded_buf[53];
                         x_new_exp = old_exp + unrounded_buf[53];
                         rup_flag = 1;
                         rdn_flag = 0;
                     end
                     else begin
-                        unrounded_buf = funct7_0 ? unrounded_double: {unrounded_single, 29'd0};
+                        unrounded_buf = isDouble ? unrounded_double: {unrounded_single, 29'd0};
                         x_rounded = unrounded_buf;
                         x_new_exp = old_exp;                    
                         rup_flag = 0;
@@ -301,14 +301,14 @@ module round_test;
 
                 RMM : begin
                     if (grs_i >= 3'b100)begin
-                        unrounded_buf = funct7_0 ? (unrounded_double + 1) : {unrounded_single + 1, 29'd0};
+                        unrounded_buf = isDouble ? (unrounded_double + 1) : {unrounded_single + 1, 29'd0};
                         x_rounded = unrounded_buf >> unrounded_buf[53];
                         x_new_exp = old_exp + unrounded_buf[53];
                         rup_flag = 1;
                         rdn_flag = 0;
                     end
                     else begin
-                        x_rounded = funct7_0 ? unrounded_double : {unrounded_single, 29'd0};
+                        x_rounded = isDouble ? unrounded_double : {unrounded_single, 29'd0};
                         x_new_exp = old_exp;
                         rup_flag = 0;
                         rdn_flag = 1;
@@ -327,7 +327,7 @@ module round_test;
             endcase
         end
 
-        if ( (funct7_0 && x_new_exp == 2047) || (!funct7_0 && x_new_exp >= 255) ) begin
+        if ( (isDouble && x_new_exp == 2047) || (!isDouble && x_new_exp >= 255) ) begin
             x_rounded = 0;
             x_new_exp = {EWIDTH{1'b1}};
         end

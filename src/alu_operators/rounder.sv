@@ -65,7 +65,7 @@ module rounder #(
     localparam GRSWIDTH     = 3                     // Guard, Round, Sticky Bit
 ) (
     input   logic                sign,              // 0 - Positive     1 - Negative
-    input   logic                funct7_0,          // 0 - Single       1 - Double
+    input   logic                isDouble,          // 0 - Single       1 - Double
     input   rm_t                 rm,
     input   logic [GRSWIDTH-1:0] grs_i,
     input   logic [  MWIDTH-1:0] unrounded,
@@ -112,16 +112,16 @@ module rounder #(
         case (rm)
             0:  begin   :RNE
                     if (grs_i > 3'b100) begin
-                        s_rbit = !funct7_0;
-                        d_rbit = funct7_0;
+                        s_rbit = !isDouble;
+                        d_rbit = isDouble;
                     end
                     else if (grs_i < 3'b100) begin
                         s_rbit = 0;
                         d_rbit = 0;
                     end
                     else begin
-                        s_rbit = !funct7_0 && unrounded[29];
-                        d_rbit = funct7_0 && unrounded[0];                        
+                        s_rbit = !isDouble && unrounded[29];
+                        d_rbit = isDouble && unrounded[0];                        
                     end
                 end     :RNE
 
@@ -132,8 +132,8 @@ module rounder #(
 
             2:  begin   :RDN
                     if (sign && |grs_i) begin
-                        s_rbit = !funct7_0;
-                        d_rbit = funct7_0;
+                        s_rbit = !isDouble;
+                        d_rbit = isDouble;
                     end
                     else begin
                         s_rbit = 0;
@@ -143,8 +143,8 @@ module rounder #(
                 
             3:  begin   :RUP
                     if (!sign && |grs_i) begin
-                        s_rbit = !funct7_0;
-                        d_rbit = funct7_0;
+                        s_rbit = !isDouble;
+                        d_rbit = isDouble;
                     end
                     else begin
                         s_rbit = 0;
@@ -154,8 +154,8 @@ module rounder #(
 
             4:  begin   :RMM
                     if (grs_i >= 3'b100) begin
-                        s_rbit = !funct7_0;
-                        d_rbit = funct7_0;
+                        s_rbit = !isDouble;
+                        d_rbit = isDouble;
                     end
                     else begin
                         s_rbit = 0;
@@ -176,8 +176,8 @@ module rounder #(
         if (rm inside {[0:4]}) begin
 
             // Overflow Checker
-            if ((funct7_0 && (new_exp_buf[EWIDTH] || &new_exp_buf[10:0])) ||
-                (!funct7_0 && (new_exp_buf[8] || &new_exp_buf[7:0]))) begin
+            if ((isDouble && (new_exp_buf[EWIDTH] || &new_exp_buf[10:0])) ||
+                (!isDouble && (new_exp_buf[8] || &new_exp_buf[7:0]))) begin
                 rounded = 0;
                 new_exp = {EWIDTH{1'b1}};
             end
