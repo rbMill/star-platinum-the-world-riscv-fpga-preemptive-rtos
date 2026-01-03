@@ -21,12 +21,9 @@
 module aligner #(
     parameter   FACTOR      = 1,
     localparam  MWIDTH      = 52*FACTOR,                    // Double Precision Mantissa Width                         
-    localparam  SM_WIDTH    = 23*FACTOR,                    // Single Precision Mantissa Width                 
     localparam  EWIDTH      = 11,                           // Double Precision Exponent Width
     localparam  GRSWIDTH    = 3,                            // Guard, Round, Sticky Bit
-    localparam  EFF_WIDTH   = MWIDTH + GRSWIDTH,            // Mantissa, GRS Bits
-    localparam  SWIDTH      = $clog2(EFF_WIDTH),            // Shift Width of the Effective Width
-    localparam  FULL_WIDTH  = 1 + MWIDTH + GRSWIDTH         // Hidden, Mantissa, GRS
+    localparam  EFF_WIDTH   = MWIDTH + GRSWIDTH            // Mantissa, GRS Bits
 ) (
     input   logic               isDouble,
     input   logic [ MWIDTH-1:0] manta_i,
@@ -159,7 +156,6 @@ module aligner #(
             s_mantb_buf[28:0] = 0;
         end
     end         
-
 
     // EXPONENT OUTPUT
     always_comb begin
