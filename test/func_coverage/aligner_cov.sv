@@ -176,21 +176,18 @@ package aligner_pkg;
 
         function void GetExpected(  output bit [EFF_WIDTH:0] x_manta,
                                     output bit [EFF_WIDTH:0] x_mantb,
-                                    output bit [10:0] x_expa, 
-                                    output bit [10:0] x_expb);
+                                    output bit [10:0] x_exp);
             
             bit [EFF_WIDTH:0] mant2shift;
 
             if (exp_a == exp_b) begin
                 x_manta = {mant_a, 3'd0};
                 x_mantb = {mant_b, 3'd0};
-                x_expa  = exp_a;
-                x_expb  = exp_b;
+                x_exp  = exp_a;
             end
 
             else if (exp_a > exp_b) begin
-                x_expa  = exp_a;
-                x_expb  = exp_a;
+                x_exp  = exp_a;
                 if (isDouble) begin
                     x_manta                 = {mant_a, 3'd0};
                     x_mantb[EFF_WIDTH:1]    = {mant_b, 2'd0} >> (abs_diff(exp_a, exp_b));
@@ -217,8 +214,7 @@ package aligner_pkg;
             end
 
             else begin
-                x_expa  = exp_b;
-                x_expb  = exp_b;
+                x_exp  = exp_b;
                 if (isDouble) begin
                     x_mantb                 = {mant_b, 3'd0};
                     x_manta[EFF_WIDTH:1]    = {mant_a, 2'd0} >> (abs_diff(exp_a, exp_b));

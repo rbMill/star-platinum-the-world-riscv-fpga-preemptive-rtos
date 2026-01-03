@@ -35,8 +35,7 @@ module aligner #(
     input   logic [       10:0] expb_i, 
     output  logic [EFF_WIDTH:0] manta_o,                     // Hidden, Mantissa, GRS
     output  logic [EFF_WIDTH:0] mantb_o,                     // Hidden, Mantissa, GRS
-    output  logic [       10:0] expa_o, 
-    output  logic [       10:0] expb_o
+    output  logic [       10:0] exp_o
 );
 
     // PREPROCESSING
@@ -92,8 +91,7 @@ module aligner #(
 
     // EXPONENT OUTPUT
     always_comb begin
-        expa_o = altb ? expb_i : expa_i;
-        expb_o = altb ? expb_i : expa_i;
+        exp_o = altb ? expb_i : expa_i;
     end
 
     // MANTISSA OUTPUT with Guard and Round Bits
