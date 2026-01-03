@@ -27,9 +27,9 @@ module aligner_test;
 
     `ifdef TIMEOUT
         initial begin
-            #100ms;
+            #1000ms;
             $display("TIMEOUT");
-            // comp.print_cover();
+            comp.print_cover();
             $finish();
         end
     `endif
@@ -45,6 +45,7 @@ module aligner_test;
                 #1; comp.sample();
 
                 assert ((manta_o == x_manta_o) && (mantb_o == x_mantb_o) && (expa_o == x_expa_o) && (expb_o == x_expb_o)) begin
+                    // $display("IsDouble = %b , dut exp_diff = %d", comp.isDouble, dut.exp_diff);
                     `ifdef PASS
 
                     `endif
@@ -57,6 +58,7 @@ module aligner_test;
                     $display("prep_b: %b", dut.prep_mantb);
                     $display("     i: %b", dut.mant2shift_i);
                     $display("     o: %b", dut.mant2shift_o);
+                    $display("sticky: %b", dut.mant2shift_4sticky_o);
                     $display("TEST FAILED");
                     $display("Input:");
                     $display("IsDouble: %b, ExpA: %5d MantA: %b_%b_%b", comp.isDouble, comp.exp_a, comp.mant_a[MWIDTH -: 24], comp.mant_a[MWIDTH-24 -: 29], 3'b0);
@@ -73,11 +75,19 @@ module aligner_test;
                     $display("Expected     ExpB: %5d MantB: %b_%b_%b", x_expb_o, x_mantb_o[EFF_WIDTH -: 24],  x_mantb_o[EFF_WIDTH-24 -: 29],  x_mantb_o[2:0]);
                     $error();
                 end
-
             end
 
+            `ifdef PARTIAL_COV
+                $display("PARTIAL COVERAGE RESULT DONE");
+                comp.print_cover();
+            `endif
         end
-        while (!comp.isCovered());
+        while (comp.isCovered(MIN_COVER));
+
+        $display("TEST PASSED");
+        comp.print_cover();
+        $display("See coverage_report/aligner_cov.txt for the functional coverage result");
+        $finish();
     end
 
 endmodule

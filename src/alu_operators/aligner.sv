@@ -80,8 +80,12 @@ module aligner #(
         mant2shift_i = altb ? prep_manta : prep_mantb;
     end
 
+    // always_comb begin : blockName
+    //     mant2shift_o = mant2shift_i << exp_diff;
+    // end
+
     b_shift #(EFF_WIDTH+1) mant_shifter (.in(mant2shift_i),
-                                        .lr(0),
+                                        .lr(1),
                                         .m(0),
                                         .s(exp_diff),
                                         .out(mant2shift_o));
@@ -115,14 +119,17 @@ module aligner #(
     // Sticky Bit OUTPUT
     logic [EFF_WIDTH:0] mant2shift_4sticky_o;
     logic [       10:0] shiftnum_4sticky;
+    logic [       10:0] minuend_for_exp;
 
-    addsub #(EWIDTH) exp_diff_4sticky ( .op_a(55),
+    assign minuend_for_exp = isDouble ? 55 : 26;
+
+    addsub #(EWIDTH) exp_diff_4sticky ( .op_a(minuend_for_exp),
                                         .op_b(exp_diff),
                                         .mode(1),
                                         .out(shiftnum_4sticky));
 
     b_shift #(EFF_WIDTH+1) mantshifter_4sticky ( .in(mant2shift_i),
-                                                .lr(1),
+                                                .lr(0),
                                                 .m(0),
                                                 .s(shiftnum_4sticky),
                                                 .out(mant2shift_4sticky_o));
@@ -133,7 +140,7 @@ module aligner #(
         mantshift_i         = 1.0000_0101 000
         mantshift_o         = 0.0000_1000 00101
         shiftnum_4sticky    = 11 - 5 = 6         Note: 11 instead of 55 since there are 9 bits + 2 GR bits in this ex.
-        man2shift_4sticky_o = 101       
+        man2shift_4sticky_o = mantshift_i << shiftnum_4sticky = 101       
     */
 
     always_comb begin
