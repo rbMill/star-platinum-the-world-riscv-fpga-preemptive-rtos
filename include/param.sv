@@ -43,9 +43,9 @@ package param;
     localparam EWIDTH       = 11;                           // Double Precision Exponent Width
     localparam GRSWIDTH     = 3;                            // Guard, Round, Sticky Bit
     localparam RMWIDTH      = 3;                            // Guard, Round, Sticky Bit
-    localparam EFF_WIDTH    = MWIDTH + GRSWIDTH;            // FULL_WIDTH without MSB (Carry) and Sticky Bit 
+    localparam EFF_WIDTH    = MWIDTH + GRSWIDTH;            // Hidden Bit, Mantissa, Guard, Round Bits
     localparam SWIDTH       = $clog2(EFF_WIDTH);            // Shift Width of the Effective Width
-    localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH;        // Width of the Unnormalized Input
+    localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH;        // Carry, Hidden Bit, Mantissa, GRS
 
     localparam real EPSILON = 1.11e-16;
 
