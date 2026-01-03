@@ -79,10 +79,6 @@ module aligner #(
         mant2shift_i = altb ? prep_manta : prep_mantb;
     end
 
-    // always_comb begin : blockName
-    //     mant2shift_o = mant2shift_i << exp_diff;
-    // end
-
     b_shift #(EFF_WIDTH+1) mant_shifter (.in(mant2shift_i),
                                         .lr(1),
                                         .m(0),
