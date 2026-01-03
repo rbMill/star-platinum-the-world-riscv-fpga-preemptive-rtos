@@ -62,11 +62,13 @@ module round_test;
     exponent_t  old_exp;
     mantissa_t  rounded;
     exponent_t  new_exp;
+    logic [63:0]fp_o;
     logic       overflow;
     logic       inexact;
     logic       underflow;
     mantissa_t  x_rounded;
     exponent_t  x_new_exp;
+    logic [63:0]x_fp_o;
     logic       x_overflow;
     logic       x_inexact;
     logic       x_underflow;
@@ -78,8 +80,7 @@ module round_test;
                     // .grs_i      (single_class.grs_i),
                     // .unrounded  (single_class.unrounded),
                     // .old_exp    (single_class.old_exp),
-                    // .rounded    (rounded),
-                    // .new_exp    (new_exp)
+                    // .fp_o       (fp_o)
                     );
 
     funccov_round single_class = new();
@@ -126,6 +127,9 @@ module round_test;
                                 .rm                 (single_class.rm),
                                 .sign               (single_class.sign),
                                 .isDouble           (single_class.isDouble));
+                #1;
+                    rounded = round.rounded;
+                    new_exp = round.new_exp;
                 #1;
                 if (isDouble) begin
                     double_class.sample(.isOutput(0),
@@ -174,8 +178,7 @@ module round_test;
                 end
 
                 #1;
-                assert ((new_exp == x_new_exp) && 
-                        ((isDouble && (rounded == x_rounded)) || (!isDouble && (rounded[51 -: 23] == x_rounded[51 -: 23]))) && 
+                assert ((fp_o == x_fp_o) && 
                         ({overflow, inexact, underflow} == {x_overflow, x_inexact, x_underflow}))  begin
                     `ifdef PASS
                         $display("PASSED -> Old Exp: %4d GRS: %3b Unrounded: %b", round.old_exp, round.grs_i, round.unrounded);
@@ -191,6 +194,7 @@ module round_test;
                 end
             end 
             `ifdef PARTIAL_COV
+                $display("PARTIAL COVERAGE RESULT DONE");
                 single_class.print_cover(1, MIN_COVER);
                 double_class.print_cover(0, MIN_COVER);
             `endif
@@ -333,10 +337,12 @@ module round_test;
         end
 
         if (rm inside {[0:4]}) begin
-            x_overflow    = &new_exp;
+            x_overflow    = &x_new_exp;
             x_inexact     = |grs_i;
-            x_underflow   = (new_exp == 0) && inexact;
+            x_underflow   = (x_new_exp == 0) && inexact;
         end
+
+        x_fp_o = {single_class.sign, x_new_exp, x_rounded};
 
     endtask //automatic
 

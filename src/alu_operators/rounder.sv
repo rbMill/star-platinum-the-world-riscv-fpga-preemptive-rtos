@@ -70,8 +70,7 @@ module rounder #(
     input   logic [GRSWIDTH-1:0] grs_i,
     input   logic [  MWIDTH-1:0] unrounded,
     input   logic [  EWIDTH-1:0] old_exp,
-    output  logic [  MWIDTH-1:0] rounded,
-    output  logic [  EWIDTH-1:0] new_exp,
+    output  logic [        63:0] fp_o,
     output  logic                overflow,
     output  logic                underflow,
     output  logic                inexact
@@ -83,6 +82,8 @@ module rounder #(
     logic [  MWIDTH+1:0]    unnorm_rounded;     // Unnormalized Rounded Result (Carry, Hidden Bit, Mantissa)
     logic [  MWIDTH+1:0]    norm_rounded;       // Normalized   Rounded Result (Carry, Hidden Bit, Mantissa)
     logic [  EWIDTH  :0]    new_exp_buf;        
+    logic [  MWIDTH-1:0]    rounded;
+    logic [  EWIDTH-1:0]    new_exp;
 
     // Adds 1 to round up, if needed
     kogge #(MWIDTH+2) rounder ( .op_a({hbit, unrounded}),
@@ -170,7 +171,7 @@ module rounder #(
         endcase
     end
 
-    always_comb begin : ROUNDED__NEW_EXP_OUTPUTS
+    always_comb begin : ROUNDED_AND_NEW_EXP
 
         // Checks for the unused round mode combinations
         if (rm inside {[0:4]}) begin
@@ -193,7 +194,11 @@ module rounder #(
             new_exp = 0;
         end
 
-    end             : ROUNDED__NEW_EXP_OUTPUTS
+    end             : ROUNDED_AND_NEW_EXP
+
+    always_comb begin : FLOATING_POINT_OUTPUT
+        fp_o = {sign, new_exp, rounded};
+    end
 
     always_comb begin : STATUS_FLAGS
 
