@@ -17,7 +17,7 @@ module b_shift #(
     logic [DWIDTH - 1 : 0] mux [INT_SWIDTH - 1 : 0];
 
     generate
-        if (!(DWIDTH inside {2, 4, 8, 16, 32, 64, 128})) begin
+        if (EXACT_BASE2 != DWIDTH) begin
             logic [EXACT_BASE2-1:0] out_buf;
             b_shift #(EXACT_BASE2) shifter (.in({in, DIFF_FROM_BASE2'(0)}),
                                             .m(m),
