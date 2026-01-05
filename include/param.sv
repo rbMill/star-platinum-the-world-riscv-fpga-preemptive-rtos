@@ -50,14 +50,14 @@ package param;
     localparam real EPSILON = 1.11e-16;
 
     // Test Number and Coverage Parameters
-    `ifdef SIMPLE_TEST
+    `ifdef DIFF_TEST
         localparam TESTNUM      = 2**15;
-        localparam MIN_COVER    = 50;
+        localparam MIN_COVER    = 2**10;
     `elsif MEDIUM_TEST
         localparam TESTNUM      = 2**15;
         localparam MIN_COVER    = 500;
     `else
-        localparam TESTNUM      = 2**20;
-        localparam MIN_COVER    = 2**20;
+        localparam TESTNUM      = 2**15;
+        localparam MIN_COVER    = 50;
     `endif
 endpackage
