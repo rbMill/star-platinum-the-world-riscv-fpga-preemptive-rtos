@@ -1,0 +1,5 @@
+../test/tb_cpp/uni_addsub_tb.cpp
+../test/tb_checker_cpp/uni_addsub_checker.cpp
+../test/base_cpp/checker.cpp
+../test/base_cpp/cover.cpp
+../test/base_cpp/randomizer.cpp
