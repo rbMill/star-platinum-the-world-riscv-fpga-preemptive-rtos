@@ -38,16 +38,12 @@ module aligner #(
     // PREPROCESSING
     logic [EFF_WIDTH:0] prep_manta;
     logic [EFF_WIDTH:0] prep_mantb;
-    generate
-        if (FACTOR == 1) begin
-            always_comb begin
-                logic hbita = |expa_i;
-                logic hbitb = |expb_i;
-                prep_manta  = isDouble ? {hbita, manta_i, 3'd0} : {hbita, manta_i[MWIDTH-1 -: 23], 3'd0, 29'd0};
-                prep_mantb  = isDouble ? {hbitb, mantb_i, 3'd0} : {hbitb, mantb_i[MWIDTH-1 -: 23], 3'd0, 29'd0};
-            end            
-        end
-    endgenerate
+    always_comb begin
+        logic hbita = |expa_i;
+        logic hbitb = |expb_i;
+        prep_manta  = isDouble ? {hbita, manta_i, 3'd0} : {hbita, manta_i[MWIDTH-1 -: 23], 3'd0, 29'd0};
+        prep_mantb  = isDouble ? {hbitb, mantb_i, 3'd0} : {hbitb, mantb_i[MWIDTH-1 -: 23], 3'd0, 29'd0};
+    end            
 
     // COMPARES THE EXPONENT
     logic altb;
