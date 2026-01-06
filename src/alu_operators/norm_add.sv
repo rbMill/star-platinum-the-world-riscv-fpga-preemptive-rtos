@@ -1,6 +1,10 @@
 `timescale 1ns/100ps
-`include "src/alu_operators/b_shift.sv"
-`include "src/alu_operators/lzc.sv"
+
+`ifdef VERILATOR
+    `include "src/alu_operators/b_shift.sv"
+    `include "src/alu_operators/lzc.sv"
+`endif 
+
 /*
 
     Unnormalized Double Input must be : {Cin,1.M(52-Bit Mantissa),GRS}

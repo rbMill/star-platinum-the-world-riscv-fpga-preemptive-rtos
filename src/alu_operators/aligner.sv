@@ -1,6 +1,8 @@
-`include "src/alu_operators/b_shift.sv"
-`include "src/alu_operators/addsub.sv"
-`include "src/alu_operators/magcomp.sv"
+`ifdef VERILATOR
+    `include "src/alu_operators/b_shift.sv"
+    `include "src/alu_operators/addsub.sv"
+    `include "src/alu_operators/magcomp.sv"
+`endif 
 
     /*
     

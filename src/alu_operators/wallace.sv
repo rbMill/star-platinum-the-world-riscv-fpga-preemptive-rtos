@@ -1,5 +1,8 @@
-`include "src/alu_operators/fa.sv"
-`include "src/alu_operators/kogge_stone.sv"
+`ifdef VERILATOR
+  `include "src/alu_operators/fa.sv"
+  `include "src/alu_operators/kogge_stone.sv"
+`endif
+
 `timescale 1ns/100ps
 
 module wallace #(localparam DWIDTH = 53)

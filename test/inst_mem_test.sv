@@ -1,4 +1,6 @@
-`include "src/inst_memory.v"
+`ifdef VERILATOR
+    `include "src/inst_memory.v"
+`endif 
 
 module tb_inst_mem;
 

@@ -1,5 +1,7 @@
-`include "include/typedefs.sv"
-`include "include/param.sv"
+`ifdef VERILATOR
+    `include "include/typedefs.sv"
+    `include "include/param.sv"
+`endif 
 
 import typedefs::*;
 import param::*;

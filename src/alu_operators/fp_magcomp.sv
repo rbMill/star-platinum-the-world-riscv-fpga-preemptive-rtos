@@ -1,5 +1,6 @@
-`include "src/alu_operators/magcomp.sv"
-
+`ifdef VERILATOR
+    `include "src/alu_operators/magcomp.sv"
+`endif 
 /*
 
     INPUT: Double

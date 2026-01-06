@@ -1,4 +1,7 @@
-`include "src/alu_operators/wallace.sv"
+`ifdef VERILATOR
+    `include "src/alu_operators/wallace.sv"
+`endif 
+
 `timescale 1ns/100ps
 
 module wallace_test;

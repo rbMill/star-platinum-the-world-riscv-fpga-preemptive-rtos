@@ -1,5 +1,7 @@
-`include "src/alu_operators/kogge.sv"
-`include "include/param.sv"
+`ifdef VERILATOR
+    `include "src/alu_operators/kogge.sv"
+    `include "include/param.sv"
+`endif 
 
 import param::*;
 module kogge_test;

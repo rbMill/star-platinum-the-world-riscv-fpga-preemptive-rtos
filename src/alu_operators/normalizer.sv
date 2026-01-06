@@ -1,6 +1,7 @@
-`include "src/alu_operators/lzc.sv"
-`include "src/alu_operators/b_shift.sv"
-
+`ifdef VERILATOR
+    `include "src/alu_operators/lzc.sv"
+    `include "src/alu_operators/b_shift.sv"
+`endif 
 /*
 
     NOTE: 

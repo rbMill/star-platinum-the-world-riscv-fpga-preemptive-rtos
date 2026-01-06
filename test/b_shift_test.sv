@@ -1,5 +1,8 @@
-`include "src/alu_operators/b_shift.sv"
-`include "include/param.sv"
+`ifdef VERILATOR
+    `include "src/alu_operators/b_shift.sv"
+    `include "include/param.sv"
+`endif 
+
 `timescale 1ns/100ps
 
 import param::*;

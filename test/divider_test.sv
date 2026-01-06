@@ -1,5 +1,8 @@
 `timescale 1ns/100ps
-`include "src/alu_operators/divider.sv"
+
+`ifdef VERILATOR
+    `include "src/alu_operators/divider.sv"
+`endif 
 
 module divider_test;
 

@@ -1,6 +1,8 @@
-`include "include/typedefs.sv"
-`include "include/param.sv"
-
+`ifdef VERILATOR
+    `include "include/typedefs.sv"
+    `include "include/param.sv"
+`endif
+ 
 import typedefs::*;
 import param::*;
 package logic_op_pkg;
@@ -82,14 +84,14 @@ package logic_op_pkg;
             bit def4_cond   = ( (op_a > 32'h99999999) && (op_a <= 32'hCCCCCCCC) ) && ( (op_b > 32'h99999999) && (op_b <= 32'hCCCCCCCC) );
             bit def5_cond   = ( (op_a > 32'hCCCCCCCC) && (op_a < 32'hFFFFFFF) ) && ( (op_b > 32'hCCCCCCCC) && (op_b < 32'hFFFFFFFF) );
 
-            cov_array[ctrl]["z_z"]    += z_z_cond ? cov_array[ctrl]["z_z"] + 1 : cov_array[ctrl]["z_z"];
-            cov_array[ctrl]["o_o"]    += o_o_cond ? cov_array[ctrl]["o_o"] + 1 : cov_array[ctrl]["o_o"];
-            cov_array[ctrl]["z_o"]    += z_o_cond ? cov_array[ctrl]["z_o"] + 1 : cov_array[ctrl]["z_o"];
-            cov_array[ctrl]["def1"]  += def1_cond ? cov_array[ctrl]["def1"] + 1 : cov_array[ctrl]["def1"];
-            cov_array[ctrl]["def2"]  += def2_cond ? cov_array[ctrl]["def2"] + 1 : cov_array[ctrl]["def2"];
-            cov_array[ctrl]["def3"]  += def3_cond ? cov_array[ctrl]["def3"] + 1 : cov_array[ctrl]["def3"];
-            cov_array[ctrl]["def4"]  += def4_cond ? cov_array[ctrl]["def4"] + 1 : cov_array[ctrl]["def4"];
-            cov_array[ctrl]["def5"]  += def5_cond ? cov_array[ctrl]["def5"] + 1 : cov_array[ctrl]["def5"];
+            cov_array[ctrl]["z_z"]    += z_z_cond ;
+            cov_array[ctrl]["o_o"]    += o_o_cond ;
+            cov_array[ctrl]["z_o"]    += z_o_cond ;
+            cov_array[ctrl]["def1"]  += def1_cond ;
+            cov_array[ctrl]["def2"]  += def2_cond ;
+            cov_array[ctrl]["def3"]  += def3_cond ;
+            cov_array[ctrl]["def4"]  += def4_cond ;
+            cov_array[ctrl]["def5"]  += def5_cond ;
             
         endfunction
 

@@ -1,5 +1,7 @@
-`include "src/alu.v"
-`include "src/constants.vh"
+`ifdef VERILATOR
+    `include "src/alu.v"
+    `include "src/constants.vh"
+`endif 
 
 module tb_alu;
 

@@ -1,4 +1,7 @@
-`include "src/alu_operators/ha.sv"
+`ifdef VERILATOR
+	`include "src/alu_operators/ha.sv"
+`endif
+
 `timescale 1ns/100ps
 
 module fa

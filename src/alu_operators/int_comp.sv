@@ -1,5 +1,6 @@
-`include "src/alu_operators/magcomp.sv"
-
+`ifdef VERILATOR
+    `include "src/alu_operators/magcomp.sv"
+`endif 
 
 module int_comp (
     input logic [31:0] op_a, op_b,

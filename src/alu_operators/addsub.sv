@@ -1,4 +1,6 @@
+`ifdef VERILATOR
 `include "src/alu_operators/kogge.sv"
+`endif  
 
 module addsub #(
     parameter DWIDTH = 32

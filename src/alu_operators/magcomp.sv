@@ -1,4 +1,6 @@
-`include "src/alu_operators/addsub.sv"
+`ifdef VERILATOR
+    `include "src/alu_operators/addsub.sv"
+`endif 
 
 module magcomp #(
     parameter DWIDTH = 32

@@ -1,5 +1,7 @@
-`include "src/alu_operators/magcomp.sv"
-`include "include/param.sv"
+`ifdef VERILATOR
+    `include "src/alu_operators/magcomp.sv"
+    `include "include/param.sv"
+`endif
 
 import param::*;
 module magcomp_test;

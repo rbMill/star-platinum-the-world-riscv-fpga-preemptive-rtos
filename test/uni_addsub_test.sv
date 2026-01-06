@@ -1,6 +1,8 @@
-`include "test/func_coverage/uni_addsub_cov.sv"
-`include "src/alu_operators/uni_addsub.sv"
-`include "include/param.sv"
+`ifdef VERILATOR
+    `include "test/func_coverage/uni_addsub_cov.sv"
+    `include "src/alu_operators/uni_addsub.sv"
+    `include "include/param.sv"
+`endif
 
 import uni_addsub_pkg::*;
 import param::*;

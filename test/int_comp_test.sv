@@ -1,6 +1,8 @@
-`include "test/func_coverage/int_comp_cov.sv"
-`include "include/param.sv"
-`include "src/alu_operators/int_comp.sv"
+`ifdef VERILATOR
+    `include "test/func_coverage/int_comp_cov.sv"
+    `include "include/param.sv"
+    `include "src/alu_operators/int_comp.sv"
+`endif 
 
 `timescale 1ns/100ps
 import int_comp_pkg::*;

@@ -1,5 +1,7 @@
-`include "test/func_coverage/randomizer.sv"
-`include "include/param.sv"
+`ifdef VERILATOR
+    `include "test/func_coverage/randomizer.sv"
+    `include "include/param.sv"
+`endif 
 
 import randomizer_pkg::*;
 import param::EPSILON;
