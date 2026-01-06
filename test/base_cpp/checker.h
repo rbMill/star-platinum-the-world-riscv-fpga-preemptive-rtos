@@ -12,10 +12,10 @@ public:
     checker();
     ~checker();
     
-    virtual bool IsCorrect(unsigned long int dut_out);
-    static float Single64ToSingle32(long unsigned int single_i);
-    static int   SetRoundMode();
-    static void  ResetRoundMode();
+    virtual bool    IsCorrect(unsigned long dut_out);
+    static  int     SetRoundMode();
+    static  void    ResetRoundMode();
+
 
     static int orig_rm;
 

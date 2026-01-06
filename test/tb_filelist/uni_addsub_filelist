@@ -3,3 +3,4 @@
 ../test/base_cpp/checker.cpp
 ../test/base_cpp/cover.cpp
 ../test/base_cpp/randomizer.cpp
+../test/base_cpp/convert.cpp

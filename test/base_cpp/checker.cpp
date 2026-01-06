@@ -4,41 +4,43 @@ int checker::orig_rm;
 
 checker::checker(){
     orig_rm = fegetround(); 
+    cout << "Orig RM: " << orig_rm << endl;
 }
 checker::~checker(){
     ResetRoundMode();
 }
 
-bool checker::IsCorrect(unsigned long int dut_out){
+bool checker::IsCorrect(unsigned long dut_out){
     return false; 
-}
-
-float checker::Single64ToSingle32(long unsigned int single_i){
-    string bitstring64  = bitset<64>(single_i).to_string();
-    string bitstring32  = bitstring64[0] + bitstring64.substr(4, 8) + bitstring64.substr(12, 23);
-    uint32_t int_rep    = stoul(bitstring32, nullptr, 2);
-    float f_val;
-    memcpy(&f_val, &int_rep, sizeof(f_val));
-    return f_val;
 }
 
 int checker::SetRoundMode(){
     switch (rm)
     {
-    case RNE:
+    case RNE:{
+        // 0
         return FE_TONEAREST;
+    }
     
-    case RTZ:
+    case RTZ:{
+        // 3072
         return FE_TOWARDZERO;
+    }
     
-    case RDN:
+    case RDN:{
+        // 1024
         return FE_DOWNWARD;
+    }
     
-    case RUP:
+    case RUP:{
+        // 2048
         return FE_UPWARD;
-
-    case RMM:
+    }
+    
+    case RMM:{
+        // cout << FE_TONEAREST << endl;
         return FE_TONEAREST;
+    }
     
     default:{
         printf("INVALID ROUNDING MODE\n");
