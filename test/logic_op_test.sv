@@ -67,6 +67,10 @@ module logic_op_test;
                     comp.op_a = 2**31-1;
                     comp.op_b = 0;
                 end
+                else if (i inside {[10001:11000]}) begin
+                    comp.op_a = 32'hCCCCCCCD;
+                    comp.op_b = 32'hCCCCCCCD;
+                end
                 
                 #1; comp.GetExpected(x_out);
 

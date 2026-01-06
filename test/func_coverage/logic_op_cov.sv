@@ -56,7 +56,11 @@ package logic_op_pkg;
                     x_out = $signed(op_a) >>> op_b[4:0];
                 end
 
-                default : begin
+                NOP1 : begin
+                    x_out = 32'd0;
+                end 
+
+                NOP2 : begin
                     x_out = 32'd0;
                 end 
             endcase
@@ -82,7 +86,7 @@ package logic_op_pkg;
             bit def2_cond   = ( (op_a > 32'h33333333) && (op_a <= 32'h66666666) ) && ( (op_b > 32'h33333333) && (op_b <= 32'h66666666) );  
             bit def3_cond   = ( (op_a > 32'h66666666) && (op_a <= 32'h99999999) ) && ( (op_b > 32'h66666666) && (op_b <= 32'h99999999) );
             bit def4_cond   = ( (op_a > 32'h99999999) && (op_a <= 32'hCCCCCCCC) ) && ( (op_b > 32'h99999999) && (op_b <= 32'hCCCCCCCC) );
-            bit def5_cond   = ( (op_a > 32'hCCCCCCCC) && (op_a < 32'hFFFFFFF) ) && ( (op_b > 32'hCCCCCCCC) && (op_b < 32'hFFFFFFFF) );
+            bit def5_cond   = ( (op_a > 32'hCCCCCCCC) && (op_a < 32'hFFFFFFFF) ) && ( (op_b > 32'hCCCCCCCC) && (op_b < 32'hFFFFFFFF) );
 
             cov_array[ctrl]["z_z"]    += z_z_cond ;
             cov_array[ctrl]["o_o"]    += o_o_cond ;

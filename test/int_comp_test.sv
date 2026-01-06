@@ -28,7 +28,7 @@ module int_comp_test;
                 EXECUTABLE COMMAND (one-time lang):
                     chmod +x mul_seed.sh
                 RUN COMMAND:
-                    mul_seed.sh  number_of_seeds  V(name_ng_tb)
+                    ./mul_seed.sh  number_of_seeds  V(name_ng_tb)
                         Example: mul_seed.sh 10 Vint_comp_test
             
             Ano yung seeds?
