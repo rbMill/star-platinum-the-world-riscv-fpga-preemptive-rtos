@@ -1,0 +1,267 @@
+module decode_obuffer (
+    input   logic           clock,
+    input   logic           reset_n,
+    input   logic           ex_stall,
+    input   logic           id_fp_mode,
+    input   logic           id_jalr,
+    input   logic           id_int_store,
+    input   logic           id_fp_store,
+    input   logic           id_memstore,
+    input   logic           id_memload,
+    input   logic   [ 2:0]  id_memsize,
+    input   logic           id_branch,
+    input   logic           id_jump,
+    input   logic           id_alu_imm,
+    input   logic           id_alu_pc,
+    input   logic   [ 3:0]  id_alu_block,
+    input   logic   [ 2:0]  id_alu_ctrl,
+    input   logic   [ 1:0]  id_result_src,
+    input   logic           id_upper_imm,
+    input   logic   [ 2:0]  id_rm,
+    input   logic   [ 4:0]  id_read_addr1,
+    input   logic   [ 4:0]  id_read_addr2,
+    input   logic   [ 4:0]  id_read_addr3,
+    input   logic   [ 4:0]  id_return_addr,
+    input   logic   [31:0]  id_pc,
+    input   logic   [31:0]  id_pc_next,
+    input   logic   [63:0]  id_imm_ext,
+    input   logic   [63:0]  id_read_data1,
+    input   logic   [63:0]  id_read_data2,
+    input   logic   [63:0]  id_read_data3,
+    output  logic           ex_fp_mode,
+    output  logic           ex_jalr,
+    output  logic           ex_int_store,
+    output  logic           ex_fp_store,
+    output  logic           ex_memstore,
+    output  logic           ex_memload,
+    output  logic   [ 2:0]  ex_memsize,
+    output  logic           ex_branch,
+    output  logic           ex_jump,
+    output  logic           ex_alu_imm,
+    output  logic           ex_alu_pc,
+    output  logic   [ 3:0]  ex_alu_block,
+    output  logic   [ 2:0]  ex_alu_ctrl,
+    output  logic   [ 1:0]  ex_result_src,
+    output  logic           ex_upper_imm,
+    output  logic   [ 2:0]  ex_rm,
+    output  logic   [ 4:0]  ex_read_addr1,
+    output  logic   [ 4:0]  ex_read_addr2,
+    output  logic   [ 4:0]  ex_read_addr3,
+    output  logic   [ 4:0]  ex_return_addr,
+    output  logic   [31:0]  ex_pc,
+    output  logic   [31:0]  ex_pc_next,
+    output  logic   [63:0]  ex_imm_ext,
+    output  logic   [63:0]  ex_read_data1,
+    output  logic   [63:0]  ex_read_data2,
+    output  logic   [63:0]  ex_read_data3
+);
+
+    always_ff @( posedge clock ) begin : fp_mode_update
+        if (~reset_n)
+            ex_fp_mode <= 1'b0;
+        else if (~ex_stall)
+            ex_fp_mode <= id_fp_mode;
+    end
+
+
+    always_ff @( posedge clock ) begin : jalr_update
+        if (~reset_n)
+            ex_jalr <= 1'b0;
+        else if (~ex_stall)
+            ex_jalr <= id_jalr;
+    end
+
+
+    always_ff @( posedge clock ) begin : int_store_update
+        if (~reset_n)
+            ex_int_store <= 1'b0;
+        else if (~ex_stall)
+            ex_int_store <= id_int_store;
+    end
+
+
+    always_ff @( posedge clock ) begin : fp_store_update
+        if (~reset_n)
+            ex_fp_store <= 1'b0;
+        else if (~ex_stall)
+            ex_fp_store <= id_fp_store;
+    end
+
+
+    always_ff @( posedge clock ) begin : memstore_update
+        if (~reset_n)
+            ex_memstore <= 1'b0;
+        else if (~ex_stall)
+            ex_memstore <= id_memstore;
+    end
+
+
+    always_ff @( posedge clock ) begin : memload_update
+        if (~reset_n)
+            ex_memload <= 1'b0;
+        else if (~ex_stall)
+            ex_memload <= id_memload;
+    end
+
+
+    always_ff @( posedge clock ) begin : memsize_update
+        if (~reset_n)
+            ex_memsize <= 2'b0;
+        else if (~ex_stall)
+            ex_memsize <= id_memsize;
+    end
+
+
+    always_ff @( posedge clock ) begin : branch_update
+        if (~reset_n)
+            ex_branch <= 1'b0;
+        else if (~ex_stall)
+            ex_branch <= id_branch;
+    end
+
+
+    always_ff @( posedge clock ) begin : jump_update
+        if (~reset_n)
+            ex_jump <= 1'b0;
+        else if (~ex_stall)
+            ex_jump <= id_jump;
+    end
+
+
+    always_ff @( posedge clock ) begin : alu_imm_update
+        if (~reset_n)
+            ex_alu_imm <= 1'b0;
+        else if (~ex_stall)
+            ex_alu_imm <= id_alu_imm;
+    end
+
+
+    always_ff @( posedge clock ) begin : alu_pc_update
+        if (~reset_n)
+            ex_alu_pc <= 1'b0;
+        else if (~ex_stall)
+            ex_alu_pc <= id_alu_pc;
+    end
+
+
+    always_ff @( posedge clock ) begin : alu_block_update
+        if (~reset_n)
+            ex_alu_block <= 4'b0;
+        else if (~ex_stall)
+            ex_alu_block <= id_alu_block;
+    end
+
+
+    always_ff @( posedge clock ) begin : alu_ctrl_update
+        if (~reset_n)
+            ex_alu_ctrl <= 3'b0;
+        else if (~ex_stall)
+            ex_alu_ctrl <= id_alu_ctrl;
+    end
+
+
+    always_ff @( posedge clock ) begin : result_src_update
+        if (~reset_n)
+            ex_result_src <= 3'b0;
+        else if (~ex_stall)
+            ex_result_src <= id_result_src;
+    end
+
+
+    always_ff @( posedge clock ) begin : upper_imm_update
+        if (~reset_n)
+            ex_upper_imm <= 1'b0;
+        else if (~ex_stall)
+            ex_upper_imm <= id_upper_imm;
+    end
+
+
+    always_ff @( posedge clock ) begin : rm_update
+        if (~reset_n)
+            ex_rm <= 3'b0;
+        else if (~ex_stall)
+            ex_rm <= id_rm;        
+    end
+
+
+    always_ff @( posedge clock ) begin : pc_update
+        if (~reset_n)
+            ex_pc <= 32'b0;
+        else if (~ex_stall)
+            ex_pc <= id_pc;
+    end
+
+
+    always_ff @( posedge clock ) begin : pc_next_update
+        if (~reset_n)
+            ex_pc_next <= 32'b0;
+        else if (~ex_stall)
+            ex_pc_next <= id_pc_next;
+    end
+
+
+    always_ff @( posedge clock ) begin : imm_ext_update
+        if (~reset_n)
+            ex_imm_ext <= 32'b0;
+        else if (~ex_stall)
+            ex_imm_ext <= id_imm_ext;
+    end
+
+
+    always_ff @( posedge clock ) begin : read_addr1_update
+        if (~reset_n)
+            ex_read_addr1 <= 5'b0;
+        else if (~ex_stall)
+            ex_read_addr1 <= id_read_addr1;
+    end
+
+
+    always_ff @( posedge clock ) begin : read_addr2_update
+        if (~reset_n)
+            ex_read_addr2 <= 5'b0;
+        else if (~ex_stall)
+            ex_read_addr2 <= id_read_addr2;
+    end
+
+
+    always_ff @( posedge clock ) begin : read_addr3_update
+        if (~reset_n)
+            ex_read_addr3 <= 5'b0;
+        else if (~ex_stall)
+            ex_read_addr3 <= id_read_addr3;
+    end
+
+
+    always_ff @( posedge clock ) begin : return_addr_update
+        if (~reset_n)
+            ex_return_addr <= 5'b0;
+        else if (~ex_stall)
+            ex_return_addr <= id_return_addr;
+    end
+
+
+    always_ff @( posedge clock ) begin : read_data1_update
+        if (~reset_n)
+            ex_read_data1 <= 32'b0;
+        else if (~ex_stall)
+            ex_read_data1 <= id_read_data1;
+    end
+
+
+    always_ff @( posedge clock ) begin : read_data2_update
+        if (~reset_n)
+            ex_read_data2 <= 32'b0;
+        else if (~ex_stall)
+            ex_read_data2 <= id_read_data2;
+    end
+
+
+    always_ff @( posedge clock ) begin : read_data3_update
+        if (~reset_n)
+            ex_read_data3 <= 32'b0;
+        else if (~ex_stall)
+            ex_read_data3 <= id_read_data3;
+    end
+    
+
+endmodule

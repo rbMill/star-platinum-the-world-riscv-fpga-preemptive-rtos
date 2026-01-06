@@ -8,6 +8,7 @@ testbuild/*
 uvm_**
 **.drawio.svg
 obj_dir/
+**.bak
 coverage**
 profile.vlt
 sim_logs

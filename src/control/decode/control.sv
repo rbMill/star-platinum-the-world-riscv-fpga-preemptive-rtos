@@ -1,0 +1,192 @@
+module control (
+    input   logic   [6:0]   opcode,
+    input   logic   [2:0]   funct3,
+    input   logic   [4:0]   funct5,
+    input   logic   [6:0]   funct7,
+    output  logic   [2:0]   imm_src,
+    output  logic           id_fp_mode,
+    output  logic           id_jalr,
+    output  logic           id_int_store,
+    output  logic           id_fp_store,
+    output  logic           id_memstore,
+    output  logic           id_memload,
+    output  logic   [2:0]   id_memsize,
+    output  logic           id_branch,
+    output  logic           id_jump,
+    output  logic           id_alu_imm,
+    output  logic           id_alu_pc,
+    output  logic   [3:0]   id_alu_block,
+    output  logic   [2:0]   id_alu_ctrl,
+    output  logic   [1:0]   id_result_src,
+    output  logic           id_upper_imm
+);
+
+
+    always_comb begin : imm_src_update
+        casez (opcode)
+
+            // I-type
+            7'b00z0011 : imm_src = 3'b000;
+            7'b1100111 : imm_src = 3'b000;
+            7'b1110011 : imm_src = 3'b000;
+
+            // S-type
+            7'b0100011 : imm_src = 3'b001;
+
+            // B-type
+            7'b1100011 : imm_src = 3'b010;
+
+            // U-type
+            7'b0z10111 : imm_src = 3'b011;
+
+            // J-type
+            7'b1101111 : imm_src = 3'b100;
+
+            default: imm_src = 3'bX;
+
+        endcase
+    end
+
+
+    always_comb begin : fp_mode_update
+        id_fp_mode = 1'b0;
+    end
+
+
+    always_comb begin : jalr_update
+        id_jalr = opcode == 7'b1100111;
+    end
+
+
+    always_comb begin : int_store_update
+        id_int_store = (opcode ==? 7'b0z10011) || ((opcode == 7'b0000011) && (funct3 inside {3'h0, 3'h1, 3'h2, 3'h4, 3'h5})) || (opcode == 7'b1101111) || ((opcode == 7'b1100111) && (funct3 == 3'b000)) || (opcode ==? 7'b0z10111);
+    end
+
+    // TO-DO: Store FP to reg signal
+    always_comb begin : fp_store_update
+        id_fp_store = 1'b0;
+    end
+
+
+    always_comb begin : memstore_update
+        id_memstore = (opcode == 7'b0100011) && (funct3 inside {[3'h0:3'h2]});
+    end
+
+
+    always_comb begin : memload_update
+        id_memload = (opcode == 7'b0000011) && (funct3 inside {3'h0, 3'h1, 3'h2, 3'h4, 3'h5});
+    end
+
+
+    always_comb begin : memsize_update
+        id_memsize = {~funct3[2], funct3[1:0]};
+    end
+
+
+    always_comb begin : branch_update
+        id_branch = (opcode == 7'b1100011) && ~(funct3 inside {3'h2, 3'h3}); // Branch instruction
+    end
+
+
+    always_comb begin : jump_update
+        id_jump = (opcode == 7'b1101111) || ((opcode == 7'b1100111) & (funct3 == 3'h0));
+    end
+
+
+    always_comb begin : alu_imm_update
+        id_alu_imm = opcode ==? 7'b00z0011;
+    end
+
+
+    always_comb begin : alu_pc_update
+        id_alu_pc = opcode == 7'b0010111;
+    end
+
+
+    always_comb begin : alu_block_op_update
+        logic   int_add_sub;
+        logic   int_logical;
+        logic   int_mul;
+        logic   int_cmpr;
+        logic   int_div;
+        logic   load_store;
+        logic   branch;
+
+        int_add_sub = (opcode ==? 7'b0z10011) && (funct3 == 3'h0) && (funct7 inside {7'h00, 7'h20});
+        int_logical = (opcode ==? 7'b0z10011) && ~(funct3 inside {3'h0, 3'h2, 3'h3}) && (~(funct3 inside {3'h1, 3'h5}) || (funct7 inside {7'h00, 7'h20}));
+        int_cmpr = (opcode ==? 7'b0z10011) && (funct3 inside {3'h2, 3'h3}) && (funct7 == 7'h00);
+        int_mul = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b0zz);
+        int_div = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b0zz);
+
+        load_store = (opcode ==? 7'b0z00011);
+        branch = (opcode == 7'b1100011);
+
+        if (int_add_sub | load_store | branch) begin
+            id_alu_block = 4'h2;
+            id_alu_ctrl = ((opcode == 7'b0110011) & (funct7 == 7'h20)) ? 3'h1 : 3'h0;
+        end
+
+        else if (int_logical) begin
+            id_alu_block = 4'h0;
+
+            case (funct3)
+                3'h4   : id_alu_ctrl = 3'h0;
+                3'h6   : id_alu_ctrl = 3'h1;
+                3'h7   : id_alu_ctrl = 3'h2;
+                3'h1   : id_alu_ctrl = 3'h3;
+                3'h5   : id_alu_ctrl = (funct7 == 7'h20) ? 3'h5 : 3'h4;
+                default: id_alu_ctrl = 3'hX;
+            endcase
+        end
+
+        else if (int_mul) begin
+            id_alu_block = 4'h3;
+            id_alu_ctrl = funct3[1:0];
+        end
+
+        else if (int_div) begin
+            id_alu_block = 4'h4;
+            id_alu_ctrl = funct3[1:0];
+        end
+
+        else if (int_cmpr) begin
+            id_alu_block = 4'h1;
+
+            case (funct3)
+                3'h0   : id_alu_ctrl = 3'h4;
+                3'h1   : id_alu_ctrl = 3'h5;
+                3'h2   : id_alu_ctrl = 3'h0;
+                3'h3   : id_alu_ctrl = 3'h1;
+                3'h4   : id_alu_ctrl = 3'h0;
+                3'h5   : id_alu_ctrl = 3'h2;
+                3'h6   : id_alu_ctrl = 3'h1;
+                3'h7   : id_alu_ctrl = 3'h3;
+                default: id_alu_ctrl = 3'hX;
+            endcase
+        end
+
+        else begin
+            id_alu_block = 4'hX;
+            id_alu_ctrl = 3'hX;
+        end
+        
+    end
+
+
+    always_comb begin : upper_imm_update
+        id_upper_imm = opcode == 7'b0110111;
+    end
+
+
+    always_comb begin : regsrc_update
+        casez (opcode)
+            7'b0z10z11 : id_result_src = 2'b00;
+            7'b0000011 : id_result_src = {1'b0, (funct3 inside {3'h0, 3'h1, 3'h2, 3'h4, 3'h5})};
+            7'b110z111 : id_result_src = 2'b10;
+
+            default: id_result_src = 2'bX;
+        endcase
+    end
+
+    
+endmodule

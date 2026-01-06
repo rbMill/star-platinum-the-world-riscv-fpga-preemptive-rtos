@@ -1,0 +1,144 @@
+module decode_top (
+    input   logic           clock,
+    input   logic           reset_n,
+    input   logic           ex_stall,
+    input   logic           wb_int_store,
+    input   logic           wb_fp_store,
+    input   logic   [ 4:0]  wb_return_addr,
+    input   logic   [63:0]  wb_result,
+    input   logic   [31:0]  id_instr,
+    input   logic   [31:0]  id_pc,
+    input   logic   [31:0]  id_pc_next,
+    output  logic           ex_fp_mode,
+    output  logic           ex_jalr,
+    output  logic           ex_int_store,
+    output  logic           ex_fp_store,
+    output  logic           ex_memstore,
+    output  logic           ex_memload,
+    output  logic   [ 2:0]  ex_memsize,
+    output  logic           ex_branch,
+    output  logic           ex_jump,
+    output  logic           ex_alu_imm,
+    output  logic           ex_alu_pc,
+    output  logic   [ 3:0]  ex_alu_block,
+    output  logic   [ 2:0]  ex_alu_ctrl,
+    output  logic   [ 1:0]  ex_result_src,
+    output  logic           ex_upper_imm,
+    output  logic   [ 2:0]  ex_rm,
+    output  logic   [ 4:0]  ex_read_addr1,
+    output  logic   [ 4:0]  ex_read_addr2,
+    output  logic   [ 4:0]  ex_read_addr3,
+    output  logic   [ 4:0]  ex_return_addr,
+    output  logic   [31:0]  ex_pc,
+    output  logic   [31:0]  ex_pc_next,
+    output  logic   [63:0]  ex_imm_ext,
+    output  logic   [63:0]  ex_read_data1,
+    output  logic   [63:0]  ex_read_data2,
+    output  logic   [63:0]  ex_read_data3
+);
+
+    logic [6:0] opcode;
+    logic [1:0] fmt;
+
+    logic [2:0] funct3;
+    logic [4:0] funct5;
+    logic [6:0] funct7;
+
+    logic [2:0] imm_src;
+    logic       id_fp_mode;
+    logic       id_jalr;
+    logic       id_int_store;
+    logic       id_fp_store;
+    logic       id_memstore;
+    logic       id_memload;
+    logic [2:0] id_memsize;
+    logic       id_branch;
+    logic       id_jump;
+    logic       id_alu_imm;
+    logic       id_alu_pc;
+    logic [3:0] id_alu_block;
+    logic [2:0] id_alu_ctrl;
+    logic [1:0] id_result_src;
+    logic       id_upper_imm;
+
+    logic [2:0] id_rm;
+    logic [4:0] id_return_addr;
+
+    logic [4:0] id_read_addr1;
+    logic [4:0] id_read_addr2;
+    logic [4:0] id_read_addr3;
+
+    logic [63:0] int_read_data1;
+    logic [63:0] int_read_data2;
+    logic [63:0] fp_read_data1;
+    logic [63:0] fp_read_data2;
+
+    logic [63:0] id_imm_ext;
+    logic [63:0] id_read_data1;
+    logic [63:0] id_read_data2;
+    logic [63:0] id_read_data3;
+
+
+    control ctrl (.*);
+
+    decode_obuffer buffer (.*);
+
+    splitter split  (.*);
+
+    regfile #(
+        .DATA_WIDTH (32),
+        .PAD_WIDTH  (32),
+        .COUNT      (32),
+        .INT_MODE   (1)
+    ) int_regfile (
+        .*,
+        .write_enable   (wb_int_store),
+        .write_data     (wb_result),
+        .read_addr1     (id_read_addr1),
+        .read_addr2     (id_read_addr2),
+        .read_addr3     (),
+        .read_data1     (int_read_data1),
+        .read_data2     (int_read_data2),
+        .read_data3     (),
+        .return_addr    (wb_return_addr)
+    );
+
+    regfile #(
+        .DATA_WIDTH (64),
+        .PAD_WIDTH  (0),
+        .COUNT      (32),
+        .INT_MODE   (0)
+    ) fp_regfile (
+        .*,
+        .write_enable   (wb_fp_store),
+        .write_data     (wb_result),
+        .read_addr1     (id_read_addr1),
+        .read_addr2     (id_read_addr2),
+        .read_addr3     (id_read_addr3),
+        .read_data1     (fp_read_data1),
+        .read_data2     (fp_read_data2),
+        .read_data3     (id_read_data3),
+        .return_addr    (wb_return_addr)
+    );
+
+    mux2 #(
+        .DATA_WIDTH (64)
+    ) rd1 (
+        .sel    (id_fp_mode),
+        .src0   (int_read_data1),
+        .src1   (fp_read_data1),
+        .mux_out(id_read_data1)
+    );
+
+    mux2 #(
+        .DATA_WIDTH (64)
+    ) rd2 (
+        .sel    (id_fp_mode),
+        .src0   (int_read_data2),
+        .src1   (fp_read_data2),
+        .mux_out(id_read_data2)
+    );
+
+    extend  ext (.*);
+    
+endmodule
