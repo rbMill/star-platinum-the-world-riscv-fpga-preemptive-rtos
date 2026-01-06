@@ -1,5 +1,7 @@
 #include "checker.h"
 
+int checker::orig_rm;
+
 checker::checker(){
     orig_rm = fegetround(); 
 }

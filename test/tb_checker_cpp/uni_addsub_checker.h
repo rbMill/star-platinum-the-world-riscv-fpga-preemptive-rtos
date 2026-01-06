@@ -11,6 +11,7 @@ class uni_addsub_checker : public checker
 
 public:
     uni_addsub_checker();
+    virtual ~uni_addsub_checker();
 
     bool IsCorrect(unsigned long int dut_out) override;
 

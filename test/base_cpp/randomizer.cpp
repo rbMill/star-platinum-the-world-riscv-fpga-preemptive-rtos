@@ -32,8 +32,8 @@ int                     randomizer::signB;
 unsigned int            randomizer::ctrl;
 unsigned int            randomizer::rm;
 
-unsigned long long      randomizer::op_a;
-unsigned long long      randomizer::op_b;
+unsigned long           randomizer::op_a;
+unsigned long           randomizer::op_b;
 string                  randomizer::op_a_bitstr;
 string                  randomizer::op_b_bitstr;
 

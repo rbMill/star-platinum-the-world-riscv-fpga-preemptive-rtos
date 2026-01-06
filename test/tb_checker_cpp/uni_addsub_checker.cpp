@@ -1,10 +1,11 @@
 #include "uni_addsub_checker.h"
 
-uni_addsub_checker::uni_addsub_checker(){
-
-}
+uni_addsub_checker::uni_addsub_checker(){}
+uni_addsub_checker::~uni_addsub_checker(){}
 
 bool uni_addsub_checker::IsCorrect(unsigned long int dut_out){
+
+    bool isCorrect = false;
 
     switch (ctrl)
     {
@@ -16,29 +17,35 @@ bool uni_addsub_checker::IsCorrect(unsigned long int dut_out){
 
     case FPS_ADD:{
         fesetround(SetRoundMode());
-        return (addition(singleA, singleB) == (int)dut_out);
+        isCorrect = (addition(singleA, singleB) == (int)dut_out);
+        break;
     }
 
     case FPS_SUB:{
         fesetround(SetRoundMode());
-        return (subtraction(singleA, singleB) == (int)dut_out);
+        isCorrect = (subtraction(singleA, singleB) == (int)dut_out);
+        break;
     }
 
     case FPD_ADD:{
         fesetround(SetRoundMode());
-        return (addition(doubleA, doubleB) == (int)dut_out);
+        isCorrect = (addition(doubleA, doubleB) == (int)dut_out);
+        break;
     }
 
     case FPD_SUB:{
         fesetround(SetRoundMode());
-        return (subtraction(doubleA, doubleB) == (int)dut_out);
+        isCorrect = (subtraction(doubleA, doubleB) == (int)dut_out);
+        break;
     }
     
     default:
         printf("INVALID CTRL \n");
+        return false;
         break;
     }
 
     ResetRoundMode();
+    return isCorrect;
 
 }

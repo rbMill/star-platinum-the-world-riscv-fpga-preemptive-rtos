@@ -30,8 +30,8 @@ public:
     static unsigned int            ctrl;
     static unsigned int            rm;
 
-    static unsigned long long      op_a;
-    static unsigned long long      op_b;
+    static unsigned long           op_a;
+    static unsigned long           op_b;
     static string                  op_a_bitstr;
     static string                  op_b_bitstr;
 

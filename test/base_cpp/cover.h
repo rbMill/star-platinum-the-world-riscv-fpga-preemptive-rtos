@@ -9,8 +9,8 @@ class cover : public randomizer
 public:
     cover(unsigned seed);
 
-    int cov_int[2][6][4] = {0};
-    int cov_fp[2][2][5][10][4] = {0};
+    int cov_int[2][6][4] = {};
+    int cov_fp[2][2][5][10][4] = {};
 
     void sample();
     void CheckCovPointCond();
@@ -130,10 +130,10 @@ private:
     bool fp_mostnegB = false;
     
     // FP Output Conditions
-    bool fp_noexcept = false;
-    bool fp_overflow = false;
-    bool fp_underflow= false;
-    bool fp_inexact  = false;
+    // bool fp_noexcept = false;
+    // bool fp_overflow = false;
+    // bool fp_underflow= false;
+    // bool fp_inexact  = false;
 
 };
 

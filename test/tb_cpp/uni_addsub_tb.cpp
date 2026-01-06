@@ -1,11 +1,12 @@
-// testbench.cpp
 #include <verilated.h>
 #include "Vuni_addsub.h"
 #include "../test/base_cpp/cover.h"
-#include "../test/base_cpp/uni_addsub_checker.h"
+#include "../test/tb_checker_cpp/uni_addsub_checker.h"
 #include <cmath>
 
-#define TESTNUM pow(2, 5)
+// #define TESTNUM pow(2, 5)
+
+constexpr int TESTNUM = 1 << 7;
 
 int main(int argc, char** argv) {
     // Initialize Verilator
@@ -30,10 +31,16 @@ int main(int argc, char** argv) {
         dut->rm     = cov->rm;
         dut->eval();
         cov->sample();
-        cout << check->IsCorrect; << endl;
 
-        
-        // printf("CYCLE: %d CTRL: %d, Out: %ld\n", cycle, dut->ctrl, dut->out);
+        printf("CYCLE: %d ", cycle);
+        if (check->inRange<unsigned int>(cov->ctrl, 0 , 1)) {
+            printf("CTRL: %d, RM: %d, OpA: %ld, OpB: %ld, Out: %ld IsCorrect: %d\n", cov->ctrl,
+                    cov->rm, cov->op_a, cov->op_b, dut->out, check->IsCorrect(dut->out));
+        }
+        else {
+            printf("CTRL: %d, RM: %d, OpA: %g, OpB: %g, Out: %g IsCorrect: %d\n", cov->ctrl,
+                    cov->rm, (double)cov->op_a, (double)cov->op_b, (double)dut->out, check->IsCorrect(dut->out));
+        }
 
     }
 
