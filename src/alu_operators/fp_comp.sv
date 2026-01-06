@@ -2,7 +2,7 @@
 
 module fp_comp #(
     localparam MWIDTH = 52,
-    localparam EWIDTH = 11,
+    localparam EWIDTH = 11
 ) (
     input   logic [63:0] opA,
     input   logic [63:0] opB,
