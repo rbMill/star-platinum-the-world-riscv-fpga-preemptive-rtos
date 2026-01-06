@@ -6,7 +6,7 @@ module fp_comp #(
 ) (
     input   logic [63:0] opA,
     input   logic [63:0] opB,
-    input   logic        funct7_0;
+    input   logic        isDouble;
     output  logic        gt,
     output  logic        lt,
     output  logic        eq
