@@ -11,7 +11,8 @@
             example: 1000 0000 ===> Output = 0000 or 0
 */
 
-module lzc #(
+// Needed to change the name from lzc to leadzero since the reference model has lzc module already
+module leadzero #(
     parameter  DWIDTH = 32, 
     localparam EXACT_BASE2 = 2**$clog2(DWIDTH),
     localparam DIFF_FROM_BASE2 = 2**$clog2(DWIDTH) - DWIDTH

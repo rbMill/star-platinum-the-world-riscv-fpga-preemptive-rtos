@@ -6,14 +6,14 @@
 `timescale 1ns/100ps
 
 import param::*;
-module lzc_test;
+module leadzero_test;
     
     logic [DWIDTH-1:0] in;
     logic [$clog2(DWIDTH):0] out;
 
     logic [$clog2(DWIDTH):0] exp;
 
-    lzc #(DWIDTH) zero (.*);
+    leadzero #(DWIDTH) zero (.*);
 
     int testcount = 0;
 

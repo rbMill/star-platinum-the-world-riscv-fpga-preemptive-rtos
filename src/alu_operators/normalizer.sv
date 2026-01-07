@@ -1,5 +1,5 @@
 `ifdef VERILATOR
-    `include "src/alu_operators/lzc.sv"
+    `include "src/alu_operators/leadzero.sv"
     `include "src/alu_operators/b_shift.sv"
 `endif 
 /*
@@ -39,8 +39,8 @@ module normalizer #(
     logic [EFF_WIDTH-1:0]   prep_unnormalized;
     logic [EFF_WIDTH-1:0]   bshift_out;
 
-    lzc #(EFF_WIDTH) lzc (prep_unnormalized,
-                          zero_count);
+    leadzero #(EFF_WIDTH) lzc ( .in(prep_unnormalized),
+                                .out(zero_count));
 
     b_shift #(EFF_WIDTH) bshift (   .in(prep_unnormalized),
                                     .s (shift_count),

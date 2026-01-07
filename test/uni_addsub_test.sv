@@ -88,7 +88,7 @@ module uni_addsub_test;
         int file = $fopen("test/tb_cpp/uni_addsub.txt");
         #1; rst_n = 1;
 
-        repeat (100) begin
+        repeat (TESTNUM) begin
             in_valid_i = 0;
             void'(cov.randomize()); 
             #1;
@@ -102,23 +102,28 @@ module uni_addsub_test;
 
             sv_result = cov.ctrl == 7 ? (cov.doubleA - cov.doubleB) : (cov.doubleA + cov.doubleB);
             #10;
-            $fdisplay(file, "\nCTRL: %3s RM: %3s OpA: %g OpB: %g", 
-                    ctrl_str[cov.ctrl == 7], rm_str[cov.rm], cov.doubleA, cov.doubleB);
-            $fdisplay(file, "                OpA: %g   %s", cov.doubleA, ToReadableBinary($realtobits(cov.doubleA)));
-            $fdisplay(file, "            DUT_OpA: %g   %s", $bitstoreal(dut.op_a), ToReadableBinary(dut.op_a));
-            $fdisplay(file, "                OpB: %g   %s", cov.doubleB, ToReadableBinary($realtobits(cov.doubleB)));
-            $fdisplay(file, "            DUT_OpB: %g   %s", $bitstoreal(dut.op_b), ToReadableBinary(dut.op_b));
-            $fdisplay(file, "                Out: %g   %s", $bitstoreal(dut.out), ToReadableBinary(dut.out));
-            $fdisplay(file, "Out_Valid: %b  X_Out: %g   %s", out_valid_o, $bitstoreal(result_o), ToReadableBinary(result_o));
-            if (cov.rm == 0) begin
-                $fdisplay(file, "Out_Valid: %b SV_Out: %g   %s", out_valid_o, sv_result, ToReadableBinary($realtobits(sv_result)));
-                $fdisplay(file, "Ref_Model == DUT : %s", (sv_result == $bitstoreal(dut.out)) ? "YES" : "NO");
-                $fdisplay(file, "Ref_Model == SV  : %s", (sv_result == $bitstoreal(result_o)) ? "YES" : "NO");
-            end
 
-            assert(sv_result == $bitstoreal(result_o))
+            assert(sv_result == $bitstoreal(dut.out))
             else begin
-                $error("SV RESULT != REFERENCE MODEL");
+                $display("TEST FAILED");
+                $display("Check tb_cpp/uni_addsub.txt for the error\n");
+                $fdisplay(file, "TEST FAILED");
+                $fdisplay(file, "\nCTRL: %3s RM: %3s OpA: %g OpB: %g", 
+                ctrl_str[cov.ctrl == 7], rm_str[cov.rm], cov.doubleA, cov.doubleB);
+                $fdisplay(file, "                OpA: %g   %s", cov.doubleA, ToReadableBinary($realtobits(cov.doubleA)));
+                $fdisplay(file, "            DUT_OpA: %g   %s", $bitstoreal(dut.op_a), ToReadableBinary(dut.op_a));
+                $fdisplay(file, "                OpB: %g   %s", cov.doubleB, ToReadableBinary($realtobits(cov.doubleB)));
+                $fdisplay(file, "            DUT_OpB: %g   %s", $bitstoreal(dut.op_b), ToReadableBinary(dut.op_b));
+                $fdisplay(file, "         Normalized: %15s %b", " ", dut.normalized_mant);
+                $fdisplay(file, "                Out: %g   %s", $bitstoreal(dut.out), ToReadableBinary(dut.out));
+                $fdisplay(file, "Out_Valid: %b  X_Out: %g   %s", out_valid_o, $bitstoreal(result_o), ToReadableBinary(result_o));
+                if (cov.rm == 0) begin
+                    $fdisplay(file, "Out_Valid: %b SV_Out: %g   %s", out_valid_o, sv_result, ToReadableBinary($realtobits(sv_result)));
+                    $fdisplay(file, "Ref_Model == DUT : %s", (sv_result == $bitstoreal(dut.out)) ? "YES" : "NO");
+                    $fdisplay(file, "Ref_Model == SV  : %s", (sv_result == $bitstoreal(result_o)) ? "YES" : "NO");
+                end
+                $fclose(file);
+                $error("\n\nSV RESULT != DUT\n");
             end
 
             // #1; cov.GetExpected();

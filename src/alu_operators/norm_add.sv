@@ -2,7 +2,7 @@
 
 `ifdef VERILATOR
     `include "src/alu_operators/b_shift.sv"
-    `include "src/alu_operators/lzc.sv"
+    `include "src/alu_operators/leadzero.sv"
 `endif 
 
 /*
@@ -36,7 +36,7 @@ module norm_add #(
     logic [    54:0]  prep_unnormalized;
     logic [    54:0]  bshift_out;
 
-    lzc #(55) lzc (   .in(prep_unnormalized),
+    leadzero #(55) lzc (   .in(prep_unnormalized),
                         .out(zero_count));
 
     b_shift #(55) bshift (  .in(prep_unnormalized),
