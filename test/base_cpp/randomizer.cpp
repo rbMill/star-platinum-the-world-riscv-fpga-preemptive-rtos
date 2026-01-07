@@ -68,15 +68,11 @@ void randomizer::GenInt(int intA_i, int intB_i){
 
 void randomizer::GenInput(unsigned ctrl_i, unsigned rm_i,
                           int intA_i, int intB_i,
-                          bool signA_i, bool signB_i,
                           float singleA_i, float singleB_i,
                           double doubleA_i, double doubleB_i){
 
     do      ctrl = ctrl_rndm(gen32);
     while   (inRange<unsigned>(ctrl, 2, 3));
-
-    signA = signA_i ? -1 : 1;
-    signB = signB_i ? -1 : 1;
 
     rm = rm_i;
 
@@ -87,4 +83,25 @@ void randomizer::GenInput(unsigned ctrl_i, unsigned rm_i,
     else
         GenDouble(doubleA_i, doubleB_i);
 
+}
+
+int randomizer::RandInt(){
+    return int_rndm(gen32);
+}
+int randomizer::RandSign(){
+    bool sign_bool = sign_rndm(gen32);
+    return sign_bool ? -1 : 1;
+}
+float randomizer::RandSingle(){
+    return (which_rndm(gen32) ? RandSign()*s_rndm1(gen32) : RandSign()*s_rndm2(gen32));
+}
+double randomizer::RandDouble(){
+    bool sign = RandSign();
+    return (which_rndm(gen32) ? RandSign()*d_rndm1(gen32) : RandSign()*d_rndm2(gen32));
+}
+unsigned randomizer::RandCtrl(){
+    return ctrl_rndm(gen32);
+}
+unsigned randomizer::RandRM(){
+    return rm_rndm(gen32);
 }

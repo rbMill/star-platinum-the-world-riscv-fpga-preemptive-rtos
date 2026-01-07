@@ -3,8 +3,9 @@
 #include "../test/base_cpp/cover.h"
 #include "../test/base_cpp/convert.h"
 #include "../test/tb_checker_cpp/uni_addsub_checker.h"
-#include <cmath>
 #include <typeinfo>
+#include <cstdio>
+#include <iostream>
 
 constexpr int TESTNUM = 1 << 4;
 
@@ -24,10 +25,12 @@ int main(int argc, char** argv) {
     // Instantiate the Converter Class
     convert* cnvrt = new convert();
 
+    freopen("./test/tb_cpp/uni_addsub.txt", "w", stdout);
+
     // Simulation loop
     for (int cycle = 0; cycle < (int)TESTNUM; cycle++) {
 
-        cov->GenInput();
+        cov->GenInput(cov->RandCtrl(), 4);
         dut->op_a   = cov->op_a;
         dut->op_b   = cov->op_b;
         dut->ctrl   = cov->ctrl;
@@ -35,12 +38,6 @@ int main(int argc, char** argv) {
         dut->eval();
         cov->sample();
 
-        // cout << ((string)typeid(dut->out).name() == "m") << endl;
-        // cout << typeid(dut->op_a).name() << endl;
-        // cout << typeid(cov->op_a).name() << endl;
-        // cout << typeid(cov->ctrl).name() << endl;
-        // cout << typeid(dut->ctrl).name() << endl;
-        // printf("CYCLE: %d ", cycle);
         if (check->inRange<unsigned int>(cov->ctrl, 0 , 1)) {
             // printf("CTRL: %d, RM: %d, OpA: %ld, OpB: %ld, Out: %d X_Out: %d IsCorrect: %d\n", cov->ctrl,
             //         cov->rm, cov->op_a, cov->op_b, dut->out, (cov->ctrl ? (cov->intA - cov->intB) : (cov->intA + cov->intB)), 
@@ -52,10 +49,10 @@ int main(int argc, char** argv) {
                     cov->rm, cov->singleA, cov->singleB, check->ConvertFromUL<float>(dut->out), 
                     result,
                     check->IsCorrect(dut->out));
-            printf("  OpA Str: %s\n", check->ConvertTo64BitStr(dut->op_a).c_str());
-            printf("  OpB Str: %s\n", check->ConvertTo64BitStr(dut->op_b).c_str());
-            printf("  Out Str: %s\n", check->ConvertTo64BitStr(dut->out).c_str());
-            printf("X_Out Str: %s\n", check->ConvertTo64BitStr(result).c_str());
+            printf("  OpA Str: %s\n", check->ConvertTo64BitStr(dut->op_a, true).c_str());
+            printf("  OpB Str: %s\n", check->ConvertTo64BitStr(dut->op_b, true).c_str());
+            printf("  Out Str: %s\n", check->ConvertTo64BitStr(dut->out, true).c_str());
+            printf("X_Out Str: %s\n", check->ConvertTo64BitStr(result, true).c_str());
         }
         else {
             double result = (cov->ctrl == 6) ? (cov->doubleA + cov->doubleB) : (cov->doubleA - cov->doubleB);
@@ -63,13 +60,15 @@ int main(int argc, char** argv) {
                 cov->rm, cov->doubleA, cov->doubleB, check->ConvertFromUL<double>(dut->out), 
                 result,
                 check->IsCorrect(dut->out));
-            printf("  OpA Str: %s\n", check->ConvertTo64BitStr(dut->op_a).c_str());
-            printf("  OpB Str: %s\n", check->ConvertTo64BitStr(dut->op_b).c_str());
-            printf("  Out Str: %s\n", check->ConvertTo64BitStr(dut->out).c_str());
-            printf("X_Out Str: %s\n", check->ConvertTo64BitStr(result).c_str());
+            printf("  OpA Str: %s\n", check->ConvertTo64BitStr(dut->op_a, true, true).c_str());
+            printf("  OpB Str: %s\n", check->ConvertTo64BitStr(dut->op_b, true, true).c_str());
+            printf("  Out Str: %s\n", check->ConvertTo64BitStr(dut->out, true, true).c_str());
+            printf("X_Out Str: %s\n", check->ConvertTo64BitStr(result, true).c_str());
         }
 
     }
+
+    fclose(stdout);
 
     cov->isNotCovered(1);
     cov->print_cover("uni_addsub_cov.txt");

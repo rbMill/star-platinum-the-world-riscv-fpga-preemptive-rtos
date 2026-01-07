@@ -46,13 +46,19 @@ public:
     static void         GenSingle(float singleA_i, float singleB_i);
     static void         GenDouble(double doubleA_i, double doubleB_i);
     static void         GenInt(int intA_i = int_rndm(gen32), int intB_i = int_rndm(gen32));
-    static void         GenInput(unsigned ctrl_i = ctrl_rndm(gen32), unsigned rm_i = rm_rndm(gen32),
-                                int intA_i = int_rndm(gen32), int intB_i = int_rndm(gen32),
-                                bool signA_i = sign_rndm(gen32), bool signB_i = sign_rndm(gen32),
-                                float singleA_i = (which_rndm(gen32) ? signA*s_rndm1(gen32) : signA*s_rndm2(gen32)), 
-                                float singleB_i = (which_rndm(gen32) ? signB*s_rndm1(gen32) : signB*s_rndm2(gen32)),
-                                double doubleA_i = (which_rndm(gen32) ? signA*d_rndm1(gen32) : signA*d_rndm2(gen32)), 
-                                double doubleB_i = (which_rndm(gen32) ? signA*d_rndm1(gen32) : signA*d_rndm2(gen32)));
+    static void         GenInput(unsigned ctrl_i = RandCtrl(), 
+                                unsigned rm_i = RandRM(),
+                                int intA_i = RandInt(), 
+                                int intB_i = RandInt(),
+                                float singleA_i = RandSingle(), 
+                                float singleB_i = RandSingle(),
+                                double doubleA_i = RandDouble(),
+                                double doubleB_i = RandDouble());
+    static int          RandInt();
+    static float        RandSingle();
+    static double       RandDouble();
+    static unsigned     RandCtrl();
+    static unsigned     RandRM();
 
     // Function to check if a number is within a specified range
     template <typename T>
@@ -66,6 +72,8 @@ public:
     };
 
 protected:
+
+    static int          RandSign();
 
     // Randomizer Engines
     static thread_local mt19937     gen32;

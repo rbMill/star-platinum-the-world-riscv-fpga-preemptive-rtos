@@ -78,7 +78,7 @@ public:
     // Converts Int, Float, Double to 64-Bit Binary String
     // Syntax: class_instance->ConvertTo64BitStr(*data_to_convert*);
     template <typename T>
-    static string ConvertTo64BitStr(T num){
+    static string ConvertTo64BitStr(T num, bool div = false, bool isDouble = false){
         if ((string)typeid(num).name() == "i"){
             bitset<32>bitset_int(num);
             string bitstr = bitset_int.to_string();
@@ -90,8 +90,9 @@ public:
                 uint32_t single_int;
             } single_u;
             single_u.single_float = num;
-            string bitstr = bitset<32>(single_u.single_int).to_string();
-            return bitstr[0] + string(3, '0') + bitstr.substr(1, 31) + string(29, '0');
+            string bitstr   = bitset<32>(single_u.single_int).to_string();
+            string bitstr64 = bitstr[0] + string(3, '0') + bitstr.substr(1, 8) + bitstr.substr(9, 23) + string(29, '0');
+            return WithDivider(bitstr64, div, false); 
         }
         else if ((string)typeid(num).name() == "d"){
             union {
@@ -99,10 +100,12 @@ public:
                 uint64_t double_int;
             } double_u;
             double_u.double_double = num;
-            return bitset<64>(double_u.double_int).to_string();
+            string bitstr = bitset<64>(double_u.double_int).to_string();
+            return WithDivider(bitstr, div, true); 
         }
         else if ((string)typeid(num).name() == "m"){
-            return bitset<64>(num).to_string();
+            string bitstr = bitset<64>(num).to_string();
+            return WithDivider(bitstr, div, isDouble); 
         }
         else {
             cerr << "HAS NO IMPLEMENTED CONVERSION FOR THIS DATA TYPE" << endl;
@@ -110,6 +113,8 @@ public:
         }
     }
 
+private:
+    static string WithDivider(string bitstr, bool div = false, bool isDouble = false);
 };
 
 #endif
