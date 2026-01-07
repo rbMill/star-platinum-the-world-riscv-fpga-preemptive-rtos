@@ -1,6 +1,6 @@
 `ifdef VERILATOR
   `include "src/alu_operators/fa.sv"
-  `include "src/alu_operators/kogge_stone.sv"
+  `include "src/alu_operators/kogge.sv"
 `endif
 
 `timescale 1ns/100ps
