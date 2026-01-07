@@ -1,0 +1,15 @@
+package:
+  name: rv32modharvard
+
+# Include all RTL files recursively using a wildcard pattern
+sources:
+  - src/alu_operators/**/*.sv   # all .sv files inside alu_operators and subfolders
+  - test/func_coverage/*.sv          
+  - test/uni_addsub_test.sv
+
+dependencies:
+  cvfpu:
+    git: https://github.com/openhwgroup/cvfpu.git
+    rev: develop   # or a stable tag if you prefer
+
+# Remove 'targets' and 'version' fields to avoid warnings
