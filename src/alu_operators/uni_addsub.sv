@@ -75,11 +75,11 @@ module uni_addsub #(
 
 
     // ASSIGNS THE OPERANDS WHETHER THEY ARE INT OR FP
-    logic [EFF_WIDTH : 0] addsub_opa;
-    logic [EFF_WIDTH : 0] addsub_opb;
+    logic [FULL_WIDTH-1: 0] addsub_opa;
+    logic [FULL_WIDTH-1: 0] addsub_opb;
     always_comb begin
-        addsub_opa = ctrl[2] ? aligned_a : op_a;
-        addsub_opb = ctrl[2] ? aligned_b : op_b;
+        addsub_opa = ctrl[2] ? {1'b0, aligned_a} : op_a;
+        addsub_opb = ctrl[2] ? {1'b0, aligned_b} : op_b;
     end
 
     // MANTISSA ADDITION / SUBTRACTION DECISION
