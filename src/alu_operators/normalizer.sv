@@ -20,7 +20,7 @@ module normalizer #(
     localparam SM_WIDTH     = 23*FACTOR,                    // Single Precision Mantissa Width                 
     localparam EWIDTH       = 11,                           // Double Precision Exponent Width
     localparam GRSWIDTH     = 3,                            // Guard, Round, Sticky Bit
-    localparam EFF_WIDTH    = MWIDTH + GRSWIDTH,            // FULL_WIDTH without MSB (Carry) and Sticky Bit 
+    localparam EFF_WIDTH    = MWIDTH + GRSWIDTH,            // Hidden, Mantissa, Guard and Round
     localparam SWIDTH       = $clog2(EFF_WIDTH),            // Shift Width of the Effective Width
     localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH         // Carry, Hidden, Mantissa, GRS
 ) 
@@ -93,22 +93,22 @@ module normalizer #(
         end
     end
 
-    always_comb begin   : NORMALIZED_AND_NEW_EXP_OUTPUTS
+    always_comb begin   : NEW_EXP_OUTPUT
 
         // OVERFLOW
         if ((isDouble && (old_exp > 2046)) || (!isDouble && (old_exp > 254))) begin
-            normalized  = 0;
+            // normalized  = 0;
             new_exp     = {EWIDTH{1'b1}};
         end
         
         // WITH CIN
         else if (unnormalized[FULL_WIDTH-1]) begin
             if ((isDouble && (old_exp == 2046)) || (!isDouble && (old_exp == 254))) begin
-                normalized  = 0;
+                // normalized  = 0;
                 new_exp     = {EWIDTH{1'b1}};
             end
             else begin
-                normalized  = bshift_out[EFF_WIDTH-2 -: 52];
+                // normalized  = bshift_out[EFF_WIDTH-2 -: 52];
                 new_exp     = old_exp + 1;
             end
         end
@@ -116,19 +116,31 @@ module normalizer #(
         // NO CIN
         else begin
             if (!zero_count[SWIDTH] && (old_exp > zero_count)) begin
-                normalized  = bshift_out[EFF_WIDTH-2 -: 52];
+                // normalized  = bshift_out[EFF_WIDTH-2 -: 52];
                 new_exp     = old_exp - zero_count;
             end
-            else if (!zero_count[SWIDTH] && (old_exp <= zero_count)) begin
-                normalized  = bshift_out[EFF_WIDTH-2 -: 52];
-                new_exp     = 0;
-            end
+            // else if (!zero_count[SWIDTH] && (old_exp <= zero_count)) begin
+            //     // normalized  = bshift_out[EFF_WIDTH-2 -: 52];
+            //     new_exp     = 0;
+            // end
             else begin
-                normalized  = 0;
+                // normalized  = 0;
                 new_exp     = 0;    
             end
         end
-    end                 : NORMALIZED_AND_NEW_EXP_OUTPUTS
+    end                 : NEW_EXP_OUTPUT
+
+    always_comb begin   : NORMALIZED_OUTPUT
+        if (&new_exp) begin
+            normalized = 0;
+        end
+        else if (~|new_exp) begin
+            normalized = unnormalized[EFF_WIDTH-2 -: 52];
+        end
+        else begin
+            normalized = bshift_out[EFF_WIDTH-2 -: 52];
+        end
+    end                 : NORMALIZED_OUTPUT
 
     generate
         if (FACTOR == 1) begin  : FACTOR_EQ_1
