@@ -60,4 +60,33 @@ package param;
         localparam TESTNUM      = 2**15;
         localparam MIN_COVER    = 50;
     `endif
+
+    // INT32 Corner Cases
+    localparam INT32_MAX = 2**31 - 1;
+    localparam INT32_MIN = -2**31;
+
+    // 64-BIT SINGLE Constants
+    localparam S_MOSTPOS = 'h7F7F_FFFF;
+    localparam S_MOSTNEG = 'hFF7F_FFFF;
+    localparam S_POS_ZERO = 'h0000_0000;
+    localparam S_NEG_ZERO = 'h8000_0000;
+    localparam S_POS_SUBNORM_L = 'h0000_0001;
+    localparam S_NEG_SUBNORM_L = 'h8000_0001;
+    localparam S_POS_SUBNORM_H = 'h007F_FFFF;
+    localparam S_NEG_SUBNORM_H = 'h807F_FFFF;
+    localparam S_POS_INF = 'h7F80_0000;
+    localparam S_NEG_INF = 'hFF80_0000;
+
+    // DOUBLE Constants
+    localparam bit [63:0] D_MOSTPOS = 64'h7FEF_FFFF_FFFF_FFFF;
+    localparam bit [63:0] D_MOSTNEG = 64'hFFEF_FFFF_FFFF_FFFF;
+    localparam bit [63:0] D_POS_ZERO = 64'h0000_0000_0000_0000;
+    localparam bit [63:0] D_NEG_ZERO = 64'h8000_0000_0000_0000;
+    localparam bit [63:0] D_POS_SUBNORM_L = 64'h0000_0000_0000_0001;
+    localparam bit [63:0] D_NEG_SUBNORM_L = 64'h8000_0000_0000_0001;
+    localparam bit [63:0] D_POS_SUBNORM_H = 64'h000F_FFFF_FFFF_FFFF;
+    localparam bit [63:0] D_NEG_SUBNORM_H = 64'h800F_FFFF_FFFF_FFFF;
+    localparam bit [63:0] D_POS_INF = 64'h7FF0_0000_0000_0000;
+    localparam bit [63:0] D_NEG_INF = 64'hFFF0_0000_0000_0000;
+
 endpackage
