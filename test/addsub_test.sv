@@ -26,7 +26,7 @@ module addsub_test;
         int count = 0;
         repeat (TESTNUM) begin
             void'(rndm.randomize());
-            mode = count < 20 ? 0: rndm.mode;
+            mode = rndm.mode;
             op_a = count < 20 ? 0: rndm.op_a;
             op_b = count < 20 ? 0: rndm.op_b;
             #1;
@@ -57,7 +57,7 @@ module addsub_test;
 
     zero_c      : cover property (@(posedge new_input) op_a == 0);
     nonzero_c   : cover property (@(posedge new_input) op_a > 0);
-    mode_c       : cover property (@(posedge new_input) mode == 1);
+    mode_c      : cover property (@(posedge new_input) mode == 1);
 
 endmodule
 
