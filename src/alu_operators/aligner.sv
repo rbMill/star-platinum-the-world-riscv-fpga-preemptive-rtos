@@ -40,9 +40,11 @@ module aligner #(
     // PREPROCESSING
     logic [EFF_WIDTH:0] prep_manta;
     logic [EFF_WIDTH:0] prep_mantb;
+    logic hbita;
+    logic hbitb;
     always_comb begin
-        logic hbita = |expa_i;
-        logic hbitb = |expb_i;
+        hbita       = |expa_i;
+        hbitb       = |expb_i;
         prep_manta  = isDouble ? {hbita, manta_i, 3'd0} : {hbita, manta_i[MWIDTH-1 -: 23], 3'd0, 29'd0};
         prep_mantb  = isDouble ? {hbitb, mantb_i, 3'd0} : {hbitb, mantb_i[MWIDTH-1 -: 23], 3'd0, 29'd0};
     end            
@@ -56,10 +58,14 @@ module aligner #(
     // GETS THE EXPONENT DIFFERENCE
     logic [10:0] exp_high;
     logic [10:0] exp_low;
+    logic [10:0] eff_expa_i;
+    logic [10:0] eff_expb_i;
     logic [10:0] exp_diff;
     always_comb begin
-        exp_low  =   altb ? expa_i : expb_i;
-        exp_high =  !altb ? expa_i : expb_i; 
+        eff_expa_i = hbita ? expa_i : 1;
+        eff_expb_i = hbitb ? expb_i : 1;
+        exp_low  =   altb ? eff_expa_i : eff_expb_i;
+        exp_high =  !altb ? eff_expa_i : eff_expb_i; 
     end
 
     addsub #(EWIDTH) exp_subtractor (   .op_a(exp_high),
