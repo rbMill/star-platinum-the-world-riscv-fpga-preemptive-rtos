@@ -1,120 +1,147 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# Default values
-VTOP_NAME="Vtop"
-NUM_SIMS=10
-MAX_THREADS=4
-BASE_LOG_DIR="sim_logs"
+set -u  # error on undefined vars
 
-usage() {
-    echo "Usage: $0 [-v vtop_name] [-n num_sims] [-t threads]"
-    echo "  -v: Name of the binary inside ./obj_dir/ (default: Vtop)"
-    echo "  -n: Total number of simulations (default: 10)"
-    echo "  -t: Max concurrent threads (default: 4)"
-    exit 1
-}
+############################################
+# Defaults
+############################################
+VTOP_NAME=""
+NUM_SIMS=1
+NUM_THREADS=1
+OBJ_DIR="./obj_dir"
 
-while getopts "v:n:t:h" opt; do
-    case $opt in
-        v) VTOP_NAME=$OPTARG ;;
-        n) NUM_SIMS=$OPTARG ;;
-        t) MAX_THREADS=$OPTARG ;;
-        h) usage ;;
-        *) usage ;;
+############################################
+# Argument parsing
+############################################
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --vtop)
+            VTOP_NAME="$2"
+            shift 2
+            ;;
+        --sims)
+            NUM_SIMS="$2"
+            shift 2
+            ;;
+        --threads)
+            NUM_THREADS="$2"
+            shift 2
+            ;;
+        *)
+            echo "Unknown argument: $1"
+            echo "Usage: $0 --vtop Vtop --sims N --threads T"
+            exit 1
+            ;;
     esac
 done
 
-# Path logic
-VTOP_PATH="./obj_dir/$VTOP_NAME"
-TARGET_LOG_DIR="${BASE_LOG_DIR}/${VTOP_NAME}"
-
-# Verification
-if [ ! -f "$VTOP_PATH" ]; then 
-    echo "Error: Binary '$VTOP_PATH' not found!"
+############################################
+# Validation
+############################################
+if [[ -z "$VTOP_NAME" ]]; then
+    echo "ERROR: --vtop is required (example: --vtop Vtop)"
     exit 1
 fi
 
-# Create directory structure: sim_logs/Vtop_name/
-mkdir -p "$TARGET_LOG_DIR"
+VTOP="$OBJ_DIR/$VTOP_NAME"
 
-# Tracking Arrays
-declare -A RUNNING_JOBS
-declare -A JOB_DETAILS
+if [[ ! -x "$VTOP" ]]; then
+    echo "ERROR: Executable $VTOP does not exist or is not executable"
+    exit 1
+fi
 
-echo "-------------------------------------------------------"
-echo "Target Binary: $VTOP_PATH"
-echo "Configuration: $NUM_SIMS sims | $MAX_THREADS threads"
-echo "Log Location:  ./$TARGET_LOG_DIR/"
-echo "-------------------------------------------------------"
+############################################
+# Log directory hierarchy
+############################################
+TOP_LOG_DIR="sim_logs"
+LOG_DIR="$TOP_LOG_DIR/$VTOP_NAME"
 
-# Function to run a single simulation
-run_single_sim() {
-    local id=$1
-    local seed=$SRANDOM
-    local log_file="./${TARGET_LOG_DIR}/sim_${id}_seed.log"
-    
-    echo "=== Sim ID: $id | Seed: $seed ===" > "$log_file"
-    echo "Command: $VTOP_PATH +seed=$seed" >> "$log_file"
-    echo "Timestamp: $(date)" >> "$log_file"
-    echo "---------------------------------" >> "$log_file"
-    
-    # Run and capture output
-    if ! "$VTOP_PATH" +seed="$seed" >> "$log_file" 2>&1; then
-        return 1
+mkdir -p "$LOG_DIR"
+
+echo "=================================="
+echo "Executable   : $VTOP"
+echo "Simulations  : $NUM_SIMS"
+echo "Threads      : $NUM_THREADS"
+echo "Log directory: $LOG_DIR"
+echo "=================================="
+
+############################################
+# Job tracking
+############################################
+declare -A JOB_PIDS
+RUNNING=0
+
+############################################
+# Simulation runner
+############################################
+run_sim() {
+    local sim_id="$1"
+    local seed="$2"
+
+    local log_file="$LOG_DIR/sim_${sim_id}.log"
+    local err_file="$LOG_DIR/sim_${sim_id}.err"
+
+    "$VTOP" +seed="$seed" >"$log_file" 2>"$err_file"
+    status=$?
+
+    if [[ $status -ne 0 ]]; then
+        echo "❌ [SIM $sim_id] FAILED (exit=$status)"
+        cat "$err_file"
+    else
+        echo "✅ [SIM $sim_id] PASSED"
+        rm -f "$err_file"
     fi
-    return 0
 }
 
-current_sim=1
-completed_sims=0
+############################################
+# Launch simulations with concurrency limit
+############################################
+SIM_ID=1
 
-# Save cursor position
-echo -ne "\033[s" 
+while [[ $SIM_ID -le $NUM_SIMS || $RUNNING -gt 0 ]]; do
 
-while [ $completed_sims -lt $NUM_SIMS ]; do
-    # 1. Launch new jobs
-    while [ ${#RUNNING_JOBS[@]} -lt $MAX_THREADS ] && [ $current_sim -le $NUM_SIMS ]; do
-        run_single_sim "$current_sim" &
+    # Launch new simulations if threads available
+    while [[ $SIM_ID -le $NUM_SIMS && $RUNNING -lt $NUM_THREADS ]]; do
+        SEED=$RANDOM$RANDOM
+
+        run_sim "$SIM_ID" "$SEED" &
         pid=$!
-        RUNNING_JOBS[$pid]=$current_sim
-        JOB_DETAILS[$pid]="Sim #$current_sim"
-        ((current_sim++))
+
+        JOB_PIDS[$pid]=$SIM_ID
+        ((RUNNING++))
+
+        echo "[SIM $SIM_ID] STARTED (PID=$pid, seed=$SEED)"
+
+        ((SIM_ID++))
     done
 
-    # 2. Refresh Display
-    echo -ne "\033[u" # Restore cursor
-    echo -e "\n--- CURRENTLY EXECUTING ---"
-    for pid in "${!RUNNING_JOBS[@]}"; do
-        if ps -p $pid > /dev/null; then
-            echo -e "  [RUNNING] PID $pid: ${JOB_DETAILS[$pid]}          "
+    # Wait for any simulation to finish
+    if [[ $RUNNING -gt 0 ]]; then
+        wait -n -p finished_pid
+        exit_code=$?
+
+        finished_sim=${JOB_PIDS[$finished_pid]}
+
+        unset JOB_PIDS[$finished_pid]
+        ((RUNNING--))
+
+        echo "----------------------------------"
+        echo "[SIM $finished_sim] FINISHED (exit=$exit_code)"
+
+        if [[ ${#JOB_PIDS[@]} -gt 0 ]]; then
+            echo "Currently running:"
+            for pid in "${!JOB_PIDS[@]}"; do
+                echo "  SIM ${JOB_PIDS[$pid]} (PID=$pid)"
+            done
         else
-            # Small fallback for race conditions where process just finished
-            echo -e "  [FINISHING] PID $pid: ${JOB_DETAILS[$pid]}        "
+            echo "No simulations running"
         fi
-    done
-    echo -e "---------------------------"
-    echo -e "Progress: $completed_sims / $NUM_SIMS finished"
 
-    # 3. Check for finished jobs
-    for pid in "${!RUNNING_JOBS[@]}"; do
-        if ! ps -p $pid > /dev/null; then
-            wait $pid
-            exit_code=$?
-            sim_info=${JOB_DETAILS[$pid]}
-            
-            if [ $exit_code -ne 0 ]; then
-                # Print error permanently above the status block
-                echo -e "\033[1;31m[!] ERROR: $sim_info (PID: $pid) failed!\033[0m"
-            fi
-            
-            unset RUNNING_JOBS[$pid]
-            unset JOB_DETAILS[$pid]
-            ((completed_sims++))
-        fi
-    done
-
-    sleep 0.2
+        echo "----------------------------------"
+    fi
 done
 
-echo -e "\n\nSuccess: All simulations finished."
-echo "Logs available in: ./$TARGET_LOG_DIR/"
+echo "=================================="
+echo "All simulations completed"
+echo "Logs available in: $LOG_DIR"
+echo "=================================="
