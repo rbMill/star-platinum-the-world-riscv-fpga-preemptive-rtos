@@ -13,4 +13,18 @@ package typedefs;
     typedef iass_array_t icategory_array_t[int];
     typedef icategory_array_t icov_array_t[int];
     
+    typedef enum bit [1:0] { 
+        NO_UNDERSCORE,
+        INT_WITH_UNDERSCORE,
+        SINGLE_WITH_UNDERSCORE,
+        DOUBLE_WITH_UNDERSCORE
+    } dataformat_t;
+
+    typedef enum bit [1:0] { 
+        ALL,
+        INT,
+        SINGLE,
+        DOUBLE
+    } covergroup_t;
+
 endpackage
