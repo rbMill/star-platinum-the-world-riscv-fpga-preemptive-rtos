@@ -51,19 +51,23 @@ package param;
 
     // Test Number and Coverage Parameters
     `ifdef DIFF_TEST
-        localparam TESTNUM      = 2**15;
+        localparam TESTNUM      = 2**20;
         localparam MIN_COVER    = 2**10;
     `elsif MEDIUM_TEST
-        localparam TESTNUM      = 2**15;
+        localparam TESTNUM      = 2**20;
         localparam MIN_COVER    = 500;
+    `elsif TRIAL_TEST
+        localparam TESTNUM      = 2**10;
+        localparam MIN_COVER    = 1;
     `else
         localparam TESTNUM      = 2**15;
         localparam MIN_COVER    = 50;
     `endif
 
+
     // INT32 Corner Cases
-    localparam INT32_MAX = 2**31 - 1;
-    localparam INT32_MIN = -2**31;
+    localparam int INT32_MAX = 2**31 - 1;
+    localparam int INT32_MIN = -2**31;
 
     // 64-BIT SINGLE Constants
     localparam S_MOSTPOS = 'h7F7F_FFFF;
