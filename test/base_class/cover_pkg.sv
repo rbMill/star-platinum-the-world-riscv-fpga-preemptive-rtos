@@ -51,6 +51,21 @@ package cover_pkg;
         int fp_cat_o;
         int fp_sign_cat;
 
+        int int_covered_count_i;
+        int int_covered_count_o;
+        int int_total_count_i;
+        int int_total_count_o;
+        int fps_covered_count_i;
+        int fps_covered_count_o;
+        int fpd_covered_count_i;
+        int fpd_covered_count_o;
+        int fp_total_count_i;
+        int fp_total_count_o;
+
+        real int_cov_percent;
+        real fps_cov_percent;
+        real fpd_cov_percent;
+
         // String Arrays for each Category
         string op_mode_category[] = '{
             "ADDITION",
@@ -134,17 +149,17 @@ package cover_pkg;
         endfunction //new()
 
         function automatic bit IsIntNormal(int in);
-            return (in != 0) && (in != INT32_MAX) && (in != INT32_MIN);
+            return !(in inside {0, INT32_MAX, INT32_MIN});
         endfunction
 
         function automatic bit IsIntCornerCase(int in);
-            return (in == INT32_MAX) || (in == INT32_MIN);
+            return (in inside {INT32_MAX, INT32_MIN});
         endfunction
 
         function automatic bit IsSingleNormal(bit [63:0] in);
             int bit64to32 = {in[63], in[59 -: 8], in[51 -: 23]};
-            return  ((bit64to32 > S_POS_SUBNORM_H) && (bit64to32 <= S_MOSTPOS)) || 
-                    ((bit64to32 > S_NEG_SUBNORM_H) && (bit64to32 <= S_MOSTNEG));
+            return  ((bit64to32 > S_POS_SUBNORM_H) && (bit64to32 < S_MOSTPOS)) || 
+                    ((bit64to32 > S_NEG_SUBNORM_H) && (bit64to32 < S_MOSTNEG));
         endfunction
 
         function automatic bit IsSingleSubnormal(bit [63:0] in);
@@ -164,13 +179,13 @@ package cover_pkg;
         endfunction
 
         function automatic bit IsDoubleNormal(bit [63:0] in);
-            return  ((in > D_POS_SUBNORM_H) && (in <= D_MOSTPOS)) || 
-                    ((in > D_NEG_SUBNORM_H) && (in <= D_MOSTNEG));
+            return  ((in > D_POS_SUBNORM_H) && (in < D_MOSTPOS)) || 
+                    ((in > D_NEG_SUBNORM_H) && (in < D_MOSTNEG));
         endfunction
 
         function automatic bit IsDoubleSubnormal(bit [63:0] in);
-            return  ((in >= D_POS_SUBNORM_L) && (in <= D_POS_SUBNORM_H)) || 
-                    ((in >= D_NEG_SUBNORM_L) && (in <= D_NEG_SUBNORM_H));
+            return  (in inside {[D_POS_SUBNORM_L:D_POS_SUBNORM_H]}) || 
+                    (in inside {[D_NEG_SUBNORM_L:D_NEG_SUBNORM_H]});
         endfunction
 
         function automatic bit IsDoubleZero(bit [63:0] in);
@@ -195,13 +210,13 @@ package cover_pkg;
             case ({categoryA, categoryB})
                 6'b100_100: return 0; 
                 6'b100_010: return 1; 
-                6'b100_101: return 2; 
+                6'b100_001: return 2; 
                 6'b010_100: return 3; 
                 6'b010_010: return 4; 
-                6'b010_101: return 5; 
+                6'b010_001: return 5; 
                 6'b001_100: return 6; 
                 6'b001_010: return 7; 
-                6'b001_101: return 8; 
+                6'b001_001: return 8; 
                 default:    return 9;
             endcase
         endfunction
@@ -218,8 +233,8 @@ package cover_pkg;
         function automatic int WhichFPCategory_i(bit isDouble);
             bit corner_a = isDouble ? fp_d_corner_a : fp_s_corner_a;
             bit corner_b = isDouble ? fp_d_corner_b : fp_s_corner_b;
-            bit [3:0] categoryA = {fp_norm_a, fp_subnorm_a, fp_zero_a, corner_a};
-            bit [3:0] categoryB = {fp_norm_b, fp_subnorm_b, fp_zero_b, corner_b};
+            bit [3:0] categoryA = {fp_norm_a, fp_zero_a, fp_subnorm_a, corner_a};
+            bit [3:0] categoryB = {fp_norm_b, fp_zero_b, fp_subnorm_b, corner_b};
             case ({categoryA, categoryB})
                 8'b1000_1000:   return 0; 
                 8'b1000_0100:   return 1; 
@@ -242,16 +257,12 @@ package cover_pkg;
         endfunction
 
         function automatic int WhichFPCategory_o(bit isDouble);
-            bit corner = isDouble ? fp_d_corner_a : fp_s_corner_a;
-            case ({ fp_norm_o, fp_subnorm_o, fp_zero_o, corner, 
-                    fp_overflow, fp_underflow, fp_inexact})
-                7'b100_0000 :   return 0;
-                7'b010_0000 :   return 1;
-                7'b001_0000 :   return 2;
-                7'b000_1000 :   return 3;
-                7'b000_0100 :   return 4;
-                7'b000_0010 :   return 5;
-                7'b000_0001 :   return 6;
+            bit corner = isDouble ? fp_d_corner_o : fp_s_corner_o;
+            case ({ fp_norm_o, fp_subnorm_o, fp_zero_o, corner})
+                4'b1000 :   return 0;
+                4'b0100 :   return 1;
+                4'b0010 :   return 2;
+                4'b0001 :   return 3;
                 default:        return 7;
             endcase
         endfunction
