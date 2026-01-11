@@ -49,9 +49,9 @@ module uni_addsub #(
     input   logic [ 2:0] ctrl,
     input   logic [ 2:0] rm,
     output  logic [63:0] out,
-    output  logic overflow,
-    output  logic underflow,
-    output  logic inexact
+    output  logic uf,
+    output  logic of,
+    output  logic nx
 );
 
     // LOGIC FOR ISDOUBLE SIGNAL
@@ -128,7 +128,9 @@ module uni_addsub #(
     logic fp_sign;
     fp_addsub_sign sign_logic ( .sign_a(op_a[63]),
                                 .sign_b(op_b[63]),
+                                .rm(rm),
                                 .manta_lt_mantb(manta_lt_mantb),
+                                .mag_eq((op_a[62:0] == op_b[62:0])),
                                 .mode(ctrl[0]),
                                 .sign_o(fp_sign));
 
@@ -153,9 +155,9 @@ module uni_addsub #(
                     .unrounded(normalized_mant),
                     .old_exp(normalized_exp),
                     .fp_o(fp_o),
-                    .overflow(overflow_buf),
-                    .underflow(underflow_buf),
-                    .inexact(inexact_buf)
+                    .of(overflow_buf),
+                    .uf(underflow_buf),
+                    .nx(inexact_buf)
                     );
 
     // OUTPUT
@@ -164,9 +166,9 @@ module uni_addsub #(
     end
     // STATUS FLAGS
     always_comb begin
-        overflow    = ctrl[2] && overflow_buf;
-        underflow   = ctrl[2] && underflow_buf;
-        inexact     = ctrl[2] && inexact_buf;
+        of      = ctrl[2] && overflow_buf;
+        uf      = ctrl[2] && underflow_buf;
+        nx      = ctrl[2] && inexact_buf;
     end
 
 endmodule

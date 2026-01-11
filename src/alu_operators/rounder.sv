@@ -60,7 +60,7 @@
             01.11_010 -> 01.11 (Down / Truncate)
 
 ********************************************************/
-import typedefs::*;
+import typedefs::rm_t;
 module rounder #(
     localparam MWIDTH       = 52,                    // Double Precision Mantissa Width                         
     localparam SM_WIDTH     = 23,                    // Single Precision Mantissa Width                 
@@ -74,9 +74,9 @@ module rounder #(
     input   logic [  MWIDTH-1:0] unrounded,
     input   logic [  EWIDTH-1:0] old_exp,
     output  logic [        63:0] fp_o,
-    output  logic                overflow,
-    output  logic                underflow,
-    output  logic                inexact
+    output  logic                of,
+    output  logic                uf,
+    output  logic                nx
 );
     
     logic                   hbit;               // Hidden Bit
@@ -95,7 +95,7 @@ module rounder #(
                                 .sum(unnorm_rounded));
 
     // When unnorm_rounded[53](carry), new_exp = old_exp + 1;    
-    kogge #(EWIDTH+1) exp_add ( .op_a({1'b0, old_exp}),
+    kogge #(EWIDTH+1) exp_add ( .op_a(isDouble ? {1'b0, old_exp} : {4'd0, old_exp[7:0]}),
                                 .op_b(12'd0),
                                 .cin(unnorm_rounded[53]),
                                 .sum(new_exp_buf));
@@ -114,7 +114,7 @@ module rounder #(
     always_comb begin : SINGLE_DOUBLE_ROUNDBITS
 
         case (rm)
-            0:  begin   :RNE
+            RNE:  begin
                     if (grs_i > 3'b100) begin
                         s_rbit = !isDouble;
                         d_rbit = isDouble;
@@ -127,14 +127,14 @@ module rounder #(
                         s_rbit = !isDouble && unrounded[29];
                         d_rbit = isDouble && unrounded[0];                        
                     end
-                end     :RNE
+                end  
 
-            1:  begin   :RTZ
+            RTZ:  begin
                     s_rbit = 0;
                     d_rbit = 0;
-                end     :RTZ
+                end  
 
-            2:  begin   :RDN
+            RDN:  begin
                     if (sign && |grs_i) begin
                         s_rbit = !isDouble;
                         d_rbit = isDouble;
@@ -143,9 +143,9 @@ module rounder #(
                         s_rbit = 0;
                         d_rbit = 0;
                     end
-                end     :RDN
+                end  
                 
-            3:  begin   :RUP
+            RUP:  begin
                     if (!sign && |grs_i) begin
                         s_rbit = !isDouble;
                         d_rbit = isDouble;
@@ -154,9 +154,9 @@ module rounder #(
                         s_rbit = 0;
                         d_rbit = 0;
                     end
-                end     :RUP
+                end  
 
-            4:  begin   :RMM
+            RMM:  begin
                     if (grs_i >= 3'b100) begin
                         s_rbit = !isDouble;
                         d_rbit = isDouble;
@@ -165,7 +165,7 @@ module rounder #(
                         s_rbit = 0;
                         d_rbit = 0;
                     end
-                end     :RMM
+                end  
 
             default: begin
                 s_rbit = 0;
@@ -174,27 +174,40 @@ module rounder #(
         endcase
     end
 
+    logic isOF;
     always_comb begin : ROUNDED_AND_NEW_EXP
 
-        // Checks for the unused round mode combinations
-        if (rm inside {[0:4]}) begin
+        isOF = (isDouble && (new_exp_buf[EWIDTH] || &new_exp_buf[10:0])) ||
+                (!isDouble && (new_exp_buf[8] || &new_exp_buf[7:0]));
 
-            // Overflow Checker
-            if ((isDouble && (new_exp_buf[EWIDTH] || &new_exp_buf[10:0])) ||
-                (!isDouble && (new_exp_buf[8] || &new_exp_buf[7:0]))) begin
-                rounded = 0;
-                new_exp = {EWIDTH{1'b1}};
-            end
-            else begin
-                rounded = norm_rounded;
-                new_exp = new_exp_buf;
-            end
-            
+        if(isOF) begin
+            case (rm)
+                RNE, RMM: begin
+                    rounded = 0;
+                    new_exp = {EWIDTH{1'b1}};  
+                end
+                RTZ : begin
+                    rounded = {MWIDTH{1'b1}};
+                    new_exp = {{(EWIDTH-1){1'b1}}, 1'b0};
+                end
+                RDN : begin
+                    rounded = !sign ? {MWIDTH{1'b1}} : 0;                           // Positive Overflow results in Most Positive Normal
+                    new_exp = !sign ? {{(EWIDTH-1){1'b1}}, 1'b0} : {EWIDTH{1'b1}};  // Negative Overflow results in -Inf
+                end
+                RUP : begin
+                    rounded =  sign ? {MWIDTH{1'b1}} : 0;                           // Negative Overflow results in Most Negative Normal
+                    new_exp =  sign ? {{(EWIDTH-1){1'b1}}, 1'b0} : {EWIDTH{1'b1}};  // Positive Overflow results in +Inf
+                end
+                default: begin
+                    rounded = 0;
+                    new_exp = 0;
+                end
+            endcase
         end
-        
+
         else begin
-            rounded = 0;
-            new_exp = 0;
+            rounded = norm_rounded;
+            new_exp = new_exp_buf; 
         end
 
     end             : ROUNDED_AND_NEW_EXP
@@ -206,13 +219,13 @@ module rounder #(
     always_comb begin : STATUS_FLAGS
 
         // Overflow Condition: new_exp is all 1's
-        overflow    = (rm inside {[0:4]}) && &new_exp;
+        of  = isOF;
 
-        // Inexact Condition : Input needs rounding
-        inexact     = (rm inside {[0:4]}) && |grs_i; 
+        // Inexact Condition : Input generates Overflow or needs rounding
+        nx  = isOF || |grs_i; 
 
-        // Underflow Condition: Subnormal (exp is 0) and inexact
-        underflow   = (rm inside {[0:4]}) && (new_exp == 0) && inexact;
+        // Underflow Condition: Subnormal (exp is 0) and needs rounding
+        uf  = (new_exp == 0) && |grs_i;
 
     end
 

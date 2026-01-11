@@ -15,256 +15,114 @@
 */
 
 module normalizer #(
-    parameter FACTOR        = 1,
-    localparam MWIDTH       = 52*FACTOR,                    // Double Precision Mantissa Width                         
-    localparam SM_WIDTH     = 23*FACTOR,                    // Single Precision Mantissa Width                 
-    localparam EWIDTH       = 11,                           // Double Precision Exponent Width
-    localparam GRSWIDTH     = 3,                            // Guard, Round, Sticky Bit
-    localparam EFF_WIDTH    = MWIDTH + GRSWIDTH,            // Hidden, Mantissa, Guard and Round
-    localparam SWIDTH       = $clog2(EFF_WIDTH),            // Shift Width of the Effective Width
-    localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH         // Carry, Hidden, Mantissa, GRS
+    parameter OPMODE        = 0,                            // 0 for Add/Sub, 1 for MUL, 2 for DIV
+    localparam MWIDTH       = 52,                           // Double Precision Mantissa Width                         
+    localparam EFF_WIDTH    = 1 + MWIDTH + 2,               // Hidden, Mantissa, Guard and Round
+    localparam SWIDTH       = $clog2(EFF_WIDTH)             // Shift Width of the Effective Width
 ) 
 (
-    input  logic                    isDouble,
-    input  logic [FULL_WIDTH-1:0]   unnormalized,
-    input  logic [    EWIDTH  :0]   old_exp,                // MSB accounts for the Exponent Overflow in Multiplication
-    output logic [          51:0]   normalized,
-    output logic [    EWIDTH-1:0]   new_exp,
-    output logic [  GRSWIDTH-1:0]   grs_o
+    input  logic           isDouble,
+    input  logic [53:-3]   unnormalized,
+    input  logic [10: 0]   old_exp,                // MSB accounts for the Exponent Overflow in Multiplication
+    output logic [51: 0]   normalized,
+    output logic [10: 0]   new_exp,
+    output logic [-1:-3]   grs_o
 );
 
-    logic                   lr;
-    logic [     SWIDTH:0]   zero_count;
-    logic [     SWIDTH:0]   shift_count;
-    logic [EFF_WIDTH-1:0]   prep_unnormalized;
-    logic [EFF_WIDTH-1:0]   bshift_out;
-
-    leadzero #(EFF_WIDTH) lzc ( .in(prep_unnormalized),
-                                .out(zero_count));
-
-    b_shift #(EFF_WIDTH) bshift (   .in(prep_unnormalized),
-                                    .s (shift_count),
-                                    .lr(lr),
-                                    .m (0),
-                                    .out(bshift_out));    
-
-    // If there is a Carry, the input is right shifted
-    // Otherwise, left shifted
-    always_comb begin : SHIFT_DIRECTION
-        lr = unnormalized[FULL_WIDTH-1];
-    end    
-
-    always_comb begin : SINGLE_PRECISION_PREPROCESSING
+    // Preprocessing
+    logic [52:-2]   prep_unnorm;
+    always_comb begin : PREPROCESSING_FOR_SINGLE_PRECISION
         if (isDouble) begin
-            prep_unnormalized = unnormalized[FULL_WIDTH-2 -: ( MWIDTH + GRSWIDTH )];  // Truncates the MSB and Sticky Bit
+            prep_unnorm = unnormalized[52:-2];
         end
+
+        // Deasserts the sticky bit to prevent it from being shifted to the upper bits
+        // Sticky Bit do not go the upper bits, only guard and round bits do
         else begin
-            prep_unnormalized = {unnormalized[FULL_WIDTH-2 -: ( SM_WIDTH + GRSWIDTH )], {(EFF_WIDTH - SM_WIDTH - GRSWIDTH){1'b0}}};
-        end
+            prep_unnorm = {unnormalized[52 -: 26], 1'b0, unnormalized[-2 +: 28]};
+        end                    //HBit.Mant + 2 Guard = 26                                                 
     end
 
-    always_comb begin : NUMBER_OF_SHIFTS
-        // OVERFLOW
-        if ((isDouble && (old_exp > 2046)) || (!isDouble && (old_exp > 254))) begin
-            shift_count = 0;
-        end
-        
-        // WITH CIN
-        else if (unnormalized[FULL_WIDTH-1]) begin
+    // Determines the Direction of the Shift
+    logic lr;
+    always_comb begin : SHIFT_DIRECTION
+        lr  = unnormalized[53];
+    end
+
+    // Determines the Number of Leading Zero in the unnormalized[HIDDEN_BIT:ROUND_BIT]
+    logic [SWIDTH:0]   zero_count;
+    leadzero #(EFF_WIDTH) lzc ( .in(prep_unnorm),
+                                .out(zero_count));
+
+    // Assigns the number of shift neccessary for normalization
+    logic [SWIDTH:0]   shift_count;
+    always_comb begin : SHIFT_COUNT
+        if (unnormalized[53]) begin
             if ((isDouble && (old_exp == 2046)) || (!isDouble && (old_exp == 254))) begin
-                shift_count = 0;
+                shift_count = {(SWIDTH+1){1'b1}};
             end
             else begin
                 shift_count = 1;
             end
         end
-
-        // NO CIN
         else begin
-            if (!zero_count[SWIDTH] && (old_exp > zero_count)) begin
-                shift_count = zero_count;
-            end
-            else if (!zero_count[SWIDTH] && (old_exp <= zero_count)) begin
-                shift_count = old_exp;
-            end
+            if (old_exp <= zero_count) begin
+                shift_count = |old_exp ? old_exp - 1 : old_exp;     // Old_Exp - 1 for old_exp > 0 since result >= 0
+            end                                                     // Old_Exp w/o -1 for old_exp == 0, since result CANNOT be negative
             else begin
-                shift_count = 0;
+                shift_count = zero_count;
             end
         end
     end
 
-    always_comb begin   : NEW_EXP_OUTPUT
+    logic [52:-2] norm_buf;
+    b_shift #(EFF_WIDTH) bshift (   .in(prep_unnorm),
+                                    .lr(lr),
+                                    .s(shift_count),
+                                    .m(0),
+                                    .out(norm_buf));
+    
+    always_comb begin : NEW_EXP_OUTPUT
 
-        // OVERFLOW
-        if ((isDouble && (old_exp > 2046)) || (!isDouble && (old_exp > 254))) begin
-            // normalized  = 0;
-            new_exp     = {EWIDTH{1'b1}};
-        end
-        
-        // WITH CIN
-        else if (unnormalized[FULL_WIDTH-1]) begin
+        if (unnormalized[53]) begin
             if ((isDouble && (old_exp == 2046)) || (!isDouble && (old_exp == 254))) begin
-                // normalized  = 0;
-                new_exp     = {EWIDTH{1'b1}};
+                new_exp = {11{1'b1}};
             end
             else begin
-                // normalized  = bshift_out[EFF_WIDTH-2 -: 52];
-                new_exp     = old_exp + 1;
+                new_exp = old_exp + 1;
             end
         end
-
-        // NO CIN
         else begin
-            if (!zero_count[SWIDTH] && (old_exp > zero_count)) begin
-                // normalized  = bshift_out[EFF_WIDTH-2 -: 52];
-                new_exp     = old_exp - zero_count;
+            if (zero_count[SWIDTH]) begin
+                new_exp = 0;
             end
-            // else if (!zero_count[SWIDTH] && (old_exp <= zero_count)) begin
-            //     // normalized  = bshift_out[EFF_WIDTH-2 -: 52];
-            //     new_exp     = 0;
-            // end
             else begin
-                // normalized  = 0;
-                new_exp     = 0;    
+                if (old_exp <= zero_count) begin
+                    new_exp = {10'd0, norm_buf[52]};
+                end
+                else begin
+                    new_exp = old_exp - zero_count;
+                end
             end
-        end
-    end                 : NEW_EXP_OUTPUT
+        end   
 
-    always_comb begin   : NORMALIZED_OUTPUT
-        if (&new_exp) begin
-            normalized = 0;
-        end
-        else if (~|new_exp) begin
-            normalized = unnormalized[EFF_WIDTH-2 -: 52];
+    end
+
+    always_comb begin : NORMALIZED_OUTPUT
+        normalized = (unnormalized[53] && 
+                    ((isDouble && (old_exp == 2046)) || (!isDouble && (old_exp == 254)))
+                     ) ? 0 : norm_buf[51:0];
+    end
+    
+    always_comb begin : GRS_OUTPUT
+        if (isDouble) begin
+            grs_o[-1:-2] = norm_buf[-1:-2];
+            grs_o[-3]    = unnormalized[53] ? |unnormalized[-2:-3] : unnormalized[-3];
         end
         else begin
-            normalized = bshift_out[EFF_WIDTH-2 -: 52];
+            grs_o[-1:-2] = norm_buf[28 -: 2];
+            grs_o[-3]    = unnormalized[53] ? |unnormalized[27 -: 2] : unnormalized[26];
         end
-    end                 : NORMALIZED_OUTPUT
-
-    generate
-        if (FACTOR == 1) begin  : FACTOR_EQ_1
-            always_comb begin   : GRS_OUTPUT
-                // OVERFLOW
-                if ((isDouble && (old_exp > 2046)) || (!isDouble && (old_exp > 254))) begin
-                    grs_o       = 3'd0;
-                end
-                
-                // WITH CIN
-                else if (unnormalized[FULL_WIDTH-1]) begin
-                    if ((isDouble && (old_exp == 2046)) || (!isDouble && (old_exp == 254))) begin
-                        grs_o       = 3'd0;
-                    end
-                    else begin
-                        if (isDouble) begin
-                            grs_o[2:1]  = bshift_out[1:0];  // Gets the Normalized Guard and Round Bits (Double)
-                            grs_o[0]    = |unnormalized[1:0];  // If sticky bit is set, it stays, otherwise...
-                                                                            // it gets the Unnormalized Round Bit (Double)
-                        end
-                        else begin
-                            grs_o[2:1]  = bshift_out[30:29];              // Gets the Normalized Guard and Round Bits (Single)
-                            grs_o[0]    = |unnormalized[30:29];           // If sticky bit is set, it stays, otherwise...
-                                                                            // it gets the Unnormalized Round Bit (Double)
-                        end
-                    end
-                end
-
-                // NO CIN
-                else begin
-                    if (!zero_count[SWIDTH] && (old_exp > zero_count)) begin
-                        if (isDouble) begin
-                            grs_o[2:1]  = bshift_out[1:0];               // Gets the Normalized Guard and Round Bits (Double)
-                            grs_o[0]    = unnormalized[0];                  // Gets the Unnormalized Sticky Bit (Double)
-                        end
-                        else begin
-                            grs_o[2:1]  = bshift_out[30:29];              // Gets the Normalized Guard and Round Bits (Single)
-                            grs_o[0]    = unnormalized[29];                 // Gets the Unnormalized Sticky Bit (Single)
-                        end
-                    end
-                    else if (!zero_count[SWIDTH] && (old_exp <= zero_count)) begin
-                        if (isDouble) begin
-                            grs_o[2:1]  = bshift_out[1:0];              // Gets the Normalized Guard and Round Bits (Double)
-                            grs_o[0]    = unnormalized[0];                  // Gets the Unnormalized Sticky Bit (Double)
-                        end
-                        else begin
-                            grs_o[2:1]  = bshift_out[30:29];              // Gets the Normalized Guard and Round Bits (Single)
-                            grs_o[0]    = unnormalized[29];                 // Gets the Unnormalized Sticky Bit (Single)
-                        end
-                    end
-                    else begin
-                        grs_o[2:1]  = 2'd0;
-                        if (isDouble) begin
-                            grs_o[0]    = unnormalized[0];                  // Gets the Unnormalized Sticky Bit (Double)
-                        end
-                        else begin
-                            grs_o[0]    = unnormalized[29];                 // Gets the Unnormalized Sticky Bit (Single)
-                        end            
-                    end
-                end
-            end                 : GRS_OUTPUT       
-        end                     : FACTOR_EQ_1
-
-        else begin              : FACTOR_GT_1
-            always_comb begin   : GRS_OUTPUT
-                // OVERFLOW
-                if ((isDouble && (old_exp > 2046)) || (!isDouble && (old_exp > 254))) begin
-                    grs_o       = 3'd0;
-                end
-                
-                // WITH CIN
-                else if (unnormalized[FULL_WIDTH-1]) begin
-                    if ((isDouble && (old_exp == 2046)) || (!isDouble && (old_exp == 254))) begin
-                        grs_o       = 3'd0;
-                    end
-                    else begin
-                        if (isDouble) begin
-                            grs_o[2:1]  = bshift_out[53:52];            // Gets the Normalized Guard and Round Bits (Double)
-                            grs_o[0]    = |unnormalized[53:0];          // If sticky bit is set, it stays, otherwise...
-                                                                        // it gets the Unnormalized Round Bit (Double)
-                        end
-                        else begin
-                            grs_o[2:1]  = bshift_out[82:81];            // Gets the Normalized Guard and Round Bits (Single)
-                            grs_o[0]    = |unnormalized[82:0];          // If sticky bit is set, it stays, otherwise...
-                                                                        // it gets the Unnormalized Round Bit (Double)
-                        end
-                    end
-                end
-
-                // NO CIN
-                else begin
-                    if (!zero_count[SWIDTH] && (old_exp > zero_count)) begin
-                        if (isDouble) begin
-                            grs_o[2:1]  = bshift_out[53:52];              // Gets the Normalized Guard and Round Bits (Double)
-                            grs_o[0]    = |unnormalized[52:0];            // Gets the Unnormalized Sticky Bit (Double)
-                        end
-                        else begin
-                            grs_o[2:1]  = bshift_out[82:81];              // Gets the Normalized Guard and Round Bits (Single)
-                            grs_o[0]    = |unnormalized[81:0];            // Gets the Unnormalized Sticky Bit (Single)
-                        end
-                    end
-                    else if (!zero_count[SWIDTH] && (old_exp <= zero_count)) begin
-                        if (isDouble) begin
-                            grs_o[2:1]  = bshift_out[53:52];              // Gets the Normalized Guard and Round Bits (Double)
-                            grs_o[0]    = |unnormalized[52:0];            // Gets the Unnormalized Sticky Bit (Double)
-                        end
-                        else begin
-                            grs_o[2:1]  = bshift_out[82:81];              // Gets the Normalized Guard and Round Bits (Single)
-                            grs_o[0]    = |unnormalized[81:0];            // Gets the Unnormalized Sticky Bit (Single)
-                        end
-                    end
-                    else begin
-                        grs_o[2:1]  = 2'd0;
-                        if (isDouble) begin
-                            grs_o[0]    = |unnormalized[52:0];                  // Gets the Unnormalized Sticky Bit (Double)
-                        end
-                        else begin
-                            grs_o[0]    = |unnormalized[81:0];                 // Gets the Unnormalized Sticky Bit (Single)
-                        end            
-                    end
-                end
-            end                 : GRS_OUTPUT                 
-        end                     : FACTOR_GT_1
-    endgenerate
-
+    end
 
 endmodule
