@@ -76,19 +76,59 @@ RUNNING=0
 ############################################
 run_sim() {
     local sim_id="$1"
-    local seed="$2"
+
+    # Generate a 31-bit seed (< 2147483648)
+    local seed=$(( (RANDOM << 16 | RANDOM) % 2147483648 ))
 
     local log_file="$LOG_DIR/sim_${sim_id}.log"
     local err_file="$LOG_DIR/sim_${sim_id}.err"
 
-    "$VTOP" +seed="$seed" >"$log_file" 2>"$err_file"
-    status=$?
+    # Run the simulation
+    {
+        echo "=================================="
+        echo "Simulation ID : $sim_id"
+        echo "Seed          : $seed"
+        echo "Executable    : $VTOP"
+        echo "Start time    : $(date)"
+        echo "=================================="
+        echo
 
+        "$VTOP" +verilator+seed+"$seed"
+        status=$?
+
+        echo
+        echo "=================================="
+        echo "Exit status   : $status"
+        echo "End time      : $(date)"
+        echo "=================================="
+    } >"$log_file" 2>"$err_file"
+
+    # Determine simulation status
+    local log_status="PASSED"
+
+    # If process exited non-zero, mark FAILED
     if [[ $status -ne 0 ]]; then
-        echo "❌ [SIM $sim_id] FAILED (exit=$status)"
+        log_status="FAILED"
+    else
+        # Check for "TEST FAILED" in log
+        if grep -q "TEST FAILED" "$log_file"; then
+            log_status="FAILED"
+        fi
+    fi
+
+    # Append final status to log
+    {
+        echo "=================================="
+        echo "Simulation result: $log_status"
+        echo "=================================="
+    } >>"$log_file"
+
+    # Print summary to console
+    if [[ "$log_status" == "FAILED" ]]; then
+        echo "[SIM $sim_id] FAILED (exit=$status)"
         cat "$err_file"
     else
-        echo "✅ [SIM $sim_id] PASSED"
+        echo "[SIM $sim_id] PASSED"
         rm -f "$err_file"
     fi
 }
@@ -102,7 +142,7 @@ while [[ $SIM_ID -le $NUM_SIMS || $RUNNING -gt 0 ]]; do
 
     # Launch new simulations if threads available
     while [[ $SIM_ID -le $NUM_SIMS && $RUNNING -lt $NUM_THREADS ]]; do
-        SEED=$RANDOM$RANDOM
+        SEED=$(( (RANDOM << 16 | RANDOM) % 2147483648 ))
 
         run_sim "$SIM_ID" "$SEED" &
         pid=$!
