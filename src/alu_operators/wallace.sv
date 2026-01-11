@@ -22,7 +22,7 @@ module wallace #(localparam DWIDTH = 53)
   logic [2907 : 0] S;
   logic [2907 : 0] C;
 
-  kogge_stone #(2*DWIDTH) ks (z0, z1, prod);
+  kogge #(2*DWIDTH) ks (z0, z1, prod);
 
   assign x = op_a;
   assign y = op_b;
