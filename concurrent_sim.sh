@@ -8,7 +8,7 @@ set -u  # error on undefined vars
 VTOP_NAME=""
 NUM_SIMS=1
 NUM_THREADS=1
-SIM_TIMEOUT=300   # seconds
+SIM_TIMEOUT=3600   # seconds
 OBJ_DIR="./obj_dir"
 
 ############################################
