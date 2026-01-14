@@ -53,10 +53,10 @@ module uni_addsub_top #(
     localparam BTN_RST = 5,
     localparam FPGA_FREQ = 200000,                      // In KHz
     localparam TARG_FREQ = 250,                         // In KHz
-    localparam CLK_DIVISOR = FPGA_FREQ / TARG_FREQ,
-    localparam DEBOUNCE_TIME = 1,                       // In ms
-    localparam DEBOUNCE = DEBOUNCE_TIME / (1/TARG_FREQ)
+    localparam CLK_DIVISOR = 800,
+    localparam DEBOUNCE = 250*CLK_DIVISOR
 )(
+//    input   logic         clk,
     input   logic         SYSCLK_P,
     input   logic         SYSCLK_N,
     input   logic         ext_rst,
@@ -67,25 +67,26 @@ module uni_addsub_top #(
     output  logic         lcd_en,
     inout   wire  [ 3:0]  lcd_data
 );
+//    logic nclk;
+    
     logic clk, nclk;
-    logic rst;
-
-    // Generates clock from the System Differential Clock
-    IBUFDS difclk (
-        .I (SYSCLK_P),
-        .IB(SYSCLK_N),
-        .O (clk)
-    );
+     // Generates clock from the System Differential Clock
+     IBUFDS difclk (
+         .I (SYSCLK_P),
+         .IB(SYSCLK_N),
+         .O (clk)
+     );
 
     logic [BTN_RST:BTN_C] deb_but;
     debounce #(.BUT_NUM(6), .TIME(DEBOUNCE)) 
-        deb (.clk(nclk), .in({ext_rst, btn}), .out(deb_but));
-
-    clockdiv #(CLK_DIVISOR) div (.*);
-
+        deb (.clk(clk), .in({ext_rst, btn}), .out(deb_but));
+    
+    logic rst;
     always_comb begin
         rst = deb_but[BTN_RST];
     end
+
+    clockdiv #(CLK_DIVISOR) div (.rst(rst), .clk(clk), .nclk(nclk));
 
     logic [DWIDTH-1:0] op_a;
     always_ff @( posedge nclk or posedge rst) begin : OPA_BUF
@@ -93,7 +94,7 @@ module uni_addsub_top #(
             op_a <= 0;
         end
         else if (deb_but[BTN_W]) begin
-            op_a <= {(op_a[0 +: 56] << 8), sw};
+            op_a <= {(op_a[0 +: 56]), sw};
         end
     end
 
@@ -103,7 +104,7 @@ module uni_addsub_top #(
             op_b <= 0;
         end
         else if (deb_but[BTN_E]) begin
-            op_b <= {(op_b[0 +: 56] << 8), sw};
+            op_b <= {(op_b[0 +: 56]), sw};
         end
     end
 
@@ -128,7 +129,7 @@ module uni_addsub_top #(
     end
 
     logic [DWIDTH-1:0] result;
-    logic [DWIDTH-1:0] flags;
+    logic [       2:0] flags;
     uni_addsub DUT (.op_a(op_a),
                     .op_b(op_b),
                     .rm(rm_ctrl[6:4]),
@@ -142,14 +143,8 @@ module uni_addsub_top #(
     logic [15:0]  hex_char1;
     logic [63:0]  line2;
     logic [15:0]  hex_char2;
-    logic         refresh_disp;
-
-    always_comb begin
-        refresh_disp = |deb_but;
-    end
 
     typedef logic [4:0] bit5;     
-
     /****************************************************/
     /*           START OF FLAG LINE FORMATTING          */
     /****************************************************/
@@ -157,8 +152,9 @@ module uni_addsub_top #(
     logic [63:0] flag_line_reg;
     logic [15:0] flag_hex_char_net;
     logic [15:0] flag_hex_char_reg;
+    logic [15:0][4:0] flag_line;
     always_comb begin : FLAG_LINE
-        logic [15:0][4:0] flag_line = '{ bit5'(HEX_F), bit5'(CHAR_L), bit5'(HEX_A), bit5'(CHAR_G), 
+        flag_line = '{ bit5'(HEX_F), bit5'(CHAR_L), bit5'(HEX_A), bit5'(CHAR_G), 
                                         bit5'(CHAR_COLON), bit5'(CHAR_BLANK), bit5'(CHAR_BLANK), bit5'(CHAR_BLANK),
                                         bit5'(CHAR_BLANK), bit5'(CHAR_BLANK), bit5'(CHAR_BLANK), bit5'(CHAR_BLANK),
                                         bit5'(CHAR_BLANK), {1'b1, 3'd0, flags[2]}, {1'b1, 3'd0, flags[1]}, {1'b1, 3'd0, flags[0]}}; 
@@ -186,8 +182,9 @@ module uni_addsub_top #(
     logic [63:0] mode_line_reg;
     logic [15:0] mode_hex_char_net;
     logic [15:0] mode_hex_char_reg;
+    logic [15:0][4:0] mode_line;
     always_comb begin
-        logic [15:0][4:0] mode_line = '{ bit5'(CHAR_R), bit5'(CHAR_M), bit5'(CHAR_COLON), {1'b1, 3'd0, rm_ctrl[6]}, 
+        mode_line = '{ bit5'(CHAR_R), bit5'(CHAR_M), bit5'(CHAR_COLON), {1'b1, 3'd0, rm_ctrl[6]}, 
                                         {1'b1, 3'd0, rm_ctrl[5]}, {1'b1, 3'd0, rm_ctrl[4]}, bit5'(CHAR_BLANK), bit5'(CHAR_BLANK),
                                         bit5'(HEX_C), bit5'(CHAR_T), bit5'(CHAR_R), bit5'(CHAR_L), 
                                         bit5'(CHAR_COLON), {1'b1, 3'd0, rm_ctrl[2]}, {1'b1, 3'd0, rm_ctrl[1]}, {1'b1, 3'd0, rm_ctrl[0]}}; 
@@ -209,56 +206,68 @@ module uni_addsub_top #(
     /****************************************************/
 
     // CHOOSES WHICH DATA TO DISPLAY
-    always_comb begin
-        if (deb_but[BTN_C]) begin
-            line1       = result;
-            hex_char1   = {16{1'b1}};
-            line2       = flag_line_reg;
-            hex_char2   = flag_hex_char_reg;
+    always_ff @(posedge nclk or posedge rst) begin
+        if (rst) begin
+            line1       <= 0;
+            hex_char1   <= {16{1'b1}};
+            line2       <= 0;
+            hex_char2   <= {16{1'b1}};
         end
-        else if (deb_but[BTN_W]) begin
-            line1       = op_a;
-            hex_char1   = {16{1'b1}};
-            line2       = op_b;
-            hex_char2   = {16{1'b1}};
-        end
-        else if (deb_but[BTN_E]) begin
-            line1       = op_a;
-            hex_char1   = {16{1'b1}};
-            line2       = op_b;
-            hex_char2   = {16{1'b1}};
-        end
-        else if (deb_but[BTN_N]) begin
-            line1       = 0;
-            hex_char1   = {16{1'b1}};
-            line2       = mode_line_reg;
-            hex_char2   = mode_hex_char_reg;
-        end
-        else if (deb_but[BTN_S]) begin
-            case (display_count)
-                1: begin
-                    line1       = 0;
-                    hex_char1   = {16{1'b1}};
-                    line2       = mode_line_reg;
-                    hex_char2   = mode_hex_char_reg;
-                end
-                2: begin
-                    line1       = result;
-                    hex_char1   = {16{1'b1}};
-                    line2       = flag_line_reg;
-                    hex_char2   = flag_hex_char_reg;
-                end
-                default : begin
-                    line1       = op_a;
-                    hex_char1   = {16{1'b1}};
-                    line2       = op_b;
-                    hex_char2   = {16{1'b1}};
-                end 
-            endcase
+        else begin
+            if (deb_but[BTN_C]) begin
+                line1       <= result;
+                hex_char1   <= {16{1'b1}};
+                line2       <= flag_line_reg;
+                hex_char2   <= flag_hex_char_reg;
+            end
+            else if (deb_but[BTN_W]) begin
+                line1       <= op_a;
+                hex_char1   <= {16{1'b1}};
+                line2       <= op_b;
+                hex_char2   <= {16{1'b1}};
+            end
+            else if (deb_but[BTN_E]) begin
+                line1       <= op_a;
+                hex_char1   <= {16{1'b1}};
+                line2       <= op_b;
+                hex_char2   <= {16{1'b1}};
+            end
+            else if (deb_but[BTN_N]) begin
+                line1       <= 0;
+                hex_char1   <= {16{1'b1}};
+                line2       <= mode_line_reg;
+                hex_char2   <= mode_hex_char_reg;
+            end
+            else if (deb_but[BTN_S]) begin
+                case (display_count)
+                    1: begin
+                        line1       <= 0;
+                        hex_char1   <= {16{1'b1}};
+                        line2       <= mode_line_reg;
+                        hex_char2   <= mode_hex_char_reg;
+                    end
+                    2: begin
+                        line1       <= result;
+                        hex_char1   <= {16{1'b1}};
+                        line2       <= flag_line_reg;
+                        hex_char2   <= flag_hex_char_reg;
+                    end
+                    default : begin
+                        line1       <= op_a;
+                        hex_char1   <= {16{1'b1}};
+                        line2       <= op_b;
+                        hex_char2   <= {16{1'b1}};
+                    end 
+                endcase
+            end
         end
     end
 
-    lcd_driver driver (.clk(nclk), .*);
+    logic         refresh_disp;
+    always_comb begin
+        refresh_disp = |deb_but[4:0];
+    end
+    lcd_driver driver (.clk(nclk), .refresh_disp(refresh_disp), .*);
 
     task automatic CharStr2BitStr(input logic [15:0][4:0] char_str, output logic [63:0] bit_str, output logic [15:0] hex_char);
 
@@ -270,8 +279,3 @@ module uni_addsub_top #(
     endtask
 
 endmodule
-
-
-
-
-
