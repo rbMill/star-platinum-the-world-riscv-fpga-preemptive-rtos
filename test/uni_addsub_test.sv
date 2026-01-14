@@ -275,7 +275,14 @@ module uni_addsub_test;
                 //                        END OF ASSERTION                          //
                 //////////////////////////////////////////////////////////////////////
             end                         : REPEAT_LOOP
-            
+
+            case (i)
+                0: $display("INTEGER DONE");
+                1: $display("SINGLE DONE");
+                2: $display("DOUBLE DONE");
+                3: $display("ALL DONE\n");
+            endcase
+
         end                             : FOR_LOOP
 
         `ifdef DETAILED_ERROR
