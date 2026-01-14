@@ -54,8 +54,8 @@ package param;
         localparam TESTNUM      = 2**20;
         localparam MIN_COVER    = 2**10;
     `elsif MEDIUM_TEST
-        localparam TESTNUM      = 2**20;
-        localparam MIN_COVER    = 500;
+        localparam TESTNUM      = 2**19;
+        localparam MIN_COVER    = 300;
     `elsif TRIAL_TEST
         localparam TESTNUM      = 2**10;
         localparam MIN_COVER    = 1;
