@@ -60,7 +60,7 @@
             01.11_010 -> 01.11 (Down / Truncate)
 
 ********************************************************/
-import typedefs::rm_t;
+import typedefs::*;
 module rounder #(
     localparam MWIDTH       = 52,                    // Double Precision Mantissa Width                         
     localparam SM_WIDTH     = 23,                    // Single Precision Mantissa Width                 
