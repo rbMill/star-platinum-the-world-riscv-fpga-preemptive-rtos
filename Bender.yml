@@ -3,11 +3,8 @@ package:
 
 # Include all RTL files recursively using a wildcard pattern
 sources:
-  - include/*.sv
-  - src/alu_operators/**/*.sv   # all .sv files inside alu_operators and subfolders
-  - test/func_coverage/*.sv          
-  - test/uni_addsub_test.sv
-  - test/uni_mul_test.sv
+  - src/alu_operators/**/*.sv   # all .sv files inside alu_operators and subfolders    
+  - test/uni_*_test.sv
 
 dependencies:
   cvfpu:
