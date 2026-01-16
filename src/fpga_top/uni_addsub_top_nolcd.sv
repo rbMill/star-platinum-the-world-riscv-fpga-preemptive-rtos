@@ -43,7 +43,7 @@
 */
 
 import fpga_typedef_pkg::*;
-module uni_addsub_top #(
+module uni_addsub_nolcd #(
     localparam DWIDTH = 64,
     localparam BTN_C = 0,
     localparam BTN_N = 1,
@@ -109,7 +109,7 @@ module uni_addsub_top #(
     display_state_t next_display_state;
     always_ff @( posedge nclk or posedge rst ) begin
         if (rst) begin
-            display_state <= 0;
+            display_state <= OPA;
         end
         else if (deb_but[BTN_S]) begin
             display_state <= next_display_state;
@@ -153,7 +153,7 @@ module uni_addsub_top #(
     logic [DWIDTH-1:0] op_b;
     hex_state_t opb_state;
     hex_state_t next_opb_state;
-    always_ff @( posedge nclk or posedge rst) begin : OPB_BUF
+    always_ff @( posedge nclk or posedge rst) begin
         if (rst) begin
             op_b        <= 0;
             opb_state   <= HEX_1_0;
@@ -203,7 +203,7 @@ module uni_addsub_top #(
     // RESULT STATE
     hex_state_t res_state;
     hex_state_t next_res_state;
-    always_ff @( posedge nclk or posedge rst) begin : OPB_BUF
+    always_ff @( posedge nclk or posedge rst) begin
         if (rst) begin
             res_state   <= HEX_1_0;
         end
@@ -243,7 +243,7 @@ module uni_addsub_top #(
             led = rm_ctrl;
         end
         else if ( display_state == RESULT ) begin
-            led =  reg_result[8*(int'(led_state-17) + 1) - 1 -: 8];
+            led =  reg_result[8*(int'(res_state-17) + 1) - 1 -: 8];
         end
         else if (display_state == FLAGS) begin
             led = {5'd0, reg_flags};

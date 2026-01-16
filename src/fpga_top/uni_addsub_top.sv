@@ -65,7 +65,8 @@ module uni_addsub_top #(
     output  logic         lcd_rs,
     output  logic         lcd_rw,
     output  logic         lcd_en,
-    inout   wire  [ 3:0]  lcd_data
+    inout   wire  [3:0]   lcd_data,
+    output  logic [5:0]   led
 );
 //    logic nclk;
     
@@ -268,6 +269,10 @@ module uni_addsub_top #(
         refresh_disp = |deb_but[4:0];
     end
     lcd_driver driver (.clk(nclk), .refresh_disp(refresh_disp), .*);
+
+    always_comb  begin
+        led = deb_but;
+    end
 
     task automatic CharStr2BitStr(input logic [15:0][4:0] char_str, output logic [63:0] bit_str, output logic [15:0] hex_char);
 
