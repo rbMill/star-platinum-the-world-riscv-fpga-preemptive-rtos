@@ -7,7 +7,7 @@
 module clockdiv #(parameter DIV = 10)
 (   
     input   logic   clk,
-    input   logic   rst,
+    input   logic   rst_n,
     output  logic   nclk
 );
  
@@ -16,8 +16,8 @@ module clockdiv #(parameter DIV = 10)
     logic [31:0] r_nxt;
     logic [31:0] div_num = DIV;
  
-    always_ff @(posedge clk or posedge rst) begin
-        if (rst)
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
             pos_count <=0;
         else if (pos_count == div_num-1) 
             pos_count <= 0;
@@ -25,8 +25,8 @@ module clockdiv #(parameter DIV = 10)
             pos_count <= pos_count +1;
     end
  
-    always_ff @(negedge clk or posedge rst) begin
-        if (rst)
+    always_ff @(negedge clk or negedge rst_n) begin
+        if (!rst_n)
             neg_count <=0;
         else  if (neg_count == div_num-1) 
             neg_count <= 0;

@@ -14,8 +14,8 @@
 // Needed to change the name from lzc to leadzero since the reference model has lzc module already
 module leadzero #(
     parameter  DWIDTH = 32, 
-    localparam EXACT_BASE2 = 2**$clog2(DWIDTH),
-    localparam DIFF_FROM_BASE2 = 2**$clog2(DWIDTH) - DWIDTH
+    parameter EXACT_BASE2 = 2**$clog2(DWIDTH),
+    parameter DIFF_FROM_BASE2 = 2**$clog2(DWIDTH) - DWIDTH
 )(
     input   logic [      DWIDTH-1:0] in,
     output  logic [$clog2(DWIDTH):0] out

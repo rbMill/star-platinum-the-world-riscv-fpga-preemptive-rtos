@@ -12,7 +12,7 @@
 */
 
 module kogge #(parameter DWIDTH = 32) (
-    input   logic               cin = 0,
+    input   logic               cin,
     input   logic [DWIDTH-1:0]  op_a,
     input   logic [DWIDTH-1:0]  op_b,
     output  logic [DWIDTH-1:0]  sum
@@ -22,12 +22,12 @@ module kogge #(parameter DWIDTH = 32) (
         if (DWIDTH < 5) begin
             assign sum = op_a + op_b + cin;
         end
-        else if (DWIDTH inside {[9:16]}) begin
-            kogge #(17) ks (.*);
+        else if (DWIDTH > 8 && DWIDTH < 17) begin
+            kogge #(17) ks (.cin(cin), .op_a(op_a), .op_b(op_b), .sum(sum));
         end
         else begin
-            logic [DWIDTH - 1 : 0] prop [$clog2(DWIDTH) - 1 : 0];
-            logic [DWIDTH - 1 : 0] genc [$clog2(DWIDTH)     : 0];
+            logic [DWIDTH - 1 : 0] prop [$clog2(DWIDTH)  : 0];
+            logic [DWIDTH - 1 : 0] genc [$clog2(DWIDTH)  : 0];
 
             always_comb begin
                 

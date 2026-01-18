@@ -16,9 +16,9 @@
 
 module normalizer #(
     parameter OPMODE        = 0,                            // 0 for Add/Sub, 1 for MUL, 2 for DIV
-    localparam MWIDTH       = 52,                           // Double Precision Mantissa Width                         
-    localparam EFF_WIDTH    = 1 + MWIDTH + 2,               // Hidden, Mantissa, Guard and Round
-    localparam SWIDTH       = $clog2(EFF_WIDTH)             // Shift Width of the Effective Width
+    parameter MWIDTH       = 52,                           // Double Precision Mantissa Width                         
+    parameter EFF_WIDTH    = 1 + MWIDTH + 2,               // Hidden, Mantissa, Guard and Round
+    parameter SWIDTH       = $clog2(EFF_WIDTH)             // Shift Width of the Effective Width
 ) 
 (
     input  logic           isDouble,

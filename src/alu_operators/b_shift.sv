@@ -3,9 +3,9 @@
 // Reversible Barrel Shifter
 module b_shift #(
     parameter  DWIDTH = 32,
-    localparam INT_SWIDTH = $clog2(DWIDTH),
-    localparam EXACT_BASE2 = 2**$clog2(DWIDTH),
-    localparam DIFF_FROM_BASE2 = 2**$clog2(DWIDTH) - DWIDTH
+    parameter INT_SWIDTH = $clog2(DWIDTH),
+    parameter EXACT_BASE2 = 2**$clog2(DWIDTH),
+    parameter DIFF_FROM_BASE2 = 2**$clog2(DWIDTH) - DWIDTH
 ) (
     input  logic [      DWIDTH - 1 : 0] in,
     input  logic [  INT_SWIDTH - 1 : 0] s,

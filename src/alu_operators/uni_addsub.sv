@@ -6,6 +6,7 @@
     `include "src/alu_operators/rounder.sv"
     `include "src/alu_operators/fp_addsub_sign.sv"
     `include "include/param.sv"
+    `include "include/typedefs.sv"
 `endif 
 
 /*
@@ -37,17 +38,18 @@
         
 */
 
+import typedefs::*;
 module uni_addsub #(
-    localparam MWIDTH       = 52,                            // Double Precision Mantissa Width                         
-    localparam EWIDTH       = 11,                           // Double Precision Exponent Width
-    localparam GRSWIDTH     = 3,                             // Guard, Round, Sticky Bit
-    localparam EFF_WIDTH    = MWIDTH + GRSWIDTH,             // Hidden Bit, Mantissa, Guard, Round Bits
-    localparam FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH         // Carry, Hidden Bit, Mantissa, GRS)
+    parameter MWIDTH       = 52,                            // Double Precision Mantissa Width                         
+    parameter EWIDTH       = 11,                           // Double Precision Exponent Width
+    parameter GRSWIDTH     = 3,                             // Guard, Round, Sticky Bit
+    parameter EFF_WIDTH    = MWIDTH + GRSWIDTH,             // Hidden Bit, Mantissa, Guard, Round Bits
+    parameter FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH         // Carry, Hidden Bit, Mantissa, GRS)
 )(
     input   logic [63:0] op_a,
     input   logic [63:0] op_b,
     input   logic [ 2:0] ctrl,
-    input   logic [ 2:0] rm,
+    input   rm_t 	     rm,
     output  logic [63:0] out,
     output  logic uf,
     output  logic of,

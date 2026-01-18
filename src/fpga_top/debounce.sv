@@ -1,18 +1,33 @@
+`default_nettype  none
 
-module debounce #(parameter BUT_NUM = 1, parameter TIME = 5)(
-    input  logic               clk,
-    input  logic [BUT_NUM-1:0] in,
-    output logic [BUT_NUM-1:0] out
-);
+// https://zipcpu.com/tutorial/ex-07-bouncing.tgz
 
-    logic [31:0] [0 : BUT_NUM - 1] count = 0;
+module debounce (
+                 input      i_clk,
+                 input      i_btn,
+                 output reg o_debounced
+                 );
+   parameter TIME_PERIOD = 75000;
 
-    generate
-        for(genvar i = 0 ; i < BUT_NUM ; i++) begin
-            always_ff @( posedge clk ) begin : blockName
-                out[i]   <= (count[i] % TIME == 0) ? in[i] : out[i];
-                count[i] <= (count[i] + 1); 
-            end
-        end
-    endgenerate
-endmodule
+   reg                      r_btn, r_aux;
+   reg [15:0]               timer;
+
+   // Our 2FF synchronizer
+   initial { r_btn, r_aux } = 2'b00;
+   always @(posedge i_clk)
+     { r_btn, r_aux } <= { r_aux, i_btn };
+
+   // The count-down timer
+   initial timer = 0;
+   always @(posedge i_clk)
+     if (timer != 0)
+       timer <= timer - 1;
+     else if (r_btn != o_debounced)
+       timer <= TIME_PERIOD[15:0] - 1;
+
+   // Finally, set our output value
+   initial o_debounced = 0;
+   always @(posedge i_clk)
+     if (timer == 0)
+       o_debounced <= r_btn;
+endmodule // debouncer
