@@ -5,20 +5,16 @@ module fetch_top (
     input   logic           id_stall,
     input   logic           ex_pc_src,
     input   logic   [31:0]  ex_pc_target,
-    output  logic   [31:0]  if_pc,
+    output  logic   [31:0]  pc_addr,
     output  logic   [31:0]  id_pc,
     output  logic   [31:0]  id_pc_next
 );
 
+    logic   [31:0]  if_pc;
     logic   [31:0]  if_pc_next;
-    logic   [31:0]  pc_addr;
-
-    logic   [31:0]  if_instr;
 
 
     program_counter pc  (.*);
-
-    
     fetch_obuffer   buffer  (.*);
 
 

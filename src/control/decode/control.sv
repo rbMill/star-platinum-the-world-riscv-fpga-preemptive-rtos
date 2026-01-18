@@ -18,7 +18,7 @@ module control (
     output  logic   [3:0]   id_alu_block,
     output  logic   [2:0]   id_alu_ctrl,
     output  logic   [1:0]   id_result_src,
-    output  logic           id_upper_imm
+    output  logic   [1:0]   id_upper_imm
 );
 
 
@@ -111,8 +111,9 @@ module control (
         logic   int_div;
         logic   load_store;
         logic   branch;
+        logic   upper_imm;
 
-        int_add_sub = (opcode ==? 7'b0z10011) && (funct3 == 3'h0) && (funct7 inside {7'h00, 7'h20});
+        int_add_sub = (funct3 == 3'h0) && ((opcode == 7'b0010011) || ((opcode == 7'b0110011) && (funct7 inside {7'h00, 7'h20})));
         int_logical = (opcode ==? 7'b0z10011) && ~(funct3 inside {3'h0, 3'h2, 3'h3}) && (~(funct3 inside {3'h1, 3'h5}) || (funct7 inside {7'h00, 7'h20}));
         int_cmpr = (opcode ==? 7'b0z10011) && (funct3 inside {3'h2, 3'h3}) && (funct7 == 7'h00);
         int_mul = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b0zz);
@@ -120,8 +121,9 @@ module control (
 
         load_store = (opcode ==? 7'b0z00011);
         branch = (opcode == 7'b1100011);
+        upper_imm = (opcode ==? 7'b0z10111);
 
-        if (int_add_sub | load_store | branch) begin
+        if (int_add_sub | load_store | branch | upper_imm) begin
             id_alu_block = 4'h2;
             id_alu_ctrl = ((opcode == 7'b0110011) & (funct7 == 7'h20)) ? 3'h1 : 3'h0;
         end
@@ -174,7 +176,12 @@ module control (
 
 
     always_comb begin : upper_imm_update
-        id_upper_imm = opcode == 7'b0110111;
+        if (opcode == 7'b0010111)
+            id_upper_imm = 2'b01;
+        else if (opcode == 7'b0110111)
+            id_upper_imm = 2'b10;
+        else
+            id_upper_imm = 2'b00;
     end
 
 

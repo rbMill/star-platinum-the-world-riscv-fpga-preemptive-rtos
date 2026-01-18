@@ -29,7 +29,7 @@ module regfile #(
 			always_ff @(posedge clock) begin
 				if (~reset_n)
 					mem[i] <= {DATA_WIDTH{1'b0}};
-				else if (write_enable)
+				else if (write_enable && (return_addr == i))
 					mem[i] <= write_data[DATA_WIDTH-1:0];
 			end
 		end		

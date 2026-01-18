@@ -1,7 +1,11 @@
 module riscv_core (
+    axi_if.master           bus,
+
     input   logic           clock,
     input   logic           reset_n
 );
+
+    logic   [ 1:0]  machine_state;
 
     // Stall signal lines
     logic           if_stall;
@@ -12,7 +16,7 @@ module riscv_core (
 
     // Instruction fetch signals
     logic           if_done;
-    logic   [31:0]  if_pc;
+    logic   [31:0]  pc_addr;
 
     // Instruction decode signals
     logic   [31:0]  id_pc;
@@ -34,7 +38,7 @@ module riscv_core (
     logic   [ 3:0]  ex_alu_block;
     logic   [ 2:0]  ex_alu_ctrl;
     logic   [ 1:0]  ex_result_src;
-    logic           ex_upper_imm;
+    logic   [ 1:0]  ex_upper_imm;
 
     logic   [ 2:0]  ex_rm;
     logic   [31:0]  ex_pc;
@@ -54,7 +58,7 @@ module riscv_core (
     logic   [ 1:0]  ex_fwd_sel2;
 
     logic   [63:0]  ex_alu_result;
-    logic   [63:0]  ex_fwd_op2;
+    logic   [63:0]  ex_fwd_rs2;
 
 
     // Memory signals
@@ -71,37 +75,45 @@ module riscv_core (
     logic   [63:0]  mm_data;
 
     // Write back signals
-    logic           wb_fp_mode;
     logic           wb_int_store;
     logic           wb_fp_store;
+    logic   [31:0]  wb_pc_next;
     logic   [ 4:0]  wb_return_addr;
+    logic   [ 1:0]  wb_result_src;
+    logic   [63:0]  wb_alu_result;
+    logic   [63:0]  wb_data;
+    
     logic   [63:0]  wb_result;
 
     // Pipeline stages top blocks
     fetch_top   fetch   (.*);
     decode_top  decode  (.*);
     execute_top execute (.*);
+    memory_top  memory  (.*);
+    write_top   write   (.*);
 
 
     rom_1port   rom     (
         .clock,
-        .address    (if_pc[13:2]),
+        .address    (pc_addr[13:2]),
         .clken      (~id_stall),
         .aclr       (~reset_n),
         .q          (id_instr)
     );
 
 
-    ram_wrapper ram     (
-        .clk        (clock),
-        .reset_n    (reset_n),
-        .size       (ex_memsize),
-        .address    (ex_alu_result[31:0]),
-        .load_enable(ex_memload),
-        .write_enable(ex_memstore),
-        .write_data (ex_fwd_op2),
-        .read_data  (mm_data),
-        .mm_done    (mm_done)
+    memory_unit     mmu (
+        .*,
+        .fetch_addr     (),
+        .fetch_data     (),
+        .fetch_valid    (),
+        .load_enable    (ex_memload),
+        .store_enable   (ex_memstore),
+        .size           (ex_memsize),
+        .address        (ex_alu_result[31:0]),
+        .store_data     (ex_fwd_rs2),
+        .load_data      (mm_data),
+        .load_valid     (mm_done)
     );
 
     forwarding_unit fwd_unit    (.*);

@@ -16,21 +16,22 @@ module execute_top (
     input   logic           ex_jump,
     input   logic           ex_branch,
     input   logic           ex_alu_imm,
+    input   logic   [ 2:0]  ex_rm,
     input   logic   [31:0]  ex_pc,
     input   logic   [31:0]  ex_pc_next,
+    input   logic   [ 4:0]  ex_return_addr,
     input   logic   [ 3:0]  ex_alu_block,
     input   logic   [ 2:0]  ex_alu_ctrl,
     input   logic   [ 1:0]  ex_result_src,
-    input   logic           ex_upper_imm,
+    input   logic   [ 1:0]  ex_upper_imm,
     input   logic   [63:0]  ex_read_data1,
     input   logic   [63:0]  ex_read_data2,
     input   logic   [63:0]  ex_read_data3,
     input   logic   [63:0]  ex_imm_ext,
     output  logic           ex_pc_src,
     output  logic   [31:0]  ex_pc_target,
-    output  logic   [ 4:0]  ex_return_addr,
     output  logic   [63:0]  ex_alu_result,
-    output  logic   [63:0]  ex_fwd_op2,
+    output  logic   [63:0]  ex_fwd_rs2,
     output  logic           mm_int_store,
     output  logic           mm_fp_store,
     output  logic           mm_memstore,
@@ -42,10 +43,26 @@ module execute_top (
 );
 
 
+    logic [63:0]    ex_fwd_rs1;
+
     logic [63:0]    ex_fwd_op1;
+    logic [63:0]    ex_fwd_op2;
+
+    logic           alu_done;
 
 
     logic [31:0]    fwd_pc_op;
+
+    alu_top alu (
+        .*,
+        .block      (ex_alu_block),
+        .ctrl       (ex_alu_ctrl),
+        .rm         (ex_rm),
+        .op1        (ex_fwd_op1),
+        .op2        (ex_fwd_op2),
+        .op3        (ex_read_data3),
+        .alu_result (ex_alu_result)
+    );
 
 
     execute_obuffer buffer  (.*);
@@ -53,32 +70,54 @@ module execute_top (
     
     mux4 #(
         .DATA_WIDTH (64)
-    ) fwd_mux1 (
+    ) fwd_rs1 (
         .sel        (ex_fwd_sel1),
         .src0       (ex_read_data1),
         .src1       (mm_result),
         .src2       (wb_result),
         .src3       (),
-        .mux_out    (ex_fwd_op1)
+        .mux_out    (ex_fwd_rs1)
     );
 
 
     mux4 #(
         .DATA_WIDTH (64)
-    ) fwd_mux2 (
+    ) fwd_rs2 (
         .sel        (ex_fwd_sel2),
         .src0       (ex_read_data2),
         .src1       (mm_result),
         .src2       (wb_result),
         .src3       (),
-        .mux_out    (ex_fwd_op2)
+        .mux_out    (ex_fwd_rs2)
+    );
+
+
+    mux4 #(
+        .DATA_WIDTH (64)
+    ) fwd_op1 (
+        .sel    (ex_upper_imm),
+        .src0   (ex_fwd_rs1),
+        .src1   ({32'b0, ex_pc}),
+        .src2   (64'b0),
+        .src3   (64'b0),
+        .mux_out(ex_fwd_op1)
+    );
+
+
+    mux2 #(
+        .DATA_WIDTH (64)
+    ) fwd_op2 (
+        .sel    (ex_alu_imm),
+        .src0   (ex_fwd_rs2),
+        .src1   (ex_imm_ext),
+        .mux_out(ex_fwd_op2)
     );
 
 
     mux2 fwd_pc_mux (
         .sel        (ex_jalr),
         .src0       (ex_pc),
-        .src1       (ex_fwd_op1[31:0]),
+        .src1       (ex_fwd_rs1[31:0]),
         .mux_out    (fwd_pc_op)
     );
 

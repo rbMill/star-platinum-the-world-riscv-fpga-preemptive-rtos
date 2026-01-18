@@ -16,7 +16,7 @@ module decode_obuffer (
     input   logic   [ 3:0]  id_alu_block,
     input   logic   [ 2:0]  id_alu_ctrl,
     input   logic   [ 1:0]  id_result_src,
-    input   logic           id_upper_imm,
+    input   logic   [ 1:0]  id_upper_imm,
     input   logic   [ 2:0]  id_rm,
     input   logic   [ 4:0]  id_read_addr1,
     input   logic   [ 4:0]  id_read_addr2,
@@ -42,7 +42,7 @@ module decode_obuffer (
     output  logic   [ 3:0]  ex_alu_block,
     output  logic   [ 2:0]  ex_alu_ctrl,
     output  logic   [ 1:0]  ex_result_src,
-    output  logic           ex_upper_imm,
+    output  logic   [ 1:0]  ex_upper_imm,
     output  logic   [ 2:0]  ex_rm,
     output  logic   [ 4:0]  ex_read_addr1,
     output  logic   [ 4:0]  ex_read_addr2,
@@ -170,7 +170,7 @@ module decode_obuffer (
 
     always_ff @( posedge clock ) begin : upper_imm_update
         if (~reset_n)
-            ex_upper_imm <= 1'b0;
+            ex_upper_imm <= 2'b0;
         else if (~ex_stall)
             ex_upper_imm <= id_upper_imm;
     end

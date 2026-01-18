@@ -1,0 +1,92 @@
+module memory_unit (
+
+    // Memory-facing I/O
+    axi_if.master           bus,
+
+    // Core-facing I/O
+    input   logic           clock,
+    input   logic           reset_n,
+    input   logic   [31:0]  fetch_addr,
+    output  logic   [63:0]  fetch_data,
+    output  logic           fetch_valid,
+    input   logic           load_enable,
+    input   logic           store_enable,
+    input   logic   [ 2:0]  size,
+    input   logic   [31:0]  address,
+    input   logic   [63:0]  store_data,
+    output  logic   [63:0]  load_data,
+    output  logic           load_valid
+    
+);
+
+    logic           mmu_ready;
+
+    logic   [31:0]  address_buffer;
+    logic   [63:0]  store_data_buffer;
+    logic   [ 2:0]  size_buffer;
+    logic           load_enable_buffer;
+    logic           store_enable_buffer;
+
+    logic store_ready;
+    logic load_ready;
+
+    logic axi_wr_done;
+    logic [31:0] axi_wr_addr;
+    logic [31:0] axi_wr_data;
+
+
+    store_buffer store_block (
+        .*,
+        .store_enable   (store_enable_buffer),
+        .address        (address_buffer),
+        .data           (store_data_buffer),
+        .size           (size_buffer)
+    );
+
+
+    always_comb begin : ready_update
+        mmu_ready = (~load_enable_buffer | load_ready) & (~store_enable_buffer | store_ready);
+    end
+
+    
+    always_ff @( posedge clock ) begin : address_update
+        if (~reset_n)
+            address_buffer <= 32'b0;
+        else if (mmu_ready)
+            address_buffer <= address;
+    end
+
+
+    always_ff @( posedge clock ) begin : store_data_update
+        if (~reset_n)
+            store_data_buffer <= 64'b0;
+        else if (mmu_ready)
+            store_data_buffer <= store_data;
+    end
+
+
+    always_ff @( posedge clock ) begin : size_update
+        if (~reset_n)
+            size_buffer <= 3'b0;
+        else if (mmu_ready)
+            size_buffer <= size;
+    end
+
+
+    always_ff @( posedge clock ) begin : store_enable_update
+        if (~reset_n)
+            store_enable_buffer <= 1'b0;
+        else if (mmu_ready)
+            store_enable_buffer <= store_enable;
+    end
+
+
+    always_ff @( posedge clock ) begin : load_enable_update
+        if (~reset_n)
+            load_enable_buffer <= 1'b0;
+        else if (mmu_ready)
+            load_enable_buffer <= load_enable;
+    end
+
+    
+endmodule
