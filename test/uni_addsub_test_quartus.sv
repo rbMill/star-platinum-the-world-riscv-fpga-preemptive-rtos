@@ -35,7 +35,7 @@ module uni_addsub_test_quartus;
 
     initial begin
         $dumpfile("uni_addsub_test_quartus_2.vcd");
-        $dumpvars(99, dut);
+        $dumpvars(0, dut);
     end
 
     initial begin
