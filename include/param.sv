@@ -50,20 +50,24 @@ package param;
     localparam real EPSILON = 1.11e-16;
 
     // Test Number and Coverage Parameters
-    `ifdef DIFF_TEST
-        localparam TESTNUM      = 2**20;
-        localparam MIN_COVER    = 2**10;
-    `elsif MEDIUM_TEST
-        localparam TESTNUM      = 2**19;
-        localparam MIN_COVER    = 300;
-    `elsif TRIAL_TEST
-        localparam TESTNUM      = 2**10;
-        localparam MIN_COVER    = 1;
+    `ifdef VERILATOR
+        `ifdef DIFF_TEST
+            localparam TESTNUM      = 2**20;
+            localparam MIN_COVER    = 2**10;
+        `elsif MEDIUM_TEST
+            localparam TESTNUM      = 2**19;
+            localparam MIN_COVER    = 300;
+        `elsif TRIAL_TEST
+            localparam TESTNUM      = 2**10;
+            localparam MIN_COVER    = 1;
+        `else
+            localparam TESTNUM      = 2**15;
+            localparam MIN_COVER    = 50;
+        `endif
     `else
-        localparam TESTNUM      = 2**15;
+        localparam TESTNUM      = 2**16;
         localparam MIN_COVER    = 50;
     `endif
-
 
     // INT32 Corner Cases
     localparam int INT32_MAX = 2**31 - 1;
