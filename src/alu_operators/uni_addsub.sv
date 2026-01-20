@@ -66,7 +66,7 @@ module uni_addsub #(
     logic [EFF_WIDTH : 0] aligned_a;
     logic [EFF_WIDTH : 0] aligned_b;
     logic [ EWIDTH-1 : 0] aligned_exp;
-    aligner align ( .isDouble(isDouble),
+    aligner align ( .isDouble(isDouble || !ctrl[2]),
                     .manta_i(op_a[51:0]),
                     .mantb_i(op_b[51:0]),
                     .expa_i(op_a[62:52]),
@@ -74,15 +74,6 @@ module uni_addsub #(
                     .manta_o(aligned_a),
                     .mantb_o(aligned_b),
                     .exp_o(aligned_exp));
-
-
-    // ASSIGNS THE OPERANDS WHETHER THEY ARE INT OR FP
-    logic [FULL_WIDTH-1: 0] addsub_opa;
-    logic [FULL_WIDTH-1: 0] addsub_opb;
-    always_comb begin
-        addsub_opa = ctrl[2] ? {1'b0, aligned_a} : op_a;
-        addsub_opb = ctrl[2] ? {1'b0, aligned_b} : op_b;
-    end
 
     // MANTISSA ADDITION / SUBTRACTION DECISION
     logic fp_sub_mode;
@@ -115,8 +106,8 @@ module uni_addsub #(
     logic [FULL_WIDTH - 1 : 0] comp_opa;
     logic [FULL_WIDTH - 1 : 0] comp_opb;
     always_comb begin
-        comp_opa = {(FULL_WIDTH){getcomplement_a}} ^ addsub_opa;
-        comp_opb = {(FULL_WIDTH){getcomplement_b}} ^ addsub_opb;
+        comp_opa = {(FULL_WIDTH){getcomplement_a}} ^ {1'b0, aligned_a};
+        comp_opb = {(FULL_WIDTH){getcomplement_b}} ^ {1'b0, aligned_b};
     end
 
     // PERFORMS ADDITION / SUBTRACTION
@@ -164,7 +155,7 @@ module uni_addsub #(
 
     // OUTPUT
     always_comb begin
-        out = ctrl[2] ? fp_o : {32'd0, addsub_o[31:0]};
+        out = ctrl[2] ? fp_o : {32'd0, addsub_o[3 +: 32]};
     end
     // STATUS FLAGS
     always_comb begin
