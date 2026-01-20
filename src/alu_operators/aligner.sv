@@ -80,39 +80,40 @@ module aligner #(
         mant2shift_i = altb ? prep_manta : prep_mantb;
     end
 
+    logic exp_diff_gteq_mantcount;
+    assign exp_diff_gteq_mantcount = isDouble ? (exp_diff >= 55) : (exp_diff >= 26);
+
     b_shift #(EFF_WIDTH+1) mant_shifter (.in(mant2shift_i),
                                         .lr(1),
                                         .m(0),
-                                        .s(exp_diff),
+                                        .s( exp_diff_gteq_mantcount ? 63 : exp_diff ),
                                         .out(mant2shift_o));
 
 
     // Without these Buffers, Implementation Error Occurs due to Multiple Driver on the Output Mantissas
-    logic [EFF_WIDTH:0] d_manta_buf;
-    logic [EFF_WIDTH:0] d_mantb_buf;
-    logic [EFF_WIDTH:0] s_manta_buf;
-    logic [EFF_WIDTH:0] s_mantb_buf;
+    logic [EFF_WIDTH:0] manta_buf;
+    logic [EFF_WIDTH:0] mantb_buf;
 
     // Mantissa with Guard and Round Bit
     always_latch begin
         if (isDouble) begin
             if (exp_diff >= 55) begin
-                d_manta_buf[EFF_WIDTH: 1] <=  altb ? 0 : prep_manta[EFF_WIDTH: 1];
-                d_mantb_buf[EFF_WIDTH: 1] <= !altb ? 0 : prep_mantb[EFF_WIDTH: 1];
+                d_manta_buf[EFF_WIDTH: 1] =  altb ? 0 : prep_manta[EFF_WIDTH: 1];
+                d_mantb_buf[EFF_WIDTH: 1] = !altb ? 0 : prep_mantb[EFF_WIDTH: 1];
             end
             else begin
-                d_manta_buf[EFF_WIDTH: 1] <=  altb ? mant2shift_o[EFF_WIDTH: 1] : prep_manta[EFF_WIDTH: 1];
-                d_mantb_buf[EFF_WIDTH: 1] <= !altb ? mant2shift_o[EFF_WIDTH: 1] : prep_mantb[EFF_WIDTH: 1];
+                d_manta_buf[EFF_WIDTH: 1] =  altb ? mant2shift_o[EFF_WIDTH: 1] : prep_manta[EFF_WIDTH: 1];
+                d_mantb_buf[EFF_WIDTH: 1] = !altb ? mant2shift_o[EFF_WIDTH: 1] : prep_mantb[EFF_WIDTH: 1];
             end
         end
         else begin
             if (exp_diff >= 26) begin
-                s_manta_buf[EFF_WIDTH -: 26] <=  altb ? 0 : prep_manta[EFF_WIDTH -: 26];
-                s_mantb_buf[EFF_WIDTH -: 26] <= !altb ? 0 : prep_mantb[EFF_WIDTH -: 26];
+                s_manta_buf[EFF_WIDTH -: 26] =  altb ? 0 : prep_manta[EFF_WIDTH -: 26];
+                s_mantb_buf[EFF_WIDTH -: 26] = !altb ? 0 : prep_mantb[EFF_WIDTH -: 26];
             end
             else begin
-                s_manta_buf[EFF_WIDTH -: 26] <=  altb ? mant2shift_o[EFF_WIDTH -: 26] : prep_manta[EFF_WIDTH -: 26];
-                s_mantb_buf[EFF_WIDTH -: 26] <= !altb ? mant2shift_o[EFF_WIDTH -: 26] : prep_mantb[EFF_WIDTH -: 26];
+                s_manta_buf[EFF_WIDTH -: 26] =  altb ? mant2shift_o[EFF_WIDTH -: 26] : prep_manta[EFF_WIDTH -: 26];
+                s_mantb_buf[EFF_WIDTH -: 26] = !altb ? mant2shift_o[EFF_WIDTH -: 26] : prep_mantb[EFF_WIDTH -: 26];
             end
         end
     end
@@ -132,31 +133,31 @@ module aligner #(
     b_shift #(EFF_WIDTH+1) mantshifter_4sticky ( .in(mant2shift_i),
                                                 .lr(0),
                                                 .m(0),
-                                                .s(shiftnum_4sticky),
+                                                .s( exp_diff_gteq_mantcount ? 0 : shiftnum_4sticky ),
                                                 .out(mant2shift_4sticky_o));
 
     always_latch begin
         if(isDouble) begin
             if (exp_diff >= 55) begin
-                d_manta_buf[0] <=  altb && |mant2shift_i;
-                d_mantb_buf[0] <= !altb && |mant2shift_i;
+                d_manta_buf[0] =  altb && |mant2shift_i;
+                d_mantb_buf[0] = !altb && |mant2shift_i;
             end 
             else begin
-                d_manta_buf[0] <=  altb && |mant2shift_4sticky_o;
-                d_mantb_buf[0] <= !altb && |mant2shift_4sticky_o;
+                d_manta_buf[0] =  altb && |mant2shift_4sticky_o;
+                d_mantb_buf[0] = !altb && |mant2shift_4sticky_o;
             end
         end
         else begin
             if (exp_diff >= 26) begin
-                s_manta_buf[29] <=  altb && |mant2shift_i;
-                s_mantb_buf[29] <= !altb && |mant2shift_i;
+                s_manta_buf[29] =  altb && |mant2shift_i;
+                s_mantb_buf[29] = !altb && |mant2shift_i;
             end 
             else begin
-                s_manta_buf[29] <=  altb && |mant2shift_4sticky_o;
-                s_mantb_buf[29] <= !altb && |mant2shift_4sticky_o;
+                s_manta_buf[29] =  altb && |mant2shift_4sticky_o;
+                s_mantb_buf[29] = !altb && |mant2shift_4sticky_o;
             end
-            s_manta_buf[28:0] <= 0;
-            s_mantb_buf[28:0] <= 0;
+            s_manta_buf[28:0] = 0;
+            s_mantb_buf[28:0] = 0;
         end
     end         
 
@@ -167,8 +168,8 @@ module aligner #(
 
     // MANTISSA OUTPUT WITH GRS
     always_comb begin
-        manta_o = isDouble ? d_manta_buf : s_manta_buf;
-        mantb_o = isDouble ? d_mantb_buf : s_mantb_buf;
+        manta_o = manta_buf;
+        mantb_o = mantb_buf;
     end
        
 endmodule
