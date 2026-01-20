@@ -94,17 +94,6 @@ module aligner #(
     logic [EFF_WIDTH:0] manta_buf;
     logic [EFF_WIDTH:0] mantb_buf;
 
-    // Mantissa with Guard and Round Bit
-    always_comb begin
-        if (isDouble) begin
-            manta_buf[EFF_WIDTH: 1] =  altb ? mant2shift_o[EFF_WIDTH: 1] : prep_manta[EFF_WIDTH: 1];
-            mantb_buf[EFF_WIDTH: 1] = !altb ? mant2shift_o[EFF_WIDTH: 1] : prep_mantb[EFF_WIDTH: 1];
-        end
-        else begin
-            manta_buf[EFF_WIDTH -: 26] =  altb ? mant2shift_o[EFF_WIDTH -: 26] : prep_manta[EFF_WIDTH -: 26];
-            mantb_buf[EFF_WIDTH -: 26] = !altb ? mant2shift_o[EFF_WIDTH -: 26] : prep_mantb[EFF_WIDTH -: 26];
-        end
-    end
 
     // Sticky Bit
     logic [EFF_WIDTH:0] mant2shift_4sticky_o;
@@ -124,18 +113,29 @@ module aligner #(
                                                 .s( exp_diff_gteq_mantcount ? 0 : shiftnum_4sticky ),
                                                 .out(mant2shift_4sticky_o));
 
+    // MANTISSA & GRS LOGIC
     always_comb begin
-        if(isDouble) begin
+        if (isDouble) begin
+            // Mantissa with Guard and Round Bit
+            manta_buf[EFF_WIDTH: 1] =  altb ? mant2shift_o[EFF_WIDTH: 1] : prep_manta[EFF_WIDTH: 1];
+            mantb_buf[EFF_WIDTH: 1] = !altb ? mant2shift_o[EFF_WIDTH: 1] : prep_mantb[EFF_WIDTH: 1];
+
+            // Sticky Bit
             manta_buf[0] =  altb && |mant2shift_4sticky_o;
             mantb_buf[0] = !altb && |mant2shift_4sticky_o;
         end
         else begin
+            // Mantissa with Guard and Round Bit
+            manta_buf[EFF_WIDTH -: 26] =  altb ? mant2shift_o[EFF_WIDTH -: 26] : prep_manta[EFF_WIDTH -: 26];
+            mantb_buf[EFF_WIDTH -: 26] = !altb ? mant2shift_o[EFF_WIDTH -: 26] : prep_mantb[EFF_WIDTH -: 26];
+
+            // Sticky Bit
             manta_buf[29] =  altb && |mant2shift_4sticky_o;
             mantb_buf[29] = !altb && |mant2shift_4sticky_o;
             manta_buf[28:0] = 0;
             mantb_buf[28:0] = 0;
         end
-    end         
+    end
 
     // EXPONENT OUTPUT
     always_comb begin
