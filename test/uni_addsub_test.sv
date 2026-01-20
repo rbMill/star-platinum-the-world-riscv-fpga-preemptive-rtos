@@ -290,7 +290,7 @@ module uni_addsub_test;
         `endif
 
         score.print_summary();
-        cov.print_cover(MIN_COVER, 1);
+        cov.print_cover(MIN_COVER, 0);
         $finish();
     end
 
