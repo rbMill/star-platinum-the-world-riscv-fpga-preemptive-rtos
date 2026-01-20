@@ -81,7 +81,7 @@ package randomizer_pkg;
 
         // So no need to rely on the constraint solver for FP input generations
         function void fp_manual_randomize(bit isDouble = 1, fp_coverpoint_t whichDoubleCov = fpd_covpoint, 
-                                                            fp_coverpoint_t whichSingleCov = fps_covpoint,);
+                                                            fp_coverpoint_t whichSingleCov = fps_covpoint);
             
             rm          = $urandom % 5;
             signA       = $urandom;
