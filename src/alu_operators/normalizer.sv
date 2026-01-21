@@ -21,12 +21,13 @@ module normalizer #(
     parameter SWIDTH       = $clog2(EFF_WIDTH)             // Shift Width of the Effective Width
 ) 
 (
-    input  logic           isDouble,
-    input  logic [53:-3]   unnormalized,
-    input  logic [10: 0]   old_exp,                // MSB accounts for the Exponent Overflow in Multiplication
-    output logic [51: 0]   normalized,
-    output logic [10: 0]   new_exp,
-    output logic [-1:-3]   grs_o
+    input   logic           isDouble,
+    input   logic           isInt_n,
+    input   logic [53:-3]   unnormalized,
+    input   logic [10: 0]   old_exp,                // MSB accounts for the Exponent Overflow in Multiplication
+    output  logic [51: 0]   normalized,
+    output  logic [10: 0]   new_exp,
+    output  logic [-1:-3]   grs_o
 );
 
     // Preprocessing
@@ -57,7 +58,7 @@ module normalizer #(
     // Assigns the number of shift neccessary for normalization
     logic [SWIDTH:0]   shift_count;
     always_comb begin : SHIFT_COUNT
-        if (unnormalized[53]) begin
+        if (unnormalized[53] && isInt_n) begin
             if ((isDouble && (old_exp == 2046)) || (!isDouble && (old_exp == 254))) begin
                 shift_count = {(SWIDTH+1){1'b1}};
             end
