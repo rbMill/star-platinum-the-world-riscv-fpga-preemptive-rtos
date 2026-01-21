@@ -156,7 +156,8 @@ module uni_addsub_wreg_test;
 
                 void'(cov.randomize()); 
                  
-                #1;
+                @(posedge clk);
+
                 // Double Operands
                 bin64_ops_i = '{cov.op_b, cov.op_a, $realtobits(1.0)};
 
@@ -171,8 +172,10 @@ module uni_addsub_wreg_test;
                 op_mod_i = cov.ctrl inside {5, 7};
                 in_valid_i = 1;
 
-                // Delay to allow the reference model to process the inputs
-                #10;
+                // Delay to allow the FPUs to process the inputs
+                repeat (5) begin
+                    @(posedge clk);
+                end
 
                 `ifdef PRINT_UF
                     // Prints whenever underflow is encountered
@@ -246,7 +249,7 @@ module uni_addsub_wreg_test;
                         $fdisplay(file, "NotYet ShiftedMantB: %b", {1'b0, dut.align.prep_mantb});
                         $fdisplay(file, "       ShiftedMantB: %b", {1'b0, dut.align.mantb_o});
                         $fdisplay(file, "   Mant Subtraction: %b", dut.fp_sub_mode);
-                        $fdisplay(file, "            MantSum: %b", dut.addsub_o_reg);
+                        $fdisplay(file, "            MantSum: %b", dut.addsub.sum);
                         $fdisplay(file, "         SV MantSum: %b", (dut.align.manta_o > dut.align.mantb_o) ?
                                                                             ({1'b0, dut.align.manta_o} - {1'b0, dut.align.mantb_o}) :
                                                                             ({1'b0, dut.align.mantb_o} - {1'b0, dut.align.manta_o}));
@@ -255,9 +258,9 @@ module uni_addsub_wreg_test;
                         $fdisplay(file, "     Norm ZeroCount: %d", dut.norm.zero_count);
                         $fdisplay(file, "     Norm   Old Exp: %d", dut.norm.old_exp);
                         $fdisplay(file, "   Norm Shift Count: %d", dut.norm.shift_count);
-                        $fdisplay(file, "    Aligner   Exp_o: %b", dut.aligned_exp_reg);
+                        $fdisplay(file, "    Aligner   Exp_o: %b", dut.align.exp_o);
                         $fdisplay(file, "Normalizer Bshift_o: %b", dut.norm.norm_buf);
-                        $fdisplay(file, "         Normalized: %b", dut.normalized_mant_reg);
+                        $fdisplay(file, "         Normalized: %b", dut.norm.normalized);
                         $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
                         $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
                         $fdisplay(file, "          DUT Flags: %b", dut_flags);
