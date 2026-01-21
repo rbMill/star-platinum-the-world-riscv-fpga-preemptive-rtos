@@ -20,7 +20,13 @@
 */
 
 import typedefs::*;
-module uni_addsub_wreg (
+module uni_addsub_wreg #(
+    parameter MWIDTH       = 52,                            // Double Precision Mantissa Width                         
+    parameter EWIDTH       = 11,                           // Double Precision Exponent Width
+    parameter GRSWIDTH     = 3,                             // Guard, Round, Sticky Bit
+    parameter EFF_WIDTH    = MWIDTH + GRSWIDTH,             // Hidden Bit, Mantissa, Guard, Round Bits
+    parameter FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH         // Carry, Hidden Bit, Mantissa, GRS)
+)(
     input   logic        clk,
     input   logic [63:0] op_a,
     input   logic [63:0] op_b,
