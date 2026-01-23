@@ -54,6 +54,9 @@ package param;
         `ifdef DIFF_TEST
             localparam TESTNUM      = 2**20;
             localparam MIN_COVER    = 2**10;
+        `elsif INT_DIFF_TEST
+            localparam TESTNUM      = 2**24;
+            localparam MIN_COVER    = 2**10;
         `elsif MEDIUM_TEST
             localparam TESTNUM      = 2**19;
             localparam MIN_COVER    = 300;
