@@ -66,6 +66,10 @@ mkdir -p "$LOG_DIR"
 FAIL_FLAG="$LOG_DIR/.fail"
 rm -f "$FAIL_FLAG"
 
+# NEW: result counters
+PASS_COUNT=0
+FAIL_COUNT=0
+
 echo "=================================="
 echo "Executable   : $VTOP"
 echo "Simulations  : $NUM_SIMS"
@@ -102,7 +106,6 @@ run_sim() {
         echo
 
         timeout "$SIM_TIMEOUT" stdbuf -oL -eL "$VTOP" +verilator+seed+"$seed"
-
         status=$?
 
         echo
@@ -133,9 +136,11 @@ run_sim() {
         echo "[SIM $sim_id] FAILED (exit=$status)"
         touch "$FAIL_FLAG"
         cat "$err_file"
+        exit 1   # IMPORTANT: propagate failure to parent
     else
         echo "[SIM $sim_id] PASSED"
         rm -f "$err_file"
+        exit 0
     fi
 }
 
@@ -146,7 +151,6 @@ SIM_ID=1
 
 while [[ $SIM_ID -le $NUM_SIMS || $RUNNING -gt 0 ]]; do
 
-    # Launch new simulations
     while [[ $SIM_ID -le $NUM_SIMS && $RUNNING -lt $NUM_THREADS ]]; do
         SEED=$(( (RANDOM << 16 | RANDOM) % 2147483648 ))
 
@@ -161,7 +165,6 @@ while [[ $SIM_ID -le $NUM_SIMS || $RUNNING -gt 0 ]]; do
         ((SIM_ID++))
     done
 
-    # Wait for any job to finish
     if [[ $RUNNING -gt 0 ]]; then
         wait -n -p finished_pid
         exit_code=$?
@@ -170,19 +173,23 @@ while [[ $SIM_ID -le $NUM_SIMS || $RUNNING -gt 0 ]]; do
         unset JOB_PIDS[$finished_pid]
         ((RUNNING--))
 
+        if [[ $exit_code -eq 0 ]]; then
+            ((PASS_COUNT++))
+        else
+            ((FAIL_COUNT++))
+        fi
+
         echo "----------------------------------"
         echo "[SIM $finished_sim] FINISHED (exit=$exit_code)"
         echo "----------------------------------"
 
-        # Fail-fast: exit immediately on timeout or failure
         if [[ -f "$FAIL_FLAG" ]]; then
             echo "ERROR: Failure or timeout detected, terminating remaining simulations"
 
             for pid in "${!JOB_PIDS[@]}"; do
                 kill "$pid" 2>/dev/null || true
             done
-
-            exit 1
+            break
         fi
     fi
 done
@@ -190,9 +197,15 @@ done
 ############################################
 # Final status
 ############################################
+TOTAL_RUN=$((PASS_COUNT + FAIL_COUNT))
+
+PASS_PERCENT=$(awk "BEGIN { printf \"%.2f\", ($PASS_COUNT / $TOTAL_RUN) * 100 }")
+
 echo "=================================="
 echo "All simulations completed"
+echo "Passed: $PASS_COUNT / $TOTAL_RUN (${PASS_PERCENT}%)"
+echo "Failed: $FAIL_COUNT / $TOTAL_RUN"
 echo "Logs available in: $LOG_DIR"
 echo "=================================="
 
-exit 0
+[[ $FAIL_COUNT -eq 0 ]] && exit 0 || exit 1
