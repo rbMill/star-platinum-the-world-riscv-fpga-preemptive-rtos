@@ -2,13 +2,11 @@
 
 /*
     IMPORTANT NOTE:
-    Works on 5-8, 17 onwards but I haven't tried all the remaining bit widths
-        The higher bit widths that I tested (using 100 random seeds) were:
+    Works on DWIDTH = 1 to 31 but I haven't tried all the remaining bit widths
+        Additionally, the only higher bit widths that I tested (using 100 random seeds) were:
             106, 64, 53, 52, 32
             
         Run tests first if you are using bitwidths that I did not test.
-
-    Does not work on 1-4,9-16, that is why I used DWIDTH = 17 for DWITDH = 9 to 16
 */
 
 module kogge #(parameter DWIDTH = 32) (
@@ -23,6 +21,12 @@ module kogge #(parameter DWIDTH = 32) (
             assign sum = op_a + op_b + cin;
         end
         else if (DWIDTH > 8 && DWIDTH < 17) begin
+            /*
+                Does not work on 1-4,9-16, that is why I used DWIDTH = 17 for DWIDTH = 9 to 16
+                With this else if condition, you can now use 9 to 16 as parameters 
+                since this generate block will automatically make the parameter
+                17, and then we will let the synthesizer optimize the unused bits
+            */
             kogge #(17) ks (.cin(cin), .op_a(op_a), .op_b(op_b), .sum(sum));
         end
         else begin
