@@ -9,6 +9,23 @@
 
 /*
 
+INPUT: Double
+        op_a = { DoubleA[Sign],   DoubleA[Exp],   DoubleA[Mantissa]}
+        op_b = { DoubleB[Sign],   DoubleB[Exp],   DoubleB[Mantissa]}
+        out  = {doubleOut[Sign], doubleOut[Exp], DoubleOut[Mantissa]}
+                      63         |----62:52---|  |-------51:0-------| 
+
+    Input: Single
+        op_a = { singleA[Sign],  3'd0,  singleA[Exp],   SingleA[Mantissa],  29'd0}
+        op_b = { SingleB[Sign],  3'd0,  SingleB[Exp],   SingleB[Mantissa],  29'd0}
+        out  = {SingleOut[Sign], 3'd0, SingleOut[Exp], SingleOut[Mantissa], 29'd0}
+                      63         |-------62:52------|  |-----------51:0----------| 
+
+    Input: Int
+        op_a = {32'd0, intA}
+        op_b = {32'd0, intB}
+        out  = {32'd0,  out}
+
     CTRL OPERATIONS
     000 - Int Mul
     001 - Int Mul High
@@ -21,7 +38,8 @@
 
     */
 
-import typedefs::rm_t;
+import typedefs::rm_t;                        
+
 module uni_mul # (
     localparam MWIDTH       = 52,                            // Double Precision Mantissa Width                         
     localparam EWIDTH       = 11                          // Double Precision Exponent Width
@@ -35,62 +53,74 @@ module uni_mul # (
     output  logic             uf,
     output  logic             nx);
 
-    //CORE MULTIPLIER
-    logic [105:0] mul_out;
-    logic [52:0]  mul_a;
-    logic [52:0]  mul_b;
 
-    
-    wallace mul( .op_a(mul_a), 
-                 .op_b(mul_b),
-                 .prod(mul_out));
-    
+//FLOATING POINT
+    logic [63:0] fp_out;
+    logic [63:0] round_out;
+    logic out_sign_fp;
 
-    //FLOATING POINT 
-    logic        out_sign_fp;
-
+    always_comb begin : FP_IN_CLASSIFICATION
+        if (~|op_a[62:0] || ~|op_b[62:0]) begin
+            fp_out = {out_sign_fp,63'd0}; // Zero
+        end
+        else if ( (&op_a[62:52]) || (&op_b[62:52]) ) begin
+            fp_out = {out_sign_fp, 11'h7FF, 52'd0}; // Inf
+        end
+        else begin
+            fp_out = round_out;  //OUTPUT FROM ROUNDER
+        end
+    end
+  
     always_comb begin : FP_SIGN
         out_sign_fp = op_a[63] ^ op_b[63];
     end
     
-    logic [10:0] out_exp;
-    logic [10:0] exp_sum;
-    logic [10:0] bias;
+    logic hidden_a, hidden_b;
+    always_comb begin : HIDDEN_BIT
+        hidden_a = |op_a[62:52] ? 1'b1 : 1'b0;
+        hidden_b = |op_b[62:52] ? 1'b1 : 1'b0;
+    end
 
-    kogge #(EWIDTH) add_exp (.cin(1'b0),
-                                 .op_a(op_a[62:52]),
-                                 .op_b(op_b[62:52]),
+    logic [10:0] bias;
+    always_comb begin : BIAS
+        bias = ctrl[1] ? 11'd1023 : 11'd127;
+    end
+    logic [10:0]  exp_a, exp_b;
+    logic [12:0]  exp_sum;
+    logic [12:0]  out_exp;
+    always_comb begin : EQUIVALENT_EXPONENT
+        exp_a = |op_a[62:52] ? op_a[62:52] : 11'd1;
+        exp_b = |op_b[62:52] ? op_b[62:52] : 11'd1;
+    end
+
+    kogge #(13) add_exp (.cin(1'b0),
+                                 .op_a(exp_a),
+                                 .op_b(exp_b),
                                  .sum(exp_sum)); 
 
-    addsub #(EWIDTH) exp (.mode(1),
+    addsub #(13) exp (.mode(1),
                           .op_a(exp_sum),
                           .op_b(bias),
                           .out(out_exp));
 
-    always_comb begin : FP_EXPONENT
-        bias = ctrl[1] ? 11'd1023 : 11'd127; //DOUBLE OR SINGLE BIAS
-    end
-
+    //MANTISSA MULTIPLICATION
+    logic [52:0] mul_a, mul_b;
     logic [31:0] int_a, int_b;
-    always_comb begin : FP_MANTISSA
-        if (ctrl[2]) begin
-            mul_a = ctrl[1] ? op_a[51:0] : {  29'd0, op_a[51 -: 23]};
-            mul_b = ctrl[1] ? op_b[51:0] : {  29'd0, op_b[51 -: 23]};
-            
-        end
-
-
-
-        mul_a = ctrl[2] ? op_a[51:0] : int_a;
-        mul_b = ctrl[2] ? op_b[51:0] : int_b;
-
-        mul_a[52] = |op_a[63:52] ? 1'b1 : 1'b0;  //HIDDEN BIT
-        mul_b[52] = |op_b[63:52] ? 1'b1 : 1'b0;
+    logic [105:0] mul_out;
+    always_comb begin : MUL_PREPROCESSING
+        mul_a = ctrl[2] ? (ctrl[1] ? {hidden_a, op_a[51:0]} : { 29'd0, hidden_a, op_a[51:29]}) : int_a;
+        mul_b = ctrl[2] ? (ctrl[1] ? {hidden_b, op_b[51:0]} : { 29'd0, hidden_b, op_b[51:29]}) : int_b;
     end
 
+    wallace mul( .op_a(mul_a), 
+                 .op_b(mul_b),
+                 .prod(mul_out));
+
+    //NORMALIZATION
     logic [51:0] normalized;
     logic [10:0] final_exp;
     logic [-1:-3] grs_bits;
+    
     norm_unimul norm ( .isDouble(ctrl[1]),
                        .unnormalized(mul_out),
                        .old_exp(out_exp),
@@ -98,7 +128,7 @@ module uni_mul # (
                        .new_exp(final_exp),
                        .grs_o(grs_bits));
 
-    logic [63:0] fp_o;
+    // ROUNDING
     logic        overflow_buf, underflow_buf, inexact_buf;
     rounder round ( .sign(out_sign_fp),
                     .isDouble(ctrl[1]),
@@ -106,7 +136,7 @@ module uni_mul # (
                     .grs_i(grs_bits),
                     .unrounded(normalized),
                     .old_exp(final_exp),
-                    .fp_o(fp_o),
+                    .fp_o(round_out),
                     .of(overflow_buf),
                     .uf(underflow_buf),
                     .nx(inexact_buf));
@@ -134,13 +164,10 @@ module uni_mul # (
             3'b001: out = {32'd0, out_int[63:32]};
             3'b010: out = {32'd0, out_int[63:32]};
             3'b011: out = {32'd0, out_int[63:32]};
-            3'b100: out = fp_o;
+            3'b100: out = fp_out;
             3'B101: out = 64'd0;
-            3'b110: out = fp_o;
+            3'b110: out = fp_out;
             3'b111: out = 64'd0;
         endcase
     end
-
 endmodule
-
-

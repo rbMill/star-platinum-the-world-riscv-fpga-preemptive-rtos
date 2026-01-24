@@ -157,7 +157,13 @@ module uni_mul_test;
                  
                 #1;
                 // Double Operands
-                bin64_ops_i = '{$realtobits(0.0), cov.op_b, cov.op_a };
+                if (cov.rm == 010) begin
+                    bin64_ops_i = '{$realtobits(+0.0), cov.op_b, cov.op_a };    
+                end
+                else begin
+                    bin64_ops_i = '{$realtobits(-0.0), cov.op_b, cov.op_a };    
+                end
+                
 
                 // Single Operands
                 singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
@@ -239,6 +245,24 @@ module uni_mul_test;
                         $fdisplay(file, "            DUT_OpA: %s  %g", score.ToReadableBinary(dut.op_a, datatype), $bitstoreal(dut.op_a));
                         $fdisplay(file, "                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), $bitstoreal(cov.op_b));
                         $fdisplay(file, "            DUT_OpB: %s  %g", score.ToReadableBinary(dut.op_b, datatype), $bitstoreal(dut.op_b));
+                        $fdisplay(file, "       Core_Mul_OpA: %b", dut.mul.op_a);
+                        $fdisplay(file, "       Core_Mul_OpA: %d", dut.mul.op_a);
+                        $fdisplay(file, "       Core_Mul_OpB: %b", dut.mul.op_b);
+                        $fdisplay(file, "       Core_Mul_OpB: %d", dut.mul.op_b);
+
+                        $fdisplay(file, "    Mantissa_Unnorm: %b", dut.norm.unnormalized);
+                        $fdisplay(file, "    Mantissa_Unnorm: %d", dut.norm.unnormalized);
+                        $fdisplay(file, "     Norm ZeroCount: %d", dut.norm.zero_count);
+                        $fdisplay(file, "     Norm   Old Exp: %b", dut.norm.old_exp);
+                        $fdisplay(file, "     Norm   Old Exp: %d", dut.norm.old_exp);
+                        $fdisplay(file, "Normalizer Bshift_o: %b", dut.norm.norm_buf);
+                        $fdisplay(file, "   Norm Shift Count: %d", dut.norm.shift_count);
+                        $fdisplay(file, "    NEG_Shift Count: %d", dut.norm.shift);
+                        $fdisplay(file, "    NEG_Shifted Man: %b", dut.norm.z_or_subnorm);
+                        $fdisplay(file, "      Mantissa_Norm: %b", dut.norm.normalized);
+                        $fdisplay(file, "           Exp_Norm: %b", dut.norm.new_exp);
+                        $fdisplay(file, "           Exp_Norm: %d", dut.norm.new_exp);
+
                         $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
                         $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
                         $fdisplay(file, "          DUT Flags: %b", dut_flags);
