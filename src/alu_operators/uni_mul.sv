@@ -142,9 +142,9 @@ module uni_mul # (
                     .nx(inexact_buf));
     
     always_comb begin
-        of      = ctrl[2] && overflow_buf;
-        uf      = ctrl[2] && underflow_buf;
-        nx      = ctrl[2] && inexact_buf;
+        of      = (~|op_a[62:0] || ~|op_b[62:0]) ? 0 : (ctrl[2] && overflow_buf);
+        uf      = (~|op_a[62:0] || ~|op_b[62:0]) ? 0 : (ctrl[2] && underflow_buf);
+        nx      = (~|op_a[62:0] || ~|op_b[62:0]) ? 0 : (ctrl[2] && inexact_buf);
     end
 
     logic sign_int;

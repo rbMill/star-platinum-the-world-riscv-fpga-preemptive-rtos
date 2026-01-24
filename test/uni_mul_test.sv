@@ -256,13 +256,11 @@ module uni_mul_test;
                         $fdisplay(file, "     Norm   Old Exp: %b", dut.norm.old_exp);
                         $fdisplay(file, "     Norm   Old Exp: %d", dut.norm.old_exp);
                         $fdisplay(file, "Normalizer Bshift_o: %b", dut.norm.norm_buf);
-                        $fdisplay(file, "   Norm Shift Count: %d", dut.norm.shift_count);
-                        $fdisplay(file, "    NEG_Shift Count: %d", dut.norm.shift);
-                        $fdisplay(file, "    NEG_Shifted Man: %b", dut.norm.z_or_subnorm);
                         $fdisplay(file, "      Mantissa_Norm: %b", dut.norm.normalized);
                         $fdisplay(file, "           Exp_Norm: %b", dut.norm.new_exp);
                         $fdisplay(file, "           Exp_Norm: %d", dut.norm.new_exp);
 
+                        $fdisplay(file, "                GRS: %b", dut.round.grs_i);
                         $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
                         $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
                         $fdisplay(file, "          DUT Flags: %b", dut_flags);
