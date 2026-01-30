@@ -253,6 +253,7 @@ module uni_mul_test;
                         $fdisplay(file, "    Mantissa_Unnorm: %b", dut.norm.unnormalized);
                         $fdisplay(file, "    Mantissa_Unnorm: %d", dut.norm.unnormalized);
                         $fdisplay(file, "     Norm ZeroCount: %d", dut.norm.zero_count);
+                        $fdisplay(file, "    Norm ShiftCount: %d", dut.norm.shift_count);
                         $fdisplay(file, "     Norm   Old Exp: %b", dut.norm.old_exp);
                         $fdisplay(file, "     Norm   Old Exp: %d", dut.norm.old_exp);
                         $fdisplay(file, "Normalizer Bshift_o: %b", dut.norm.norm_buf);
@@ -294,7 +295,7 @@ module uni_mul_test;
         `endif
 
         score.print_summary();
-        cov.print_cover(MIN_COVER, 1);
+        cov.print_cover(MIN_COVER, 0);
         $finish();
     end
 

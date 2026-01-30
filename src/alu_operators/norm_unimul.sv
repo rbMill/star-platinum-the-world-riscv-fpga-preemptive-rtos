@@ -37,44 +37,70 @@ module norm_unimul ( input  logic           isDouble,
     always_comb begin : NORMALIZATION
         if (old_exp[12]) begin
             abs_exp = ~old_exp + 1;
-            if (abs_exp < 106) begin
+
+            if (abs_exp < 54) begin
                 shift_count = abs_exp;
                 norm_exp = old_exp + shift_count;
                 normalized = norm_buf[51:0];
                 grs_o[-1:-2] = norm_buf[-1:-2];
-                grs_o[-3]    = |norm_buf [-3:-53];
-
+                grs_o[-3] = |norm_buf[-3:-53];
             end
             else begin
                 shift_count = {7{1'b1}};
                 norm_exp = 0;
-                normalized = norm_buf[51:0];
+                normalized = 52'd0;
                 grs_o[-1:-3] = 3'b001;
-                
             end
         end
         else begin
-            if (unnorm_processed[52]) begin
-            shift_count = 1;
-            norm_exp = old_exp + 1;
-            normalized = norm_buf[50:-1];
-            grs_o[-1:-2] = norm_buf[-2:-3];
-            grs_o[-3]    = |norm_buf [-4:-53];
+
+            if (|old_exp) begin
+                
+                if (unnorm_processed[52]) begin
+                    shift_count = 1;
+                    norm_exp = old_exp + 1;
+                    normalized = norm_buf[50:-1];
+                    grs_o[-1:-2] = norm_buf[-2:-3];
+                    grs_o[-3] = |norm_buf[-4:-53];
+                end
+                else begin
+                    if (old_exp < zero_count) begin
+                        shift_count = old_exp;
+                        norm_exp = old_exp - shift_count;
+                        normalized = norm_buf[51:0];
+                        grs_o[-1:-2] = norm_buf[-1:-2];
+                        grs_o[-3] = |norm_buf[-3:-53];    
+                    end
+                    else if (old_exp == zero_count) begin
+                        shift_count = zero_count;
+                        norm_exp = 0;
+                        normalized = norm_buf[51:0];
+                        grs_o[-1:-2] = norm_buf[-1:-2];
+                        grs_o[-3] = |norm_buf[-3:-53];    
+                    end
+                    else begin
+                        shift_count = zero_count;
+                        norm_exp = old_exp - shift_count;
+                        normalized = norm_buf[50:-1];
+                        grs_o[-1:-2] = norm_buf[-2:-3];
+                        grs_o[-3] = |norm_buf[-4:-53];
+                    end
+                end
             end
             else begin
-                if (~|unnorm_processed[52:51]) begin
-                shift_count = zero_count;
-                norm_exp = old_exp - shift_count;
-                normalized = norm_buf[50:-1];
-                grs_o[-1:-2] = norm_buf[-2:-3];
-                grs_o[-3]    = |norm_buf [-4:-53];
-                end         
+                if (unnorm_processed[52]) begin
+                    shift_count = 1;
+                    norm_exp = 1;
+                    normalized = norm_buf[50:-1];
+                    grs_o[-1:-2] = norm_buf[-2:-3];
+                    grs_o[-3] = |norm_buf[-4:-53];
+                end
                 else begin
-                shift_count = 0;
-                norm_exp = old_exp;
-                normalized = norm_buf[50:-1];
-                grs_o[-1:-2] = norm_buf[-2:-3];
-                grs_o[-3]    = |norm_buf [-4:-53];
+                   shift_count = 0;
+                    norm_exp = old_exp;
+                    normalized = norm_buf[51:0];
+                    grs_o[-1:-2] = norm_buf[-1:-2];
+                    grs_o[-3] = |norm_buf[-3:-53];
                 end
             end
         end
