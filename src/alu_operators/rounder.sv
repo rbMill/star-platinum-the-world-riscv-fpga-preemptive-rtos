@@ -30,13 +30,13 @@
     Else if grs_i < 3'b100, unrounded
     Else                  , unrounded + unrounded[0]
 
-        // More Than Half Way
+        More Than Half Way
             01.11_110 -> 10.00 (Up / or plus 1)
 
-        // Less Than Half Way
+        Less Than Half Way
             01.11_010 -> 01.11 (Down / Truncate)
 
-        // HalfWay
+        HalfWay
             01.11_100 -> 10.00 (Up)
             01.10_100 -> 01.10 (Down / Truncate)
 
@@ -53,10 +53,10 @@
     Else if grs_i < 3'b100, unrounded
     Else                  , 
 
-        // More Than or Equal to Half Way
+        More Than or Equal to Half Way
             01.11_110 -> 10.00 (Up / plus 1)
 
-        // Less Than Half Way
+        Less Than Half Way
             01.11_010 -> 01.11 (Down / Truncate)
 
 ********************************************************/
