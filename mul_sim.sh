@@ -63,12 +63,15 @@ LOG_DIR="$TOP_LOG_DIR/$VTOP_NAME"
 
 mkdir -p "$LOG_DIR"
 
-FAIL_FLAG="$LOG_DIR/.fail"
-rm -f "$FAIL_FLAG"
+TIMEOUT_FLAG="$LOG_DIR/.timeout"
+rm -f "$TIMEOUT_FLAG"
 
-# NEW: result counters
+############################################
+# Result counters
+############################################
 PASS_COUNT=0
-FAIL_COUNT=0
+ERROR_COUNT=0
+TIMEOUT_COUNT=0
 
 echo "=================================="
 echo "Executable   : $VTOP"
@@ -113,35 +116,47 @@ run_sim() {
         echo "Exit status   : $status"
         if [[ $status -eq 124 ]]; then
             echo "Reason        : TIMEOUT"
+        elif [[ $status -ne 0 ]]; then
+            echo "Reason        : ERROR"
         fi
         echo "End time      : $(date)"
         echo "=================================="
     } >"$log_file" 2>"$err_file"
 
-    local log_status="PASSED"
+    local result="PASSED"
 
-    if [[ $status -ne 0 ]]; then
-        log_status="FAILED"
+    if [[ $status -eq 124 ]]; then
+        result="TIMEOUT"
+        touch "$TIMEOUT_FLAG"
+    elif [[ $status -ne 0 ]]; then
+        result="ERROR"
     elif grep -q "TEST FAILED" "$log_file"; then
-        log_status="FAILED"
+        result="ERROR"
     fi
 
     {
         echo "=================================="
-        echo "Simulation result: $log_status"
+        echo "Simulation result: $result"
         echo "=================================="
     } >>"$log_file"
 
-    if [[ "$log_status" == "FAILED" ]]; then
-        echo "[SIM $sim_id] FAILED (exit=$status)"
-        touch "$FAIL_FLAG"
-        cat "$err_file"
-        exit 1   # IMPORTANT: propagate failure to parent
-    else
-        echo "[SIM $sim_id] PASSED"
-        rm -f "$err_file"
-        exit 0
-    fi
+    case "$result" in
+        PASSED)
+            echo "[SIM $sim_id] PASSED"
+            rm -f "$err_file"
+            exit 0
+            ;;
+        ERROR)
+            echo "[SIM $sim_id] ERROR"
+            cat "$err_file"
+            exit 1
+            ;;
+        TIMEOUT)
+            echo "[SIM $sim_id] TIMEOUT"
+            cat "$err_file"
+            exit 124
+            ;;
+    esac
 }
 
 ############################################
@@ -173,18 +188,18 @@ while [[ $SIM_ID -le $NUM_SIMS || $RUNNING -gt 0 ]]; do
         unset JOB_PIDS[$finished_pid]
         ((RUNNING--))
 
-        if [[ $exit_code -eq 0 ]]; then
-            ((PASS_COUNT++))
-        else
-            ((FAIL_COUNT++))
-        fi
+        case "$exit_code" in
+            0)   ((PASS_COUNT++)) ;;
+            124) ((TIMEOUT_COUNT++)) ;;
+            *)   ((ERROR_COUNT++)) ;;
+        esac
 
         echo "----------------------------------"
         echo "[SIM $finished_sim] FINISHED (exit=$exit_code)"
         echo "----------------------------------"
 
-        if [[ -f "$FAIL_FLAG" ]]; then
-            echo "ERROR: Failure or timeout detected, terminating remaining simulations"
+        if [[ -f "$TIMEOUT_FLAG" ]]; then
+            echo "ERROR: TIMEOUT detected — terminating remaining simulations"
 
             for pid in "${!JOB_PIDS[@]}"; do
                 kill "$pid" 2>/dev/null || true
@@ -197,15 +212,22 @@ done
 ############################################
 # Final status
 ############################################
-TOTAL_RUN=$((PASS_COUNT + FAIL_COUNT))
+TOTAL_CONSIDERED=$((PASS_COUNT + ERROR_COUNT))
 
-PASS_PERCENT=$(awk "BEGIN { printf \"%.2f\", ($PASS_COUNT / $TOTAL_RUN) * 100 }")
+if [[ $TOTAL_CONSIDERED -gt 0 ]]; then
+    PASS_PERCENT=$(awk "BEGIN { printf \"%.2f\", ($PASS_COUNT / $TOTAL_CONSIDERED) * 100 }")
+else
+    PASS_PERCENT="N/A"
+fi
 
 echo "=================================="
 echo "All simulations completed"
-echo "Passed: $PASS_COUNT / $TOTAL_RUN (${PASS_PERCENT}%)"
-echo "Failed: $FAIL_COUNT / $TOTAL_RUN"
+echo "Passed   : $PASS_COUNT"
+echo "Errors   : $ERROR_COUNT"
+echo "Timeouts : $TIMEOUT_COUNT (excluded from pass %)"
+echo "Pass rate: ${PASS_PERCENT}%"
 echo "Logs available in: $LOG_DIR"
 echo "=================================="
 
-[[ $FAIL_COUNT -eq 0 ]] && exit 0 || exit 1
+# CI rule: any error OR timeout fails the job
+[[ $ERROR_COUNT -eq 0 && $TIMEOUT_COUNT -eq 0 ]] && exit 0 || exit 1
