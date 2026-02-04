@@ -43,7 +43,7 @@ module uni_mul_test;
     bit       [2:0]         ref_flags;
 
     // For Display
-    string ctrl_str[2]  = '{"MUL", "SUB"}; 
+    string ctrl_str[1]  = '{"MUL"}; 
     string rm_str[5]    = '{"RNE", "RTZ", "RDN", "RUP", "RMM"}; 
     dataformat_t datatype;
 
@@ -118,10 +118,16 @@ module uni_mul_test;
 
     initial begin
 
+        //INTEGER MULTIPLICATION TESTING
+        longint signed signed_prod;
+        int unsigned signed_a;
+        longint unsigned unsigned_prod;
+
+
         int file = $fopen("test/tb_results/uni_mul.txt");
         #1; rst_n = 1;
 
-        for (int i = 2; i < 3; i++) begin   : FOR_LOOP
+        for (int i = 0; i <= 3; i++) begin   : FOR_LOOP
 
             case (i)
                 0 : begin
@@ -189,29 +195,42 @@ module uni_mul_test;
                 // PRE-ASSERTION DATA FORMATTING
                 case (cov.ctrl)
                     0   : begin
-                        ref_result     = cov.intA + cov.intB;
+                        ref_result      = $signed(cov.intA) * $signed(cov.intB);
                         datatype        = INT_WITH_UNDERSCORE;
                     end
                     1   : begin
-                        ref_result     = cov.intA - cov.intB;
+                        signed_prod     = $signed(cov.intA) * $signed(cov.intB);
+                        ref_result      = signed_prod[63:32];
+                        datatype        = INT_WITH_UNDERSCORE;
+                    end
+                    2   : begin
+                        signed_a        = cov.intA[31] ? -$signed(cov.intA[31:0]) : (cov.intA[31:0]);
+                        unsigned_prod   = signed_a * cov.intB;
+                        signed_prod     = cov.intA[31] ? ~unsigned_prod + 1 : unsigned_prod;
+                        ref_result      = signed_prod[63:32];
+                        datatype        = INT_WITH_UNDERSCORE;
+                    end
+                    3   : begin
+                        unsigned_prod   = cov.intA[31:0] * cov.intB[31:0];
+                        ref_result      = unsigned_prod[63:32];
                         datatype        = INT_WITH_UNDERSCORE;
                     end
                     4   : begin
-                        ref_result     = {ref_result32[31], 3'd0, ref_result32[30 -: 8], ref_result32[22:0], 29'd0};
-                        ref_flags  = {ref_flags32.OF, ref_flags32.UF, ref_flags32.NX};
+                        ref_result      = {ref_result32[31], 3'd0, ref_result32[30 -: 8], ref_result32[22:0], 29'd0};
+                        ref_flags       = {ref_flags32.OF, ref_flags32.UF, ref_flags32.NX};
                         dut_out32       = {dut_out64[63], dut_out64[59 -: 8], dut_out64[51 -: 23]};
                         datatype        = SINGLE_WITH_UNDERSCORE;
                     end
                     6   : begin
-                        ref_result     = ref_result64;
-                        ref_flags  = {ref_flags64.OF, ref_flags64.UF, ref_flags64.NX};
+                        ref_result      = ref_result64;
+                        ref_flags       = {ref_flags64.OF, ref_flags64.UF, ref_flags64.NX};
                         datatype        = DOUBLE_WITH_UNDERSCORE;
                     end
                 endcase
 
                 // Checks if the DUT output == Reference Model Output
                 case (cov.ctrl)
-                    0, 1: isCorrect = ref_result[31:0] == dut_out64[31:0];
+                    0, 1, 2, 3: isCorrect = ref_result[31:0] == dut_out64[31:0];
                     4: isCorrect = (dut_out32 == ref_result32) && (dut_flags == ref_flags);
                     6: isCorrect = (dut_out64 == ref_result64) && (dut_flags == ref_flags);
                 endcase
@@ -239,7 +258,8 @@ module uni_mul_test;
                         $fdisplay(file, "  Out Ref_Model == Out DUT : %s", (dut_out64 == ref_result) ? "YES" : "NO");
                         $fdisplay(file, "Flag Ref_Model == Flag DUT : %s", (dut_flags == ref_flags) ? "YES" : "NO");
 
-                        $fdisplay(file, "\nCTRL: %3s RM: %3s OpA: %g OpB: %g", 
+                        $fdisplay(file, "\nCTRL: %d", cov.ctrl);
+                        $fdisplay(file, "CTRL: %3s RM: %3s OpA: %g OpB: %g", 
                         ctrl_str[cov.ctrl == 7], rm_str[cov.rm], $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
                         $fdisplay(file, "                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
                         $fdisplay(file, "            DUT_OpA: %s  %g", score.ToReadableBinary(dut.op_a, datatype), $bitstoreal(dut.op_a));
@@ -249,9 +269,11 @@ module uni_mul_test;
                         $fdisplay(file, "       Core_Mul_OpA: %d", dut.mul.op_a);
                         $fdisplay(file, "       Core_Mul_OpB: %b", dut.mul.op_b);
                         $fdisplay(file, "       Core_Mul_OpB: %d", dut.mul.op_b);
+                        $fdisplay(file, "         Mul_Output: %b", dut.mul.prod);
+                        $fdisplay(file, "         Mul_Output: %d", dut.mul.prod);
 
-                        $fdisplay(file, "    Mantissa_Unnorm: %b", dut.norm.unnormalized);
-                        $fdisplay(file, "    Mantissa_Unnorm: %d", dut.norm.unnormalized);
+                        $fdisplay(file, "    Mantissa_Unnorm: %b", dut.norm.unnorm_processed);
+                        $fdisplay(file, "    Mantissa_Unnorm: %d", dut.norm.unnorm_processed);
                         $fdisplay(file, "     Norm ZeroCount: %d", dut.norm.zero_count);
                         $fdisplay(file, "    Norm ShiftCount: %d", dut.norm.shift_count);
                         $fdisplay(file, "     Norm   Old Exp: %b", dut.norm.old_exp);
@@ -262,6 +284,7 @@ module uni_mul_test;
                         $fdisplay(file, "           Exp_Norm: %d", dut.norm.new_exp);
 
                         $fdisplay(file, "                GRS: %b", dut.round.grs_i);
+                        $fdisplay(file, "            Int_Out: %b", dut.abs_int_out);
                         $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
                         $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
                         $fdisplay(file, "          DUT Flags: %b", dut_flags);

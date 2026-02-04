@@ -63,9 +63,6 @@ module uni_mul # (
         if (~|op_a[62:0] || ~|op_b[62:0]) begin
             fp_out = {out_sign_fp,63'd0}; // Zero
         end
-        else if ( (&op_a[62:52]) || (&op_b[62:52]) ) begin
-            fp_out = {out_sign_fp, 11'h7FF, 52'd0}; // Inf
-        end
         else begin
             fp_out = round_out;  //OUTPUT FROM ROUNDER
         end
@@ -147,15 +144,21 @@ module uni_mul # (
         nx      = (~|op_a[62:0] || ~|op_b[62:0]) ? 0 : (ctrl[2] && inexact_buf);
     end
 
+    //INTEGER MULTIPLICATION
     logic sign_int;
+    logic [31:0] abs_a, abs_b;
+    logic [63:0] abs_int_out;
     logic [63:0] out_int;
     always_comb begin : INT_MUL
-        int_a = ctrl[1] ? (ctrl[0] ? op_a[32:0] : op_a[31:0]) : op_a[31:0];
-        int_b = ctrl[1] ? op_b[32:0] :op_b[31:0];
+        abs_a = op_a[31] ? (~op_a[31:0] + 1) : op_a[31:0];
+        abs_b = op_b[31] ? (~op_b[31:0] + 1) : op_b[31:0];
+        int_a = ctrl[1] ? (ctrl[0] ? op_a[31:0] : abs_a) : abs_a;
+        int_b = ctrl[1] ? op_b[31:0] : abs_b;
 
-        sign_int = op_a[32] ^ op_b[32];
+        sign_int = ctrl[1] ? op_a[31] : (op_a[31] ^ op_b[31]);
+        abs_int_out = sign_int ? (~mul_out[63:0] + 1) : mul_out[63:0];
 
-        out_int = ctrl[1] ? (ctrl[0] ? mul_out[63:0] : {op_a[31], mul_out[62:0]}) : {sign_int, mul_out[62:0]};
+        out_int = ctrl[1] ? (ctrl[0] ? mul_out[63:0] : abs_int_out) : abs_int_out;
     end 
 
     always_comb begin : OUTPUT_ASSIGNMENT

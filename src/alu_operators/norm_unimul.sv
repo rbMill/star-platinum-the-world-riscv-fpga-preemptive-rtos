@@ -12,12 +12,12 @@ module norm_unimul ( input  logic           isDouble,
 
     logic [52:-53] unnorm_processed;
     always_comb begin : INPUT_PREPROCESSING
-        unnorm_processed = isDouble ? unnormalized : {unnormalized[-6:-53], 29'd0};
+        unnorm_processed = isDouble ? unnormalized : {unnormalized[-6:-53], 58'd0};
     end
 
     logic lr;
     always_comb begin : SHIFT_DIRECTION
-        lr  = unnorm_processed[52] | old_exp[12];
+        lr  = unnorm_processed[52] || (old_exp[12]);
     end
 
     logic [6:0]   zero_count;
@@ -27,7 +27,7 @@ module norm_unimul ( input  logic           isDouble,
     logic [6:0]   shift_count;
     logic [12:0]  norm_exp;
     logic [52:-53] norm_buf;
-    b_shift #(106) bshift (   .in(unnormalized),
+    b_shift #(106) bshift (   .in(unnorm_processed),
                               .lr(lr),
                               .s(shift_count),
                               .m(0),
@@ -38,12 +38,12 @@ module norm_unimul ( input  logic           isDouble,
         if (old_exp[12]) begin
             abs_exp = ~old_exp + 1;
 
-            if (abs_exp < 54) begin
+            if ( (isDouble && abs_exp < 54) || (!isDouble && abs_exp < 25)) begin
                 shift_count = abs_exp;
                 norm_exp = old_exp + shift_count;
-                normalized = norm_buf[51:0];
-                grs_o[-1:-2] = norm_buf[-1:-2];
-                grs_o[-3] = |norm_buf[-3:-53];
+                normalized = isDouble ? norm_buf[51:0] : {norm_buf[51-:23], 29'd0};
+                grs_o[-1:-2] = isDouble ? norm_buf[-1:-2] : norm_buf[28:27];
+                grs_o[-3] = isDouble ? |norm_buf[-3:-53] : |norm_buf[26:-53];
             end
             else begin
                 shift_count = {7{1'b1}};
@@ -59,31 +59,31 @@ module norm_unimul ( input  logic           isDouble,
                 if (unnorm_processed[52]) begin
                     shift_count = 1;
                     norm_exp = old_exp + 1;
-                    normalized = norm_buf[50:-1];
-                    grs_o[-1:-2] = norm_buf[-2:-3];
-                    grs_o[-3] = |norm_buf[-4:-53];
+                    normalized = isDouble ? norm_buf[50:-1] : {norm_buf[50-:23], 29'd0};
+                    grs_o[-1:-2] = isDouble ? norm_buf[-2:-3] : norm_buf[27:26];
+                    grs_o[-3] = isDouble ? |norm_buf[-4:-53] : |norm_buf[25:-53];
                 end
                 else begin
                     if (old_exp < zero_count) begin
                         shift_count = old_exp;
                         norm_exp = old_exp - shift_count;
-                        normalized = norm_buf[51:0];
-                        grs_o[-1:-2] = norm_buf[-1:-2];
-                        grs_o[-3] = |norm_buf[-3:-53];    
+                        normalized = isDouble ? norm_buf[51:0] : {norm_buf[51-:23], 29'd0};
+                        grs_o[-1:-2] = isDouble ? norm_buf[-1:-2] : norm_buf[28:27];
+                        grs_o[-3] = isDouble ? |norm_buf[-3:-53] : |norm_buf[26:-53];    
                     end
                     else if (old_exp == zero_count) begin
                         shift_count = zero_count;
                         norm_exp = 0;
-                        normalized = norm_buf[51:0];
-                        grs_o[-1:-2] = norm_buf[-1:-2];
-                        grs_o[-3] = |norm_buf[-3:-53];    
+                        normalized = isDouble ? norm_buf[51:0] : {norm_buf[51-:23], 29'd0};
+                        grs_o[-1:-2] = isDouble ? norm_buf[-1:-2] : norm_buf[28:27];
+                        grs_o[-3] = isDouble ? |norm_buf[-3:-53] : |norm_buf[26:-53];    
                     end
                     else begin
                         shift_count = zero_count;
                         norm_exp = old_exp - shift_count;
-                        normalized = norm_buf[50:-1];
-                        grs_o[-1:-2] = norm_buf[-2:-3];
-                        grs_o[-3] = |norm_buf[-4:-53];
+                        normalized = isDouble ? norm_buf[50:-1] : {norm_buf[50-:23], 29'd0};
+                        grs_o[-1:-2] = isDouble ? norm_buf[-2:-3] : norm_buf[27:26];
+                        grs_o[-3] = isDouble ? |norm_buf[-4:-53] : |norm_buf[25:-53];
                     end
                 end
             end
@@ -91,23 +91,23 @@ module norm_unimul ( input  logic           isDouble,
                 if (unnorm_processed[52]) begin
                     shift_count = 1;
                     norm_exp = 1;
-                    normalized = norm_buf[50:-1];
-                    grs_o[-1:-2] = norm_buf[-2:-3];
-                    grs_o[-3] = |norm_buf[-4:-53];
+                    normalized = isDouble ? norm_buf[50:-1] : {norm_buf[50-:23], 29'd0};
+                    grs_o[-1:-2] = isDouble ? norm_buf[-2:-3] : norm_buf[27:26];
+                    grs_o[-3] = isDouble ? |norm_buf[-4:-53] : |norm_buf[25:-53];
                 end
                 else begin
-                   shift_count = 0;
+                    shift_count = 0;
                     norm_exp = old_exp;
-                    normalized = norm_buf[51:0];
-                    grs_o[-1:-2] = norm_buf[-1:-2];
-                    grs_o[-3] = |norm_buf[-3:-53];
+                    normalized = isDouble ? norm_buf[51:0] : {norm_buf[51-:23], 29'd0};
+                    grs_o[-1:-2] = isDouble ? norm_buf[-1:-2] : norm_buf[28:27];
+                    grs_o[-3] = isDouble ? |norm_buf[-3:-53] : |norm_buf[26:-53]; 
                 end
             end
         end
     end
 
     always_comb begin : NEW_EXP
-        if (norm_exp > 2046) begin
+        if ((isDouble && norm_exp > 2046) || (!isDouble && norm_exp > 254)) begin
            new_exp = {11{1'b1}};
         end
         else begin

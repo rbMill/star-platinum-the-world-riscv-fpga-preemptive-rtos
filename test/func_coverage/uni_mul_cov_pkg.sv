@@ -12,10 +12,10 @@ package uni_mul_cov_pkg;
     
     class uni_mul_cov extends cover_class;
 
-        int int_cov_array_i[2][9][4];
-        int int_cov_array_o[2][3];
-        int fp_cov_array_i[2][2][5][16][4];
-        int fp_cov_array_o[2][2][5][7];
+        int int_cov_array_i[4][9][4];
+        int int_cov_array_o[4][3];
+        int fp_cov_array_i[2][1][5][16][4];
+        int fp_cov_array_o[2][1][5][7];
 
         constraint int_only {
             ctrl inside {0,1,2,3};
@@ -74,11 +74,11 @@ package uni_mul_cov_pkg;
         endfunction
 
         function void sample(bit [63:0] dut_out, bit [2:0] flags);
-            op_mode     = ctrl inside {1, 5, 7};
-            isDouble    = ctrl inside {6, 7};
+            op_mode     = 0;
+            isDouble    = ctrl == 6;
             categorize(dut_out, flags);
 
-            if(ctrl inside {0, 1}) begin
+            if(ctrl inside {[0:3]}) begin
                 int_cat_i    = WhichIntCategory_i();
                 int_cat_o    = WhichIntCategory_o();
                 int_sign_cat = WhichIntSignCategory(intA, intB);
@@ -100,7 +100,7 @@ package uni_mul_cov_pkg;
 
         function void categorize(bit [63:0] dut_out, bit [2:0] flags);
             
-            if (ctrl inside {0, 1}) begin
+            if (ctrl inside {[0:3]}) begin
                 int_norm_a      = IsIntNormal(intA);
                 int_norm_b      = IsIntNormal(intB);
                 int_zero_a      = intA == 0;
@@ -111,7 +111,7 @@ package uni_mul_cov_pkg;
                 int_zero_o      = dut_out[31:0] == 0;
                 int_corner_o    = IsIntCornerCase(dut_out[31:0]);
             end
-            else if (ctrl inside {4, 5}) begin
+            else if (ctrl inside {4}) begin
                 fp_norm_a       = IsSingleNormal(op_a);
                 fp_norm_b       = IsSingleNormal(op_b);
                 fp_subnorm_a    = IsSingleSubnormal(op_a);
@@ -176,7 +176,7 @@ package uni_mul_cov_pkg;
                 $display("****         COVERPOINTS         ****");
                 $display("*************************************");
                 $display("   INTEGER_i");
-                for (int mode = 0; mode < 2; mode++) begin
+                for (int mode = 0; mode < 4; mode++) begin
                     $display("       %s", op_mode_category[mode]);
                     for(int category = 0; category < 9; category++) begin
                         $display("           %s", int_category_i[category]);
@@ -188,7 +188,7 @@ package uni_mul_cov_pkg;
                 end
 
                 $display("\n   INTEGER_o");
-                for (int mode = 0; mode < 2; mode++) begin
+                for (int mode = 0; mode < 4; mode++) begin
                     $display("       %s", op_mode_category[mode]);
                     for(int category = 0; category < 3; category++) begin
                         $display("           %-16s = %d", 
@@ -199,7 +199,7 @@ package uni_mul_cov_pkg;
                 $display("\n   FLOATING POINT_i");
                 for (int isDouble = 0; isDouble < 2; isDouble++) begin
                     $display("       %s", fp_datatype[isDouble]);
-                    for (int mode = 0; mode < 2; mode++) begin
+                    for (int mode = 0; mode < 1; mode++) begin
                             $display("           %s", op_mode_category[mode]);
                         for(int round = 0; round < 5; round++) begin
                                 $display("               %s", fp_roundmode[round]);
@@ -217,7 +217,7 @@ package uni_mul_cov_pkg;
                 $display("\n   FLOATING POINT_o");
                 for (int isDouble = 0; isDouble < 2; isDouble++) begin
                     $display("       %s", fp_datatype[isDouble]);
-                    for (int mode = 0; mode < 2; mode++) begin
+                    for (int mode = 0; mode < 1; mode++) begin
                             $display("           %s", op_mode_category[mode]);
                         for(int round = 0; round < 5; round++) begin
                                 $display("               %s", fp_roundmode[round]);
