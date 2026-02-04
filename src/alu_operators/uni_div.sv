@@ -90,22 +90,12 @@ module uni_div #(
 
     logic [31:0] opa_1s;
     always_comb begin
-        if (ctrl_i[2:1] == 2'b10) begin
-            opa_1s = {32{ get2scomp_a }} ^ opa_i[52 -: 24];
-        end
-        else begin
-            opa_1s = {32{ get2scomp_a }} ^ opa_i;
-        end
+        opa_1s = {32{ get2scomp_a }} ^ opa_i;
     end
 
     logic [31:0] opb_1s;
     always_comb begin
-        if (ctrl_i[2:1] == 2'b10) begin
-            opb_1s = {32{ get2scomp_b }} ^ opb_i[52 -: 24];
-        end
-        else begin
-            opb_1s = {32{ get2scomp_b }} ^ opb_i;
-        end
+        opb_1s = {32{ get2scomp_b }} ^ opb_i;
     end
 
     logic int_sign;
@@ -140,13 +130,9 @@ module uni_div #(
             u_opb <= 0;
         end
         else if (state == 0) begin
-            if (ctrl_i[2:1] == 2'b11) begin
+            if (ctrl_i[2]) begin
                 u_opa <= {|opa_i[62:52], opa_i[51:32], opa2s_o[31:0]};
                 u_opb <= {|opb_i[62:52], opb_i[51:32], opb2s_o[31:0]};
-            end
-            else if (ctrl_i[2:1] == 2'b10) begin
-                u_opa <= {29'd0 , |opa_i[59:52], opa2s_o[22:0]};
-                u_opb <= {29'd0 , |opb_i[59:52], opb2s_o[22:0]};
             end
             else begin
                 u_opa <= {21'd0, opa2s_o[31:0]};
