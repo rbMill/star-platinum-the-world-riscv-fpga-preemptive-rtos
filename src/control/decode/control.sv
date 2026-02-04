@@ -79,7 +79,7 @@ module control (
 
 
     always_comb begin : memsize_update
-        id_memsize = {~funct3[2], funct3[1:0]};
+        id_memsize = funct3;
     end
 
 
@@ -94,7 +94,7 @@ module control (
 
 
     always_comb begin : alu_imm_update
-        id_alu_imm = opcode ==? 7'b00z0011;
+        id_alu_imm = (opcode ==? 7'b00z0011) | (opcode ==? 7'b0z00011) | (opcode ==? 7'b0z10111);
     end
 
 
@@ -123,7 +123,7 @@ module control (
         branch = (opcode == 7'b1100011);
         upper_imm = (opcode ==? 7'b0z10111);
 
-        if (int_add_sub | load_store | branch | upper_imm) begin
+        if (int_add_sub | load_store | upper_imm) begin
             id_alu_block = 4'h2;
             id_alu_ctrl = ((opcode == 7'b0110011) & (funct7 == 7'h20)) ? 3'h1 : 3'h0;
         end
@@ -143,15 +143,15 @@ module control (
 
         else if (int_mul) begin
             id_alu_block = 4'h3;
-            id_alu_ctrl = funct3[1:0];
+            id_alu_ctrl = {1'b0, funct3[1:0]};
         end
 
         else if (int_div) begin
             id_alu_block = 4'h4;
-            id_alu_ctrl = funct3[1:0];
+            id_alu_ctrl = {1'b0, funct3[1:0]};
         end
 
-        else if (int_cmpr) begin
+        else if (int_cmpr | branch) begin
             id_alu_block = 4'h1;
 
             case (funct3)

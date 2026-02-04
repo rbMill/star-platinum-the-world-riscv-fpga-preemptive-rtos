@@ -16,7 +16,7 @@ interface sdram_if;
 
 
     modport controller (
-        output  sdram_dq,
+        inout  sdram_dq,
         output  sdram_dqm,
 
         output  sdram_addr,

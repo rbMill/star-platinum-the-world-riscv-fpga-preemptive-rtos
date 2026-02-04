@@ -3,6 +3,7 @@ module fetch_top (
     input   logic           reset_n,
     input   logic           if_stall,
     input   logic           id_stall,
+    input   logic           id_flush,
     input   logic           ex_pc_src,
     input   logic   [31:0]  ex_pc_target,
     output  logic   [31:0]  pc_addr,

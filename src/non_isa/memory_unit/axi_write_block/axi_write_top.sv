@@ -1,7 +1,6 @@
-import axi_write_pkg::*;
 
-module axi_write_top (
-    axi_if.master   bus,
+module axi_write_top import axi_write_pkg::*; (
+    axi_if  bus,
 
     input   logic           axi_wr_valid,
     input   logic   [ 1:0]  axi_wr_size,
@@ -23,15 +22,17 @@ module axi_write_top (
     
 
     axi_write_fsm   fsm     (.*);
+
     axi_write_comb  comb    (
         .*,
-        .axi_awready    (bus.m_axi_awready),
-        .axi_wready     (bus.m_axi_wready),
-        .axi_bid        (bus.m_axi_bid),
-        .axi_bresp      (bus.m_axi_bresp),
-        .axi_buser      (bus.m_axi_buser),
-        .axi_bvalid     (bus.m_axi_bvalid),
-        .axi_bready     (bus.m_axi_bready)
+        .axi_awready    (bus.axi_awready),
+        .axi_wready     (bus.axi_wready),
+        .axi_bid        (bus.axi_bid),
+        .axi_bresp      (bus.axi_bresp),
+        .axi_buser      (bus.axi_buser),
+        .axi_bvalid     (bus.axi_bvalid),
+        .axi_bready     (bus.axi_bready)
     );
+
     
 endmodule

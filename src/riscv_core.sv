@@ -1,5 +1,7 @@
-module riscv_core (
-    axi_if.master           bus,
+module riscv_core #(
+    parameter AXI_ID = 0
+) (
+    axi_if  bus,
 
     input   logic           clock,
     input   logic           reset_n
@@ -13,6 +15,10 @@ module riscv_core (
     logic           ex_stall;
     logic           mm_stall;
     logic           wb_stall;
+
+    // Flush signal lines
+    logic           id_flush;
+    logic           ex_flush;
 
     // Instruction fetch signals
     logic           if_done;
@@ -67,6 +73,7 @@ module riscv_core (
     logic           mm_memstore;
     logic           mm_memload;
     logic   [ 1:0]  mm_result_src;
+    logic   [31:0]  mm_pc;
     logic   [31:0]  mm_pc_next;
     logic   [63:0]  mm_alu_result;
     logic   [ 4:0]  mm_return_addr;
@@ -93,30 +100,27 @@ module riscv_core (
     write_top   write   (.*);
 
 
-    rom_1port   rom     (
-        .clock,
-        .address    (pc_addr[13:2]),
-        .clken      (~id_stall),
-        .aclr       (~reset_n),
-        .q          (id_instr)
-    );
-
-
-    memory_unit     mmu (
+    memory_unit #(AXI_ID) mmu (
         .*,
-        .fetch_addr     (),
-        .fetch_data     (),
-        .fetch_valid    (),
+        .fetch_addr     (pc_addr[31:0]),
+        .fetch_data     (id_instr),
+        .fetch_valid    (if_done),
         .load_enable    (ex_memload),
         .store_enable   (ex_memstore),
         .size           (ex_memsize),
         .address        (ex_alu_result[31:0]),
         .store_data     (ex_fwd_rs2),
         .load_data      (mm_data),
-        .load_valid     (mm_done)
+        .mmu_ready      (mm_done)
     );
 
     forwarding_unit fwd_unit    (.*);
     hazard_unit     hzd_unit    (.*);
+
+
+    always_ff @( posedge clock ) begin : machine_state_update
+        if (~reset_n)
+            machine_state <= 2'b11;
+    end
     
 endmodule

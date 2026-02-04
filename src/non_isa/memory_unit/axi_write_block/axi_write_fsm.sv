@@ -1,11 +1,10 @@
-import  axi_write_pkg::*;
 
-
-module axi_write_fsm #(
+module axi_write_fsm import  axi_write_pkg::*; #(
     parameter logic [7:0] AXI_ID = 8'b0
 ) (
-    axi_if.master   bus,
+    axi_if.m_write  bus,
 
+    input   logic   [ 1:0]      axi_wr_size,
     input   axi_write_state_t   next_state,
     input   logic   [31:0]      next_axi_awaddr,
     input   logic               next_axi_awvalid,
@@ -45,13 +44,15 @@ module axi_write_fsm #(
 
     always_ff @( posedge bus.m_axi_clock ) begin : awlen_update
         if (~bus.m_axi_reset_n)
-            bus.m_axi_awlen <= 7'b0;
+            bus.m_axi_awlen <= 8'b0;
     end
 
 
     always_ff @( posedge bus.m_axi_clock ) begin : awsize_update
         if (~bus.m_axi_reset_n)
             bus.m_axi_awsize <= 3'b0;
+        else
+            bus.m_axi_awsize <= {1'b0, axi_wr_size};
     end
 
 
@@ -64,6 +65,12 @@ module axi_write_fsm #(
     always_ff @( posedge bus.m_axi_clock ) begin : awlock_update
         if (~bus.m_axi_reset_n)
             bus.m_axi_awlock <= 1'b0;
+    end
+
+
+    always_ff @( posedge bus.m_axi_clock ) begin : awprot_update
+        if (~bus.m_axi_reset_n)
+            bus.m_axi_awprot <= 3'b0;
     end
 
 

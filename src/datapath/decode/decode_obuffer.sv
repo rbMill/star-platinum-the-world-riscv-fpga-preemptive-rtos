@@ -2,6 +2,7 @@ module decode_obuffer (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           ex_stall,
+    input   logic           ex_flush,
     input   logic           id_fp_mode,
     input   logic           id_jalr,
     input   logic           id_int_store,
@@ -59,7 +60,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : fp_mode_update
         if (~reset_n)
             ex_fp_mode <= 1'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_fp_mode <= ex_fp_mode;
+        else if (ex_flush)
+            ex_fp_mode <= 1'b0;
+        else
             ex_fp_mode <= id_fp_mode;
     end
 
@@ -67,7 +72,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : jalr_update
         if (~reset_n)
             ex_jalr <= 1'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_jalr <= ex_jalr;
+        else if (ex_flush)
+            ex_jalr <= 1'b0;
+        else
             ex_jalr <= id_jalr;
     end
 
@@ -75,7 +84,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : int_store_update
         if (~reset_n)
             ex_int_store <= 1'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_int_store <= ex_int_store;
+        else if (ex_flush)
+            ex_int_store <= 1'b0;
+        else
             ex_int_store <= id_int_store;
     end
 
@@ -83,7 +96,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : fp_store_update
         if (~reset_n)
             ex_fp_store <= 1'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_fp_store <= ex_fp_store;
+        else if (ex_flush)
+            ex_fp_store <= 1'b0;
+        else
             ex_fp_store <= id_fp_store;
     end
 
@@ -91,7 +108,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : memstore_update
         if (~reset_n)
             ex_memstore <= 1'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_memstore <= ex_memstore;
+        else if (ex_flush)
+            ex_memstore <= 1'b0;
+        else
             ex_memstore <= id_memstore;
     end
 
@@ -99,15 +120,23 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : memload_update
         if (~reset_n)
             ex_memload <= 1'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_memload <= ex_memload;
+        else if (ex_flush)
+            ex_memload <= 1'b0;
+        else
             ex_memload <= id_memload;
     end
 
 
     always_ff @( posedge clock ) begin : memsize_update
         if (~reset_n)
-            ex_memsize <= 2'b0;
-        else if (~ex_stall)
+            ex_memsize <= 3'b0;
+        else if (ex_stall)
+            ex_memsize <= ex_memsize;
+        else if (ex_flush)
+            ex_memsize <= 3'b0;
+        else
             ex_memsize <= id_memsize;
     end
 
@@ -115,7 +144,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : branch_update
         if (~reset_n)
             ex_branch <= 1'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_branch <= ex_branch;
+        else if (ex_flush)
+            ex_branch <= 1'b0;
+        else
             ex_branch <= id_branch;
     end
 
@@ -123,7 +156,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : jump_update
         if (~reset_n)
             ex_jump <= 1'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_jump <= ex_jump;
+        else if (ex_flush)
+            ex_jump <= 1'b0;
+        else
             ex_jump <= id_jump;
     end
 
@@ -131,7 +168,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : alu_imm_update
         if (~reset_n)
             ex_alu_imm <= 1'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_alu_imm <= ex_alu_imm;
+        else if (ex_flush)
+            ex_alu_imm <= 1'b0;
+        else
             ex_alu_imm <= id_alu_imm;
     end
 
@@ -139,7 +180,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : alu_pc_update
         if (~reset_n)
             ex_alu_pc <= 1'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_alu_pc <= ex_alu_pc;
+        else if (ex_flush)
+            ex_alu_pc <= 1'b0;
+        else
             ex_alu_pc <= id_alu_pc;
     end
 
@@ -147,7 +192,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : alu_block_update
         if (~reset_n)
             ex_alu_block <= 4'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_alu_block <= ex_alu_block;
+        else if (ex_flush)
+            ex_alu_block <= 4'b0;
+        else
             ex_alu_block <= id_alu_block;
     end
 
@@ -155,15 +204,23 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : alu_ctrl_update
         if (~reset_n)
             ex_alu_ctrl <= 3'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_alu_ctrl <= ex_alu_ctrl;
+        else if (ex_flush)
+            ex_alu_ctrl <= 3'b0;
+        else
             ex_alu_ctrl <= id_alu_ctrl;
     end
 
 
     always_ff @( posedge clock ) begin : result_src_update
         if (~reset_n)
-            ex_result_src <= 3'b0;
-        else if (~ex_stall)
+            ex_result_src <= 2'b0;
+        else if (ex_stall)
+            ex_result_src <= ex_result_src;
+        else if (ex_flush)
+            ex_result_src <= 2'b0;
+        else
             ex_result_src <= id_result_src;
     end
 
@@ -171,7 +228,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : upper_imm_update
         if (~reset_n)
             ex_upper_imm <= 2'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_upper_imm <= ex_upper_imm;
+        else if (ex_flush)
+            ex_upper_imm <= 2'b0;
+        else
             ex_upper_imm <= id_upper_imm;
     end
 
@@ -179,7 +240,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : rm_update
         if (~reset_n)
             ex_rm <= 3'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_rm <= ex_rm;
+        else if (ex_flush)
+            ex_rm <= 3'b0;
+        else
             ex_rm <= id_rm;        
     end
 
@@ -187,7 +252,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : pc_update
         if (~reset_n)
             ex_pc <= 32'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_pc <= ex_pc;
+        else if (ex_flush)
+            ex_pc <= 32'b0;
+        else
             ex_pc <= id_pc;
     end
 
@@ -195,15 +264,23 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : pc_next_update
         if (~reset_n)
             ex_pc_next <= 32'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_pc_next <= ex_pc_next;
+        else if (ex_flush)
+            ex_pc_next <= 32'b0;
+        else
             ex_pc_next <= id_pc_next;
     end
 
 
     always_ff @( posedge clock ) begin : imm_ext_update
         if (~reset_n)
-            ex_imm_ext <= 32'b0;
-        else if (~ex_stall)
+            ex_imm_ext <= 64'b0;
+        else if (ex_stall)
+            ex_imm_ext <= ex_imm_ext;
+        else if (ex_flush)
+            ex_imm_ext <= 64'b0;
+        else
             ex_imm_ext <= id_imm_ext;
     end
 
@@ -211,7 +288,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : read_addr1_update
         if (~reset_n)
             ex_read_addr1 <= 5'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_read_addr1 <= ex_read_addr1;
+        else if (ex_flush)
+            ex_read_addr1 <= 5'b0;
+        else
             ex_read_addr1 <= id_read_addr1;
     end
 
@@ -219,7 +300,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : read_addr2_update
         if (~reset_n)
             ex_read_addr2 <= 5'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_read_addr2 <= ex_read_addr2;
+        else if (ex_flush)
+            ex_read_addr2 <= 5'b0;
+        else
             ex_read_addr2 <= id_read_addr2;
     end
 
@@ -227,7 +312,11 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : read_addr3_update
         if (~reset_n)
             ex_read_addr3 <= 5'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_read_addr3 <= ex_read_addr3;
+        else if (ex_flush)
+            ex_read_addr3 <= 5'b0;
+        else
             ex_read_addr3 <= id_read_addr3;
     end
 
@@ -235,31 +324,47 @@ module decode_obuffer (
     always_ff @( posedge clock ) begin : return_addr_update
         if (~reset_n)
             ex_return_addr <= 5'b0;
-        else if (~ex_stall)
+        else if (ex_stall)
+            ex_return_addr <= ex_return_addr;
+        else if (ex_flush)
+            ex_return_addr <= 5'b0;
+        else
             ex_return_addr <= id_return_addr;
     end
 
 
     always_ff @( posedge clock ) begin : read_data1_update
         if (~reset_n)
-            ex_read_data1 <= 32'b0;
-        else if (~ex_stall)
+            ex_read_data1 <= 64'b0;
+        else if (ex_stall)
+            ex_read_data1 <= ex_read_data1;
+        else if (ex_flush)
+            ex_read_data1 <= 64'b0;
+        else
             ex_read_data1 <= id_read_data1;
     end
 
 
     always_ff @( posedge clock ) begin : read_data2_update
         if (~reset_n)
-            ex_read_data2 <= 32'b0;
-        else if (~ex_stall)
+            ex_read_data2 <= 64'b0;
+        else if (ex_stall)
+            ex_read_data2 <= ex_read_data2;
+        else if (ex_flush)
+            ex_read_data2 <= 64'b0;
+        else
             ex_read_data2 <= id_read_data2;
     end
 
 
     always_ff @( posedge clock ) begin : read_data3_update
         if (~reset_n)
-            ex_read_data3 <= 32'b0;
-        else if (~ex_stall)
+            ex_read_data3 <= 64'b0;
+        else if (ex_stall)
+            ex_read_data3 <= ex_read_data3;
+        else if (ex_flush)
+            ex_read_data3 <= 64'b0;
+        else
             ex_read_data3 <= id_read_data3;
     end
     

@@ -2,6 +2,7 @@ module decode_top (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           ex_stall,
+    input   logic           ex_flush,
     input   logic           wb_int_store,
     input   logic           wb_fp_store,
     input   logic   [ 4:0]  wb_return_addr,

@@ -32,22 +32,32 @@ module regfile #(
 				else if (write_enable && (return_addr == i))
 					mem[i] <= write_data[DATA_WIDTH-1:0];
 			end
-		end		
+		end
+		
 	endgenerate
 	
 	
 	always_ff @(negedge clock) begin
-		read_data1 <= {{PAD_WIDTH{1'b0}}, mem[read_addr1]};
+		if (write_enable & (return_addr == read_addr1) & |return_addr)
+			read_data1 <= {{PAD_WIDTH{1'b0}}, write_data[DATA_WIDTH-1:0]};
+		else
+			read_data1 <= {{PAD_WIDTH{1'b0}}, mem[read_addr1]};
 	end
 	
 	
 	always_ff @(negedge clock) begin
-		read_data2 <= {{PAD_WIDTH{1'b0}}, mem[read_addr2]};
+		if (write_enable & (return_addr == read_addr2) & |return_addr)
+			read_data2 <= {{PAD_WIDTH{1'b0}}, write_data[DATA_WIDTH-1:0]};
+		else
+			read_data2 <= {{PAD_WIDTH{1'b0}}, mem[read_addr2]};
 	end
 
 
 	always_ff @(negedge clock) begin
-		read_data3 <= {{PAD_WIDTH{1'b0}}, mem[read_addr3]};
+		if (write_enable & (return_addr == read_addr3) & |return_addr)
+			read_data3 <= {{PAD_WIDTH{1'b0}}, write_data[DATA_WIDTH-1:0]};
+		else
+			read_data3 <= {{PAD_WIDTH{1'b0}}, mem[read_addr3]};
 	end
 
 endmodule

@@ -1,5 +1,5 @@
 module store_buffer (
-    axi_if.master           bus,
+    axi_if  bus,
 
     input   logic           clock,
     input   logic           reset_n,
@@ -29,20 +29,52 @@ module store_buffer (
     logic [ 3:0] next_read_ptr;
     logic [ 3:0] next_write_ptr;
 
+    logic [31:0] next_data;
+
     logic store_double;
     logic buffer_full;
     logic buffer_empty;
-
-    logic [31:0] single_float;
 
 
     axi_write_top   memory_if   (.*, .axi_wr_valid (~buffer_empty));
 
 
-    always_comb begin : single_float_update
-        single_float = {data[63], data[59:29]};
-    end
+    always_comb begin
+        casez (size)
+            3'b000  : case (address[1:0])
+                2'b00   : next_data = {24'b0, data[7:0]}; 
+                2'b01   : next_data = {16'b0, data[7:0],  8'b0}; 
+                2'b10   : next_data = { 8'b0, data[7:0], 16'b0}; 
+                2'b11   : next_data = {data[7:0], 24'b0}; 
+                default : next_data = 32'bX;
+            endcase
 
+            3'b001  : case (address[1:0])
+                2'b00   : next_data = {16'b0, data[15:0]};
+                2'b10   : next_data = {data[15:0], 16'b0}; 
+                default : next_data = 32'bX;
+            endcase
+
+            3'b010  : case (address[1:0])
+                2'b00   : next_data = data[31:0]; 
+                default : next_data = 32'bX;
+            endcase
+
+            3'b110  :
+                if (address[1:0] == 2'b00)
+                    next_data = data[31:0];
+                else
+                    next_data = 32'bX;
+
+            3'b111  :
+                if (address[2:0] == 3'b000)
+                    next_data = data[31:0];
+                else
+                    next_data = 32'bX;
+
+            default : next_data = 32'bX;
+        endcase
+    end
 
     always_comb begin : store_ready_update
         store_ready = ~buffer_full & (~(size == 3'b111) | store_double);
@@ -122,16 +154,16 @@ module store_buffer (
                 else if (~buffer_full & store_double & (queue_write_ptr == i))
                     store_queue[i].data <= data[63:32];
                 else if (~buffer_full & store_enable & (queue_write_ptr == i))
-                    store_queue[i].data <= (size == 3'b110) ? single_float : data[31:0];
+                    store_queue[i].data <= next_data;
             end
 
             always_ff @( posedge clock ) begin : entry_size_update
                 if (~reset_n)
                     store_queue[i].size <= 2'b0;
                 else if (~buffer_full & store_double & (queue_write_ptr == i))
-                    store_queue[i].size <= 2'b11;
+                    store_queue[i].size <= 2'b10;
                 else if (~buffer_full & store_enable & (queue_write_ptr == i))
-                    store_queue[i].size <= (size ==? 3'b11z) ? 2'b11 : size[1:0];
+                    store_queue[i].size <= (size ==? 3'b11z) ? 2'b10 : size[1:0];
             end
 
 

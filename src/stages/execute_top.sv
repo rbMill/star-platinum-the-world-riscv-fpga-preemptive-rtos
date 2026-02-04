@@ -37,6 +37,7 @@ module execute_top (
     output  logic           mm_memstore,
     output  logic           mm_memload,
     output  logic   [ 1:0]  mm_result_src,
+    output  logic   [31:0]  mm_pc,
     output  logic   [31:0]  mm_pc_next,
     output  logic   [ 4:0]  mm_return_addr,
     output  logic   [63:0]  mm_alu_result

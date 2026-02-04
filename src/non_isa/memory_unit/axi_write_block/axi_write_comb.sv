@@ -1,7 +1,5 @@
-import axi_write_pkg::*;
 
-
-module axi_write_comb (
+module axi_write_comb import axi_write_pkg::*; (
     input   axi_write_state_t   state,
     input   logic               axi_wr_valid,
     input   logic   [31:0]      axi_wr_addr,
@@ -67,7 +65,7 @@ module axi_write_comb (
                 default: next_axi_wstrb = 4'bX;
             endcase
 
-            2'b11   : next_axi_wstrb = 4'b1111;
+            2'b10   : next_axi_wstrb = 4'b1111;
 
             default : next_axi_wstrb = 4'bX;
         endcase

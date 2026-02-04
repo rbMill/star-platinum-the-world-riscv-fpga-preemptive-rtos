@@ -7,6 +7,7 @@ module execute_obuffer (
     input   logic           ex_memstore,
     input   logic           ex_memload,
     input   logic   [ 1:0]  ex_result_src,
+    input   logic   [31:0]  ex_pc,
     input   logic   [31:0]  ex_pc_next,
     input   logic   [ 4:0]  ex_return_addr,
     input   logic   [63:0]  ex_alu_result,
@@ -15,6 +16,7 @@ module execute_obuffer (
     output  logic           mm_memstore,
     output  logic           mm_memload,
     output  logic   [ 1:0]  mm_result_src,
+    output  logic   [31:0]  mm_pc,
     output  logic   [31:0]  mm_pc_next,
     output  logic   [ 4:0]  mm_return_addr,
     output  logic   [63:0]  mm_alu_result
@@ -58,6 +60,14 @@ module execute_obuffer (
             mm_result_src <= 2'b0;
         else if (~mm_stall)
             mm_result_src <= ex_result_src;
+    end
+
+
+    always_ff @( posedge clock ) begin : pc_update
+        if (~reset_n)
+            mm_pc <= 32'b0;
+        else if (~mm_stall)
+            mm_pc <= ex_pc;
     end
 
 

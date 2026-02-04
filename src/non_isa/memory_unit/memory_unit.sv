@@ -1,13 +1,18 @@
-module memory_unit (
+module memory_unit #(
+    parameter AXI_ID = 0
+) (
 
     // Memory-facing I/O
-    axi_if.master           bus,
+    axi_if  bus,
 
     // Core-facing I/O
     input   logic           clock,
     input   logic           reset_n,
+    input   logic           if_stall,
+    input   logic           id_stall,
+    input   logic           id_flush,
     input   logic   [31:0]  fetch_addr,
-    output  logic   [63:0]  fetch_data,
+    output  logic   [31:0]  fetch_data,
     output  logic           fetch_valid,
     input   logic           load_enable,
     input   logic           store_enable,
@@ -15,11 +20,9 @@ module memory_unit (
     input   logic   [31:0]  address,
     input   logic   [63:0]  store_data,
     output  logic   [63:0]  load_data,
-    output  logic           load_valid
+    output  logic           mmu_ready
     
 );
-
-    logic           mmu_ready;
 
     logic   [31:0]  address_buffer;
     logic   [63:0]  store_data_buffer;
@@ -41,6 +44,14 @@ module memory_unit (
         .address        (address_buffer),
         .data           (store_data_buffer),
         .size           (size_buffer)
+    );
+
+
+    load_buffer load_block (
+        .*,
+        .load_enable    (load_enable_buffer),
+        .load_addr      (address_buffer),
+        .load_size      (size_buffer)
     );
 
 
