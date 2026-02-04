@@ -1,8 +1,6 @@
 `ifdef VERILATOR
     `include "src/alu_operators/kogge.sv"
     `include "src/alu_operators/int_div.sv"
-    `include "src/alu_operators/div_exp.sv"
-    `include "src/alu_operators/norm_div.sv"
     `include "src/alu_operators/rounder.sv"
     `include "include/param.sv"
     `include "include/typedefs.sv"
