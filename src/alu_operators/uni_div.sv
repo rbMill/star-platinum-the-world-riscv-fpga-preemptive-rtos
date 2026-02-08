@@ -21,7 +21,7 @@ module uni_div #(
     input   rm_t         rm_i,
     output  logic [63:0] quo_o,
     output  logic [31:0] rem_o,
-    output  logic [ 2:0] flags,
+    output  logic [ 2:0] flags_o,
     output  logic        valid_o
 );
 
@@ -105,17 +105,17 @@ module uni_div #(
 
     logic [31:0] opa2s_o;
     kogge #(32) opa_twos (
-        .op_a(opa_1s),
-        .op_b(0),
-        .cin(get2scomp_a),
-        .sum(opa2s_o));
+        .opa_i(opa_1s),
+        .opb_i(0),
+        .cin_i(get2scomp_a),
+        .sum_o(opa2s_o));
 
     logic [31:0] opb2s_o;
     kogge #(32) opb_twos (
-        .op_a(opb_1s),
-        .op_b(0),
-        .cin(get2scomp_b),
-        .sum(opb2s_o));
+        .opa_i(opb_1s),
+        .opb_i(0),
+        .cin_i(get2scomp_b),
+        .sum_o(opb2s_o));
 
     /**********************************************************************
                      END OF SIGNED TO UNSIGNED CONVERSION
@@ -239,16 +239,16 @@ module uni_div #(
 
     logic [63:0] fp_o;
     rounder round (
-        .sign(sign_DR),
-        .isDouble(isDouble_DR),
-        .rm(rm_DR),
+        .sign_i(sign_DR),
+        .isDouble_i(isDouble_DR),
+        .rm_i(rm_DR),
         .grs_i(norm_grs_DR),
-        .unrounded(norm_mant_DR),
-        .old_exp(norm_exp_DR),
+        .unrounded_i(norm_mant_DR),
+        .old_exp_i(norm_exp_DR),
         .fp_o(fp_o),
-        .of(flags[2]),
-        .uf(flags[1]),
-        .nx(flags[0])
+        .of_o(flags_o[2]),
+        .uf_o(flags_o[1]),
+        .nx_o(flags_o[0])
     );
 
     /**********************************************************************

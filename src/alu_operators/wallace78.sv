@@ -5,9 +5,9 @@
 
 module wallace78
 (
-    input  logic [ 77:0] op_a,
-    input  logic [ 77:0] op_b,
-    output logic [155:0] prod
+    input  logic [ 77:0] opa_i,
+    input  logic [ 77:0] opb_i,
+    output logic [155:0] prod_o
 );
 
   logic [77 : 0] x;
@@ -20,10 +20,10 @@ module wallace78
   logic [6287 : 0] S;
   logic [6287 : 0] C;
 
-  kogge #(156) ks (.op_a(z0), .op_b(z1), .cin(0), .sum(prod));
+  kogge #(156) ks (.opa_i(z0), .opb_i(z1), .cin_i(0), .sum_o(prod_o));
 
-  assign x = op_a;
-  assign y = op_b;
+  assign x = opa_i;
+  assign y = opb_i;
 
   assign P[0][0] = x[0] & y[0];
   assign P[0][1] = x[0] & y[1];

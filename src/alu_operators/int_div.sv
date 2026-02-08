@@ -123,9 +123,9 @@ module int_div #(
     logic        exp_calc_mode;
     logic [12:0] exp_calc_o;
     addsub #(13) exp_calc (
-        .op_a(exp_calc_ai),
-        .op_b(exp_calc_bi),
-        .mode(exp_calc_mode),
+        .opa_i(exp_calc_ai),
+        .opb_i(exp_calc_bi),
+        .mode_i(exp_calc_mode),
         .out(exp_calc_o)
     );
 
@@ -338,9 +338,9 @@ module int_div #(
     logic [MWIDTH : -GRS_WIDTH] coeff_calc_ai;
     logic [MWIDTH : -GRS_WIDTH] coeff_calc_bi;
     addsub #(1 + MWIDTH + GRS_WIDTH) coeff_calc (
-        .op_a(coeff_calc_ai),
-        .op_b(coeff_calc_bi),
-        .mode(1),
+        .opa_i(coeff_calc_ai),
+        .opb_i(coeff_calc_bi),
+        .mode_i(1),
         .out(coeff)
     );
 
