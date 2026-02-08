@@ -118,11 +118,11 @@ module uni_mul # (
     logic [10:0] final_exp;
     logic [-1:-3] grs_bits;
     
-    norm_unimul norm ( .isDouble(ctrl_i[1]),
-                       .unnormalized(mul_out),
-                       .old_exp(out_exp),
-                       .normalized(normalized),
-                       .new_exp(final_exp),
+    norm_unimul norm ( .isDouble_i(ctrl_i[1]),
+                       .unnormalized_i(mul_out),
+                       .old_exp_i(out_exp),
+                       .normalized_o(normalized),
+                       .new_exp_o(final_exp),
                        .grs_o(grs_bits));
 
     // ROUNDING
