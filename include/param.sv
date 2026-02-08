@@ -2,7 +2,9 @@ package param;
 
     // Integer Parameters
 
-    `ifdef B106
+    `ifdef B108
+        parameter DWIDTH = 108;
+    `elsif B106
         parameter DWIDTH = 106;
     `elsif B64
         parameter DWIDTH = 64;
