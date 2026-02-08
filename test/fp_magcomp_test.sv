@@ -11,12 +11,12 @@ module fp_magcomp_test;
     logic                  gt, lt, eq;
     logic                  x_gt, x_lt, x_eq;
 
-    fp_magcomp fp_mc (  .op_a(comp.op_a),
-                        .op_b(comp.op_b),
-                        .isDouble(comp.isDouble),
-                        .gt(gt),
-                        .lt(lt),
-                        .eq(eq));
+    fp_magcomp fp_mc (  .opa_i(comp.op_a),
+                        .opb_i(comp.op_b),
+                        .isDouble_i(comp.isDouble),
+                        .gt_o(gt),
+                        .lt_o(lt),
+                        .eq_o(eq));
 
     fp_magcomp_cov comp = new();
 

@@ -12,7 +12,10 @@ module kogge_test;
 
     bit new_input = 0;
 
-    kogge #(DWIDTH) ks (.*);
+    kogge #(DWIDTH) ks (.cin_i(cin),
+                        .opa_i(op_a),
+                        .opb_i(op_b),
+                        .sum_o(sum));
 
     class randclass;
         rand bit                  cin;

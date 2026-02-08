@@ -82,7 +82,7 @@ module uni_div_test;
         .rm_i(cov.rm),
         .quo_o(quo_o),
         .rem_o(rem_o),
-        .flags(dut_flags),
+        .flags_o(dut_flags),
         .valid_o(valid_o)
     );
 

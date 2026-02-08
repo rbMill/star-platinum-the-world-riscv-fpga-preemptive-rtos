@@ -12,7 +12,12 @@ module magcomp_test;
 
     bit new_input = 0;
 
-    magcomp #(DWIDTH) mc (.*);
+    magcomp #(DWIDTH) mc (  .opa_i(op_a),
+                            .opb_i(op_b),
+                            .gt_o(gt),
+                            .lt_o(lt),
+                            .eq_o(eq)
+                            );
 
     class randclass;
         rand bit                            mode;

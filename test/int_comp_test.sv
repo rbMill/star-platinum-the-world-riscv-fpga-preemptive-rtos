@@ -89,9 +89,9 @@ module int_comp_test;
     //  INSTANTIATED MODULE  //
     ///////////////////////////
     
-    int_comp dut (  .op_a(comp.op_a),
-                    .op_b(comp.op_b),
-                    .ctrl(comp.ctrl),
+    int_comp dut (  .opa_i(comp.op_a),
+                    .opb_i(comp.op_b),
+                    .ctrl_i(comp.ctrl),
                     .out(out));
     
     /*
