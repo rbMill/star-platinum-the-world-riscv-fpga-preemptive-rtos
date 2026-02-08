@@ -133,6 +133,7 @@ module uni_addsub #(
     logic [GRSWIDTH-1:0] normalized_grs;
     normalizer norm (   .isDouble_i(isDouble),
                         .unnormalized_i(addsub_o),
+                        .isInt_n(ctrl_i[2]),
                         .old_exp_i(aligned_exp),
                         .normalized_o(normalized_mant),
                         .new_exp_o(normalized_exp),
