@@ -53,14 +53,14 @@ module uni_addsub_test;
     int                     isCorrect;
 
     // Module Instances
-    uni_addsub dut (.op_a(cov.op_a),
-                    .op_b(cov.op_b),
-                    .ctrl(cov.ctrl),
-                    .rm(cov.rm),
+    uni_addsub dut (.opa_i(cov.op_a),
+                    .opb_i(cov.op_b),
+                    .ctrl_i(cov.ctrl),
+                    .rm_i(cov.rm),
                     .out(dut_out64),
-                    .of(dut_flags[2]),
-                    .uf(dut_flags[1]),
-                    .nx(dut_flags[0]));
+                    .of_o(dut_flags[2]),
+                    .uf_o(dut_flags[1]),
+                    .nx_o(dut_flags[0]));
 
     fpnew_top #(
         .Features       ( fpnew_pkg::RV64D          ),
@@ -236,9 +236,9 @@ module uni_addsub_test;
                         $fdisplay(file, "\nCTRL: %3s RM: %3s OpA: %g OpB: %g", 
                         ctrl_str[cov.ctrl == 7], rm_str[cov.rm], $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
                         $fdisplay(file, "                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
-                        $fdisplay(file, "            DUT_OpA: %s  %g", score.ToReadableBinary(dut.op_a, datatype), $bitstoreal(dut.op_a));
+                        $fdisplay(file, "            DUT_OpA: %s  %g", score.ToReadableBinary(dut.opa_i, datatype), $bitstoreal(dut.opa_i));
                         $fdisplay(file, "                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), $bitstoreal(cov.op_b));
-                        $fdisplay(file, "            DUT_OpB: %s  %g", score.ToReadableBinary(dut.op_b, datatype), $bitstoreal(dut.op_b));
+                        $fdisplay(file, "            DUT_OpB: %s  %g", score.ToReadableBinary(dut.opb_i, datatype), $bitstoreal(dut.opb_i));
                         $fdisplay(file, "            ExpDiff: %d", dut.align.exp_diff);
                         $fdisplay(file, "NotYet ShiftedMantA: %b", {1'b0, dut.align.prep_manta});
                         $fdisplay(file, "       ShiftedMantA: %b", {1'b0, dut.align.manta_o});
@@ -249,10 +249,10 @@ module uni_addsub_test;
                         $fdisplay(file, "         SV MantSum: %b", (dut.align.manta_o > dut.align.mantb_o) ?
                                                                             ({1'b0, dut.align.manta_o} - {1'b0, dut.align.mantb_o}) :
                                                                             ({1'b0, dut.align.mantb_o} - {1'b0, dut.align.manta_o}));
-                        $fdisplay(file, "        Unormalized: %b", dut.norm.unnormalized);
+                        $fdisplay(file, "        Unormalized: %b", dut.norm.unnormalized_i);
                         $fdisplay(file, "PreProc Unormalized: %b", dut.norm.prep_unnorm);
                         $fdisplay(file, "     Norm ZeroCount: %d", dut.norm.zero_count);
-                        $fdisplay(file, "     Norm   Old Exp: %d", dut.norm.old_exp);
+                        $fdisplay(file, "     Norm   Old Exp: %d", dut.norm.old_exp_i);
                         $fdisplay(file, "   Norm Shift Count: %d", dut.norm.shift_count);
                         $fdisplay(file, "    Aligner   Exp_o: %b", dut.aligned_exp);
                         $fdisplay(file, "Normalizer Bshift_o: %b", dut.norm.norm_buf);

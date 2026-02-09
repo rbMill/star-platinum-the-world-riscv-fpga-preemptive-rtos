@@ -58,18 +58,18 @@ module vedic #(
                 p_prod[(PERF_SQ/2)-1:0] = ved[0][(PERF_SQ/2)-1:0];
             end
 
-            kogge #(PERF_SQ+1) k1 ( .cin(0),
-                                    .op_a(ved[1]),
-                                    .op_b(ved[2]),
-                                    .sum({cout[0], sum[0]}));
-            kogge #(PERF_SQ+1) k2 ( .cin(0),
-                                    .op_a(sum[0]),
-                                    .op_b({(PERF_SQ/2)'(0), ved[0][PERF_SQ-1:PERF_SQ/2]}),
-                                    .sum({cout[1], sum[1]}));
-            kogge #(PERF_SQ+1) k3 ( .cin(0),
-                                    .op_a(ved[3]),
-                                    .op_b({((PERF_SQ/2)-1)'(0), |cout[1:0] ,sum[1][PERF_SQ-1:PERF_SQ/2]}),
-                                    .sum({cout[2], p_prod[2*PERF_SQ-1:PERF_SQ]}));
+            kogge #(PERF_SQ+1) k1 ( .cin_i(0),
+                                    .opa_i(ved[1]),
+                                    .opb_i(ved[2]),
+                                    .sum_o({cout[0], sum[0]}));
+            kogge #(PERF_SQ+1) k2 ( .cin_i(0),
+                                    .opa_i(sum[0]),
+                                    .opb_i({(PERF_SQ/2)'(0), ved[0][PERF_SQ-1:PERF_SQ/2]}),
+                                    .sum_o({cout[1], sum[1]}));
+            kogge #(PERF_SQ+1) k3 ( .cin_i(0),
+                                    .opa_i(ved[3]),
+                                    .opb_i({((PERF_SQ/2)-1)'(0), |cout[1:0] ,sum[1][PERF_SQ-1:PERF_SQ/2]}),
+                                    .sum_o({cout[2], p_prod[2*PERF_SQ-1:PERF_SQ]}));
 
             always_comb begin
                 p_prod[PERF_SQ-1:PERF_SQ/2] = sum[1][(PERF_SQ/2)-1:0];                

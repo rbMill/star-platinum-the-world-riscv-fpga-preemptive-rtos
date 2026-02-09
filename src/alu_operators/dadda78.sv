@@ -20,7 +20,7 @@ module dadda78
   logic [5851 : 0] S;
   logic [5851 : 0] C;
 
-  kogge #(156) ks (.op_a(z0), .op_b(z1), .cin(0), .sum(prod_o));
+  kogge #(156) ks (.opa_i(z0), .opb_i(z1), .cin_i(0), .sum_o(prod_o));
 
   assign x = opa_i;
   assign y = opb_i;

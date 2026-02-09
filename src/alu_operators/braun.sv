@@ -7,17 +7,17 @@
 module braun #(
     parameter DWIDTH = 78
 )(
-    input   logic [  DWIDTH-1:0] op_a,
-    input   logic [  DWIDTH-1:0] op_b,
-    output  logic [2*DWIDTH-1:0] prod
+    input   logic [  DWIDTH-1:0] opa_i,
+    input   logic [  DWIDTH-1:0] opb_i,
+    output  logic [2*DWIDTH-1:0] prod_o
 );
 
     logic [DWIDTH-1:0]a,b;
     logic [2*DWIDTH-1:0]p;
 
-    assign a = op_a;
-    assign b = op_b;
-    assign prod = p;
+    assign a = opa_i;
+    assign b = opb_i;
+    assign prod_o = p;
 
 //AND GATE CONNECTIONS
 	genvar i, j;

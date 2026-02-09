@@ -11,7 +11,9 @@ module wallace_test;
     logic [  DWIDTH - 1 : 0] op_a, op_b;
     logic [2*DWIDTH - 1 : 0] prod, exp, act;
 
-    wallace wa (.*);
+    wallace wa (.opa_i(op_a),
+                .opb_i(op_b),
+                .prod_o(prod));
 
     initial begin
 

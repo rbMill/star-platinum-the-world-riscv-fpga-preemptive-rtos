@@ -12,10 +12,10 @@ module logic_op_test;
 
     logic_op_cov comp = new();
 
-    logic_op dut ( .op_a(comp.op_a),
-                 .op_b(comp.op_b),
-                 .ctrl(comp.ctrl),
-                 .out(out) );
+    logic_op dut (.opa_i(comp.op_a),
+                  .opb_i(comp.op_b),
+                  .ctrl_i(comp.ctrl),
+                  .out(out) );
     
     initial begin
         #100ms;

@@ -12,7 +12,12 @@ module addsub_test;
 
     bit new_input = 0;
 
-    addsub #(DWIDTH) adder_subtractor (.*);
+    addsub #(DWIDTH) 
+    adder_subtractor (
+        .opa_i(op_a),
+        .opb_i(op_b),
+        .mode_i(mode),
+        .out(out));
 
     class randclass;
         rand bit                         mode;
@@ -45,7 +50,7 @@ module addsub_test;
                 $display("Test Failed\n");
                 $display("%b %b %b : %b exp: %b", mode, op_a, op_b, act, exp);
                 $display("%b %d %d : %d exp: %d", mode, op_a, op_b, act, exp);
-                $display("%b", adder_subtractor.op_b_complement);
+                $display("%b", adder_subtractor.opb_complement);
                 $error("TEST FAILED");
             end        
         end

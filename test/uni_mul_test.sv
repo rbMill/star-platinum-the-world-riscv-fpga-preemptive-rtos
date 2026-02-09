@@ -53,14 +53,14 @@ module uni_mul_test;
     int                     isCorrect;
 
     // Module Instances
-    uni_mul dut (.op_a(cov.op_a),
-                    .op_b(cov.op_b),
-                    .ctrl(cov.ctrl),
-                    .rm(cov.rm),
+    uni_mul dut (   .opa_i(cov.op_a),
+                    .opb_i(cov.op_b),
+                    .ctrl_i(cov.ctrl),
+                    .rm_i(cov.rm),
                     .out(dut_out64),
-                    .of(dut_flags[2]),
-                    .uf(dut_flags[1]),
-                    .nx(dut_flags[0]));
+                    .of_o(dut_flags[2]),
+                    .uf_o(dut_flags[1]),
+                    .nx_o(dut_flags[0]));
 
     fpnew_top #(
         .Features       ( fpnew_pkg::RV64D          ),
@@ -262,26 +262,26 @@ module uni_mul_test;
                         $fdisplay(file, "CTRL: %3s RM: %3s OpA: %g OpB: %g", 
                         ctrl_str[cov.ctrl == 7], rm_str[cov.rm], $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
                         $fdisplay(file, "                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
-                        $fdisplay(file, "            DUT_OpA: %s  %g", score.ToReadableBinary(dut.op_a, datatype), $bitstoreal(dut.op_a));
+                        $fdisplay(file, "            DUT_OpA: %s  %g", score.ToReadableBinary(dut.opa_i, datatype), $bitstoreal(dut.opa_i));
                         $fdisplay(file, "                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), $bitstoreal(cov.op_b));
-                        $fdisplay(file, "            DUT_OpB: %s  %g", score.ToReadableBinary(dut.op_b, datatype), $bitstoreal(dut.op_b));
-                        $fdisplay(file, "       Core_Mul_OpA: %b", dut.mul.op_a);
-                        $fdisplay(file, "       Core_Mul_OpA: %d", dut.mul.op_a);
-                        $fdisplay(file, "       Core_Mul_OpB: %b", dut.mul.op_b);
-                        $fdisplay(file, "       Core_Mul_OpB: %d", dut.mul.op_b);
-                        $fdisplay(file, "         Mul_Output: %b", dut.mul.prod);
-                        $fdisplay(file, "         Mul_Output: %d", dut.mul.prod);
+                        $fdisplay(file, "            DUT_OpB: %s  %g", score.ToReadableBinary(dut.opb_i, datatype), $bitstoreal(dut.opb_i));
+                        $fdisplay(file, "       Core_Mul_OpA: %b", dut.mul.opa_i);
+                        $fdisplay(file, "       Core_Mul_OpA: %d", dut.mul.opa_i);
+                        $fdisplay(file, "       Core_Mul_OpB: %b", dut.mul.opb_i);
+                        $fdisplay(file, "       Core_Mul_OpB: %d", dut.mul.opb_i);
+                        $fdisplay(file, "         Mul_Output: %b", dut.mul.prod_o);
+                        $fdisplay(file, "         Mul_Output: %d", dut.mul.prod_o);
 
                         $fdisplay(file, "    Mantissa_Unnorm: %b", dut.norm.unnorm_processed);
                         $fdisplay(file, "    Mantissa_Unnorm: %d", dut.norm.unnorm_processed);
                         $fdisplay(file, "     Norm ZeroCount: %d", dut.norm.zero_count);
                         $fdisplay(file, "    Norm ShiftCount: %d", dut.norm.shift_count);
-                        $fdisplay(file, "     Norm   Old Exp: %b", dut.norm.old_exp);
-                        $fdisplay(file, "     Norm   Old Exp: %d", dut.norm.old_exp);
+                        $fdisplay(file, "     Norm   Old Exp: %b", dut.norm.old_exp_i);
+                        $fdisplay(file, "     Norm   Old Exp: %d", dut.norm.old_exp_i);
                         $fdisplay(file, "Normalizer Bshift_o: %b", dut.norm.norm_buf);
-                        $fdisplay(file, "      Mantissa_Norm: %b", dut.norm.normalized);
-                        $fdisplay(file, "           Exp_Norm: %b", dut.norm.new_exp);
-                        $fdisplay(file, "           Exp_Norm: %d", dut.norm.new_exp);
+                        $fdisplay(file, "      Mantissa_Norm: %b", dut.norm.normalized_o);
+                        $fdisplay(file, "           Exp_Norm: %b", dut.norm.new_exp_o);
+                        $fdisplay(file, "           Exp_Norm: %d", dut.norm.new_exp_o);
 
                         $fdisplay(file, "                GRS: %b", dut.round.grs_i);
                         $fdisplay(file, "            Int_Out: %b", dut.abs_int_out);

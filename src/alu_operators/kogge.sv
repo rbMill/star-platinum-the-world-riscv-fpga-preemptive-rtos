@@ -10,15 +10,15 @@
 */
 
 module kogge #(parameter DWIDTH = 32) (
-    input   logic               cin,
-    input   logic [DWIDTH-1:0]  op_a,
-    input   logic [DWIDTH-1:0]  op_b,
-    output  logic [DWIDTH-1:0]  sum
+    input   logic               cin_i,
+    input   logic [DWIDTH-1:0]  opa_i,
+    input   logic [DWIDTH-1:0]  opb_i,
+    output  logic [DWIDTH-1:0]  sum_o
 );
     
     generate
         if (DWIDTH < 5) begin
-            assign sum = op_a + op_b + cin;
+            assign sum_o = opa_i + opb_i + cin_i;
         end
         else if (DWIDTH > 8 && DWIDTH < 17) begin
             /*
@@ -27,7 +27,7 @@ module kogge #(parameter DWIDTH = 32) (
                 since this generate block will automatically make the parameter
                 17, and then we will let the synthesizer optimize the unused bits
             */
-            kogge #(17) ks (.cin(cin), .op_a(op_a), .op_b(op_b), .sum(sum));
+            kogge #(17) ks (.cin_i(cin_i), .opa_i(opa_i), .opb_i(opb_i), .sum_o(sum_o));
         end
         else begin
             logic [DWIDTH - 1 : 0] prop [$clog2(DWIDTH)  : 0];
@@ -36,10 +36,10 @@ module kogge #(parameter DWIDTH = 32) (
             always_comb begin
                 
                 // Pre-Processing Stage
-                prop[0][0] = op_a[0] ^ op_b[0] ^ cin;
-                genc[0][0] = (op_a[0] & op_b[0]) || (cin && (op_a[0] ^ op_b[0]));
-                prop[0][DWIDTH - 1 : 1] = op_a[DWIDTH - 1 : 1] ^ op_b[DWIDTH - 1 : 1];
-                genc[0][DWIDTH - 1 : 1] = op_a[DWIDTH - 1 : 1] & op_b[DWIDTH - 1 : 1];
+                prop[0][0] = opa_i[0] ^ opb_i[0] ^ cin_i;
+                genc[0][0] = (opa_i[0] & opb_i[0]) || (cin_i && (opa_i[0] ^ opb_i[0]));
+                prop[0][DWIDTH - 1 : 1] = opa_i[DWIDTH - 1 : 1] ^ opb_i[DWIDTH - 1 : 1];
+                genc[0][DWIDTH - 1 : 1] = opa_i[DWIDTH - 1 : 1] & opb_i[DWIDTH - 1 : 1];
 
                 // Carry Generating Stage
                 for (int i = 1; i <= $clog2(DWIDTH) ; i++ ) begin
@@ -48,8 +48,8 @@ module kogge #(parameter DWIDTH = 32) (
                 end
 
                 // Post-Processing Stage
-                sum[0] = prop[0][0];
-                sum[DWIDTH-1:1] = prop[0][DWIDTH-1:1] ^ genc[$clog2(DWIDTH)][DWIDTH-2:0];
+                sum_o[0] = prop[0][0];
+                sum_o[DWIDTH-1:1] = prop[0][DWIDTH-1:1] ^ genc[$clog2(DWIDTH)][DWIDTH-2:0];
 
             end 
         end

@@ -25,22 +25,22 @@ module pipeuni_addsub #(
     parameter FULL_WIDTH   = 2 + MWIDTH + GRSWIDTH         // Carry, Hidden Bit, Mantissa, GRS)
 )(
     input   logic        clk,
-    input   logic [63:0] op_a,
-    input   logic [63:0] op_b,
-    input   logic [ 2:0] ctrl,
-    input   rm_t 	     rm,
+    input   logic [63:0] opa_i,
+    input   logic [63:0] opb_i,
+    input   logic [ 2:0] ctrl_i,
+    input   rm_t 	     rm_i,
     output  logic [63:0] out,
-    output  logic        uf,
-    output  logic        of,
-    output  logic        nx
+    output  logic        uf_o,
+    output  logic        of_o,
+    output  logic        nx_o
 );
 
     // LOGIC FOR ISDOUBLE SIGNAL
     logic isDoubleORInt_IA;
     logic opa_mageq_opb_IA;
     always_comb begin
-        isDoubleORInt_IA = &ctrl[2:1] || !ctrl[2];
-        opa_mageq_opb_IA = op_a[62:0] == op_b[62:0];
+        isDoubleORInt_IA = &ctrl_i[2:1] || !ctrl_i[2];
+        opa_mageq_opb_IA = opa_i[62:0] == opb_i[62:0];
     end
 
     /***********************************************************************************
@@ -51,11 +51,11 @@ module pipeuni_addsub #(
     logic [EFF_WIDTH : 0] aligned_a_net;
     logic [EFF_WIDTH : 0] aligned_b_net;
     logic [ EWIDTH-1 : 0] aligned_exp_net;
-    aligner align      (.isDouble(isDoubleORInt_IA),
-                        .manta_i(op_a[51:0]),
-                        .mantb_i(op_b[51:0]),
-                        .expa_i(op_a[62:52]),
-                        .expb_i(op_b[62:52]),
+    aligner align      (.isDouble_i(isDoubleORInt_IA),
+                        .manta_i(opa_i[51:0]),
+                        .mantb_i(opb_i[51:0]),
+                        .expa_i(opa_i[62:52]),
+                        .expb_i(opb_i[62:52]),
                         .manta_o(aligned_a_net),
                         .mantb_o(aligned_b_net),
                         .exp_o(aligned_exp_net));
@@ -87,10 +87,10 @@ module pipeuni_addsub #(
     logic        signA_AF;  
     logic        signB_AF;  
     always_ff @( posedge clk ) begin
-        ctrl_AF             <= ctrl;
-        rm_AF               <= rm;
-        signA_AF            <= op_a[63];
-        signB_AF            <= op_b[63];
+        ctrl_AF             <= ctrl_i;
+        rm_AF               <= rm_i;
+        signA_AF            <= opa_i[63];
+        signB_AF            <= opb_i[63];
     end
 
 
@@ -113,9 +113,9 @@ module pipeuni_addsub #(
 
     // ALIGNED MANTISSA COMPARATOR
     logic manta_lt_mantb_net;
-    magcomp #(EFF_WIDTH+1) mantissa_comparator (.op_a(aligned_a_AF),
-                                                .op_b(aligned_b_AF),
-                                                .lt(manta_lt_mantb_net));
+    magcomp #(EFF_WIDTH+1) mantissa_comparator (.opa_i(aligned_a_AF),
+                                                .opb_i(aligned_b_AF),
+                                                .lt_o(manta_lt_mantb_net));
 
     // 1's COMPLEMENT DECISION
     logic                 getcomplement_a;
@@ -135,10 +135,10 @@ module pipeuni_addsub #(
 
     // PERFORMS ADDITION / SUBTRACTION
     logic [FULL_WIDTH-1:0] addsub_o_net;
-    kogge #(FULL_WIDTH) addsub (   .op_a(comp_opa),
-                                    .op_b(comp_opb),
-                                    .cin(int_sub_mode || fp_sub_mode),
-                                    .sum(addsub_o_net));
+    kogge #(FULL_WIDTH) addsub (   .opa_i(comp_opa),
+                                    .opb_i(comp_opb),
+                                    .cin_i(int_sub_mode || fp_sub_mode),
+                                    .sum_o(addsub_o_net));
 
     /***********************************************************************************
                       END OF MANTISSA FORMATTER & ADDER / SUBTRACTOR
@@ -186,23 +186,23 @@ module pipeuni_addsub #(
     logic [  MWIDTH-1:0] normalized_mant_net;
     logic [  EWIDTH-1:0] normalized_exp_net;
     logic [GRSWIDTH-1:0] normalized_grs_net;
-    normalizer norm (   .isDouble(isDoubleORInt_FN),
+    normalizer norm (   .isDouble_i(isDoubleORInt_FN),
                         .isInt_n(ctrl_FN[2]),
-                        .unnormalized(addsub_o_FN),
-                        .old_exp(aligned_exp_FN),
-                        .normalized(normalized_mant_net),
-                        .new_exp(normalized_exp_net),
+                        .unnormalized_i(addsub_o_FN),
+                        .old_exp_i(aligned_exp_FN),
+                        .normalized_o(normalized_mant_net),
+                        .new_exp_o(normalized_exp_net),
                         .grs_o(normalized_grs_net));
 
 
     // FLOATING POINT SIGN LOGIC
     logic fp_sign_net;
-    fp_addsub_sign sign_logic ( .sign_a(signA_FN),
-                                .sign_b(signB_FN),
-                                .rm(rm_FN),
-                                .manta_lt_mantb(manta_lt_mantb_FN),
-                                .mag_eq((opa_mageq_opb_FN)),
-                                .mode(ctrl_FN[0]),
+    fp_addsub_sign sign_logic ( .signa_i(signA_FN),
+                                .signb_i(signB_FN),
+                                .rm_i(rm_FN),
+                                .manta_lt_mantb_i(manta_lt_mantb_FN),
+                                .mag_eq_i((opa_mageq_opb_FN)),
+                                .mode_i(ctrl_FN[0]),
                                 .sign_o(fp_sign_net));
 
     /***********************************************************************************
@@ -241,16 +241,16 @@ module pipeuni_addsub #(
     // ROUNDER
     logic [63:0] fp_o_net;
     logic overflow_net, inexact_net, underflow_net;
-    rounder round ( .sign(fp_sign_NR),
-                    .isDouble(isDoubleORInt_NR),
-                    .rm(rm_NR),
+    rounder round ( .sign_i(fp_sign_NR),
+                    .isDouble_i(isDoubleORInt_NR),
+                    .rm_i(rm_NR),
                     .grs_i(normalized_grs_NR),
-                    .unrounded(normalized_mant_NR),
-                    .old_exp(normalized_exp_NR),
+                    .unrounded_i(normalized_mant_NR),
+                    .old_exp_i(normalized_exp_NR),
                     .fp_o(fp_o_net),
-                    .of(of),
-                    .uf(uf),
-                    .nx(nx)
+                    .of_o(of_o),
+                    .uf_o(uf_o),
+                    .nx_o(nx_o)
                     );
 
     // OUTPUT
