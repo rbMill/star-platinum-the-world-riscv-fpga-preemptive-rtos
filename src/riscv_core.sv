@@ -22,7 +22,7 @@ module riscv_core #(
 
     // Instruction fetch signals
     logic           if_done;
-    logic   [31:0]  pc_addr;
+    logic   [31:0]  if_pc;
 
     // Instruction decode signals
     logic   [31:0]  id_pc;
@@ -102,7 +102,7 @@ module riscv_core #(
 
     memory_unit #(AXI_ID) mmu (
         .*,
-        .fetch_addr     (pc_addr[31:0]),
+        .fetch_addr     (if_pc[31:0]),
         .fetch_data     (id_instr),
         .fetch_valid    (if_done),
         .load_enable    (ex_memload),

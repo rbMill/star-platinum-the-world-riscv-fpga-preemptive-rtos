@@ -47,13 +47,39 @@ module load_buffer (
 
     always_comb begin : data_format_update
         casez (load_size)
-            3'b000 : data_format = {32'b0, {24{axi_rd_out[0][ 7]}}, axi_rd_out[0][ 7:0]};
-            3'b001 : data_format = {32'b0, {16{axi_rd_out[0][15]}}, axi_rd_out[0][15:0]};
+            3'b000 : case (load_addr[1:0])
+                2'b00  : data_format = {32'b0, {24{axi_rd_out[0][ 7]}}, axi_rd_out[0][ 7: 0]};
+                2'b01  : data_format = {32'b0, {24{axi_rd_out[0][15]}}, axi_rd_out[0][15: 8]};
+                2'b10  : data_format = {32'b0, {24{axi_rd_out[0][23]}}, axi_rd_out[0][23:16]};
+                2'b11  : data_format = {32'b0, {24{axi_rd_out[0][31]}}, axi_rd_out[0][31:24]};
+                default: data_format = 64'bX;
+            endcase
+
+            3'b001 : case (load_addr[1:0])
+                2'b00  : data_format = {32'b0, {16{axi_rd_out[0][15]}}, axi_rd_out[0][15: 0]};
+                2'b10  : data_format = {32'b0, {16{axi_rd_out[0][31]}}, axi_rd_out[0][31:16]};
+                default: data_format = 64'bX;
+            endcase
+
             3'b01z : data_format = {32'b0, axi_rd_out[0]};
-            3'b100 : data_format = {56'b0, axi_rd_out[0][ 7:0]};
-            3'b101 : data_format = {56'b0, axi_rd_out[0][15:0]};
+
+            3'b100 : case (load_addr[1:0])
+                2'b00  : data_format = {56'b0, axi_rd_out[0][ 7: 0]};
+                2'b01  : data_format = {56'b0, axi_rd_out[0][15: 8]};
+                2'b10  : data_format = {56'b0, axi_rd_out[0][23:16]};
+                2'b11  : data_format = {56'b0, axi_rd_out[0][31:24]};
+                default: data_format = 64'bX;
+            endcase
+
+            3'b101 : case (load_addr[1:0])
+                2'b00  : data_format = {56'b0, axi_rd_out[0][15: 0]};
+                2'b10  : data_format = {56'b0, axi_rd_out[0][31:16]};
+                default: data_format = 64'bX;
+            endcase
+
             3'b110 : data_format = {axi_rd_out[0][31], 3'b0, axi_rd_out[0][30:0], 29'b0};
             3'b111 : data_format = {axi_rd_out[1], axi_rd_out[0]};
+
             default: data_format = 64'bX;
         endcase
     end
@@ -112,7 +138,7 @@ module load_buffer (
             axi_rd_valid <= load_enable & (load_addr != axi_rd_addr);
         else if (base_addr != loaded_addr)
             axi_rd_valid <= 1'b1;
-        else if (load_enable & (load_addr != axi_rd_addr))
+        else if (load_enable & ~load_ready)
             axi_rd_valid <= 1'b1;
     end
 
@@ -142,7 +168,7 @@ module load_buffer (
     always_ff @( posedge clock ) begin : loaded_addr_update
         if (~reset_n)
             loaded_addr <= 32'hFF_FF_FF_FF;
-        else if ((base_addr != loaded_addr) & axi_rd_done)
+        else if ((base_addr == axi_rd_addr) & (base_addr != loaded_addr) & axi_rd_done)
             loaded_addr <= base_addr;
     end
 

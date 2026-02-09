@@ -11,8 +11,14 @@ module alu_top (
     output  logic           alu_done
 );
 
+    logic signed [31:0] op1_signed;
+    logic signed [31:0] op2_signed;
 
     always_comb begin : result_update
+
+        op1_signed = op1;
+        op2_signed = op2;
+
         case (block)
 
             // Logical Ops
@@ -20,18 +26,20 @@ module alu_top (
                 3'h0   :    alu_result = op1 ^ op2;
                 3'h1   :    alu_result = op1 | op2;
                 3'h2   :    alu_result = op1 & op2;
-                3'h3   :    alu_result = op1 << op2[4:0];
-                3'h4   :    alu_result = op1 >> op2[4:0];
-                3'h5   :    alu_result = {{32{op1[31]}}, op1[31:0]} >>> op2[4:0];
+                3'h3   :    alu_result = op1[31:0] << op2[4:0];
+                3'h4   :    alu_result = op1[31:0] >> op2[4:0];
+                3'h5   :    alu_result = op1_signed >>> op2[4:0];
                 default:    alu_result = 64'bX;
             endcase
 
             // Integer Compare
             4'h1   : case (ctrl)
-                3'h0   :    alu_result = {63'b0, op1 < op2};
-                3'h2   :    alu_result = {63'b0, op1 >= op2};
-                3'h4   :    alu_result = {63'b0, op1 == op2};
-                3'h5   :    alu_result = {63'b0, op1 != op2}; 
+                3'h0   :    alu_result = {63'b0, op1_signed <  op2_signed};
+                3'h1   :    alu_result = {63'b0, op1[31:0]  <  op2[31:0] };
+                3'h2   :    alu_result = {63'b0, op1_signed >= op2_signed};
+                3'h3   :    alu_result = {63'b0, op1[31:0]  >= op2[31:0] };
+                3'h4   :    alu_result = {63'b0, op1[31:0] == op2[31:0]};
+                3'h5   :    alu_result = {63'b0, op1[31:0] != op2[31:0]}; 
                 default:    alu_result = 64'bX;
             endcase
 

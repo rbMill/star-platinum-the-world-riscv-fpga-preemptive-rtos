@@ -115,7 +115,7 @@ module control (
 
         int_add_sub = (funct3 == 3'h0) && ((opcode == 7'b0010011) || ((opcode == 7'b0110011) && (funct7 inside {7'h00, 7'h20})));
         int_logical = (opcode ==? 7'b0z10011) && ~(funct3 inside {3'h0, 3'h2, 3'h3}) && (~(funct3 inside {3'h1, 3'h5}) || (funct7 inside {7'h00, 7'h20}));
-        int_cmpr = (opcode ==? 7'b0z10011) && (funct3 inside {3'h2, 3'h3}) && (funct7 == 7'h00);
+        int_cmpr = (((opcode == 7'b0110011) && (funct7 == 7'h00)) || (opcode == 7'b0010011)) && (funct3 inside {3'h2, 3'h3});
         int_mul = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b0zz);
         int_div = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b0zz);
 
