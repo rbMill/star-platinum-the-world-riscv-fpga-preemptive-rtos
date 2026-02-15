@@ -1,9 +1,11 @@
 `ifdef VERILATOR
+    `include "src/alu_operators/addsub_pipe/addsub_valid_op.sv"
+    `include "src/alu_operators/addsub_pipe/addsub_rounder.sv"
     `include "src/alu_operators/kogge.sv"
     `include "src/alu_operators/aligner.sv"
     `include "src/alu_operators/magcomp.sv"
     `include "src/alu_operators/normalizer.sv"
-    `include "src/alu_operators/rounder.sv"
+    // `include "src/alu_operators/rounder.sv"
     `include "src/alu_operators/fp_addsub_sign.sv"
     `include "include/param.sv"
     `include "include/typedefs.sv"
@@ -32,7 +34,8 @@ module pipeuni_addsub #(
     output  logic [63:0] out,
     output  logic        uf_o,
     output  logic        of_o,
-    output  logic        nx_o
+    output  logic        nx_o,
+    output  logic        nv_o
 );
 
     // LOGIC FOR ISDOUBLE SIGNAL
@@ -42,6 +45,25 @@ module pipeuni_addsub #(
         isDoubleORInt_IA = &ctrl_i[2:1] || !ctrl_i[2];
         opa_mageq_opb_IA = opa_i[62:0] == opb_i[62:0];
     end
+
+    /***********************************************************************************
+                        START OF NAN AND INFINITY OUTPUT DETECTION
+    ***********************************************************************************/
+
+    logic nan_out;
+    logic inf_out;
+    logic nv;
+    addsub_valid_op valid_op_checker (.opa_i(opa_i),
+                                      .opb_i(opb_i),
+                                      .ctrl_i(ctrl_i),
+                                      .nan_out_o(nan_out),
+                                      .inf_out_o(inf_out),
+                                      .nv_o(nv));
+    
+    /***********************************************************************************
+                         END OF NAN AND INFINITY OUTPUT DETECTION
+    ***********************************************************************************/
+
 
     /***********************************************************************************
                                 START OF MANTISSA ALIGNER
@@ -87,12 +109,20 @@ module pipeuni_addsub #(
     logic        signA_AF;  
     logic        signB_AF;  
     always_ff @( posedge clk ) begin
-        ctrl_AF             <= ctrl_i;
-        rm_AF               <= rm_i;
-        signA_AF            <= opa_i[63];
-        signB_AF            <= opb_i[63];
+        ctrl_AF          <= ctrl_i;
+        rm_AF            <= rm_i;
+        signA_AF         <= opa_i[63];
+        signB_AF         <= opb_i[63];
     end
 
+    logic nan_out_AF;
+    logic inf_out_AF;
+    logic nv_AF;
+    always_ff @( posedge clk ) begin
+        nan_out_AF       <= nan_out;
+        inf_out_AF       <= inf_out;
+        nv_AF            <= nv;
+    end
 
     /***********************************************************************************
                      START OF MANTISSA FORMATTER & ADDER / SUBTRACTOR
@@ -147,22 +177,22 @@ module pipeuni_addsub #(
     // FORMATTER/NORMALIZER: Pipeline Registers
     logic [FULL_WIDTH-1:0] addsub_o_FN;
     always_ff @( posedge clk ) begin
-        addsub_o_FN <= addsub_o_net;
+        addsub_o_FN         <= addsub_o_net;
     end
 
     logic isDoubleORInt_FN;
     always_ff @( posedge clk ) begin
-        isDoubleORInt_FN <= isDoubleORInt_AF;
+        isDoubleORInt_FN    <= isDoubleORInt_AF;
     end
 
     logic manta_lt_mantb_FN;
     always_ff @( posedge clk ) begin
-        manta_lt_mantb_FN <= manta_lt_mantb_net;
+        manta_lt_mantb_FN   <= manta_lt_mantb_net;
     end
 
     logic [ EWIDTH-1 : 0] aligned_exp_FN;
     always_ff @( posedge clk ) begin
-        aligned_exp_FN <= aligned_exp_AF;
+        aligned_exp_FN      <= aligned_exp_AF;
     end
 
     logic [ 2:0] ctrl_FN;
@@ -177,6 +207,16 @@ module pipeuni_addsub #(
         signB_FN            <= signB_AF;
         opa_mageq_opb_FN    <= opa_mageq_opb_AF;
     end
+
+    logic nan_out_FN;
+    logic inf_out_FN;
+    logic nv_FN;
+    always_ff @( posedge clk ) begin
+        nan_out_FN          <= nan_out_AF;
+        inf_out_FN          <= inf_out_AF;
+        nv_FN               <= nv_AF;
+    end
+
 
     /***********************************************************************************
                         START OF NORMALIZER & FLOATING POINT SIGN LOGIC
@@ -235,18 +275,30 @@ module pipeuni_addsub #(
         rm_NR      <= rm_FN;
     end
 
+    logic nan_out_NR;
+    logic inf_out_NR;
+    logic nv_NR;
+    always_ff @( posedge clk ) begin
+        nan_out_NR          <= nan_out_FN;
+        inf_out_NR          <= inf_out_FN;
+        nv_NR               <= nv_FN;
+    end
+
     /***********************************************************************************
                                     START OF ROUNDER
     ***********************************************************************************/
     // ROUNDER
     logic [63:0] fp_o_net;
     logic overflow_net, inexact_net, underflow_net;
-    rounder round ( .sign_i(fp_sign_NR),
+    addsub_rounder round ( 
+                    .sign_i(fp_sign_NR),
                     .isDouble_i(isDoubleORInt_NR),
                     .rm_i(rm_NR),
                     .grs_i(normalized_grs_NR),
                     .unrounded_i(normalized_mant_NR),
                     .old_exp_i(normalized_exp_NR),
+                    .nan_out_i(nan_out_NR),
+                    .inf_out_i(inf_out_NR),
                     .fp_o(fp_o_net),
                     .of_o(of_o),
                     .uf_o(uf_o),
@@ -256,6 +308,10 @@ module pipeuni_addsub #(
     // OUTPUT
     always_comb begin
         out = ctrl_NR[2] ? fp_o_net : {32'd0, fp_o_net[31:0]};
+    end
+
+    always_comb begin
+        nv_o = nv_NR;
     end
 
 endmodule
