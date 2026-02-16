@@ -31,6 +31,18 @@ package cover_pkg;
         bit fp_s_corner_b;
         bit fp_d_corner_a;
         bit fp_d_corner_b;
+        bit fp_s_qnan_a;
+        bit fp_s_qnan_b;
+        bit fp_d_qnan_a;
+        bit fp_d_qnan_b;
+        bit fp_s_snan_a;
+        bit fp_s_snan_b;
+        bit fp_d_snan_a;
+        bit fp_d_snan_b;
+        bit fp_s_inf_a;
+        bit fp_s_inf_b;
+        bit fp_d_inf_a;
+        bit fp_d_inf_b;
         // Floating Point Output Conditions
         bit fp_norm_o;
         bit fp_subnorm_o;
@@ -178,6 +190,21 @@ package cover_pkg;
             return  ((bit64to32 == S_MOSTPOS) || (bit64to32 == S_MOSTNEG));
         endfunction
 
+        function automatic bit IsSingleQNAN(bit [63:0] in);
+            int bit64to32 = {in[63], in[59 -: 8], in[51 -: 23]};
+            return (&bit64to32[30:22]);
+        endfunction
+
+        function automatic bit IsSingleSNAN(bit [63:0] in);
+            int bit64to32 = {in[63], in[59 -: 8], in[51 -: 23]};
+            return (&bit64to32[30:23] && ~bit64to32[22]);
+        endfunction
+
+        function automatic bit IsSingleInf(bit [63:0] in);
+            int bit64to32 = {in[63], in[59 -: 8], in[51 -: 23]};
+            return (&bit64to32[30:23] && bit64to32[22:0] == 0);
+        endfunction
+
         function automatic bit IsDoubleNormal(bit [63:0] in);
             return  ((in > D_POS_SUBNORM_H) && (in < D_MOSTPOS)) || 
                     ((in > D_NEG_SUBNORM_H) && (in < D_MOSTNEG));
@@ -194,6 +221,18 @@ package cover_pkg;
 
         function automatic bit IsDoubleCornerCase(bit [63:0] in);
             return  ((in == D_MOSTPOS) || (in == D_MOSTNEG));
+        endfunction
+
+        function automatic bit IsDoubleQNAN(bit [63:0] in);
+            return (&in[62:51]);
+        endfunction
+
+        function automatic bit IsDoubleSNAN(bit [63:0] in);
+            return (&in[62:52] && ~in[51]);
+        endfunction
+
+        function automatic bit IsDoubleInf(bit [63:0] in);
+            return (&in[62:52] && in[51:0] == 0);
         endfunction
 
         function automatic bit[1:0] WhichIntSignCategory(int signed inA, int signed inB);
