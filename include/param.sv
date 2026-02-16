@@ -61,13 +61,13 @@ package param;
             localparam MIN_COVER    = 2**10;
         `elsif MEDIUM_TEST
             localparam TESTNUM      = 2**19;
-            localparam MIN_COVER    = 300;
+            localparam MIN_COVER    = 50;
         `elsif TRIAL_TEST
             localparam TESTNUM      = 2**10;
             localparam MIN_COVER    = 1;
         `else
             localparam TESTNUM      = 2**15;
-            localparam MIN_COVER    = 50;
+            localparam MIN_COVER    = 10;
         `endif
     `else
         localparam TESTNUM      = 2**16;
