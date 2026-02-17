@@ -5,6 +5,7 @@ package:
 sources:
   - src/alu_operators/**/*.sv   # all .sv files inside alu_operators and subfolders    
   - test/*uni_*_test.sv
+  - test/sep_addsub_test.sv
   - test/fp_comp_test.sv
 
 dependencies:
