@@ -3,8 +3,12 @@ module control (
     input   logic   [2:0]   funct3,
     input   logic   [4:0]   funct5,
     input   logic   [6:0]   funct7,
+    input   logic   [3:0]   fence_pred,
+    input   logic   [3:0]   fence_succ,
     output  logic   [2:0]   imm_src,
+    output  logic           invalid_instr,
     output  logic           id_fp_mode,
+    output  logic   [1:0]   id_csr_op,
     output  logic           id_jalr,
     output  logic           id_int_store,
     output  logic           id_fp_store,
@@ -13,6 +17,7 @@ module control (
     output  logic   [2:0]   id_memsize,
     output  logic           id_branch,
     output  logic           id_jump,
+    output  logic           id_fence,
     output  logic           id_alu_imm,
     output  logic           id_alu_pc,
     output  logic   [3:0]   id_alu_block,
@@ -42,6 +47,9 @@ module control (
             // J-type
             7'b1101111 : imm_src = 3'b100;
 
+            // CSR
+            7'b1110011 : imm_src = 3'b101;
+
             default: imm_src = 3'bX;
 
         endcase
@@ -53,13 +61,21 @@ module control (
     end
 
 
+    always_comb begin : csr_op_update
+        if (opcode == 7'b1110011)
+            id_csr_op = funct3[1:0];
+        else
+            id_csr_op = 2'b00;
+    end
+
+
     always_comb begin : jalr_update
         id_jalr = opcode == 7'b1100111;
     end
 
 
     always_comb begin : int_store_update
-        id_int_store = (opcode ==? 7'b0z10011) || ((opcode == 7'b0000011) && (funct3 inside {3'h0, 3'h1, 3'h2, 3'h4, 3'h5})) || (opcode == 7'b1101111) || ((opcode == 7'b1100111) && (funct3 == 3'b000)) || (opcode ==? 7'b0z10111);
+        id_int_store = (opcode ==? 7'b0z10011) || ((opcode == 7'b0000011) && (funct3 inside {3'h0, 3'h1, 3'h2, 3'h4, 3'h5})) || (opcode == 7'b1101111) || ((opcode == 7'b1100111) && (funct3 == 3'b000)) || (opcode ==? 7'b0z10111) || (opcode == 7'b1110011);
     end
 
     // TO-DO: Store FP to reg signal
@@ -93,8 +109,13 @@ module control (
     end
 
 
+    always_comb begin
+        id_fence = (opcode == 7'b0001111) & (funct3 == 3'b000) & (fence_pred != 4'b0) & (fence_succ != 4'b0);
+    end
+
+
     always_comb begin : alu_imm_update
-        id_alu_imm = (opcode ==? 7'b00z0011) | (opcode ==? 7'b0z00011) | (opcode ==? 7'b0z10111);
+        id_alu_imm = (opcode ==? 7'b00z0011) | (opcode ==? 7'b0z00011) | (opcode ==? 7'b0z10111) | ((opcode == 7'b1110011) & funct3[2]);
     end
 
 
@@ -117,7 +138,7 @@ module control (
         int_logical = (opcode ==? 7'b0z10011) && ~(funct3 inside {3'h0, 3'h2, 3'h3}) && (~(funct3 inside {3'h1, 3'h5}) || (funct7 inside {7'h00, 7'h20}));
         int_cmpr = (((opcode == 7'b0110011) && (funct7 == 7'h00)) || (opcode == 7'b0010011)) && (funct3 inside {3'h2, 3'h3});
         int_mul = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b0zz);
-        int_div = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b0zz);
+        int_div = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b1zz);
 
         load_store = (opcode ==? 7'b0z00011);
         branch = (opcode == 7'b1100011);
@@ -190,6 +211,7 @@ module control (
             7'b0z10z11 : id_result_src = 2'b00;
             7'b0000011 : id_result_src = {1'b0, (funct3 inside {3'h0, 3'h1, 3'h2, 3'h4, 3'h5})};
             7'b110z111 : id_result_src = 2'b10;
+            7'b1110011 : id_result_src = 2'b11;
 
             default: id_result_src = 2'bX;
         endcase

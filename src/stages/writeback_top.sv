@@ -3,6 +3,7 @@ module write_top (
     input   logic   [63:0]  wb_alu_result,
     input   logic   [63:0]  wb_data,
     input   logic   [31:0]  wb_pc_next,
+    input   logic   [31:0]  wb_csr_out,
     output  logic   [63:0]  wb_result
 );
 
@@ -14,7 +15,7 @@ module write_top (
         .src0       (wb_alu_result),
         .src1       (wb_data),
         .src2       ({32'b0, wb_pc_next}),
-        .src3       (),
+        .src3       ({32'b0, wb_csr_out}),
         .mux_out    (wb_result)
     );
     

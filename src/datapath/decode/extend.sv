@@ -21,6 +21,9 @@ module extend(
 			// J-type
 			3'b100 : 	id_imm_ext = {{32{1'b0}}, {12{id_instr[31]}}, id_instr[19:12], id_instr[20], id_instr[30:21], 1'b0};
 		
+			// CSR
+			3'b101 :	id_imm_ext = {59'b0, id_instr[19:15]};
+		
 		
 			default: 	id_imm_ext = 64'bX;
 		endcase

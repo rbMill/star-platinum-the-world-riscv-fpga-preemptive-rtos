@@ -1,0 +1,39 @@
+module csr_decoder (
+    input   logic   [ 1:0]  machine_state,
+    input   logic   [11:0]  csr_addr,
+    
+    output  logic           fflags_active,
+    output  logic           frm_active,
+    output  logic           fcsr_active,
+
+    output  logic           mstatus_active,
+    output  logic           mie_active,
+    output  logic           mtvec_active,
+    output  logic           mstatush_active,
+    output  logic           mscratch_active,
+    output  logic           mepc_active,
+    output  logic           mcause_active,
+    output  logic           mip_active
+);
+
+
+    always_comb begin : csr_active_update
+        // CSR
+        fflags_active   = (csr_addr == 12'h001);
+        frm_active      = (csr_addr == 12'h002);
+        fcsr_active     = (csr_addr == 12'h003);
+
+        // M-mode
+        mstatus_active  = (machine_state >= 2'b11) & (csr_addr == 12'h300);
+        mie_active      = (machine_state >= 2'b11) & (csr_addr == 12'h304);
+        mtvec_active    = (machine_state >= 2'b11) & (csr_addr == 12'h305);
+        mstatush_active = (machine_state >= 2'b11) & (csr_addr == 12'h310);
+
+        mscratch_active = (machine_state >= 2'b11) & (csr_addr == 12'h340);
+        mepc_active     = (machine_state >= 2'b11) & (csr_addr == 12'h341);
+        mcause_active   = (machine_state >= 2'b11) & (csr_addr == 12'h342);
+        mip_active      = (machine_state >= 2'b11) & (csr_addr == 12'h344);
+    end
+
+    
+endmodule

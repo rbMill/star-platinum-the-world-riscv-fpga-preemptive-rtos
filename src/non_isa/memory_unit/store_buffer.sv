@@ -7,7 +7,8 @@ module store_buffer (
     input   logic   [31:0]  address,
     input   logic   [63:0]  data,
     input   logic   [ 2:0]  size,
-    output  logic           store_ready
+    output  logic           store_ready,
+    output  logic           buffer_empty
 );
 
     logic   [31:0]  axi_wr_addr;
@@ -33,7 +34,6 @@ module store_buffer (
 
     logic store_double;
     logic buffer_full;
-    logic buffer_empty;
 
 
     axi_write_top   memory_if   (.*, .axi_wr_valid (~buffer_empty));

@@ -19,6 +19,7 @@ module riscv_core #(
     // Flush signal lines
     logic           id_flush;
     logic           ex_flush;
+    logic           mm_flush;
 
     // Instruction fetch signals
     logic           if_done;
@@ -39,6 +40,7 @@ module riscv_core #(
     logic   [2:0]   ex_memsize;
     logic           ex_branch;
     logic           ex_jump;
+    logic           ex_fence;
     logic           ex_alu_imm;
     logic           ex_alu_pc;
     logic   [ 3:0]  ex_alu_block;
@@ -47,6 +49,9 @@ module riscv_core #(
     logic   [ 1:0]  ex_upper_imm;
 
     logic   [ 2:0]  ex_rm;
+    logic   [11:0]  ex_csr_addr;
+    logic   [ 1:0]  ex_csr_op;
+    logic   [31:0]  ex_csr_in;
     logic   [31:0]  ex_pc;
     logic   [31:0]  ex_pc_next;
     logic   [63:0]  ex_imm_ext;
@@ -76,6 +81,7 @@ module riscv_core #(
     logic   [31:0]  mm_pc;
     logic   [31:0]  mm_pc_next;
     logic   [63:0]  mm_alu_result;
+    logic   [31:0]  mm_csr_out;
     logic   [ 4:0]  mm_return_addr;
     logic   [63:0]  mm_result;
     logic           mm_done;
@@ -85,12 +91,37 @@ module riscv_core #(
     logic           wb_int_store;
     logic           wb_fp_store;
     logic   [31:0]  wb_pc_next;
+    logic   [31:0]  wb_csr_out;
     logic   [ 4:0]  wb_return_addr;
     logic   [ 1:0]  wb_result_src;
     logic   [63:0]  wb_alu_result;
     logic   [63:0]  wb_data;
     
     logic   [63:0]  wb_result;
+
+
+    // Exception signals
+    logic   invalid_instr;
+    logic   invalid_csr_write;
+    logic   misalign_jump;
+    logic   misalign_load;
+    logic   misalign_store;
+    logic   mcall_trig;
+    
+    logic           global_enable;
+    logic           trap_trig;
+    logic   [31:0]  trap_number;
+    logic   [31:0]  trap_pc;
+
+
+    // CSR signals
+    logic   [ 2:0]  rm_csr;
+    logic   [31:0]  mie_csr;
+    logic   [31:0]  mip_csr;
+
+    logic   [ 4:0]  fpu_flags; 
+    logic           fp_disabled;
+
 
     // Pipeline stages top blocks
     fetch_top   fetch   (.*);
@@ -107,6 +138,7 @@ module riscv_core #(
         .fetch_valid    (if_done),
         .load_enable    (ex_memload),
         .store_enable   (ex_memstore),
+        .fence_enable   (ex_fence),
         .size           (ex_memsize),
         .address        (ex_alu_result[31:0]),
         .store_data     (ex_fwd_rs2),
@@ -116,11 +148,27 @@ module riscv_core #(
 
     forwarding_unit fwd_unit    (.*);
     hazard_unit     hzd_unit    (.*);
+    trap_handler    trp_hndl    (.*);
+
+    csr rvcsr (
+        .*,
+        .flags_in   (fpu_flags),
+        .csr_op     (ex_csr_op),
+        .csr_in     (ex_csr_in),
+        .csr_addr   (ex_csr_addr),
+        .csr_out    (mm_csr_out)
+    );
 
 
     always_ff @( posedge clock ) begin : machine_state_update
         if (~reset_n)
             machine_state <= 2'b11;
     end
+
+
+    always_comb begin : misalign_jump_update
+        misalign_jump = ex_pc_src && ex_pc_target[1:0];
+    end
+    
     
 endmodule

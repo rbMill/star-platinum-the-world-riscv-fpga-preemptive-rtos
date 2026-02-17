@@ -1,0 +1,31 @@
+module csr_mstatus_mpp (
+    input   logic           clock,
+    input   logic           reset_n,
+    input   logic           mm_stall,
+    input   logic           trap_trig,
+    input   logic   [1:0]   machine_state,
+    input   logic           mpp_active,
+    input   logic   [1:0]   mpp_in,
+    input   logic   [1:0]   mpp_op,
+    output  logic   [1:0]   mpp
+);
+
+
+    always_ff @( posedge clock ) begin : mpp_update
+        if (~reset_n)
+            mpp <= 2'b11;
+        else if (mm_stall)
+            mpp <= mpp;
+        else if (trap_trig)
+            mpp <= machine_state;
+        else if (mpp_active)
+            case (mpp_op)
+                2'b01  : mpp <=  mpp_in;
+                2'b10  : mpp <=  mpp_in | mpp;
+                2'b11  : mpp <= ~mpp_in & mpp; 
+                default: mpp <=  mpp;
+            endcase
+    end
+
+    
+endmodule

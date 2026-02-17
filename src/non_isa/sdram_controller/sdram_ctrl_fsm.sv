@@ -295,6 +295,12 @@ module sdram_ctrl_fsm import sdram_ctrl_pkg::*; #(
     end
 
 
+    always_ff @( posedge clk ) begin : axi_rresp_update
+        if (~reset_n)
+            s_axi_rresp <= 2'b00;
+    end
+
+
     generate
         for (genvar i = 0; i < 8; i++) begin
             

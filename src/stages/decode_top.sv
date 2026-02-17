@@ -10,6 +10,7 @@ module decode_top (
     input   logic   [31:0]  id_instr,
     input   logic   [31:0]  id_pc,
     input   logic   [31:0]  id_pc_next,
+    output  logic           invalid_instr,
     output  logic           ex_fp_mode,
     output  logic           ex_jalr,
     output  logic           ex_int_store,
@@ -19,6 +20,7 @@ module decode_top (
     output  logic   [ 2:0]  ex_memsize,
     output  logic           ex_branch,
     output  logic           ex_jump,
+    output  logic           ex_fence,
     output  logic           ex_alu_imm,
     output  logic           ex_alu_pc,
     output  logic   [ 3:0]  ex_alu_block,
@@ -26,6 +28,8 @@ module decode_top (
     output  logic   [ 1:0]  ex_result_src,
     output  logic   [ 1:0]  ex_upper_imm,
     output  logic   [ 2:0]  ex_rm,
+    output  logic   [ 1:0]  ex_csr_op,
+    output  logic   [11:0]  ex_csr_addr,
     output  logic   [ 4:0]  ex_read_addr1,
     output  logic   [ 4:0]  ex_read_addr2,
     output  logic   [ 4:0]  ex_read_addr3,
@@ -45,6 +49,9 @@ module decode_top (
     logic [4:0] funct5;
     logic [6:0] funct7;
 
+    logic [3:0] fence_pred;
+    logic [3:0] fence_succ;
+
     logic [2:0] imm_src;
     logic       id_fp_mode;
     logic       id_jalr;
@@ -55,6 +62,7 @@ module decode_top (
     logic [2:0] id_memsize;
     logic       id_branch;
     logic       id_jump;
+    logic       id_fence;
     logic       id_alu_imm;
     logic       id_alu_pc;
     logic [3:0] id_alu_block;
@@ -62,12 +70,14 @@ module decode_top (
     logic [1:0] id_result_src;
     logic [1:0] id_upper_imm;
 
-    logic [2:0] id_rm;
-    logic [4:0] id_return_addr;
+    logic [ 2:0] id_rm;
+    logic [ 1:0] id_csr_op;
+    logic [11:0] id_csr_addr;
+    logic [ 4:0] id_return_addr;
 
-    logic [4:0] id_read_addr1;
-    logic [4:0] id_read_addr2;
-    logic [4:0] id_read_addr3;
+    logic [ 4:0] id_read_addr1;
+    logic [ 4:0] id_read_addr2;
+    logic [ 4:0] id_read_addr3;
 
     logic [63:0] int_read_data1;
     logic [63:0] int_read_data2;

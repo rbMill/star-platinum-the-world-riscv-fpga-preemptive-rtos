@@ -12,6 +12,7 @@ module decode_obuffer (
     input   logic   [ 2:0]  id_memsize,
     input   logic           id_branch,
     input   logic           id_jump,
+    input   logic           id_fence,
     input   logic           id_alu_imm,
     input   logic           id_alu_pc,
     input   logic   [ 3:0]  id_alu_block,
@@ -19,6 +20,8 @@ module decode_obuffer (
     input   logic   [ 1:0]  id_result_src,
     input   logic   [ 1:0]  id_upper_imm,
     input   logic   [ 2:0]  id_rm,
+    input   logic   [ 1:0]  id_csr_op,
+    input   logic   [11:0]  id_csr_addr,
     input   logic   [ 4:0]  id_read_addr1,
     input   logic   [ 4:0]  id_read_addr2,
     input   logic   [ 4:0]  id_read_addr3,
@@ -38,6 +41,7 @@ module decode_obuffer (
     output  logic   [ 2:0]  ex_memsize,
     output  logic           ex_branch,
     output  logic           ex_jump,
+    output  logic           ex_fence,
     output  logic           ex_alu_imm,
     output  logic           ex_alu_pc,
     output  logic   [ 3:0]  ex_alu_block,
@@ -45,6 +49,8 @@ module decode_obuffer (
     output  logic   [ 1:0]  ex_result_src,
     output  logic   [ 1:0]  ex_upper_imm,
     output  logic   [ 2:0]  ex_rm,
+    output  logic   [ 1:0]  ex_csr_op,
+    output  logic   [11:0]  ex_csr_addr,
     output  logic   [ 4:0]  ex_read_addr1,
     output  logic   [ 4:0]  ex_read_addr2,
     output  logic   [ 4:0]  ex_read_addr3,
@@ -165,6 +171,18 @@ module decode_obuffer (
     end
 
 
+    always_ff @( posedge clock ) begin : fence_update
+        if (~reset_n)
+            ex_fence <= 1'b0;
+        else if (ex_stall)
+            ex_fence <= ex_fence;
+        else if (ex_flush)
+            ex_fence <= 1'b0;
+        else
+            ex_fence <= id_fence;
+    end
+
+
     always_ff @( posedge clock ) begin : alu_imm_update
         if (~reset_n)
             ex_alu_imm <= 1'b0;
@@ -246,6 +264,30 @@ module decode_obuffer (
             ex_rm <= 3'b0;
         else
             ex_rm <= id_rm;        
+    end
+
+
+    always_ff @( posedge clock ) begin : csr_op_update
+        if (~reset_n)
+            ex_csr_op <= 2'b00;
+        else if (ex_stall)
+            ex_csr_op <= ex_csr_op;
+        else if (ex_flush)
+            ex_csr_op <= 2'b00;
+        else
+            ex_csr_op <= id_csr_op;
+    end
+
+
+    always_ff @( posedge clock ) begin : csr_addr_update
+        if (~reset_n)
+            ex_csr_addr <= 12'b0;
+        else if (ex_stall)
+            ex_csr_addr <= ex_csr_addr;
+        else if (ex_flush)
+            ex_csr_addr <= 12'b0;
+        else
+            ex_csr_addr <= id_csr_addr;
     end
 
 

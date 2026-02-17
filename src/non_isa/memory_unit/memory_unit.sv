@@ -16,12 +16,12 @@ module memory_unit #(
     output  logic           fetch_valid,
     input   logic           load_enable,
     input   logic           store_enable,
+    input   logic           fence_enable,
     input   logic   [ 2:0]  size,
     input   logic   [31:0]  address,
     input   logic   [63:0]  store_data,
     output  logic   [63:0]  load_data,
     output  logic           mmu_ready
-    
 );
 
     logic   [31:0]  address_buffer;
@@ -29,6 +29,10 @@ module memory_unit #(
     logic   [ 2:0]  size_buffer;
     logic           load_enable_buffer;
     logic           store_enable_buffer;
+    logic           fence_enable_buffer0;
+    logic           fence_enable_buffer1;
+
+    logic store_buffer_empty;
 
     logic store_ready;
     logic load_ready;
@@ -43,7 +47,8 @@ module memory_unit #(
         .store_enable   (store_enable_buffer),
         .address        (address_buffer),
         .data           (store_data_buffer),
-        .size           (size_buffer)
+        .size           (size_buffer),
+        .buffer_empty   (store_buffer_empty)
     );
 
 
@@ -56,7 +61,7 @@ module memory_unit #(
 
 
     always_comb begin : ready_update
-        mmu_ready = (~load_enable_buffer | load_ready) & (~store_enable_buffer | store_ready);
+        mmu_ready = (~fence_enable_buffer0 | (fence_enable_buffer0 & fence_enable_buffer1 & store_buffer_empty)) & (~load_enable_buffer | load_ready) & (~store_enable_buffer | store_ready);
     end
 
     
@@ -97,6 +102,22 @@ module memory_unit #(
             load_enable_buffer <= 1'b0;
         else if (mmu_ready)
             load_enable_buffer <= load_enable;
+    end
+
+
+    always_ff @( posedge clock ) begin : fence_enable_update
+        if (~reset_n)
+            fence_enable_buffer0 <= 1'b0;
+        else if (mmu_ready)
+            fence_enable_buffer0 <= fence_enable;
+    end
+
+
+    always_ff @( posedge clock ) begin : fence_buffer_update
+        if (~reset_n)
+            fence_enable_buffer1 <= 1'b0;
+        else
+            fence_enable_buffer1 <= fence_enable_buffer0;
     end
 
     

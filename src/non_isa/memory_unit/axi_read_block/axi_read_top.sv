@@ -15,6 +15,7 @@ module axi_read_top import axi_read_pkg::*; (
 
     logic   [2:0]   count;
     logic   [2:0]   next_count;
+    logic   [2:0]   max_count;
 
     logic   [2:0]   buffer_addr;
     logic           buffer_write;

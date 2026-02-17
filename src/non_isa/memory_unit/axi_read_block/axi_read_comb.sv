@@ -2,6 +2,7 @@
 module axi_read_comb import axi_read_pkg::*; (
     input   axi_read_state_t    state,
     input   logic   [ 2:0]      count,
+    input   logic   [ 2:0]      max_count,
     input   logic   [31:0]      axi_rd_addr,
     input   logic               axi_rd_valid,
     input   logic   [ 2:0]      axi_rd_length,
@@ -60,7 +61,7 @@ module axi_read_comb import axi_read_pkg::*; (
 
 
     always_comb begin : buffer_addr_update
-        buffer_addr = ~count;
+        buffer_addr = max_count - count;
     end
 
 

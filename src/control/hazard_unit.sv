@@ -10,32 +10,33 @@ module hazard_unit (
     output  logic           mm_stall,
     output  logic           wb_stall,
     output  logic           id_flush,
-    output  logic           ex_flush
+    output  logic           ex_flush,
+    output  logic           mm_flush
 );
 
 
     always_comb begin : fetch_stall_update
-        if_stall = ~if_done | ((mm_memload | mm_memstore) & ~mm_done);
+        if_stall = ~if_done | ~mm_done;
     end
 
 
     always_comb begin : decode_stall_update
-        id_stall = ~if_done | ((mm_memload | mm_memstore) & ~mm_done);
+        id_stall = ~if_done | ~mm_done;
     end
 
 
     always_comb begin : execute_stall_update
-        ex_stall = ~if_done | ((mm_memload | mm_memstore) & ~mm_done);
+        ex_stall = ~if_done | ~mm_done;
     end
 
 
     always_comb begin : memory_stall_update
-        mm_stall = ~if_done | ((mm_memload | mm_memstore) & ~mm_done);
+        mm_stall = ~if_done | ~mm_done;
     end
 
 
     always_comb begin : writeback_stall_update
-        wb_stall = ~if_done | ((mm_memload | mm_memstore) & ~mm_done);
+        wb_stall = ~if_done | ~mm_done;
     end
 
 
@@ -46,6 +47,11 @@ module hazard_unit (
 
     always_comb begin : ex_flush_update
         ex_flush = ex_pc_src;
+    end
+
+
+    always_comb begin : mm_flush_udpate
+        mm_flush = 1'b0;
     end
 
     

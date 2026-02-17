@@ -5,6 +5,7 @@ module memory_obuffer (
     input   logic           mm_int_store,
     input   logic           mm_fp_store,
     input   logic   [31:0]  mm_pc_next,
+    input   logic   [31:0]  mm_csr_out,
     input   logic   [ 4:0]  mm_return_addr,
     input   logic   [ 1:0]  mm_result_src,
     input   logic   [63:0]  mm_alu_result,
@@ -12,6 +13,7 @@ module memory_obuffer (
     output  logic           wb_int_store,
     output  logic           wb_fp_store,
     output  logic   [31:0]  wb_pc_next,
+    output  logic   [31:0]  wb_csr_out,
     output  logic   [ 4:0]  wb_return_addr,
     output  logic   [ 1:0]  wb_result_src,
     output  logic   [63:0]  wb_alu_result,
@@ -40,6 +42,14 @@ module memory_obuffer (
             wb_pc_next <= 32'b0;
         else if (~wb_stall)
             wb_pc_next <= mm_pc_next;
+    end
+
+
+    always_ff @( posedge clock ) begin : csr_out_update
+        if (~reset_n)
+            wb_csr_out <= 32'b0;
+        else if (~wb_stall)
+            wb_csr_out <= mm_csr_out;
     end
 
 

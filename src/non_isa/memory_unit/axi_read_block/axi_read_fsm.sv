@@ -5,6 +5,7 @@ module axi_read_fsm import axi_read_pkg::*; #(
     axi_if.m_read   bus,
 
     input   logic   [31:0]      axi_rd_addr,
+    input   logic   [ 2:0]      axi_rd_length,
     input   axi_read_state_t    next_state,
     input   logic   [ 2:0]      next_count,
     input   logic               next_rd_done,
@@ -15,6 +16,7 @@ module axi_read_fsm import axi_read_pkg::*; #(
     input   logic               buffer_write,
     output  axi_read_state_t    state,
     output  logic   [ 2:0]      count,
+    output  logic   [ 2:0]      max_count,
     output  logic               axi_rd_done,
     output  logic   [31:0]      axi_rd_out  [0:7]
 );
@@ -33,6 +35,14 @@ module axi_read_fsm import axi_read_pkg::*; #(
             count <= 3'b0;
         else
             count <= next_count;
+    end
+
+
+    always_ff @( posedge bus.m_axi_clock ) begin : max_count_update
+        if (~bus.m_axi_reset_n)
+            max_count <= 3'b0;
+        else if (state == READ_ADDR)
+            max_count <= axi_rd_length;
     end
 
 

@@ -19,7 +19,7 @@ module sdram_ctrl_comb import sdram_ctrl_pkg::*; #(
     input   logic                           s_axi_awready,
 
     input   logic   [AXI_DATA_WIDTH-1:0]    s_axi_wdata,
-    input   logic   [AXI_DATA_WIDTH/8-1:0]    s_axi_wstrb,
+    input   logic   [AXI_DATA_WIDTH/8-1:0]  s_axi_wstrb,
     input   logic                           s_axi_wlast,
     input   logic                           s_axi_wvalid,
     input   logic                           s_axi_wready,

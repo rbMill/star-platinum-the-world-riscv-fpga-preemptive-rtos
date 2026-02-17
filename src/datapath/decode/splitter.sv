@@ -4,6 +4,9 @@ module splitter (
     output  logic   [ 2:0]  funct3,
     output  logic   [ 4:0]  funct5,
     output  logic   [ 6:0]  funct7,
+    output  logic   [ 3:0]  fence_pred,
+    output  logic   [ 3:0]  fence_succ,
+    output  logic   [11:0]  id_csr_addr,
     output  logic   [ 1:0]  fmt,
     output  logic   [ 4:0]  id_return_addr,
     output  logic   [ 4:0]  id_read_addr1,
@@ -20,6 +23,11 @@ module splitter (
         funct3 = id_instr[14:12];
         funct5 = id_instr[31:27];
         funct7 = id_instr[31:25];
+
+        fence_pred = id_instr[27:24];
+        fence_succ = id_instr[23:20];
+
+        id_csr_addr = id_instr[31:20];
 
         id_return_addr = id_instr[11:7];
 

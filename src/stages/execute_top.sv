@@ -31,7 +31,9 @@ module execute_top (
     output  logic           ex_pc_src,
     output  logic   [31:0]  ex_pc_target,
     output  logic   [63:0]  ex_alu_result,
+    output  logic   [31:0]  ex_csr_in,
     output  logic   [63:0]  ex_fwd_rs2,
+    output  logic   [ 4:0]  fpu_flags,
     output  logic           mm_int_store,
     output  logic           mm_fp_store,
     output  logic           mm_memstore,
@@ -122,8 +124,10 @@ module execute_top (
         .mux_out    (fwd_pc_op)
     );
 
-    assign ex_pc_target = fwd_pc_op + ex_imm_ext[31:0];
 
+    assign ex_pc_target = fwd_pc_op + ex_imm_ext[31:0];
     assign ex_pc_src = ex_jump | (ex_branch & |ex_alu_result);
+    assign ex_csr_in = ex_fwd_op1;
+    
     
 endmodule
