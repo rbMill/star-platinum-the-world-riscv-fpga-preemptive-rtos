@@ -2,15 +2,16 @@
     `include "include/param.sv"
     `include "include/typedefs.sv"
     `include "src/alu_operators/pipeuni_addsub.sv"
-    `include "test/quartus_randomize/pipeuni_addsub_rnd_pkg.sv"
+    `include "src/fpga_wreg/pipeuni_addsub_wreg.sv"
 `endif
 
 `timescale 1ns/100ps
 
+module pipeuni_addsub_test_quartus;
+
 import typedefs::*;
 import param::*;
 import pipeuni_addsub_rnd_pkg::*;
-module pipeuni_addsub_test_quartus;
 
     // DUT Signals
     bit [63:0] op_a;	
@@ -30,7 +31,7 @@ module pipeuni_addsub_test_quartus;
     end
 
     // Module Instances
-    pipeuni_addsub dut (
+    pipeuni_addsub_wreg dut (
             .clk(clk),
 		    .opa_i(op_a),
             .opb_i(op_b),
@@ -42,13 +43,24 @@ module pipeuni_addsub_test_quartus;
             .uf_o(dut_flags[1]),
             .nx_o(dut_flags[0]));
 
-    // initial begin
-    //     $dumpfile("pipeuni_addsub_test_quartus.vcd");
-    //     $dumpvars(0, dut);
-    // end
+    initial begin
+        $dumpfile("pipeuni_addsub_test_quartus.vcd");
+        $dumpvars(0, dut);
+    end
 
     initial begin
 	    rnd = new();
+        op_a = 0;
+        op_b = 0;
+        ctrl = 0;
+        rm   = RNE;
+        @(posedge clk);
+        @(posedge clk);
+        @(posedge clk);
+        @(posedge clk);
+        @(posedge clk);
+        @(posedge clk);
+
         for (int i = 0; i < 4; i++) begin
 
             repeat (TESTNUM) begin

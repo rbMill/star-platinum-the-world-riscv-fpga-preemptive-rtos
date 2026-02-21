@@ -2,9 +2,10 @@
     `include "include/param.sv"
 `endif
 
-import param::*;
+
 package new_randomizer_pkg;
-    
+import param::*;
+
     class new_rand_class;
         
         typedef enum int { 

@@ -1,16 +1,17 @@
 `ifdef VERILATOR
     `include "include/param.sv"
     `include "include/typedefs.sv"
-    `include "src/alu_operators/combuni_addsub.sv"
+    `include "src/fpga_wreg/combuni_addsub_wreg.sv"
     `include "test/quartus_randomize/pipeuni_addsub_rnd_pkg.sv"
 `endif
 
 `timescale 1ns/100ps
 
+module combuni_addsub_test_quartus;
+
 import typedefs::*;
 import param::*;
 import pipeuni_addsub_rnd_pkg::*;
-module pipeuni_addsub_test_quartus;
 
     // DUT Signals
     bit [63:0] op_a;	
@@ -25,12 +26,13 @@ module pipeuni_addsub_test_quartus;
     initial begin
         clk = 0;
         forever begin
-            #10; clk = ~clk;
+            #30; clk = ~clk;
         end
     end
 
     // Module Instances
-    combuni_addsub dut (
+    combuni_addsub_wreg dut (
+            .clk(clk),
 		    .opa_i(op_a),
             .opb_i(op_b),
             .ctrl_i(ctrl),
@@ -48,6 +50,17 @@ module pipeuni_addsub_test_quartus;
 
     initial begin
 	    rnd = new();
+        op_a = 0;
+        op_b = 0;
+        ctrl = 0;
+        rm   = RNE;
+        @(posedge clk);
+        @(posedge clk);
+        @(posedge clk);
+        @(posedge clk);
+        @(posedge clk);
+        @(posedge clk);
+
         for (int i = 0; i < 4; i++) begin
 
             repeat (TESTNUM) begin

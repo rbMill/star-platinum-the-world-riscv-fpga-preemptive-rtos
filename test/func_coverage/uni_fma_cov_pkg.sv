@@ -50,6 +50,8 @@ package uni_fma_cov_pkg;
              bit        signC;
              bit [63:0] op_c;
 
+             int        constraint_isDoubleOnly = 2;
+
         typedef enum int { 
             FPC_NORM,
             FPC_ZERO,
@@ -135,13 +137,43 @@ package uni_fma_cov_pkg;
         int fp_cov_array_i[fp_datatype][fp_mode][round_mode][fpa_fpb_category][fpc_category][opabc_sign_category];
         int fp_cov_array_o[fp_datatype][fp_mode][round_mode][fpo_category];
 
-        constraint int_only {
+        constraint int_comp {
+            ctrl inside {[6:11]};
+        }
+
+        constraint int_addsub {
+            ctrl < 2;
+        }
+
+        constraint int_mul {
+            ctrl inside {[2:5]};
+        }
+
+        constraint fp_addsub {
+            constraint_isDoubleOnly == 2 -> ctrl inside {12, 13, 19, 20};
+            constraint_isDoubleOnly == 1 -> ctrl inside {19, 20};
+            constraint_isDoubleOnly == 0 -> ctrl inside {12, 13};
+        }
+
+        constraint fp_mul {
+            ctrl inside {14, 21};
+        }
+
+        constraint fp_maddsub {
+            ctrl inside {15, 16, 22, 23};
+        }        
+
+        constraint fp_nmaddsub {
+            ctrl inside {17, 18, 24, 25};
+        }
+
+        constraint int_all {
             ctrl < 12;
         }
-        constraint s_only {
+        constraint s_all {
             ctrl inside {[12:18]};
         }
-        constraint d_only {
+        constraint d_all {
             ctrl inside {[19:25]};
         }
         constraint all {
@@ -205,8 +237,8 @@ package uni_fma_cov_pkg;
                 int_manual_randomize();
             end
 
-            if (ctrl inside {[22:25], [19:22]}) begin
-                fpc_manual_randomize(ctrl inside {[19:25]});
+            if (ctrl inside {[22:25], [15:18]}) begin
+                fpc_manual_randomize(ctrl inside {[22:25]});
             end
 
         endfunction

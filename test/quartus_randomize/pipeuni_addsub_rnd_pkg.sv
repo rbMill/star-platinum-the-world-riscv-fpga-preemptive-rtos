@@ -4,11 +4,12 @@
     `include "include/typedefs.sv"
 `endif 
 
+package pipeuni_addsub_rnd_pkg;
+
 import typedefs::*;
 import new_randomizer_pkg::*;
 import param::MIN_COVER;
 
-package pipeuni_addsub_rnd_pkg;
     
     class pipeuni_addsub_rnd extends new_rand_class;
 
