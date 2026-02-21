@@ -61,7 +61,8 @@ module leadzero #(
                 end
             end
         endgenerate
-    `elsif
+
+    `else
         // 2-Bit Leading Zero Counter
         always_comb begin
             for (int i = 0; i < (EXACT_BASE2 >> 1) ; i++) begin
