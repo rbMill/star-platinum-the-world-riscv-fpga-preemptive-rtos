@@ -7,7 +7,8 @@ module fma_input_prep (
     input   logic [62:0] opb_i,
     input   logic [ 4:0] ctrl_i,
     output  logic [31:0] opa_o,
-    output  logic [31:0] opb_o
+    output  logic [31:0] opb_o,
+    output  logic        int_mulsign_o
 );
     
     /***********************************************************************
@@ -27,11 +28,14 @@ module fma_input_prep (
     logic        get2s_comp_a;
     logic [31:0] expcalc_2scompa_a;
     logic [31:0] expcalc_2scompa_b;
-    logic [31:0] expcalc_2scompa_o;
+    logic [32:0] expcalc_2scompa_o;
 
     always_comb begin
         if (ctrl_i[4:3] == 2'b01 && (~&ctrl_i[1:0])) begin
             get2s_comp_a = opa_i[31];
+        end
+        else if ((ctrl_i[4:3] == 2'b11) || ctrl_i == 5'b00001) begin
+            get2s_comp_a = 1;
         end
         else begin
             get2s_comp_a = 0;
@@ -53,17 +57,18 @@ module fma_input_prep (
         end
     end
 
-    addsub #(32) expcalc_2scompa (  .opa_i(expcalc_2scompa_a),
+    addsub #(33) expcalc_2scompa (  .opa_i(expcalc_2scompa_a),
                                     .opb_i(expcalc_2scompa_b),
                                     .mode_i(get2s_comp_a),
                                     .out(expcalc_2scompa_o));
 
     // INTEGER COMPARATOR
-    logic altb, aeqb;
+    logic altb, aeqb, isSignedComp;
     always_comb begin
-        altb = ((~(opa_i[31] || opb_i[31]) || ((opa_i[31] ^ opb_i[31]) && !ctrl_i[0])) && expcalc_2scompa_o[31]) || 
-               (  (opa_i[31] && opb_i[31]) && !expcalc_2scompa_o[31] && !ctrl_i[0]); 
-        aeqb = ~|expcalc_2scompa_o;
+        isSignedComp = ~(&ctrl_i[4:3] && ctrl_i[0]); 
+        altb         = (!isSignedComp && expcalc_2scompa_o[32]) || (opa_i[31] && expcalc_2scompa_o[32]) ||
+                       (!opb_i[31] && expcalc_2scompa_o[32]) || (isSignedComp && opa_i[31] && !opb_i[31]);  // K-MAP was used
+        aeqb         = ~|expcalc_2scompa_o;
     end
 
     logic int_comp_o;
@@ -156,6 +161,18 @@ module fma_input_prep (
         else begin
             opa_o = expcalc_2scompa_o;
             opb_o = expcalc_2scompb_o;
+        end
+    end
+
+    always_comb begin
+        if (ctrl_i[3:0] == 4'b1010) begin
+            int_mulsign_o = opa_i[31];               // For Int Mul High (S)(U)
+        end
+        else if (ctrl_i[3:0] == 4'b1011) begin
+            int_mulsign_o = 0;                     // For Int Mul High (U)
+        end
+        else begin
+            int_mulsign_o = opa_i[31] ^ opb_i[31];
         end
     end
 

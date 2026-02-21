@@ -27,7 +27,7 @@ module fma_align (
     input   logic            isDouble_i,
     input   logic            isInt_i,
     input   logic [ 1: -104] manta_i,
-    input   logic [-1: -52 ] mantb_i,
+    input   logic [ 0: -52 ] mantb_i,
     input   logic [12:    0] expa_i, 
     input   logic [10:    0] expb_i, 
     output  logic [ 0: -107] manta_o,                     // Hidden, Mantissa, GRS
@@ -39,7 +39,10 @@ module fma_align (
 
     logic state;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if(!valid_i || !rst_n) begin
+        if(!rst_n) begin
+            state <= 0;
+        end
+        else if (!valid_i) begin
             state <= 0;
         end
         else if (isInt_i) begin
@@ -80,7 +83,7 @@ module fma_align (
     ********************************************************************/    
     logic [12:0] eff_expa;
     always_comb begin
-        eff_expa = expa_i + manta_i[1]; 
+        eff_expa = (expa_i == 0 && |manta_i) ? 1 : (expa_i + manta_i[1]); 
     end
 
     logic [10:0] eff_expb;
@@ -138,7 +141,10 @@ module fma_align (
                          .out(addsub_o));
 
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_i || !rst_n) begin
+        if (!rst_n) begin
+            exp_diff <= 0;
+        end
+        else if (!valid_i) begin
             exp_diff <= 0;
         end
         else if (!state) begin
@@ -189,7 +195,10 @@ module fma_align (
 
     logic [ 0: -107] aligned_mant_buf;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_i || !rst_n) begin
+        if (!rst_n) begin
+            aligned_mant_buf <= 0;
+        end
+        else if (!valid_i) begin
             aligned_mant_buf <= 0;
         end
         else if (!state) begin
@@ -207,6 +216,40 @@ module fma_align (
     ********************************************************************/    
 
     always_comb begin
+
+        // case ({isInt_i, isDouble_i, final_altb})
+        //     3'b100, 3'b101, 3'b110, 3'b111: begin
+        //         manta_o = manta_i;
+        //         mantb_o = mantb_i;
+        //     end 
+        //     3'b011: begin
+        //         manta_o[  0  : -106] = aligned_mant_buf[0:-106];
+        //         manta_o[       -107] = |bshift_o;
+        //         mantb_o[  0  : -106] = prep_mantb[0:-106];
+        //         mantb_o[       -107] = 0;
+        //     end
+        //     3'b010: begin
+        //         manta_o[  0  : -106] = prep_manta[0:-106];
+        //         manta_o[       -107] = 0;
+        //         mantb_o[  0  : -106] = aligned_mant_buf[0:-106];
+        //         mantb_o[       -107] = |bshift_o;
+        //     end
+        //     3'b001: begin
+        //         manta_o[  0 -:   49] = aligned_mant_buf[0-: 49];
+        //         manta_o[        -49] = |bshift_o;
+        //         mantb_o[  0 -:   49] = prep_mantb[0-: 49];
+        //         mantb_o[        -49] = 0;
+        //     end
+        //     3'b000: begin
+        //         manta_o[  0 -:   49] = prep_manta[0-: 49];
+        //         manta_o[        -49] = 0;
+        //         mantb_o[  0 -:   49] = aligned_mant_buf[0-: 49];
+        //         mantb_o[        -49] = |bshift_o;
+        //         manta_o[-50  : -107] = 0;
+        //         mantb_o[-50  : -107] = 0;
+        //     end
+        // endcase
+
         if (isInt_i) begin
             manta_o              = manta_i;
             mantb_o              = mantb_i;
@@ -228,6 +271,8 @@ module fma_align (
             manta_o[        -49] = |bshift_o;
             mantb_o[  0 -:   49] = prep_mantb[0-: 49];
             mantb_o[        -49] = 0;
+            manta_o[-50  : -107] = 0;
+            mantb_o[-50  : -107] = 0;
         end
         else begin
             manta_o[  0 -:   49] = prep_manta[0-: 49];
@@ -248,11 +293,11 @@ module fma_align (
     end
 
     always_comb begin
-        valid_o = isInt_i ? state == 0 : state == 1;
+        valid_o = valid_i && (isInt_i ? state == 0 : state == 1);
     end
 
     always_comb begin
-        stall_o = valid_i && !isInt_i && state == 1;
+        stall_o = valid_i && !isInt_i && state == 0;
     end
 
 endmodule

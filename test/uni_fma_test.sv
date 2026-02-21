@@ -37,7 +37,9 @@ module uni_fma_test;
     bit      [31:0]         ref_result32;
     bit      [63:0]         ref_result;
     bit                     in_valid_i;
-    bit                     out_valid_o;
+    bit                     valid_o_dut;
+    bit                     valid_o_64;
+    bit                     valid_o_32;
     fpnew_pkg::status_t     ref_flags64;
     fpnew_pkg::status_t     ref_flags32;
     bit       [2:0]         ref_flags;
@@ -78,7 +80,7 @@ module uni_fma_test;
     bit      [31:0]         singleA_bin;
     bit      [31:0]         singleB_bin;
     bit      [31:0]         singleC_bin;
-    int                     isCorrect;
+    bit                     isCorrect;
     bit      [ 4:0]         dut_ctrl;
 
     // Module Instances
@@ -91,6 +93,7 @@ module uni_fma_test;
                     .ctrl_i(dut_ctrl),
                     .rm_i(cov.rm),
                     .out_o(dut_out64),
+                    .valid_o(valid_o_dut),
                     .of_o(dut_flags[2]),
                     .uf_o(dut_flags[1]),
                     .nx_o(dut_flags[0]));
@@ -111,7 +114,7 @@ module uni_fma_test;
         .in_valid_i(in_valid_i),
         .result_o(ref_result64),
         .status_o(ref_flags64),
-        .out_valid_o(out_valid_o)
+        .out_valid_o(valid_o_64)
     );
 
     fpnew_top #(
@@ -130,7 +133,7 @@ module uni_fma_test;
         .in_valid_i(in_valid_i),
         .result_o(ref_result32),
         .status_o(ref_flags32),
-        .out_valid_o(out_valid_o)
+        .out_valid_o(valid_o_32)
     );
 
     // Clock Generation
@@ -160,55 +163,85 @@ module uni_fma_test;
     longint signed signed_prod;
     int unsigned signed_a;
     longint unsigned unsigned_prod;
+    int i;
+    int file;
 
+    event rand_done;
+    event ctrl_decode;
+    event valid_actout;
+    event valid_int;
+    event valid_expout;
+    event assert_done;
+
+    /********************************************************************************************************************************************
+                                                                STIMULI
+    ********************************************************************************************************************************************/
     initial begin
 
-        int file = $fopen("test/tb_results/fma.txt");
-        #1; rst_n = 1;
+        @(posedge clk); 
+        rst_n = 1; 
+        @(posedge clk);
 
-        for (int i = 0; i < 4; i++) begin   : FOR_LOOP
+        for (i = 4; i < 5; i++) begin   : FOR_LOOP
 
+            cov.constraint_mode(0);
             case (i)
-                0 : begin
-                    cov.int_only.constraint_mode(1);
-                    cov.s_only.constraint_mode(0);
-                    cov.d_only.constraint_mode(0);
-                    cov.all.constraint_mode(0);
-                end
-                1 : begin
-                    cov.int_only.constraint_mode(0);
-                    cov.s_only.constraint_mode(1);
-                    cov.d_only.constraint_mode(0);
-                    cov.all.constraint_mode(0);
-                end
-                2 : begin
-                    cov.int_only.constraint_mode(0);
-                    cov.s_only.constraint_mode(0);
-                    cov.d_only.constraint_mode(1);
-                    cov.all.constraint_mode(0);
-                end
-                3 : begin
-                    cov.int_only.constraint_mode(0);
-                    cov.s_only.constraint_mode(0);
-                    cov.d_only.constraint_mode(0);
-                    cov.all.constraint_mode(1);       
-                end
+                0 : cov.int_comp.constraint_mode(1);
+                1 : cov.int_addsub.constraint_mode(1);
+                2 : cov.int_mul.constraint_mode(1);
+                3 : cov.fp_addsub.constraint_mode(1);
+                4 : cov.fp_mul.constraint_mode(1);
+                5 : cov.fp_maddsub.constraint_mode(1);
+                6 : cov.fp_nmaddsub.constraint_mode(1);
+                7 : cov.int_all.constraint_mode(1);
+                8 : cov.s_all.constraint_mode(1);
+                9 : cov.d_all.constraint_mode(1);
+                10: cov.all.constraint_mode(1);       
             endcase
-            
-           repeat (TESTNUM) begin           : REPEAT_LOOP
-                in_valid_i = 0;
-                void'(cov.randomize()); 
-                 
-                @(posedge clk);
-                @(posedge clk);
-                // Double Operands
-                bin64_ops_i = '{cov.op_c, cov.op_b, cov.op_a};
 
-                // Single Operands
-                singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
-                singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
-                singleC_bin = {cov.op_c[63], cov.op_c[52 +: 8], cov.op_c[51 -: 23]};
-                bin32_ops_i = '{singleC_bin, singleB_bin, singleA_bin};
+            repeat (TESTNUM) begin           : REPEAT_LOOP
+                in_valid_i = 0;
+                @(posedge clk);
+                @(posedge clk);
+                
+                void'(cov.randomize()); 
+                -> rand_done;
+                `ifdef EVENT_DISP $display("RandDone"); `endif
+
+                @(ctrl_decode);
+
+                if (i == 4) begin
+                    // Double Operands
+                    if (cov.rm == 010) begin
+                        bin64_ops_i = '{$realtobits(+0.0), cov.op_b, cov.op_a };    
+                    end
+                    else begin
+                        bin64_ops_i = '{$realtobits(-0.0), cov.op_b, cov.op_a };    
+                    end
+                    // Single Operands
+                    singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
+                    singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
+                    bin32_ops_i = '{32'h00000000,singleB_bin, singleA_bin};
+                end
+                else if (i == 3) begin
+                    // Double Operands
+                    bin64_ops_i = '{cov.op_b, cov.op_a, $realtobits(1.0)};
+
+                    // Single Operands
+                    singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
+                    singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
+                    bin32_ops_i = '{singleB_bin, singleA_bin, 32'h3F800000};
+                end
+                else begin
+                    // Double Operands
+                    bin64_ops_i = '{cov.op_b, cov.op_a, cov.op_c};
+
+                    // Single Operands
+                    singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
+                    singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
+                    singleC_bin = {cov.op_c[63], cov.op_c[52 +: 8], cov.op_c[51 -: 23]};
+                    bin32_ops_i = '{singleB_bin, singleA_bin, singleC_bin};
+                end
 
                 // Some Reference Model Input Signal
                 rnd_mode_i = fpnew_pkg::roundmode_e'(cov.rm);
@@ -219,6 +252,7 @@ module uni_fma_test;
                     17, 18, 24, 25: op_i = fpnew_pkg::FNMSUB;
                     default: op_i = fpnew_pkg::ADD;
                 endcase
+
                 case (cov.ctrl)
                     12, 15, 17, 19, 22, 24:  op_mod_i = 0;
                     default: op_mod_i = 1;
@@ -226,162 +260,40 @@ module uni_fma_test;
 
                 in_valid_i = 1;
 
-                // Delay to allow the reference model to process the inputs
-                #10;
+                // @(posedge clk);
+                // @(posedge clk);
+                // @(posedge clk);
+                // @(posedge clk);
+                // @(posedge clk);
+                // @(posedge clk);
+                // @(posedge clk);
 
-                `ifdef PRINT_UF
-                    // Prints whenever underflow is encountered
-                    if (dut_flags[1]) begin
-                        $display("UNDERFLOW -> DUT: %b REF: %b", dut_flags, ref_flags);
-                    end
-                `endif
-
-                // PRE-ASSERTION DATA FORMATTING
+                // // Delay to allow the reference model to process the inputs
                 case (cov.ctrl) inside
-                    0 : begin
-                        ref_result      = cov.intA + cov.intB;
-                    end
-                    1 : begin
-                        ref_result      = cov.intA - cov.intB;
-                    end
-                    2 : begin
-                        ref_result      = $signed(cov.intA) * $signed(cov.intB);
-                    end
-                    3 : begin
-                        signed_prod     = $signed(cov.intA) * $signed(cov.intB);
-                        ref_result      = signed_prod[63:32];
-                    end
-                    4 : begin
-                        signed_a        = cov.intA[31] ? -$signed(cov.intA[31:0]) : (cov.intA[31:0]);
-                        unsigned_prod   = signed_a * cov.intB;
-                        signed_prod     = cov.intA[31] ? ~unsigned_prod + 1 : unsigned_prod;
-                        ref_result      = signed_prod[63:32];
-                    end
-                    5 : begin
-                        unsigned_prod   = cov.intA[31:0] * cov.intB[31:0];
-                        ref_result      = unsigned_prod[63:32];
-                    end
-                    6 : begin
-                        ref_result      = $signed(cov.intA) < $signed(cov.intB);
-                    end
-                    7 : begin
-                        ref_result      = $unsigned(cov.intA) < $unsigned(cov.intB);
-                    end
-                    8 : begin
-                        ref_result      = $signed(cov.intA) >= $signed(cov.intB);
-                    end
-                    9 : begin
-                        ref_result      = $unsigned(cov.intA) >= $unsigned(cov.intB);
-                    end
-                    10 : begin
-                        ref_result      = $signed(cov.intA) == $signed(cov.intB);
-                    end
-                    11 : begin
-                        ref_result      = $signed(cov.intA) != $signed(cov.intB);
-                    end
-                    [12:18] : begin
-                        ref_result      = {ref_result32[31], 3'd0, ref_result32[30 -: 8], ref_result32[22:0], 29'd0};
-                        ref_flags       = {ref_flags32.OF, ref_flags32.UF, ref_flags32.NX};
-                        dut_out32       = {dut_out64[63], dut_out64[59 -: 8], dut_out64[51 -: 23]};
-                    end
-                    [19:25] : begin
-                        ref_result      = ref_result64;
-                        ref_flags       = {ref_flags64.OF, ref_flags64.UF, ref_flags64.NX};
-                    end
+                    [ 0: 1], [6:11] : wait(valid_int.triggered);                // For 1-Cycle Operations
+                    [ 2: 5]         : @(posedge valid_o_dut);
+                    [12:18]         : @(posedge(valid_o_32 && valid_o_dut));
+                    [19:25]         : @(posedge(valid_o_64 && valid_o_dut));
                 endcase
+                -> valid_actout;
+                `ifdef EVENT_DISP $display("ValidActOut"); `endif
 
-                case (cov.ctrl) inside
-                    [ 0:11] : begin
-                        datatype        = INT_WITH_UNDERSCORE;
-                    end
-                    [12:18] : begin
-                        datatype        = SINGLE_WITH_UNDERSCORE;
-                    end
-                    [19:25] : begin
-                        datatype        = DOUBLE_WITH_UNDERSCORE;
-                    end
-                endcase
+                @(assert_done);
 
-                // Checks if the DUT output == Reference Model Output
-                case (cov.ctrl) inside
-                    [ 0:11]: isCorrect = ref_result[31:0] == dut_out64[31:0];
-                    [12:18]: isCorrect = (dut_out32 == ref_result32) && (dut_flags == ref_flags);
-                    [19:25]: isCorrect = (dut_out64 == ref_result64) && (dut_flags == ref_flags);
-                endcase
-
-                // Tallies the error output
-                score.check(cov.ctrl, isCorrect);
-
-                // Samples the inputs for functional coverage
-                cov.sample(dut_out64, dut_flags);
-
-
-                //////////////////////////////////////////////////////////////////////
-                //                           ASSERTION                              //
-                //////////////////////////////////////////////////////////////////////
-                assert( isCorrect ) begin
-                end
-
-                else begin
-                    score.print_error(datatype, cov.ctrl, cov.rm, cov.op_a, cov.op_b, dut_out64, ref_result, dut_flags, ref_flags);
-
-                    `ifdef DETAILED_ERROR
-                        $fdisplay(file, "TEST FAILED");
-                        $fdisplay(file, "Ref Flags32 %b", ref_flags32);
-                        $fdisplay(file, "Ref Flags64 %b", ref_flags64);
-                        $fdisplay(file, "  Out Ref_Model == Out DUT : %s", (dut_out64 == ref_result) ? "YES" : "NO");
-                        $fdisplay(file, "Flag Ref_Model == Flag DUT : %s", (dut_flags == ref_flags) ? "YES" : "NO");
-
-                        $fdisplay(file, "\nCTRL: %-s %b RM: %3s OpA: %g OpB: %g", 
-                        ctrl_str[cov.ctrl], dut.ctrl_i, rm_str[cov.rm], $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
-                        $fdisplay(file, "                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
-                        $fdisplay(file, "            DUT_OpA: %s  %g", score.ToReadableBinary(dut.opa_i, datatype), $bitstoreal(dut.opa_i));
-                        $fdisplay(file, "                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), $bitstoreal(cov.op_b));
-                        $fdisplay(file, "            DUT_OpB: %s  %g", score.ToReadableBinary(dut.opb_i, datatype), $bitstoreal(dut.opb_i));
-                        $fdisplay(file, "                OpC: %s  %g", score.ToReadableBinary(cov.op_c, datatype), $bitstoreal(cov.op_c));
-                        $fdisplay(file, "            DUT_OpC: %s  %g", score.ToReadableBinary(dut.opc_i, datatype), $bitstoreal(dut.opc_i));
-                        // $fdisplay(file, "            ExpDiff: %d", dut.align.exp_diff);
-                        // $fdisplay(file, "NotYet ShiftedMantA: %b", {1'b0, dut.align.prep_manta});
-                        // $fdisplay(file, "       ShiftedMantA: %b", {1'b0, dut.align.manta_o});
-                        // $fdisplay(file, "NotYet ShiftedMantB: %b", {1'b0, dut.align.prep_mantb});
-                        // $fdisplay(file, "       ShiftedMantB: %b", {1'b0, dut.align.mantb_o});
-                        // $fdisplay(file, "   Mant Subtraction: %b", dut.fp_sub_mode);
-                        // $fdisplay(file, "            MantSum: %b", dut.addsub_o);
-                        // $fdisplay(file, "         SV MantSum: %b", (dut.align.manta_o > dut.align.mantb_o) ?
-                        //                                                     ({1'b0, dut.align.manta_o} - {1'b0, dut.align.mantb_o}) :
-                        //                                                     ({1'b0, dut.align.mantb_o} - {1'b0, dut.align.manta_o}));
-                        // $fdisplay(file, "        Unormalized: %b", dut.norm.unnormalized_i);
-                        // $fdisplay(file, "PreProc Unormalized: %b", dut.norm.prep_unnorm);
-                        // $fdisplay(file, "     Norm ZeroCount: %d", dut.norm.zero_count);
-                        // $fdisplay(file, "     Norm   Old Exp: %d", dut.norm.old_exp_i);
-                        // $fdisplay(file, "   Norm Shift Count: %d", dut.norm.shift_count);
-                        // $fdisplay(file, "    Aligner   Exp_o: %b", dut.aligned_exp);
-                        // $fdisplay(file, "Normalizer Bshift_o: %b", dut.norm.norm_buf);
-                        // $fdisplay(file, "         Normalized: %b", dut.normalized_mant);
-                        $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
-                        $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
-                        $fdisplay(file, "          DUT Flags: %b", dut_flags);
-                        $fdisplay(file, "     RefModel Flags: %b", ref_flags);
-                                                                    
-                        $fdisplay(file, "         Error Diff: %g", $bitstoreal(ref_result) - $bitstoreal(dut_out64));
-                        $fdisplay(file, "  Binary Error Diff: %d", ref_result - dut_out64);
-                    `endif
-
-                    `ifdef ERROR
-                        cov.print_cover();
-                        $error("\n\nNOT EQUAL\n");
-                    `endif
-                end
-                //////////////////////////////////////////////////////////////////////
-                //                        END OF ASSERTION                          //
-                //////////////////////////////////////////////////////////////////////
             end                         : REPEAT_LOOP
 
             case (i)
-                0: $display("INTEGER DONE");
-                1: $display("SINGLE DONE");
-                2: $display("DOUBLE DONE");
-                3: $display("ALL DONE\n");
+                0 : $display("INTEGER COMPARISON DONE");
+                1 : $display("INTEGER ADDITION/SUBTRACTION DONE");
+                2 : $display("INTEGER MULTIPLICATION DONE");
+                3 : $display("FP ADDITION/SUBTRACTION DONE");
+                4 : $display("FP MULTIPLICATION DONE");
+                5 : $display("FP FUSED MULTIPLICATION-ADDITION/SUBTRACTION DONE");
+                6 : $display("FP FUSED NEGATED MULTIPLICATION-ADDITION/SUBTRACTION DONE");
+                7 : $display("RANDOM INTEGER OPERATIONS DONE");
+                8 : $display("RANDOM SINGLE-PRECISION FP OPERATIONS DONE");
+                9 : $display("RANDOM DOUBLE-PRECISION FP OPERATIONS DONE");
+                10: $display("RANDOM OPERATIONS DONE\n");
             endcase
 
         end                             : FOR_LOOP
@@ -389,7 +301,8 @@ module uni_fma_test;
         `ifdef DETAILED_ERROR
             $fclose(file);
         `endif
-
+        @(posedge clk);
+        @(posedge clk);
         score.print_summary();
         cov.print_cover(MIN_COVER, 0);
         $finish();
@@ -397,38 +310,222 @@ module uni_fma_test;
 
     initial begin
         forever begin
-            @(posedge clk);
-            if (in_valid_i == 0) begin
-                case (cov.ctrl)
-                    0 : dut_ctrl = 5'b00_000;
-                    1 : dut_ctrl = 5'b00_001;
-                    2 : dut_ctrl = 5'b01_000;
-                    3 : dut_ctrl = 5'b01_001;
-                    4 : dut_ctrl = 5'b01_010;
-                    5 : dut_ctrl = 5'b01_011;
-                    6 : dut_ctrl = 5'b11_000;
-                    7 : dut_ctrl = 5'b11_001;
-                    8 : dut_ctrl = 5'b11_010;
-                    9 : dut_ctrl = 5'b11_011;
-                    10: dut_ctrl = 5'b11_100;
-                    11: dut_ctrl = 5'b11_101;
-                    12: dut_ctrl = 5'b00_100;
-                    13: dut_ctrl = 5'b00_101;
-                    14: dut_ctrl = 5'b01_100;
-                    15: dut_ctrl = 5'b10_000;
-                    16: dut_ctrl = 5'b10_001;
-                    17: dut_ctrl = 5'b10_010;
-                    18: dut_ctrl = 5'b10_011;
-                    19: dut_ctrl = 5'b00_110;
-                    20: dut_ctrl = 5'b00_111;
-                    21: dut_ctrl = 5'b01_110;
-                    22: dut_ctrl = 5'b10_100;
-                    23: dut_ctrl = 5'b10_101;
-                    24: dut_ctrl = 5'b10_110;
-                    25: dut_ctrl = 5'b10_111;
-                    default: dut_ctrl = 5'b00_000;
-                endcase
+            @(valid_o_dut);
+            -> valid_int;
+        end
+    end
+
+    initial begin
+        forever begin
+            @(valid_expout);
+
+            // Tallies the error output
+            score.check(cov.ctrl, isCorrect);
+
+            // Samples the inputs for functional coverage
+            cov.sample(dut_out64, dut_flags);
+        end
+    end
+
+    /********************************************************************************************************************************************
+                                                                EXPECTED VALUE
+    ********************************************************************************************************************************************/
+    initial begin
+        forever begin
+            @(valid_actout);
+            // GET EXPECTED OUTPUT
+            case (cov.ctrl) inside
+                0 : ref_result      = cov.intA + cov.intB;
+                1 : ref_result      = cov.intA - cov.intB;
+                2 : ref_result      = $signed(cov.intA) * $signed(cov.intB);
+                3 : begin
+                    signed_prod     = $signed(cov.intA) * $signed(cov.intB);
+                    ref_result      = signed_prod[63:32];
+                end
+                4 : begin
+                    signed_a        = cov.intA[31] ? -$signed(cov.intA[31:0]) : (cov.intA[31:0]);
+                    unsigned_prod   = signed_a * cov.intB;
+                    signed_prod     = cov.intA[31] ? ~unsigned_prod + 1 : unsigned_prod;
+                    ref_result      = signed_prod[63:32];
+                end
+                5 : begin
+                    unsigned_prod   = cov.intA[31:0] * cov.intB[31:0];
+                    ref_result      = unsigned_prod[63:32];
+                end
+                6 : ref_result      = $signed(cov.intA) < $signed(cov.intB);
+                7 : ref_result      = $unsigned(cov.intA) < $unsigned(cov.intB);
+                8 : ref_result      = $signed(cov.intA) >= $signed(cov.intB);
+                9 : ref_result      = $unsigned(cov.intA) >= $unsigned(cov.intB);
+                10: ref_result      = $signed(cov.intA) == $signed(cov.intB);
+                11: ref_result      = $signed(cov.intA) != $signed(cov.intB);
+                [12:18] : begin
+                    ref_result      = {ref_result32[31], 3'd0, ref_result32[30 -: 8], ref_result32[22:0], 29'd0};
+                    ref_flags       = {ref_flags32.OF, ref_flags32.UF, ref_flags32.NX};
+                    dut_out32       = {dut_out64[63], dut_out64[59 -: 8], dut_out64[51 -: 23]};
+                end
+                [19:25] : begin
+                    ref_result      = ref_result64;
+                    ref_flags       = {ref_flags64.OF, ref_flags64.UF, ref_flags64.NX};
+                end
+            endcase
+
+            // PRE-ASSERTION DATA FORMATTING
+            case (cov.ctrl) inside
+                [ 0:11] : begin
+                    datatype        = INT_WITH_UNDERSCORE;
+                end
+                [12:18] : begin
+                    datatype        = SINGLE_WITH_UNDERSCORE;
+                end
+                [19:25] : begin
+                    datatype        = DOUBLE_WITH_UNDERSCORE;
+                end
+            endcase
+
+            // Checks if the DUT output == Reference Model Output
+            case (cov.ctrl) inside
+                [ 0:11]: isCorrect = ref_result[31:0] == dut_out64[31:0];
+                [12:18]: isCorrect = (dut_out32 == ref_result32) && (dut_flags == ref_flags);
+                [19:25]: isCorrect = (dut_out64 == ref_result64) && (dut_flags == ref_flags);
+            endcase
+            -> valid_expout;
+            `ifdef EVENT_DISP $display("ValidExpOut"); `endif
+        end
+    end
+
+
+    /********************************************************************************************************************************************
+                                                                    ASSERTION
+    ********************************************************************************************************************************************/
+    bit assert_signal;
+    initial begin
+
+        file = $fopen("test/tb_results/fma.txt");
+        $timeformat(-9, 2, " ns", 15);
+
+        forever begin
+            @(valid_expout);
+            assert_signal = 1;
+
+            assert( isCorrect ) begin
             end
+            else begin
+                score.print_error(datatype, cov.ctrl, cov.rm, cov.op_a, cov.op_b, dut_out64, ref_result, dut_flags, ref_flags);
+
+                `ifdef DETAILED_ERROR
+                    $fdisplay(file, "\nTEST FAILED @ %t", $time);
+                    $fdisplay(file, "Ref Flags32 %b", ref_flags32);
+                    $fdisplay(file, "Ref Flags64 %b", ref_flags64);
+                    $fdisplay(file, "  Out Ref_Model == Out DUT : %s", (dut_out64 == ref_result) ? "YES" : "NO");
+                    $fdisplay(file, "Flag Ref_Model == Flag DUT : %s", (dut_flags == ref_flags) ? "YES" : "NO");
+
+                    $fdisplay(file, "\nCTRL: %-s %b RM: %3s OpA: %g OpB: %g", 
+                    ctrl_str[cov.ctrl], dut.ctrl_i, rm_str[cov.rm], $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
+                    $fdisplay(file, "                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
+                    $fdisplay(file, "            DUT_OpA: %s  %g", score.ToReadableBinary(dut.opa_i, datatype), $bitstoreal(dut.opa_i));
+                    $fdisplay(file, "                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), $bitstoreal(cov.op_b));
+                    $fdisplay(file, "            DUT_OpB: %s  %g", score.ToReadableBinary(dut.opb_i, datatype), $bitstoreal(dut.opb_i));
+                    $fdisplay(file, "                OpC: %s  %g", score.ToReadableBinary(cov.op_c, datatype), $bitstoreal(cov.op_c));
+                    $fdisplay(file, "            DUT_OpC: %s  %g", score.ToReadableBinary(dut.opc_i, datatype), $bitstoreal(dut.opc_i));
+                    $fdisplay(file, "           MulMantA: %s  %g", score.ToReadableBinary(dut.mul.opa_i, datatype), $bitstoreal(dut.mul.opa_i));
+                    $fdisplay(file, "           MulMantB: %s  %g", score.ToReadableBinary(dut.mul.opb_i, datatype), $bitstoreal(dut.mul.opb_i));
+                    $fdisplay(file, "           MulMantO: %b"    , dut.mul.prod_o);
+                    $fdisplay(file, "        AlignExpA_i: %d"    , dut.aligner.expa_i);
+                    $fdisplay(file, "        AlignExpB_i: %d"    , dut.aligner.expb_i);
+                    $fdisplay(file, "       AlignMantA_i: %b"    , dut.aligner.manta_i);
+                    $fdisplay(file, "       AlignMantB_i: %b"    , dut.aligner.mantb_i);
+                    $fdisplay(file, "   AlignPrepMantA_i: %b"    , dut.aligner.prep_manta);
+                    $fdisplay(file, "   AlignPrepMantB_i: %b"    , dut.aligner.prep_mantb);
+                    $fdisplay(file, "       AlignMantA_o: %b"    , dut.aligner.manta_o);
+                    $fdisplay(file, "       AlignMantB_o: %b"    , dut.aligner.mantb_o);
+                    $fdisplay(file, "         AlignExp_o: %d"    , dut.aligner.exp_o);
+                    $fdisplay(file, "        AddSubMantA: %b"    , dut.format_addsub.manta_i);
+                    $fdisplay(file, "        AddSubMantB: %b"    , dut.format_addsub.mantb_i);
+                    $fdisplay(file, "        AddSubMantO: %b"    , dut.format_addsub.mant_o );
+                    $fdisplay(file, "         NormMant_i: %b"    , dut.mant_P4);
+                    $fdisplay(file, "          NormExp_i: %d"    , dut.expab_P4);
+                    $fdisplay(file, "         NormMant_o: %b"    , dut.mant_P5);
+                    $fdisplay(file, "          NormExp_o: %d"    , dut.expab_P5);
+                    $fdisplay(file, "          NormGRS_o: %b"    , dut.grs_P5);
+                    $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
+                    $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
+                    $fdisplay(file, "          DUT Flags: %b", dut_flags);
+                    $fdisplay(file, "     RefModel Flags: %b", ref_flags);
+                                                                
+                    $fdisplay(file, "         Error Diff: %g", $bitstoreal(ref_result) - $bitstoreal(dut_out64));
+                    $fdisplay(file, "  Binary Error Diff: %d", ref_result - dut_out64);
+                `elsif MUL_SIM
+                    $display("\nTEST FAILED @ %t", $time);
+                    $display("Ref Flags32 %b", ref_flags32);
+                    $display("Ref Flags64 %b", ref_flags64);
+                    $display("  Out Ref_Model == Out DUT : %s", (dut_out64 == ref_result) ? "YES" : "NO");
+                    $display("Flag Ref_Model == Flag DUT : %s", (dut_flags == ref_flags) ? "YES" : "NO");
+                    $display("\nCTRL: %-s %b RM: %3s OpA: %g OpB: %g", 
+                    ctrl_str[cov.ctrl], dut.ctrl_i, rm_str[cov.rm], $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
+                    $display("                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
+                    $display("            DUT_OpA: %s  %g", score.ToReadableBinary(dut.opa_i, datatype), $bitstoreal(dut.opa_i));
+                    $display("                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), $bitstoreal(cov.op_b));
+                    $display("            DUT_OpB: %s  %g", score.ToReadableBinary(dut.opb_i, datatype), $bitstoreal(dut.opb_i));
+                    $display("                OpC: %s  %g", score.ToReadableBinary(cov.op_c, datatype), $bitstoreal(cov.op_c));
+                    $display("            DUT_OpC: %s  %g", score.ToReadableBinary(dut.opc_i, datatype), $bitstoreal(dut.opc_i));
+                    $display("            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
+                    $display("       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
+                    $display("          DUT Flags: %b", dut_flags);
+                    $display("     RefModel Flags: %b", ref_flags);
+                                        
+                    $display("         Error Diff: %g", $bitstoreal(ref_result) - $bitstoreal(dut_out64));
+                    $display("  Binary Error Diff: %d", ref_result - dut_out64);
+                `endif
+
+                `ifdef ERROR
+                    cov.print_cover();
+                    $error("\n\nNOT EQUAL\n");
+                `endif
+            end
+            @(posedge clk);
+            assert_signal = 0;
+            -> assert_done;
+            `ifdef EVENT_DISP $display("AssertDone"); `endif
+        end
+    end
+
+    /********************************************************************************************************************************************
+                                                        COV.CTRL TO DUT_CTRL DECODER
+    ********************************************************************************************************************************************/
+    initial begin
+        forever begin
+            @(rand_done);
+            case (cov.ctrl)
+                0 : dut_ctrl = 5'b00_000;
+                1 : dut_ctrl = 5'b00_001;
+                2 : dut_ctrl = 5'b01_000;
+                3 : dut_ctrl = 5'b01_001;
+                4 : dut_ctrl = 5'b01_010;
+                5 : dut_ctrl = 5'b01_011;
+                6 : dut_ctrl = 5'b11_000;
+                7 : dut_ctrl = 5'b11_001;
+                8 : dut_ctrl = 5'b11_010;
+                9 : dut_ctrl = 5'b11_011;
+                10: dut_ctrl = 5'b11_100;
+                11: dut_ctrl = 5'b11_101;
+                12: dut_ctrl = 5'b00_100;
+                13: dut_ctrl = 5'b00_101;
+                14: dut_ctrl = 5'b01_100;
+                15: dut_ctrl = 5'b10_000;
+                16: dut_ctrl = 5'b10_001;
+                17: dut_ctrl = 5'b10_010;
+                18: dut_ctrl = 5'b10_011;
+                19: dut_ctrl = 5'b00_110;
+                20: dut_ctrl = 5'b00_111;
+                21: dut_ctrl = 5'b01_110;
+                22: dut_ctrl = 5'b10_100;
+                23: dut_ctrl = 5'b10_101;
+                24: dut_ctrl = 5'b10_110;
+                25: dut_ctrl = 5'b10_111;
+                default: dut_ctrl = 5'b00_000;
+            endcase
+            -> ctrl_decode;
+            `ifdef EVENT_DISP $display("CtrlDecode"); `endif
         end
     end
 

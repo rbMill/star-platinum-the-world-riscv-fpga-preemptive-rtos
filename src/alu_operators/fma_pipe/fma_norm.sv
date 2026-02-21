@@ -25,7 +25,7 @@ module fma_norm (
     localparam SWIDTH = $clog2(109);
 
     // Preprocessing
-    logic [1:-106] prep_unnorm;
+    logic [0:-106] prep_unnorm;
     always_comb begin : PREPROCESSING_FOR_SINGLE_PRECISION
         if (isDouble_i) begin
             prep_unnorm = unnormalized_i[0:-106];
@@ -34,7 +34,7 @@ module fma_norm (
         // Deasserts the sticky bit to prevent it from being shifted to the upper bits
         // Sticky Bit do not go the upper bits, only guard and round bits do
         else begin
-            prep_unnorm = {unnormalized_i[0 -: 49], 59'd0};
+            prep_unnorm = {unnormalized_i[0 -: 49], 58'd0};
         end                    //HBit.Mant + 2 Guard = 26                                                 
     end
 
@@ -70,12 +70,12 @@ module fma_norm (
         end
     end
 
-    logic [52:-2] norm_buf;
-    b_shift #(107) bshift (   .in(prep_unnorm),
-                                    .lr(lr),
-                                    .s(shift_count),
-                                    .m(0),
-                                    .out(norm_buf));
+    logic [0:-106] norm_buf;
+    b_shift #(107) bshift ( .in(prep_unnorm),
+                            .lr(lr),
+                            .s(shift_count),
+                            .m(0),
+                            .out(norm_buf));
     
     always_comb begin : NEW_EXP_OUTPUT
 
@@ -93,7 +93,7 @@ module fma_norm (
             end
             else begin
                 if (old_exp_i <= zero_count) begin
-                    new_exp_o = {10'd0, norm_buf[52]};
+                    new_exp_o = {10'd0, norm_buf[0]};
                 end
                 else begin
                     new_exp_o = old_exp_i - zero_count;
@@ -106,16 +106,16 @@ module fma_norm (
     always_comb begin : NORMALIZED_OUTPUT
         normalized_o = (unnormalized_i[1] && 
                     ((isDouble_i && (old_exp_i >= 2046)) || (!isDouble_i && (old_exp_i >= 254)))
-                     ) ? 0 : norm_buf[51:0];
+                     ) ? 0 : norm_buf[-1:-52];
     end
     
     always_comb begin : GRS_OUTPUT
         if (isDouble_i) begin
-            grs_o[-1:-2] = norm_buf[-1:-2];
+            grs_o[-1:-2] = norm_buf[-53 : -54];
             grs_o[-3]    = unnormalized_i[1] ? |unnormalized_i[-54:-107] : |unnormalized_i[-55:-107];
         end
         else begin
-            grs_o[-1:-2] = norm_buf[28 -: 2];
+            grs_o[-1:-2] = norm_buf[-24 : -25];
             grs_o[-3]    = unnormalized_i[1] ? |unnormalized_i[-25:-107] : |unnormalized_i[-26:-107];
         end
     end

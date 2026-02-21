@@ -41,13 +41,15 @@ module uni_fma #(
                     START OF INPUT PREPROCESSING
     *********************************************************/
 
-    logic prep_opa_o;
-    logic prep_opb_o;
+    logic [31:0] prep_opa;
+    logic [31:0] prep_opb;
+    logic        int_mulsign;
     fma_input_prep input_prep ( .opa_i(opa_i),
                                 .opb_i(opb_i),
                                 .ctrl_i(ctrl_i),
-                                .opa_o(prep_opa_o),
-                                .opb_o(prep_opb_o));
+                                .opa_o(prep_opa),
+                                .opb_o(prep_opb),
+                                .int_mulsign_o(int_mulsign));
 
     /*********************************************************
                      END OF INPUT PREPROCESSING
@@ -57,104 +59,182 @@ module uni_fma #(
     /*             START OF PIPELINE 1 REGISTERS            */
     //////////////////////////////////////////////////////////
 
-    logic        signa_P1;
-    logic        signb_P1;
-    logic [12:0] exp_P1;
-    logic [52:0] manta_P1;
-    logic [52:0] mantb_P1;
-    logic [63:0] opc_P1;
-    logic [ 4:0] ctrl_P1;
-    rm_t         rm_P1;
-    logic        valid_P1;
+    logic          signa_P1;
+    logic          signb_P1;
+    logic          signc_P1;
+    logic [12:  0] expab_P1;
+    logic [10:  0] expc_P1;
+    logic [ 0:-52] manta_P1;
+    logic [ 0:-52] mantb_P1;
+    logic [ 0:-52] mantc_P1;
+    // logic [63:0] opc_P1;
+    logic [ 4:  0] ctrl_P1;
+    rm_t           rm_P1;
+    logic          valid_P1;
 
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_i || !rst_n) begin
+        if (!rst_n) begin
             signa_P1 <= 0;
             signb_P1 <= 0;
+            signc_P1 <= 0;
         end
-        else if (!align_stall) begin
+        else if (!valid_i) begin
+            signa_P1 <= 0;
+            signb_P1 <= 0;
+            signc_P1 <= 0;
+        end
+        // else if (align_stall) begin
+        //     signa_P1 <= signa_P1;
+        //     signb_P1 <= signb_P1;
+        //     signc_P1 <= signc_P1;
+        // end
+        else if (ctrl_i[4:2] == 3'b010) begin   // For Int Mul Ops
+            signa_P1 <= int_mulsign;
+            signb_P1 <= 0;
+            signc_P1 <= 0;
+        end
+        else if (ctrl_i[4:2] == 3'b001) begin   // For FP AddSub
+            signa_P1 <= opa_i[63];
+            signb_P1 <= 0;
+            signc_P1 <= opb_i[63];
+        end
+        else begin                              // For FP Mul and N/MAddSub
             signa_P1 <= opa_i[63];
             signb_P1 <= opb_i[63];
+            signc_P1 <= opc_i[63];
         end
     end
 
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_i || !rst_n) begin
-            exp_P1  <= 0;
+        if (!rst_n) begin
+            expab_P1  <= 0;
         end
-        else if (align_stall) begin
-            exp_P1  <= exp_P1;
+        else if (!valid_i) begin
+            expab_P1  <= 0;
         end
+        // else if (align_stall) begin
+        //     expab_P1  <= expab_P1;
+        // end
         else if (ctrl_i[4:3] == 0) begin
-            exp_P1  <= opa_i[62:52];       // Store ExpA when Op is FP Add/Sub
+            expab_P1  <= opa_i[62:52];        // Store ExpA when Op is FP Add/Sub
         end
         else if (&ctrl_i[3:2] || ctrl_i[4:3] == 2'b10) begin
-            exp_P1  <= prep_opb_o;         // Store ExpA + ExpB - Bias when Op is FP Mul or Mul-AddSub
+            expab_P1  <= prep_opb;            // Store ExpA + ExpB - Bias when Op is FP Mul or Mul-AddSub
         end
     end
 
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_i || !rst_n) begin
+        if (!rst_n) begin
+            expc_P1  <= 0;
+        end
+        else if (!valid_i) begin
+            expc_P1  <= 0;
+        end
+        // else if (align_stall) begin
+        //     expc_P1  <= expc_P1;
+        // end
+        else if (ctrl_i[4:3] == 2'b10) begin
+            expc_P1  <= opc_i[62:52];       // Store ExpC when Op is FP N/MAddSub
+        end
+        else begin
+            expc_P1  <= opb_i[62:52];
+        end
+    end
+
+    always_ff @( posedge clk or negedge rst_n ) begin
+        if (!rst_n) begin
             manta_P1 <= 0;
         end
-        else if (align_stall) begin
-            manta_P1 <= manta_P1;
+        else if (!valid_i) begin
+            manta_P1 <= 0;
         end
+        // else if (align_stall) begin
+        //     manta_P1 <= manta_P1;
+        // end
         else if (ctrl_i[2] || ctrl_i[4]) begin
-            manta_P1 <= {|opa_i[62:52], opa_i[51:0]};   // For Floating Point Ops
+            manta_P1 <= {|opa_i[62:52], opa_i[51:0]};   // For FP Ops
         end
-        else if (ctrl_i[3:2] == 2'b00 || ctrl_i[3:2] == 2'b01) begin
-            manta_P1 <= prep_opa_o;                     // For Integer Ops
+        else if (ctrl_i[3:2] == 2'b10) begin
+            manta_P1 <= prep_opa;                       // For Integer Mul Ops
         end
     end
 
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_i || !rst_n) begin
+        if (!rst_n) begin
             mantb_P1 <= 0;
         end
-        else if (align_stall) begin
-            mantb_P1 <= mantb_P1;
+        else if (!valid_i) begin
+            mantb_P1 <= 0;
         end
+        // else if (align_stall) begin
+        //     mantb_P1 <= mantb_P1;
+        // end
         else if (&ctrl_i[3:2] || ctrl_i[4]) begin
-            mantb_P1 <= {|opb_i[62:52], opb_i[51:0]};   // For Floating Point Mul Ops
+            mantb_P1 <= {|opb_i[62:52], opb_i[51:0]};   // For FP Mul and N/MulAdd Ops
         end
         else if (ctrl_i[4:3] == 2'b00) begin
-            mantb_P1 <= 1;                              // For AddSub (OpA*1) + OpB
+            mantb_P1 <= 1;                              // For FP AddSub (OpA*1) + OpB
         end
         else if (ctrl_i[4:2] == 3'b010) begin
-            mantb_P1 <= prep_opb_o;                     // For Integer Mul
+            mantb_P1 <= prep_opb;                       // For Integer Mul
         end
     end
 
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_i || !rst_n) begin
-            opc_P1   <= 0;
+        if (!rst_n) begin
+            mantc_P1 <= 0;
         end
-        else if (align_stall) begin
-            opc_P1   <= opc_P1;
+        else if (!valid_i) begin
+            mantc_P1 <= 0;
         end
-        else if (ctrl_i[4:3] == 2'b00) begin
-            opc_P1   <= opb_i;                          // For AddSub, opb is stored into opc
+        // else if (align_stall) begin
+        //     mantc_P1 <= mantc_P1;
+        // end
+        else if (ctrl_i[4:3] == 3'b00) begin
+            mantc_P1 <= {|opb_i[62:52], opb_i[51:0]};   // For FP AddSub Ops
         end
         else if (ctrl_i[4:3] == 2'b01) begin
-            opc_P1   <= 0;                              // For Mul, opc is 0
+            mantc_P1 <= 0;                              // For Int/FP Mul Ops
         end
         else if (ctrl_i[4:3] == 2'b10) begin
-            opc_P1   <= opc_i;                          // For Fused, opc is stored into opc
+            mantc_P1 <= {|opc_i[62:52], opc_i[51:0]};   // For FP MAddSub/NMAddSub
         end
     end
 
+    // always_ff @( posedge clk or negedge rst_n ) begin
+    //     if (!valid_i || !rst_n) begin
+    //         opc_P1   <= 0;
+    //     end
+    //     // else if (align_stall) begin
+    //     //     opc_P1   <= opc_P1;
+    //     // end
+    //     else if (ctrl_i[4:3] == 2'b00) begin
+    //         opc_P1   <= opb_i;                          // For AddSub, opb is stored into opc
+    //     end
+    //     else if (ctrl_i[4:3] == 2'b01) begin
+    //         opc_P1   <= 0;                              // For Mul, opc is 0
+    //     end
+    //     else if (ctrl_i[4:3] == 2'b10) begin
+    //         opc_P1   <= opc_i;                          // For Fused, opc is stored into opc
+    //     end
+    // end
+
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_i || !rst_n) begin
+        if (!rst_n) begin
             ctrl_P1  <= 0;
             rm_P1    <= RNE;
             valid_P1 <= 0;
         end
-        else if (align_stall) begin
-            ctrl_P1  <= ctrl_P1;
-            rm_P1    <= rm_P1;
-            valid_P1 <= valid_P1;
+        else if (!valid_i) begin
+            ctrl_P1  <= 0;
+            rm_P1    <= RNE;
+            valid_P1 <= 0;
         end
+        // else if (align_stall) begin
+        //     ctrl_P1  <= ctrl_P1;
+        //     rm_P1    <= rm_P1;
+        //     valid_P1 <= valid_P1;
+        // end
         else begin
             ctrl_P1  <= ctrl_i;
             rm_P1    <= rm_i;
@@ -170,11 +250,11 @@ module uni_fma #(
        START OF MULTIPLACTION SIGN & MANTISSA MULTIPLICATION
     *********************************************************/
 
-    logic mul_sign_o;
-    fma_mulsign mul_sign (.signa_i(signa_P1),
+    logic signab_o;
+    fma_mulsign signab (.signa_i(signa_P1),
                         .signb_i(signb_P1),
                         .ctrl_i (ctrl_P1),
-                        .sign_o (mul_sign_o));
+                        .sign_o (signab_o));
 
     logic [1:-104] mul_o;
     dadda mul ( .opa_i(manta_P1),
@@ -189,76 +269,120 @@ module uni_fma #(
     /*            START OF PIPELINE 2 REGISTERS             */
     //////////////////////////////////////////////////////////
 
-    logic            mul_sign_P2;
-    logic [12:    0] mul_exp_P2;
-    logic [ 1: -104] mul_mant_P2;
-    logic [63:    0] opc_P2;
+    logic            signab_P2;
+    logic [12:    0] expab_P2;
+    logic [ 1: -104] mantab_P2;
+    logic            signc_P2;
+    logic [10:    0] expc_P2;
+    logic [ 1:  -52] mantc_P2;
+    // logic [63:    0] opc_P2;
     logic [ 4:    0] ctrl_P2;
     rm_t             rm_P2;
     logic            valid_P2;
 
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P1 || !rst_n) begin
-            mul_sign_P2 <= 0;
+        if (!rst_n) begin
+            signab_P2 <= 0;
         end
-        else if (align_stall) begin
-            mul_sign_P2 <= mul_sign_P2;
+        else if (!valid_P1) begin
+            signab_P2 <= 0;
         end
+        // else if (align_stall) begin
+        //      signab_P2 <= signab_P2;
+        // end
         else if (ctrl_i[4:3] == 2'b00) begin
-            mul_sign_P2 <= signa_P1;               // For AddSub, just copy the sign from opa
+            signab_P2 <= signa_P1;               // For AddSub, just copy the sign from opa
         end
         else if (ctrl_i[4] ^ ctrl_i[3]) begin
-            mul_sign_P2 <= mul_sign_o;             // For Mul, store the mul_sign_o
+            signab_P2 <= signab_o;             // For Mul, store the signab_o
         end
     end
 
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P1 || !rst_n) begin
-            mul_exp_P2 <= 0;
+        if (!rst_n) begin
+            signc_P2 <= 0;
         end
-        else if (align_stall) begin
-            mul_exp_P2 <= mul_exp_P2;
+        else if (!valid_P1) begin
+            signc_P2 <= 0;
         end
+        // else if (align_stall) begin
+        //      signc_P2 <= signc_P2;
+        // end
         else begin
-            mul_exp_P2 <= exp_P1;
+            signc_P2 <= signc_P1;               
         end
     end
 
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P1 || !rst_n) begin
-            mul_mant_P2 <= 0;
+        if (!rst_n) begin
+            expab_P2  <= 0;
+            expc_P2   <= 0;
         end
-        else if (align_stall) begin
-            mul_mant_P2 <= mul_mant_P2; 
+        else if (!valid_P1) begin
+            expab_P2  <= 0;
+            expc_P2   <= 0;
         end
+        // else if (align_stall) begin
+        //     expab_P2   <= expab_P2;
+        //     expc_P2    <= expc_P2;
+        // end
         else begin
-            mul_mant_P2 <= mul_sign_o;
+            expab_P2  <= expab_P1;
+            expc_P2   <= expc_P1;
         end
     end
 
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P1 || !rst_n) begin
-            opc_P2   <= 0;
+        if (!rst_n) begin
+            mantab_P2  <= 0;
+            mantc_P2   <= 0;
         end
-        else if (align_stall) begin
-            opc_P2   <= opc_P2; 
+        else if (!valid_P1) begin
+            mantab_P2  <= 0;
+            mantc_P2   <= 0;
+        end
+        // else if (align_stall) begin
+        //     mantab_P2  <= mantab_P2; 
+        //     mantc_P2   <= 0;
+        // end
+        else if (ctrl_P1[4:3] == 2'b00) begin
+            mantab_P2  <= {1'b0, mul_o[-104 +: 53], 52'd0};
+            mantc_P2   <= mantc_P1;
         end
         else begin
-            opc_P2   <= opc_P1;
+            mantab_P2  <= mul_o;
+            mantc_P2   <= mantc_P1;
         end
-    end 
+    end
+
+    // always_ff @( posedge clk or negedge rst_n ) begin
+    //     if (!valid_P1 || !rst_n) begin
+    //         opc_P2   <= 0;
+    //     end
+    //     // else if (align_stall) begin
+    //     //     opc_P2   <= opc_P2; 
+    //     // end
+    //     else begin
+    //         opc_P2   <= opc_P1;
+    //     end
+    // end 
 
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P1 || !rst_n) begin
+        if (!rst_n) begin
             ctrl_P2  <= 0;
             rm_P2    <= RNE;
             valid_P2 <= 0;
         end
-        else if (align_stall) begin
-            ctrl_P2  <= ctrl_P2;
-            rm_P2    <= rm_P2;
-            valid_P2 <= valid_P2;
+        else if (!valid_P1) begin
+            ctrl_P2  <= 0;
+            rm_P2    <= RNE;
+            valid_P2 <= 0;
         end
+        // else if (align_stall) begin
+        //     ctrl_P2  <= ctrl_P2;
+        //     rm_P2    <= rm_P2;
+        //     valid_P2 <= valid_P2;
+        // end
         else begin
             ctrl_P2  <= ctrl_P1;
             rm_P2    <= rm_P1;
@@ -284,8 +408,8 @@ module uni_fma #(
         isInt    = ~(ctrl_P2[4] || ctrl_P2[2]);
     end
 
-    logic [ 0:-107] align_manta;
-    logic [ 0:-107] align_mantb;
+    logic [ 0:-107] align_mantab;
+    logic [ 0:-107] align_mantc;
     logic [11:   0] align_exp;
     logic           align_valid;
     logic           align_stall;
@@ -294,12 +418,12 @@ module uni_fma #(
                         .valid_i(valid_P2),
                         .isDouble_i(isDouble),
                         .isInt_i(isInt),
-                        .manta_i(mul_mant_P2),
-                        .mantb_i(opc_P2[51:0]),
-                        .expa_i(mul_exp_P2),
-                        .expb_i(opc_P2[62:52]),
-                        .manta_o(align_manta),
-                        .mantb_o(align_mantb),
+                        .manta_i(mantab_P2),
+                        .mantb_i(mantc_P2),
+                        .expa_i(expab_P2),
+                        .expb_i(expc_P2),
+                        .manta_o(align_mantab),
+                        .mantb_o(align_mantc),
                         .exp_o(align_exp),
                         .valid_o(align_valid),
                         .stall_o(align_stall));
@@ -312,45 +436,55 @@ module uni_fma #(
     /*            START OF PIPELINE 3 REGISTERS             */
     //////////////////////////////////////////////////////////
 
-    logic mul_sign_P3;
-    logic opc_sign_P3;
+    logic signab_P3;
+    logic signc_P3;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P2 || !rst_n) begin
-            mul_sign_P3 <= 0;
-            opc_sign_P3 <= 0;
+        if (!rst_n) begin
+            signab_P3 <= 0;
+            signc_P3 <= 0;
         end
-        else if (align_stall) begin
-            mul_sign_P3 <= mul_sign_P3;
-            opc_sign_P3 <= opc_sign_P3;
+        else if (!align_valid) begin
+            signab_P3 <= 0;
+            signc_P3 <= 0;
         end
+        // else if (align_stall) begin
+        //     signab_P3 <= signab_P3;
+        //     signc_P3 <= signc_P3;
+        // end
         else begin
-            mul_sign_P3 <= mul_sign_P2;
-            opc_sign_P3 <= opc_P2[63];
+            signab_P3 <= signab_P2;
+            signc_P3  <= signc_P2;
         end
     end
 
-    logic [ 0:-107] manta_P3;
+    logic [ 0:-107] mantab_P3;
     logic [ 0:-107] mantb_P3;
-    logic [11:   0] exp_P3;
-    logic [10:   0] opc_exp_P3;
+    logic [11:   0] expab_P3;
+    logic [10:   0] expc_P3;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P2 || !rst_n) begin
-            manta_P3    <= 0;
+        if (!rst_n) begin
+            mantab_P3   <= 0;
             mantb_P3    <= 0;
-            exp_P3      <= 0;
-            opc_exp_P3  <= 0;
+            expab_P3    <= 0;
+            expc_P3     <= 0;
         end
-        else if (align_stall) begin
-            manta_P3    <= manta_P3;
-            mantb_P3    <= mantb_P3;
-            exp_P3      <= exp_P3;
-            opc_exp_P3  <= opc_exp_P3;
+        else if (!align_valid) begin
+            mantab_P3   <= 0;
+            mantb_P3    <= 0;
+            expab_P3    <= 0;
+            expc_P3     <= 0;
         end
+        // else if (align_stall) begin
+        //     mantab_P3    <= mantab_P3;
+        //     mantb_P3     <= mantb_P3;
+        //     expab_P3     <= expab_P3;
+        //     expc_P3      <= expc_P3;
+        // end
         else begin
-            manta_P3    <= align_manta;
-            mantb_P3    <= align_mantb;
-            exp_P3      <= align_exp;
-            opc_exp_P3  <= opc_P2[62:52];
+            mantab_P3   <= align_mantab;
+            mantb_P3    <= align_mantc;
+            expab_P3    <= align_exp;
+            expc_P3     <= expc_P2;
         end
     end
 
@@ -358,7 +492,12 @@ module uni_fma #(
     rm_t        rm_P3;
     logic       valid_P3;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P2 || !rst_n) begin
+        if (!rst_n) begin
+            ctrl_P3  <= 0;
+            rm_P3    <= RNE;
+            valid_P3 <= 0;
+        end
+        else if (!align_valid) begin
             ctrl_P3  <= 0;
             rm_P3    <= RNE;
             valid_P3 <= 0;
@@ -387,9 +526,9 @@ module uni_fma #(
     logic          manta_lt_mantb;
     logic          manta_eq_mantb;
     fma_format_addsub format_addsub 
-        (.signa_i(mul_sign_P3),
-         .signb_i(opc_sign_P3),
-         .manta_i(manta_P3),
+        (.signa_i(signab_P3),
+         .signb_i(signc_P3),
+         .manta_i(mantab_P3),
          .mantb_i(mantb_P3),
          .ctrl_i(ctrl_P3),
          .mant_o(format_addsub_o),
@@ -406,48 +545,59 @@ module uni_fma #(
     /*            START OF PIPELINE 4 REGISTERS             */
     //////////////////////////////////////////////////////////
 
-    logic mul_sign_P4;
-    logic opc_sign_P4;
+    logic signab_P4;
+    logic signc_P4;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P3 || !rst_n) begin
-            mul_sign_P4 <= 0;
-            opc_sign_P4 <= 0;
+        if (!rst_n) begin
+            signab_P4 <= 0;
+            signc_P4  <= 0;
         end
-        else if (align_stall) begin
-            mul_sign_P4 <= mul_sign_P4;
-            opc_sign_P4 <= opc_sign_P4;
+        else if (!valid_P3) begin
+            signab_P4 <= 0;
+            signc_P4  <= 0;
         end
+        // else if (align_stall) begin
+        //     signab_P4 <= signab_P4;
+        //     signc_P4 <= signc_P4;
+        // end
         else begin
-            mul_sign_P4 <= mul_sign_P3;
-            opc_sign_P4 <= opc_sign_P3;
+            signab_P4 <= signab_P3;
+            signc_P4  <= signc_P3;
         end
     end
 
-    logic [11:0] exp_P4;
-    logic [10:0] opc_exp_P4;
+    logic [11:0] expab_P4;
+    logic [10:0] expc_P4;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P3 || !rst_n) begin
-            exp_P4      <= 0;
-            opc_exp_P4  <= 0;
+        if (!rst_n) begin
+            expab_P4   <= 0;
+            expc_P4    <= 0;
         end
-        else if (align_stall) begin
-            exp_P4      <= exp_P4;
-            opc_exp_P4  <= opc_exp_P4;
+        else if (!valid_P3) begin
+            expab_P4   <= 0;
+            expc_P4    <= 0;
         end
+        // else if (align_stall) begin
+        //     expab_P4    <= expab_P4;
+        //     expc_P4  <= expc_P4;
+        // end
         else begin
-            exp_P4      <= exp_P3;
-            opc_exp_P4  <= opc_exp_P3;
+            expab_P4      <= expab_P3;
+            expc_P4  <= expc_P3;
         end
     end
 
     logic [1:-107] mant_P4;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P3 || !rst_n) begin
+        if (!rst_n) begin
             mant_P4 <= 0;
         end
-        else if (align_stall) begin
-            mant_P4 <= mant_P4;
+        else if (!valid_P3) begin
+            mant_P4 <= 0;
         end
+        // else if (align_stall) begin
+        //     mant_P4 <= mant_P4;
+        // end
         else begin
             mant_P4 <= format_addsub_o;
         end
@@ -456,14 +606,18 @@ module uni_fma #(
     logic manta_lt_mantb_P4;
     logic manta_eq_mantb_P4;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P3 || !rst_n) begin
+        if (!rst_n) begin
             manta_lt_mantb_P4 <= 0;
             manta_eq_mantb_P4 <= 0;
         end
-        else if (align_stall) begin
-            manta_lt_mantb_P4 <= manta_lt_mantb_P4;
-            manta_eq_mantb_P4 <= manta_eq_mantb_P4;
+        else if (!valid_P3) begin
+            manta_lt_mantb_P4 <= 0;
+            manta_eq_mantb_P4 <= 0;
         end
+        // else if (align_stall) begin
+        //     manta_lt_mantb_P4 <= manta_lt_mantb_P4;
+        //     manta_eq_mantb_P4 <= manta_eq_mantb_P4;
+        // end
         else begin
             manta_lt_mantb_P4 <= manta_lt_mantb;
             manta_eq_mantb_P4 <= manta_eq_mantb;
@@ -472,24 +626,40 @@ module uni_fma #(
 
     logic [4:0] ctrl_P4;
     rm_t        rm_P4;
-    logic       valid_P4;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P3 || !rst_n) begin
+        if (!rst_n) begin
             ctrl_P4  <= 0;
             rm_P4    <= RNE;
-            valid_P4 <= 0;
         end
-        else if (align_stall) begin
-            ctrl_P4  <= ctrl_P4;
-            rm_P4    <= rm_P4;
-            valid_P4 <= valid_P4;
+        else if (!valid_P3) begin
+            ctrl_P4  <= 0;
+            rm_P4    <= RNE;
         end
+        // else if (align_stall) begin
+        //     ctrl_P4  <= ctrl_P4;
+        //     rm_P4    <= rm_P4;
+        // end
         else begin
             ctrl_P4  <= ctrl_P3;
             rm_P4    <= rm_P3;
-            valid_P4 <= valid_P3;
         end
     end 
+
+    logic valid_P4;
+    always_ff @( posedge clk or negedge rst_n ) begin
+        if (!rst_n) begin
+            valid_P4 <= 0;
+        end
+        else if (!valid_P3) begin
+            valid_P4 <= 0;
+        end
+        else if (!align_stall) begin
+            valid_P4 <= valid_P4;
+        end
+        else if (ctrl_P3[2] || ctrl_P3[4:3] == 2'b10) begin
+            valid_P4 <= valid_P3;
+        end
+    end
 
     //////////////////////////////////////////////////////////
     /*             END OF PIPELINE 4 REGISTERS              */
@@ -510,11 +680,11 @@ module uni_fma #(
     end
 
     logic addsub_sign_o;
-    fma_addsign addsub_sign (.signa_i(mul_sign_P4),
-                             .signb_i(opc_sign_P4),
+    fma_addsign addsub_sign (.signa_i(signab_P4),
+                             .signb_i(signc_P4),
                              .rm_i(rm_P4),
                              .isFPMul_i(isFPMul),
-                             .mag_eq_i(manta_eq_mantb_P4 && (exp_P4 == opc_exp_P4)),
+                             .mag_eq_i(manta_eq_mantb_P4 && (expab_P4 == expc_P4)),
                              .manta_lt_mantb_i(manta_lt_mantb_P4),
                              .mode_i(fp_sub),
                              .sign_o(addsub_sign_o));
@@ -529,7 +699,7 @@ module uni_fma #(
     logic [-1:-3] norm_grs;
     fma_norm normalizer (.isDouble_i(isDouble_norm),
                          .unnormalized_i(mant_P4),
-                         .old_exp_i(exp_P4),
+                         .old_exp_i(expab_P4),
                          .normalized_o(norm_mant),
                          .new_exp_o(norm_exp),
                          .grs_o(norm_grs));
@@ -544,25 +714,31 @@ module uni_fma #(
     //////////////////////////////////////////////////////////
 
     logic         sign_P5;
-    logic [10: 0] exp_P5;
+    logic [10: 0] expab_P5;
     logic [51: 0] mant_P5;
     logic [-1:-3] grs_P5;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P4 || !rst_n) begin
+        if (!rst_n) begin
             sign_P5 <= 0;
-            exp_P5  <= 0;
+            expab_P5  <= 0;
             mant_P5 <= 0;
             grs_P5  <= 0;
         end
-        else if (align_stall) begin
-            sign_P5 <= sign_P5;
-            exp_P5  <= exp_P5 ;
-            mant_P5 <= mant_P5;
-            grs_P5  <= grs_P5;
+        else if (!valid_P4) begin
+            sign_P5 <= 0;
+            expab_P5  <= 0;
+            mant_P5 <= 0;
+            grs_P5  <= 0;
         end
+        // else if (align_stall) begin
+        //     sign_P5 <= sign_P5;
+        //     expab_P5  <= expab_P5 ;
+        //     mant_P5 <= mant_P5;
+        //     grs_P5  <= grs_P5;
+        // end
         else begin
             sign_P5 <= addsub_sign_o;
-            exp_P5  <= norm_exp;
+            expab_P5  <= norm_exp;
             mant_P5 <= norm_mant;
             grs_P5  <= norm_grs;
         end
@@ -570,12 +746,15 @@ module uni_fma #(
 
     logic isDouble_P5;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P4 || !rst_n) begin
+        if (!rst_n) begin
             isDouble_P5 <= 0;
         end
-        else if (align_stall) begin
-            isDouble_P5 <= isDouble_P5;
+        else if (!valid_P4) begin
+            isDouble_P5 <= 0;
         end
+        // else if (align_stall) begin
+        //     isDouble_P5 <= isDouble_P5;
+        // end
         else begin
             isDouble_P5 <= isDouble_norm;
         end
@@ -585,16 +764,21 @@ module uni_fma #(
     rm_t        rm_P5;
     logic       valid_P5;
     always_ff @( posedge clk or negedge rst_n ) begin
-        if (!valid_P4 || !rst_n) begin
+        if (!rst_n) begin
             ctrl_P5  <= 0;
             rm_P5    <= RNE;
             valid_P5 <= 0;
         end
-        else if (align_stall) begin
-            ctrl_P5  <= ctrl_P5;
-            rm_P5    <= rm_P5;
-            valid_P5 <= valid_P5;
+        else if (!valid_P4) begin
+            ctrl_P5  <= 0;
+            rm_P5    <= RNE;
+            valid_P5 <= 0;
         end
+        // else if (align_stall) begin
+        //     ctrl_P5  <= ctrl_P5;
+        //     rm_P5    <= rm_P5;
+        //     valid_P5 <= valid_P5;
+        // end
         else begin
             ctrl_P5  <= ctrl_P4;
             rm_P5    <= rm_P4;
@@ -616,7 +800,7 @@ module uni_fma #(
                      .rm_i(rm_P5),
                      .grs_i(grs_P5),
                      .unrounded_i(mant_P5),
-                     .old_exp_i(exp_P5),
+                     .old_exp_i(expab_P5),
                      .fp_o(round_fp_o),
                      .of_o(of_o),
                      .uf_o(uf_o),
@@ -631,7 +815,7 @@ module uni_fma #(
                           OUTPUT  LOGIC
 
         If Op == Int AddSub or Int Comp
-            -> out_o = prep_opa_o
+            -> out_o = prep_opa
 
         Else if Op == Int Mulh U
             -> out_o = mul_o[63:32]
@@ -663,12 +847,12 @@ module uni_fma #(
 
     always_comb begin
         if (ctrl_i[4:1] == 4'd0 || ctrl_i[4:3] == 2'b11) begin
-            out_o   = prep_opa_o;
+            out_o   = prep_opa;
             valid_o = valid_i;
         end
         else if (ctrl_i == 5'b01011) begin
             out_o   = mul_o[-72 +:32];
-            valid_o = valid_P1;
+            valid_o = valid_P2;
         end
         else if (ctrl_i == 5'b01000) begin
             out_o   = format_addsub_o[-107 +: 32];

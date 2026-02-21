@@ -21,7 +21,7 @@ module fma_format_addsub (
 
     logic isNegSignedMul;
     always_comb begin
-        isNegSignedMul = ctrl_i[3:2] == 2'b10 && ~&ctrl_i[1:0] && signa_i;  // Converts Unsigned Product to Signed
+        isNegSignedMul = ctrl_i[4:2] == 3'b010 && ~&ctrl_i[1:0] && signa_i;  // Converts Unsigned Product to Signed
     end
 
     logic int_sub_mode;
@@ -31,7 +31,7 @@ module fma_format_addsub (
 
     logic fp_sub_mode;
     always_comb begin
-        fp_sub_mode  = !isInt && !ctrl_i[3] && ctrl_i[0]; 
+        fp_sub_mode  = !isInt && ((~|ctrl_i[4:3] && ctrl_i[0] && (signa_i ~^ signb_i)) || (~|ctrl_i[4:3] && !ctrl_i[0] && (signa_i ^ signb_i))); 
     end
 
     magcomp #(109) mantissa_comparator (.opa_i(manta_i),
@@ -55,7 +55,7 @@ module fma_format_addsub (
 
     kogge #(109) addsub (.opa_i(comp_opa),
                          .opb_i(comp_opb),
-                         .cin_i(int_sub_mode || fp_sub_mode),
+                         .cin_i(int_sub_mode || fp_sub_mode || isNegSignedMul),
                          .sum_o(mant_o));
 
 endmodule
