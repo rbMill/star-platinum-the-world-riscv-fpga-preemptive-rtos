@@ -7,6 +7,7 @@ sources:
   - test/*uni_*_test.sv
   - test/sep_addsub_test.sv
   - test/fp_comp_test.sv
+  - test/conv_test.sv
 
 dependencies:
   cvfpu:

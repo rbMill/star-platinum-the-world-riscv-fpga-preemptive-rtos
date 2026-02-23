@@ -45,7 +45,7 @@ import param::*;
         } int_coverpoint_t;
 
         // Variables for Generated Ctrl and Rounding Mode
-        rand bit [ 2:0] ctrl;
+        rand bit [ 4:0] ctrl;
              bit [ 2:0] rm;
 
         // Variables for the Generated Integer Inputs
@@ -81,15 +81,19 @@ import param::*;
              fpb_coverpoint_t   fpd_covpointB   = FPB_NORM;
              int_coverpoint_t   int_covpoint    = INT_NORMxNORM;
 
-        localparam int fp_counter_div = TESTNUM / 63;
-        localparam int int_counter_div = TESTNUM / 9;
+        int fp_counter_div;
+        int int_counter_div;
 
         // So no need to rely on the constraint solver for FP input generations
-        function void fp_manual_randomize(bit isDouble = 1, fpa_coverpoint_t whichDoubleCovA = fpd_covpointA,
-                                                            fpb_coverpoint_t whichDoubleCovB = fpd_covpointB, 
-                                                            fpa_coverpoint_t whichSingleCovA = fps_covpointA,
-                                                            fpb_coverpoint_t whichSingleCovB = fps_covpointB);
+        function void fp_manual_randomize(bit isDouble = 1, 
+                                          int fp_divisor = 63,
+                                          fpa_coverpoint_t whichDoubleCovA = fpd_covpointA,
+                                          fpb_coverpoint_t whichDoubleCovB = fpd_covpointB, 
+                                          fpa_coverpoint_t whichSingleCovA = fps_covpointA,
+                                          fpb_coverpoint_t whichSingleCovB = fps_covpointB);
             
+            fp_counter_div = TESTNUM / fp_divisor;
+
             rm          = $urandom % 5;
             signA       = $urandom;
             signB       = $urandom;
@@ -177,6 +181,7 @@ import param::*;
                 // ENSURES ALL DOUBLE COVERPOINTS ARE COVERED
                 if (fpd_counter % fp_counter_div == (fp_counter_div - 1)) begin
                     if (fpd_covpointB.next() != LOOP_BACKB) begin
+                        $display("FPDCovPoint %d", fpd_covpointB);
                         fpd_covpointB = fpd_covpointB.next();
                     end
                     else begin
@@ -270,6 +275,7 @@ import param::*;
                 // ENSURES ALL SINGLE COVERPOINTS ARE COVERED
                 if (fps_counter % fp_counter_div == (fp_counter_div - 1)) begin
                     if (fps_covpointB.next() != LOOP_BACKB) begin
+                        $display("FPSCovPoint %d", fps_covpointB);
                         fps_covpointB = fps_covpointB.next();
                     end
                     else begin
@@ -287,7 +293,9 @@ import param::*;
 
         endfunction
 
-        function void int_manual_randomize(int_coverpoint_t whichCoverpoint = int_covpoint);
+        function void int_manual_randomize(int int_divisor = 9, int_coverpoint_t whichCoverpoint = int_covpoint);
+
+            int_counter_div = TESTNUM / int_divisor;
 
             signA = $urandom;
             signB = $urandom;
@@ -346,6 +354,7 @@ import param::*;
             op_b = {32'd0, intB};
 
             if (int_counter % int_counter_div == (int_counter_div - 1)) begin
+                $display("IntCovPoint %d", int_covpoint);
                 int_covpoint = int_covpoint.next();
             end 
 

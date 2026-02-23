@@ -1,10 +1,12 @@
 
 `ifdef VERILATOR
+    `include "include/param.sv"
     `include "test/base_class/new_randomizer_pkg.sv"
 `endif 
 
-import new_randomizer_pkg::*;
 package new_cover_pkg;
+import new_randomizer_pkg::*;
+import param::*;
 
     class new_cover_class extends new_rand_class;
 
@@ -162,8 +164,9 @@ package new_cover_pkg;
             return !(in inside {0, INT32_MAX, INT32_MIN});
         endfunction
 
-        function automatic bit IsIntCornerCase(int in);
-            return (in inside {INT32_MAX, INT32_MIN});
+        function automatic bit IsIntCornerCase(int in, bit isSigned = 1);
+            return ((in inside {INT32_MAX, INT32_MIN}  &&  isSigned) || 
+                    (in inside {0        , {32{1'b1}}} && !isSigned));
         endfunction
 
         function automatic bit IsSingleNormal(bit [63:0] in);
