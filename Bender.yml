@@ -10,7 +10,7 @@ sources:
   - test/conv_test.sv
 
 dependencies:
-  cvfpu:
+  fpnew:
     git: https://github.com/openhwgroup/cvfpu.git
     rev: develop   # or a stable tag if you prefer
 
