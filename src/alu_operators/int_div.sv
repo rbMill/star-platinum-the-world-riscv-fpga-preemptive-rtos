@@ -149,6 +149,16 @@ module int_div #(
         end
     end
 
+    logic IsNewExpNeg;
+    always_ff @( posedge clk ) begin
+        if (!en) begin
+            IsNewExpNeg <= 0;
+        end
+        else if (state == 6) begin
+            IsNewExpNeg <= new_exp_reg[12];
+        end
+    end
+
     always_comb begin
         case (state)
             0: begin
@@ -211,16 +221,6 @@ module int_div #(
                 exp_calc_mode   = 0;
             end
         endcase
-    end
-
-    logic IsNewExpNeg;
-    always_ff @( posedge clk ) begin
-        if (!en) begin
-            IsNewExpNeg <= 0;
-        end
-        else if (state == 6) begin
-            IsNewExpNeg <= new_exp_reg[12];
-        end
     end
 
     /********************************************************************
