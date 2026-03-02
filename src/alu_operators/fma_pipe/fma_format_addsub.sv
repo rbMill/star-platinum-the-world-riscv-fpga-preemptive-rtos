@@ -31,7 +31,7 @@ module fma_format_addsub (
 
     logic fp_sub_mode;
     always_comb begin
-        fp_sub_mode  = !isInt && ((~|ctrl_i[4:3] && ctrl_i[0] && (signa_i ~^ signb_i)) || (~|ctrl_i[4:3] && !ctrl_i[0] && (signa_i ^ signb_i))); 
+        fp_sub_mode  = !isInt && ((~ctrl_i[3] && ctrl_i[0] && (signa_i ~^ signb_i)) || (~ctrl_i[3] && !ctrl_i[0] && (signa_i ^ signb_i))); 
     end
 
     magcomp #(109) mantissa_comparator (.opa_i(manta_i),

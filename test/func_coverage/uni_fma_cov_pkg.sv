@@ -50,8 +50,14 @@ package uni_fma_cov_pkg;
              bit        signC;
              bit [63:0] op_c;
 
+        `ifdef DOUBLE
+             int        constraint_isDoubleOnly = 1;
+        `elsif SINGLE
+             int        constraint_isDoubleOnly = 0;
+        `else
              int        constraint_isDoubleOnly = 2;
-
+        `endif
+        
         typedef enum int { 
             FPC_NORM,
             FPC_ZERO,
@@ -156,15 +162,21 @@ package uni_fma_cov_pkg;
         }
 
         constraint fp_mul {
-            ctrl inside {14, 21};
+            constraint_isDoubleOnly == 2 -> ctrl inside {14, 21};
+            constraint_isDoubleOnly == 1 -> ctrl == 21;
+            constraint_isDoubleOnly == 0 -> ctrl == 14;
         }
 
         constraint fp_maddsub {
-            ctrl inside {15, 16, 22, 23};
+            constraint_isDoubleOnly == 2 -> ctrl inside {15, 16, 22, 23};
+            constraint_isDoubleOnly == 1 -> ctrl inside {22, 23};
+            constraint_isDoubleOnly == 0 -> ctrl inside {15, 16};
         }        
 
         constraint fp_nmaddsub {
-            ctrl inside {17, 18, 24, 25};
+            constraint_isDoubleOnly == 2 -> ctrl inside {17, 18, 24, 25};
+            constraint_isDoubleOnly == 1 -> ctrl inside {24, 25};
+            constraint_isDoubleOnly == 0 -> ctrl inside {17, 18};
         }
 
         constraint int_all {

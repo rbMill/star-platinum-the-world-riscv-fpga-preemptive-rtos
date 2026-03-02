@@ -31,7 +31,7 @@ module fma_input_prep (
     logic [32:0] expcalc_2scompa_o;
 
     always_comb begin
-        if (ctrl_i[4:3] == 2'b01 && (~&ctrl_i[1:0])) begin
+        if (ctrl_i[4:2] == 3'b010 && (~&ctrl_i[1:0])) begin
             get2s_comp_a = opa_i[31];
         end
         else if ((ctrl_i[4:3] == 2'b11) || ctrl_i == 5'b00001) begin
@@ -44,8 +44,8 @@ module fma_input_prep (
 
     always_comb begin
         if ((ctrl_i[4:2] == 3'b011) || ctrl_i[4:3] == 2'b10) begin
-            expcalc_2scompa_a = opa_i[62:52];               // For FP Mult or Mul-Add
-            expcalc_2scompa_b = opb_i[62:52];               // ExpA + ExpB
+            expcalc_2scompa_a = ~|opa_i[62:52] && |opa_i[51:0] ? 1 : opa_i[62:52];               // For FP Mult or Mul-Add
+            expcalc_2scompa_b = ~|opb_i[62:52] && |opb_i[51:0] ? 1 : opb_i[62:52];               // ExpA + ExpB
         end
         else if ((ctrl_i[4:2] == 3'd0) || ctrl_i[4:3] == 2'b11) begin
             expcalc_2scompa_a = opa_i[31:0];
@@ -99,7 +99,7 @@ module fma_input_prep (
     logic [31:0] expcalc_2scompb_o;
 
     always_comb begin
-        if (ctrl_i[4:3] == 2'b01 && (~ctrl_i[1])) begin
+        if (ctrl_i[4:1] == 4'b0100) begin
             get2s_comp_b = opb_i[31];
         end
         else if ((ctrl_i[4:2] == 3'b011) || ctrl_i[4:3] == 2'b10) begin

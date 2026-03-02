@@ -18,6 +18,7 @@ module fma_norm (
     input   logic           isDouble_i,
     input   logic [ 1:-107] unnormalized_i,
     input   logic [12:   0] old_exp_i,                // MSB accounts for the Exponent Overflow in Multiplication
+    input   logic           isSubnormFromNegExp_i,
     output  logic [51:   0] normalized_o,
     output  logic [10:   0] new_exp_o,
     output  logic [-1:  -3] grs_o
@@ -41,7 +42,8 @@ module fma_norm (
     // Determines the Direction of the Shift
     logic lr;
     always_comb begin : SHIFT_DIRECTION
-        lr  = unnormalized_i[1];
+        lr  = unnormalized_i[1] || isSubnormFromNegExp_i;
+        // lr  = unnormalized_i[1] || (unnormalized_i[0] && ~|old_exp_i) ;
     end
 
     // Determines the Number of Leading Zero in the unnormalized_i[HIDDEN_BIT:ROUND_BIT]
@@ -60,10 +62,13 @@ module fma_norm (
                 shift_count = 1;
             end
         end
+        // else if (( unnormalized_i[0] && ~|old_exp_i)) begin
+        //     shift_count = 1;
+        // end
         else begin
             if (old_exp_i <= zero_count) begin
-                shift_count = |old_exp_i ? old_exp_i - 1 : old_exp_i;     // Old_Exp - 1 for old_exp_i > 0 since result >= 0
-            end                                                     // Old_Exp w/o -1 for old_exp_i == 0, since result CANNOT be negative
+                shift_count = |old_exp_i ? old_exp_i - 1 : old_exp_i + isSubnormFromNegExp_i;   // Old_Exp - 1 for old_exp_i > 0 since result >= 0
+            end                                                         // Old_Exp w/o -1 for old_exp_i == 0, since result CANNOT be negative
             else begin
                 shift_count = zero_count;
             end
@@ -79,13 +84,13 @@ module fma_norm (
     
     always_comb begin : NEW_EXP_OUTPUT
 
-        if (unnormalized_i[1]) begin
-            if ((isDouble_i && (old_exp_i >= 2046)) || (!isDouble_i && (old_exp_i >= 254))) begin
-                new_exp_o = {11{1'b1}};
-            end
-            else begin
-                new_exp_o = old_exp_i + 1;
-            end
+        if ( ( unnormalized_i[1]    && (((isDouble_i && (old_exp_i == 2046)) || (!isDouble_i && (old_exp_i == 254))))) || 
+             (|unnormalized_i[1:0]  && (( isDouble_i && (old_exp_i == 2047)) || (!isDouble_i && (old_exp_i == 255))))  ||
+                                        ( isDouble_i && (old_exp_i  > 2047)) || (!isDouble_i && (old_exp_i  > 255))) begin
+            new_exp_o = {11{1'b1}};
+        end
+        else if (unnormalized_i[1]) begin
+            new_exp_o = old_exp_i + 1;
         end
         else begin
             if (zero_count[SWIDTH]) begin

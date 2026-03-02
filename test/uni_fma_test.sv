@@ -182,7 +182,7 @@ module uni_fma_test;
         rst_n = 1; 
         @(posedge clk);
 
-        for (i = 4; i < 5; i++) begin   : FOR_LOOP
+        for (i = 5; i < 6; i++) begin   : FOR_LOOP
 
             cov.constraint_mode(0);
             case (i)
@@ -234,13 +234,13 @@ module uni_fma_test;
                 end
                 else begin
                     // Double Operands
-                    bin64_ops_i = '{cov.op_b, cov.op_a, cov.op_c};
+                    bin64_ops_i = '{cov.op_c, cov.op_b, cov.op_a};
 
                     // Single Operands
                     singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
                     singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
                     singleC_bin = {cov.op_c[63], cov.op_c[52 +: 8], cov.op_c[51 -: 23]};
-                    bin32_ops_i = '{singleB_bin, singleA_bin, singleC_bin};
+                    bin32_ops_i = '{singleC_bin, singleB_bin, singleA_bin};
                 end
 
                 // Some Reference Model Input Signal
@@ -427,21 +427,27 @@ module uni_fma_test;
                     $fdisplay(file, "            DUT_OpB: %s  %g", score.ToReadableBinary(dut.opb_i, datatype), $bitstoreal(dut.opb_i));
                     $fdisplay(file, "                OpC: %s  %g", score.ToReadableBinary(cov.op_c, datatype), $bitstoreal(cov.op_c));
                     $fdisplay(file, "            DUT_OpC: %s  %g", score.ToReadableBinary(dut.opc_i, datatype), $bitstoreal(dut.opc_i));
-                    $fdisplay(file, "           MulMantA: %s  %g", score.ToReadableBinary(dut.mul.opa_i, datatype), $bitstoreal(dut.mul.opa_i));
-                    $fdisplay(file, "           MulMantB: %s  %g", score.ToReadableBinary(dut.mul.opb_i, datatype), $bitstoreal(dut.mul.opb_i));
+                    $fdisplay(file, "           MulMantA: %b"    , dut.mul.opa_i);
+                    $fdisplay(file, "           MulMantB: %b"    , dut.mul.opb_i);
                     $fdisplay(file, "           MulMantO: %b"    , dut.mul.prod_o);
-                    $fdisplay(file, "        AlignExpA_i: %d"    , dut.aligner.expa_i);
+                    $fdisplay(file, "        AlignExpA_i: %d"    , $signed(dut.aligner.expa_i));
                     $fdisplay(file, "        AlignExpB_i: %d"    , dut.aligner.expb_i);
                     $fdisplay(file, "       AlignMantA_i: %b"    , dut.aligner.manta_i);
                     $fdisplay(file, "       AlignMantB_i: %b"    , dut.aligner.mantb_i);
                     $fdisplay(file, "   AlignPrepMantA_i: %b"    , dut.aligner.prep_manta);
                     $fdisplay(file, "   AlignPrepMantB_i: %b"    , dut.aligner.prep_mantb);
+                    $fdisplay(file, "         Align_ALTB: %b"    , dut.aligner.altb);
+                    $fdisplay(file, "    Align_FinalALTB: %b"    , dut.aligner.final_altb);
+                    $fdisplay(file, "      Align_ExpDiff: %d %b" , $signed(dut.aligner.exp_diff), dut.aligner.exp_diff);
+                    $fdisplay(file, "      Align_AddSubO: %d %b" , $signed(dut.aligner.addsub_o), dut.aligner.addsub_o);
                     $fdisplay(file, "       AlignMantA_o: %b"    , dut.aligner.manta_o);
                     $fdisplay(file, "       AlignMantB_o: %b"    , dut.aligner.mantb_o);
                     $fdisplay(file, "         AlignExp_o: %d"    , dut.aligner.exp_o);
                     $fdisplay(file, "        AddSubMantA: %b"    , dut.format_addsub.manta_i);
                     $fdisplay(file, "        AddSubMantB: %b"    , dut.format_addsub.mantb_i);
-                    $fdisplay(file, "        AddSubMantO: %b"    , dut.format_addsub.mant_o );
+                    $fdisplay(file, "        AddSubCompA: %b"    , dut.format_addsub.comp_opa);
+                    $fdisplay(file, "        AddSubCompB: %b"    , dut.format_addsub.comp_opb);
+                    $fdisplay(file, "        AddSubMantO: %b"    , dut.format_addsub.mant_o);
                     $fdisplay(file, "         NormMant_i: %b"    , dut.mant_P4);
                     $fdisplay(file, "          NormExp_i: %d"    , dut.expab_P4);
                     $fdisplay(file, "         NormMant_o: %b"    , dut.mant_P5);
@@ -468,6 +474,34 @@ module uni_fma_test;
                     $display("            DUT_OpB: %s  %g", score.ToReadableBinary(dut.opb_i, datatype), $bitstoreal(dut.opb_i));
                     $display("                OpC: %s  %g", score.ToReadableBinary(cov.op_c, datatype), $bitstoreal(cov.op_c));
                     $display("            DUT_OpC: %s  %g", score.ToReadableBinary(dut.opc_i, datatype), $bitstoreal(dut.opc_i));
+                    $display("           MulMantA: %b"    , dut.mul.opa_i);
+                    $display("           MulMantB: %b"    , dut.mul.opb_i);
+                    $display("           MulMantO: %b"    , dut.mul.prod_o);
+                    $display("        AlignExpA_i: %d"    , dut.aligner.expa_i);
+                    $display("        AlignExpB_i: %d"    , dut.aligner.expb_i);
+                    $display("       AlignMantA_i: %b"    , dut.aligner.manta_i);
+                    $display("       AlignMantB_i: %b"    , dut.aligner.mantb_i);
+                    $display("   AlignPrepMantA_i: %b"    , dut.aligner.prep_manta);
+                    $display("   AlignPrepMantB_i: %b"    , dut.aligner.prep_mantb);
+                    $display("         Align_ALTB: %b"    , dut.aligner.altb);
+                    $display("    Align_FinalALTB: %b"    , dut.aligner.final_altb);
+                    $display("      Align_ExpDiff: %d %b" , dut.aligner.exp_diff, dut.aligner.exp_diff);
+                    $display("      Align_AddSubO: %d %b" , dut.aligner.addsub_o, dut.aligner.addsub_o);
+                    $display("       AlignMantA_o: %b"    , dut.aligner.manta_o);
+                    $display("       AlignMantB_o: %b"    , dut.aligner.mantb_o);
+                    $display("         AlignExp_o: %d"    , dut.aligner.exp_o);
+                    $display("        AddSubMantA: %b"    , dut.format_addsub.manta_i);
+                    $display("        AddSubMantB: %b"    , dut.format_addsub.mantb_i);
+                    $display("        AddSubCompA: %b"    , dut.format_addsub.comp_opa);
+                    $display("        AddSubCompB: %b"    , dut.format_addsub.comp_opb);
+                    $display("        AddSubMantO: %b"    , dut.format_addsub.mant_o);
+                    $display("         NormMant_i: %b"    , dut.mant_P4);
+                    $display("          NormExp_i: %d"    , dut.expab_P4);
+                    $display("  SubnormFromNegExp: %b" , dut.normalizer.isSubnormFromNegExp_i);
+                    $display("          NormShift: %b %d" , dut.normalizer.lr, dut.normalizer.shift_count);
+                    $display("         NormMant_o: %b"    , dut.mant_P5);
+                    $display("          NormExp_o: %d"    , dut.expab_P5);
+                    $display("          NormGRS_o: %b"    , dut.grs_P5);
                     $display("            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
                     $display("       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
                     $display("          DUT Flags: %b", dut_flags);

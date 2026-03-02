@@ -118,8 +118,11 @@ module uni_fma #(
         else if (ctrl_i[4:3] == 0) begin
             expab_P1  <= opa_i[62:52];        // Store ExpA when Op is FP Add/Sub
         end
-        else if (&ctrl_i[3:2] || ctrl_i[4:3] == 2'b10) begin
+        else if (&ctrl_i[3:2]) begin
             expab_P1  <= prep_opb;            // Store ExpA + ExpB - Bias when Op is FP Mul or Mul-AddSub
+        end
+        else if (ctrl_i[4:3] == 2'b10) begin
+            expab_P1  <= (~|opa_i[62:0] || ~|opb_i[62:0]) ? 0 : prep_opb;
         end
     end
 
@@ -133,6 +136,9 @@ module uni_fma #(
         // else if (align_stall) begin
         //     expc_P1  <= expc_P1;
         // end
+        else if (&ctrl_i[3:2]) begin
+            expc_P1  <= prep_opb;          // Store ExpA + ExpB - Bias when Op is FP Mul
+        end
         else if (ctrl_i[4:3] == 2'b10) begin
             expc_P1  <= opc_i[62:52];       // Store ExpC when Op is FP N/MAddSub
         end
@@ -346,7 +352,7 @@ module uni_fma #(
         //     mantc_P2   <= 0;
         // end
         else if (ctrl_P1[4:3] == 2'b00) begin
-            mantab_P2  <= {1'b0, mul_o[-104 +: 53], 52'd0};
+            mantab_P2  <= (~|expab_P1) ? {mul_o[-104 +: 53], 53'd0} : {1'b0, mul_o[-104 +: 53], 52'd0};
             mantc_P2   <= mantc_P1;
         end
         else begin
@@ -408,16 +414,23 @@ module uni_fma #(
         isInt    = ~(ctrl_P2[4] || ctrl_P2[2]);
     end
 
+    logic isFPAddSub;
+    always_comb begin
+        isFPAddSub  = ctrl_P2[4:3] == 2'b00;
+    end
+
     logic [ 0:-107] align_mantab;
     logic [ 0:-107] align_mantc;
     logic [11:   0] align_exp;
     logic           align_valid;
     logic           align_stall;
+    logic           isSubnormFromNegExp;
     fma_align aligner ( .clk(clk),
                         .rst_n(rst_n),
                         .valid_i(valid_P2),
                         .isDouble_i(isDouble),
                         .isInt_i(isInt),
+                        .isFPAddSub_i(isFPAddSub),
                         .manta_i(mantab_P2),
                         .mantb_i(mantc_P2),
                         .expa_i(expab_P2),
@@ -425,6 +438,7 @@ module uni_fma #(
                         .manta_o(align_mantab),
                         .mantb_o(align_mantc),
                         .exp_o(align_exp),
+                        .isSubnormFromNegExp_o(isSubnormFromNegExp),
                         .valid_o(align_valid),
                         .stall_o(align_stall));
 
@@ -487,6 +501,22 @@ module uni_fma #(
             expc_P3     <= expc_P2;
         end
     end
+
+    // logic isSubnormFromNegExp_P3;
+    // always_ff @( posedge clk or negedge rst_n ) begin
+    //     if (!rst_n) begin
+    //         isSubnormFromNegExp_P3 <= 0;    
+    //     end
+    //     else if (!align_valid) begin
+    //         isSubnormFromNegExp_P3 <= 0;
+    //     end
+    //     else if (align_stall) begin
+    //         isSubnormFromNegExp_P3 <= isSubnormFromNegExp_P3;
+    //     end
+    //     else begin
+    //         isSubnormFromNegExp_P3 <= isSubnormFromNegExp;
+    //     end
+    // end
 
     logic [4:0] ctrl_P3;
     rm_t        rm_P3;
@@ -624,6 +654,8 @@ module uni_fma #(
         end
     end
 
+    
+
     logic [4:0] ctrl_P4;
     rm_t        rm_P4;
     always_ff @( posedge clk or negedge rst_n ) begin
@@ -699,6 +731,7 @@ module uni_fma #(
     logic [-1:-3] norm_grs;
     fma_norm normalizer (.isDouble_i(isDouble_norm),
                          .unnormalized_i(mant_P4),
+                         .isSubnormFromNegExp_i(isSubnormFromNegExp),
                          .old_exp_i(expab_P4),
                          .normalized_o(norm_mant),
                          .new_exp_o(norm_exp),

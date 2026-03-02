@@ -26,6 +26,7 @@ module fma_align (
     input   logic            valid_i,
     input   logic            isDouble_i,
     input   logic            isInt_i,
+    input   logic            isFPAddSub_i,
     input   logic [ 1: -104] manta_i,
     input   logic [ 0: -52 ] mantb_i,
     input   logic [12:    0] expa_i, 
@@ -33,6 +34,7 @@ module fma_align (
     output  logic [ 0: -107] manta_o,                     // Hidden, Mantissa, GRS
     output  logic [ 0: -107] mantb_o,                     // Hidden, Mantissa, GRS
     output  logic [11:    0] exp_o,
+    output  logic            isSubnormFromNegExp_o,
     output  logic            valid_o,
     output  logic            stall_o
 );
@@ -59,7 +61,10 @@ module fma_align (
     logic [0: -107] prep_manta;
     logic           hbita;
     always_comb begin
-        if (manta_i[1]) begin
+        if (manta_i[1] && (&expa_i)) begin
+            prep_manta = {1'b0, manta_i[1:-104], 1'd0};
+        end
+        else if (manta_i[1] || (~|expa_i)) begin
             prep_manta = {manta_i[1:-104], 2'd0};
         end
         else begin
@@ -81,14 +86,25 @@ module fma_align (
     /********************************************************************
                      START OF EFFECTIVE EXPONENT CALCULATION
     ********************************************************************/    
+    
+    logic [12:0] adjusted_expa;
+    always_comb begin
+        adjusted_expa = expa_i + manta_i[1];
+    end
+    
     logic [12:0] eff_expa;
     always_comb begin
-        eff_expa = (expa_i == 0 && |manta_i) ? 1 : (expa_i + manta_i[1]); 
+        eff_expa = ((adjusted_expa == 0) && |manta_i) ? 1 : adjusted_expa;
     end
+
+    // logic [12:0] abs_expa;
+    // always_comb begin
+    //     abs_expa = {13{adjusted_expa[12]}} ^ {adjusted_expa} + adjusted_expa[12];
+    // end
 
     logic [10:0] eff_expb;
     always_comb begin
-        eff_expb = (expb_i == 0 && |mantb_i) ? 1 : expb_i; 
+        eff_expb = ((expb_i == 0) && (~isFPAddSub_i || (isFPAddSub_i && |mantb_i)) ) ? 1 : expb_i; 
     end
     /********************************************************************
                       END OF EFFECTIVE EXPONENT CALCULATION
@@ -105,7 +121,7 @@ module fma_align (
 
     logic final_altb;
     always_comb begin
-        final_altb = eff_expa[12] || (!eff_expa[12] && altb);
+        final_altb = adjusted_expa[12] || altb;
     end
 
     logic [12:0] addsub_a;
@@ -217,39 +233,6 @@ module fma_align (
 
     always_comb begin
 
-        // case ({isInt_i, isDouble_i, final_altb})
-        //     3'b100, 3'b101, 3'b110, 3'b111: begin
-        //         manta_o = manta_i;
-        //         mantb_o = mantb_i;
-        //     end 
-        //     3'b011: begin
-        //         manta_o[  0  : -106] = aligned_mant_buf[0:-106];
-        //         manta_o[       -107] = |bshift_o;
-        //         mantb_o[  0  : -106] = prep_mantb[0:-106];
-        //         mantb_o[       -107] = 0;
-        //     end
-        //     3'b010: begin
-        //         manta_o[  0  : -106] = prep_manta[0:-106];
-        //         manta_o[       -107] = 0;
-        //         mantb_o[  0  : -106] = aligned_mant_buf[0:-106];
-        //         mantb_o[       -107] = |bshift_o;
-        //     end
-        //     3'b001: begin
-        //         manta_o[  0 -:   49] = aligned_mant_buf[0-: 49];
-        //         manta_o[        -49] = |bshift_o;
-        //         mantb_o[  0 -:   49] = prep_mantb[0-: 49];
-        //         mantb_o[        -49] = 0;
-        //     end
-        //     3'b000: begin
-        //         manta_o[  0 -:   49] = prep_manta[0-: 49];
-        //         manta_o[        -49] = 0;
-        //         mantb_o[  0 -:   49] = aligned_mant_buf[0-: 49];
-        //         mantb_o[        -49] = |bshift_o;
-        //         manta_o[-50  : -107] = 0;
-        //         mantb_o[-50  : -107] = 0;
-        //     end
-        // endcase
-
         if (isInt_i) begin
             manta_o              = manta_i;
             mantb_o              = mantb_i;
@@ -289,7 +272,7 @@ module fma_align (
     ********************************************************************/    
 
     always_comb begin
-        exp_o = final_altb ? expb_i : eff_expa;
+        exp_o = final_altb ? expb_i : adjusted_expa;
     end
 
     always_comb begin
@@ -298,6 +281,15 @@ module fma_align (
 
     always_comb begin
         stall_o = valid_i && !isInt_i && state == 0;
+    end
+
+    logic [12:0] eff_expa_plus_exp_diff;
+    always_comb begin
+        eff_expa_plus_exp_diff = expa_i + exp_diff; 
+    end
+
+    always_comb begin
+        isSubnormFromNegExp_o = 0;
     end
 
 endmodule
