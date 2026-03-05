@@ -190,6 +190,9 @@ module uni_fma_test;
     `elsif MUL
         localparam COUNT = 4;
         localparam ENDCOUNT = 5;
+    `elsif IMUL
+        localparam COUNT = 2;
+        localparam ENDCOUNT = 3;
     `elsif FP
         localparam COUNT = 3;
         localparam ENDCOUNT = 7;
