@@ -43,36 +43,36 @@ module uni_fma #(
     
             TIMING REQUIREMENTS FOR EACH INSTRUCTIONS
 
-        CTRL_i    INSTRUCTION     NUMBER CYCLE TO COMPLETE
-        00_000     INT32 ADD                 1
-        00_001     INT32 SUB                 1
-        00_100     FP32  ADD                 6
-        00_101     FP32  SUB                 6
-        00_110     FP64  ADD                 6
-        00_111     FP64  SUB                 6
+                CTRL_i    INSTRUCTION       CYCLES
+                00_000     INT32 ADD           1
+                00_001     INT32 SUB           1
+                00_100     FP32  ADD           6
+                00_101     FP32  SUB           6
+                00_110     FP64  ADD           6
+                00_111     FP64  SUB           6
 
-        01_000     INT32 MUL                 3
-        01_001     INT32 MULH                3
-        01_010     INT32 MULSU               3
-        01_011     INT32 MULU                2
-        01_100     FP32  MUL                 6
-        01_110     FP64  MUL                 6
+                01_000     INT32 MUL           3
+                01_001     INT32 MULH          3
+                01_010     INT32 MULSU         3
+                01_011     INT32 MULU          2
+                01_100     FP32  MUL           6
+                01_110     FP64  MUL           6
 
-        10_000     FP32 FMADD                6
-        10_001     FP32 FMSUB                6
-        10_010     FP32 FNMADD               6
-        10_011     FP32 FNMSUB               6
-        10_100     FP64 FMADD                6
-        10_101     FP64 FMSUB                6
-        10_110     FP64 FNMADD               6
-        10_111     FP64 FNMSUB               6
+                10_000     FP32 FMADD          6
+                10_001     FP32 FMSUB          6
+                10_010     FP32 FNMADD         6
+                10_011     FP32 FNMSUB         6
+                10_100     FP64 FMADD          6
+                10_101     FP64 FMSUB          6
+                10_110     FP64 FNMADD         6
+                10_111     FP64 FNMSUB         6
 
-        11_000     INT32 LT                  1
-        11_001     INT32 LTU                 1
-        11_010     INT32 GTEQ                1
-        11_011     INT32 GTEQU               1
-        11_100     INT32 EQ                  1
-        11_101     INT32 NEQ                 1
+                11_000     INT32 LT            1
+                11_001     INT32 LTU           1
+                11_010     INT32 GTEQ          1
+                11_011     INT32 GTEQU         1
+                11_100     INT32 EQ            1
+                11_101     INT32 NEQ           1
 
     *********************************************************/
 
@@ -118,7 +118,6 @@ module uni_fma #(
     logic [ 0:-52] manta_P1;
     logic [ 0:-52] mantb_P1;
     logic [ 0:-52] mantc_P1;
-    // logic [63:0] opc_P1;
     logic [ 4:  0] ctrl_P1;
     rm_t           rm_P1;
     logic          valid_P1;
