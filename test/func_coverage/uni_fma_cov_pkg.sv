@@ -1,16 +1,16 @@
 `ifdef VERILATOR
-    `include "test/base_class/cover_pkg.sv"
+    `include "test/base_class/new_cover_pkg.sv"
     `include "include/param.sv"
     `include "include/typedefs.sv"
 `endif 
 
-import typedefs::*;
-import cover_pkg::*;
-import param::MIN_COVER;
-
 package uni_fma_cov_pkg;
+
+import typedefs::*;
+import new_cover_pkg::*;
+import param::MIN_COVER;
     
-    class uni_fma_cov extends cover_class;
+    class uni_fma_cov extends new_cover_class;
 
         /*
             MODES       OPERATION 
@@ -50,6 +50,21 @@ package uni_fma_cov_pkg;
              bit        signC;
              bit [63:0] op_c;
 
+        bit fp_norm_c;
+        bit fp_subnorm_c;
+        bit fp_zero_c;
+        bit fp_s_corner_c;
+        bit fp_d_corner_c;
+        bit fp_s_qnan_c;
+        bit fp_d_qnan_c;
+        bit fp_s_snan_c;
+        bit fp_d_snan_c;
+        bit fp_s_inf_c;
+        bit fp_d_inf_c;
+
+        bit fp_s_cnan_o;
+        bit fp_d_cnan_o;
+
         `ifdef DOUBLE
              int        constraint_isDoubleOnly = 1;
         `elsif SINGLE
@@ -59,13 +74,18 @@ package uni_fma_cov_pkg;
         `endif
         
         typedef enum int { 
-            FPC_NORM,
-            FPC_ZERO,
-            FPC_SUBNORM,
-            FPC_CORNER,
-            FPC_MAGEQUAL,
-            FPC_EQUAL,
-            FPC_UNDERFLOW    
+            FPC_NORM,  
+            FPC_ZERO,  
+            FPC_SUBNORM,  
+            FPC_CORNER,  
+            FPC_QNAN,  
+            FPC_SNAN,  
+            FPC_INF,
+            FPC_MAGEQUAL_A,  
+            FPC_EQUAL_A,
+            FPC_MAGEQUAL_B,  
+            FPC_EQUAL_B,
+            LOOP_BACKC 
         } fpc_coverpoint_t;
 
         fpc_coverpoint_t fpc_d_covpoint;
@@ -117,31 +137,26 @@ package uni_fma_cov_pkg;
             "INVALID CATEGORY"
         };
 
-        bit fp_norm_c;
-        bit fp_subnorm_c;
-        bit fp_zero_c;
-        bit fp_s_corner_c;
-        bit fp_d_corner_c;
-
-        int fpc_cat_i;
+        int fp_cat_c;
         int fpc_sign_cat;
 
-        localparam int_mode              = 12;
-        localparam inta_intb_category    = 9;
-        localparam into_category         = 9;
-        localparam fp_mode               = 7;
-        localparam round_mode            = 5;
-        localparam fp_datatype           = 2;
-        localparam fpa_fpb_category      = 16;
-        localparam fpc_category          = 4;
-        localparam opa_opb_sign_category = 4;
-        localparam opabc_sign_category   = 8;
-        localparam fpo_category          = 7;
+        localparam INT_MODE              = 12;
+        localparam INTA_INTB_CATEGORY    = 9;
+        localparam OPA_OPB_SIGN_CATEGORY = 4;
+        localparam INTO_CATEGORY         = 9;
+        localparam FP_MODE               = 7;
+        localparam ROUND_MODE            = 5;
+        localparam FP_DATATYPE           = 2;
+        localparam FPA_CATEGORY          = 7;
+        localparam FPB_CATEGORY          = 9;
+        localparam FPC_CATEGORY          = 11;
+        localparam OPABC_SIGN_CATEGORY   = 8;
+        localparam FPO_CATEGORY          = 9;
 
-        int int_cov_array_i[int_mode][inta_intb_category][opa_opb_sign_category];
-        int int_cov_array_o[int_mode][into_category];
-        int fp_cov_array_i[fp_datatype][fp_mode][round_mode][fpa_fpb_category][fpc_category][opabc_sign_category];
-        int fp_cov_array_o[fp_datatype][fp_mode][round_mode][fpo_category];
+        int int_cov_array_i[INT_MODE][INTA_INTB_CATEGORY][OPA_OPB_SIGN_CATEGORY];
+        int int_cov_array_o[INT_MODE][INTO_CATEGORY];
+        int fp_cov_array_i[FP_DATATYPE][FP_MODE][ROUND_MODE][FPA_CATEGORY][FPB_CATEGORY][FPC_CATEGORY][OPABC_SIGN_CATEGORY];
+        int fp_cov_array_o[FP_DATATYPE][FP_MODE][ROUND_MODE][FPO_CATEGORY];
 
         constraint int_comp {
             ctrl inside {[6:11]};
@@ -213,18 +228,15 @@ package uni_fma_cov_pkg;
                 int_cov_array_o[mode][category] = 0;
             end
             
-            foreach(fp_cov_array_i[isDouble, mode, round, category, opc_category, sign]) begin
+            foreach(fp_cov_array_i[isDouble, mode, round, categoryA, categoryB, categoryC, sign]) begin
 
                 // For FP Mul/AddSub since it does not need OpC
-                if ((mode < 3) && (opc_category < fpc_category)) begin
-                    fp_cov_array_i[isDouble][mode][round][category][opc_category][4] = MIN_COVER;
-                    fp_cov_array_i[isDouble][mode][round][category][opc_category][5] = MIN_COVER;
-                    fp_cov_array_i[isDouble][mode][round][category][opc_category][6] = MIN_COVER;
-                    fp_cov_array_i[isDouble][mode][round][category][opc_category][7] = MIN_COVER;
+                if ((mode < 3) && ((categoryC > 0) || (sign >= 4))) begin
+                    fp_cov_array_i[isDouble][mode][round][categoryA][categoryB][categoryC][sign] = MIN_COVER;
                 end
 
                 else begin
-                    fp_cov_array_i[isDouble][mode][round][category][opc_category][sign] = 0;
+                    fp_cov_array_i[isDouble][mode][round][categoryA][categoryB][categoryC][sign] = 0;
                 end
 
             end
@@ -255,7 +267,7 @@ package uni_fma_cov_pkg;
 
         endfunction
 
-        function void sample(bit [63:0] dut_out, bit [2:0] flags);
+        function void sample(bit [63:0] dut_out, bit [3:0] flags);
             op_mode     = ctrl;
             isDouble    = ctrl inside {[19:25]};
             categorize(dut_out, flags);
@@ -268,19 +280,22 @@ package uni_fma_cov_pkg;
                 int_cov_array_o[op_mode][int_cat_o]++;
             end
             else begin
-                fp_cat_i     = WhichFPCategory_i(isDouble); 
+                fp_cat_a     = WhichFPCategory_i(isDouble, 1); 
+                fp_cat_b     = WhichFPCategory_i(isDouble, 0); 
+                fp_cat_c     = ctrl inside {[12:14], [19:21]} ? 1 : WhichFPC_Category(isDouble); 
                 fp_cat_o     = WhichFPCategory_o(isDouble); 
-                fp_sign_cat  = WhichFPSignCategory(op_a, op_b, op_c); 
-                fp_cov_array_i[isDouble][op_mode][rm][fp_cat_i][fpc_cat_i][fp_sign_cat]++;
+                fp_sign_cat  = WhichFPSignCategory(op_a, op_b, op_c, ~(ctrl inside {[12:14], [19:21]})); 
+                fp_cov_array_i[isDouble][op_mode][rm][fp_cat_a][fp_cat_b][fp_cat_c][fp_sign_cat]++;
                 fp_cov_array_o[isDouble][op_mode][rm][fp_cat_o]++;
-                fp_cov_array_o[isDouble][op_mode][rm][4] += flags[2];
-                fp_cov_array_o[isDouble][op_mode][rm][5] += flags[1];
-                fp_cov_array_o[isDouble][op_mode][rm][6] += flags[0];
+                fp_cov_array_o[isDouble][op_mode][rm][5] += flags[2];
+                fp_cov_array_o[isDouble][op_mode][rm][6] += flags[1];
+                fp_cov_array_o[isDouble][op_mode][rm][7] += flags[0];
+                fp_cov_array_o[isDouble][op_mode][rm][8] += flags[3];
             end
 
         endfunction
 
-        function void categorize(bit [63:0] dut_out, bit [2:0] flags);
+        function void categorize(bit [63:0] dut_out, bit [3:0] flags);
             
             if (ctrl < 12) begin
                 int_norm_a      = IsIntNormal(intA);
@@ -306,10 +321,15 @@ package uni_fma_cov_pkg;
                 fp_s_corner_a   = IsSingleCornerCase(op_a);
                 fp_s_corner_b   = IsSingleCornerCase(op_b);
                 fp_s_corner_c   = IsSingleCornerCase(op_c);
+                fp_s_qnan_c     = IsSingleQNAN(op_c);
+                fp_s_snan_c     = IsSingleSNAN(op_c);
+                fp_s_inf_c      = IsSingleInf(op_c);
                 fp_norm_o       = IsSingleNormal(dut_out);
                 fp_subnorm_o    = IsSingleSubnormal(dut_out);
                 fp_zero_o       = IsSingleZero(dut_out);
                 fp_s_corner_o   = IsSingleCornerCase(dut_out);
+                fp_s_cnan_o     = IsSingleCNAN(dut_out);
+                fp_invalid      = flags[3];
                 fp_overflow     = flags[2];
                 fp_underflow    = flags[1];
                 fp_inexact      = flags[0];
@@ -327,24 +347,20 @@ package uni_fma_cov_pkg;
                 fp_d_corner_a   = IsDoubleCornerCase(op_a);
                 fp_d_corner_b   = IsDoubleCornerCase(op_b);
                 fp_d_corner_c   = IsDoubleCornerCase(op_c);
+                fp_d_qnan_c     = IsDoubleQNAN(op_c);
+                fp_d_snan_c     = IsDoubleSNAN(op_c);
+                fp_d_inf_c      = IsDoubleInf(op_c);
                 fp_norm_o       = IsDoubleNormal(dut_out);
                 fp_subnorm_o    = IsDoubleSubnormal(dut_out);
                 fp_zero_o       = IsDoubleZero(dut_out);
                 fp_d_corner_o   = IsDoubleCornerCase(dut_out);
+                fp_d_cnan_o     = IsDoubleCNAN(dut_out);
+                fp_invalid      = flags[3];
                 fp_overflow     = flags[2];
                 fp_underflow    = flags[1];
                 fp_inexact      = flags[0];                
             end
             
-            if (ctrl inside {[22:25], [19:22]}) begin
-                fpc_cat_i       = WhichFPC_Category(isDouble);
-                fpc_sign_cat    = op_c[63];
-            end
-            else begin
-                fpc_cat_i       = 0;
-                fpc_sign_cat    = 0;
-            end
-
         endfunction
 
         function void print_cover(int min_cover = MIN_COVER, bit displayCovPoints = 0);
@@ -375,11 +391,11 @@ package uni_fma_cov_pkg;
                 $display("****         COVERPOINTS         ****");
                 $display("*************************************");
                 $display("   INTEGER_i");
-                for (int mode = 0; mode < int_mode; mode++) begin
+                for (int mode = 0; mode < INT_MODE; mode++) begin
                     $display("       %s", op_mode_category[mode]);
-                    for(int category = 0; category < inta_intb_category; category++) begin
+                    for(int category = 0; category < INTA_INTB_CATEGORY; category++) begin
                         $display("           %s", int_category_i[category]);
-                        for(int sign = 0; sign < opa_opb_sign_category; sign++) begin
+                        for(int sign = 0; sign < OPA_OPB_SIGN_CATEGORY; sign++) begin
                             $display("               %-10s = %d", 
                                 sign_category[sign], int_cov_array_i[mode][category][sign]);
                         end
@@ -387,7 +403,7 @@ package uni_fma_cov_pkg;
                 end
 
                 $display("\n   INTEGER_o");
-                for (int mode = 0; mode < int_mode; mode++) begin
+                for (int mode = 0; mode < INT_MODE; mode++) begin
                     $display("       %s", op_mode_category[mode]);
                     for(int category = 0; category < 3; category++) begin
                         $display("           %-16s = %d", 
@@ -397,21 +413,21 @@ package uni_fma_cov_pkg;
                 
                 $display("\n   FLOATING POINT_i");
                 for (int isDouble = 0; isDouble < 2; isDouble++) begin
-                    $display("       %s", fp_datatype[isDouble]);
-                    for (int mode = 0; mode < fp_mode; mode++) begin
+                    $display("       %s", FP_DATATYPE[isDouble]);
+                    for (int mode = 0; mode < FP_MODE; mode++) begin
                             $display("           %s", fp_op_mode_category[mode]);
-                        for(int round = 0; round < round_mode; round++) begin
+                        for(int round = 0; round < ROUND_MODE; round++) begin
                                 $display("               %s", fp_roundmode[round]);
-                            for(int category = 0; category < fpa_fpb_category; category++)begin
-                                $display("                   %s", fp_category_i[category]); 
-                                for(int opc_cat = 0; opc_cat < fpc_category; opc_cat++) begin
-                                    $display("                       %s", fpc_cat_str[opc_cat]);
-                                    for(int sign = 0; sign < opabc_sign_category; sign++) begin
-                                        $display("                          %-20s = %d", 
-                                            sign_category[sign], fp_cov_array_i[isDouble][mode][round][category][opc_cat][sign]);
+                            for(int categoryA = 0; categoryA < FPA_CATEGORY; categoryA++)begin
+                                for (int categoryB = 0; categoryB < FPB_CATEGORY; categoryB++) begin
+                                    for (int categoryC = 0; categoryC < FPC_CATEGORY; categoryC++) begin
+                                        $display("                   %s", {fp_category_i[categoryA] , "_x_" , fp_category_i[categoryB] , "_x_" , fp_category_i[categoryC]});
+                                        for(int sign = 0; sign < OPABC_SIGN_CATEGORY; sign++) begin
+                                            $display("                      %-20s = %d", 
+                                                sign_category[sign], fp_cov_array_i[isDouble][mode][round][categoryA][categoryB][categoryC][sign]);
+                                        end
                                     end
                                 end
-
                             end
                         end
                     end
@@ -419,7 +435,7 @@ package uni_fma_cov_pkg;
 
                 $display("\n   FLOATING POINT_o");
                 for (int isDouble = 0; isDouble < 2; isDouble++) begin
-                    $display("       %s", fp_datatype[isDouble]);
+                    $display("       %s", FP_DATATYPE[isDouble]);
                     for (int mode = 0; mode < 2; mode++) begin
                             $display("           %s", op_mode_category[mode]);
                         for(int round = 0; round < 5; round++) begin
@@ -447,9 +463,9 @@ package uni_fma_cov_pkg;
                 int_total_count_o += 1;
             end
 
-            foreach(fp_cov_array_i[isDouble, mode, round, category, opc_cat, sign]) begin
-                fpd_covered_count_i +=  isDouble && (fp_cov_array_i[isDouble][mode][round][category][opc_cat][sign] >= min_cover);
-                fps_covered_count_i += !isDouble && (fp_cov_array_i[isDouble][mode][round][category][opc_cat][sign] >= min_cover);
+            foreach(fp_cov_array_i[isDouble, mode, round, categoryA, categoryB, categoryC, sign]) begin
+                fpd_covered_count_i +=  isDouble && (fp_cov_array_i[isDouble][mode][round][categoryA][categoryB][categoryC][sign] >= min_cover);
+                fps_covered_count_i += !isDouble && (fp_cov_array_i[isDouble][mode][round][categoryA][categoryB][categoryC][sign] >= min_cover);
                 fp_total_count_i += 1;
             end
             foreach(fp_cov_array_o[isDouble, mode, round, category]) begin
@@ -517,25 +533,42 @@ package uni_fma_cov_pkg;
                         expC  = 11'b111_1111_1110;
                         mantC = {52{1'b1}};
                     end
-                    FPC_MAGEQUAL: begin
+                    FPC_QNAN: begin
+                        expC  = {11{1'b1}};
+                        mantC = {1'b1, 51'(mantC_buf)};
+                    end
+                    FPC_SNAN: begin
+                        expC  = {11{1'b1}};
+                        mantC = {1'b0, 51'(mantC_buf)};
+                    end
+                    FPC_INF: begin
+                        expC  = {11{1'b1}};
+                        mantC = {1'b0, 51'(0)};
+                    end
+                    FPC_MAGEQUAL_A: begin
                         expC  = expA;
                         mantC = mantA;
                     end
-                    FPC_EQUAL: begin
-                        signC = signA;
+                    FPC_EQUAL_A: begin
+                        signB = signA;
                         expC  = expA;
                         mantC = mantA;
                     end
-                    FPC_UNDERFLOW: begin
-                        expC_buf = 0;
-                        mantC = 52'(mantC_buf) % {52{1'b1}};
+                    FPC_MAGEQUAL_B: begin
+                        expC  = expB;
+                        mantC = mantB;
+                    end
+                    FPC_EQUAL_B: begin
+                        signB = signB;
+                        expC  = expB;
+                        mantC = mantB;
                     end
                 endcase
 
                 op_c = {signC, expC, mantC};
 
                 // ENSURES ALL DOUBLE COVERPOINTS ARE COVERED
-                if (fpd_counter % (fp_counter_div/4) == ((fp_counter_div/4) - 1)) begin
+                if (fpd_counter % (fp_counter_div/11) == ((fp_counter_div/11) - 1)) begin
                     fpc_d_covpoint = fpc_d_covpoint.next();
                 end 
 
@@ -546,8 +579,8 @@ package uni_fma_cov_pkg;
                 case (whichSingleCov)
                     FPC_NORM: begin
                         expC_buf= expC_buf % {3'd0, {8{1'b1}}};
-                        expC  = expC_buf > 0 ? expC_buf : 1;
-                        mantC = 52'(mantC_buf) % {29'd0, {23{1'b1}}};
+                        expC    = expC_buf > 0 ? expC_buf : 1;
+                        mantC   = 52'(mantC_buf) % {29'd0, {23{1'b1}}};
                     end
                     FPC_ZERO: begin
                         {expC, mantC} = 0;
@@ -560,26 +593,42 @@ package uni_fma_cov_pkg;
                         expC  = 11'b000_1111_1110;
                         mantC = {29'd0, {23{1'b1}}};
                     end
-                    FPC_MAGEQUAL: begin
+                    FPC_QNAN: begin
+                        expC  = 11'b000_1111_1111;
+                        mantC = {29'd0, {1'b1, 22'(mantC_buf)}};
+                    end
+                    FPC_SNAN: begin
+                        expC  = 11'b000_1111_1111;
+                        mantC = {29'd0, {1'b0, 22'(mantC_buf)}};
+                    end
+                    FPC_INF: begin
+                        expC  = 11'b000_1111_1111;
+                        mantC = {29'd0, {1'b0, 22'(0)}};
+                    end
+                    FPC_MAGEQUAL_A: begin
                         expC  = expA;
                         mantC = mantA;
                     end
-                    FPC_EQUAL: begin
+                    FPC_EQUAL_A: begin
                         signC = signA;
                         expC  = expA;
                         mantC = mantA;
                     end
-                    FPC_UNDERFLOW: begin
-                        expC_buf= expC_buf % {3'd0, {8{1'b1}}};
-                        expC  = expC_buf > 0 ? expC_buf : 1;
-                        mantC = 52'(mantC_buf) % {29'd0, {23{1'b1}}};
+                    FPC_MAGEQUAL_B: begin
+                        expC  = expB;
+                        mantC = mantB;
+                    end
+                    FPC_EQUAL_B: begin
+                        signC = signB;  
+                        expC  = expB;
+                        mantC = mantB;
                     end
                 endcase
 
-                op_c = {signC, expC, mantC[22:0], 29'd0};
+                op_c = {signC, 3'd0, 8'(expC), mantC[22:0], 29'd0};
 
                 // ENSURES ALL SINGLE COVERPOINTS ARE COVERED
-                if (fps_counter % (fp_counter_div/4) == ((fp_counter_div/4) - 1)) begin
+                if (fps_counter % (fp_counter_div/11) == ((fp_counter_div/11) - 1)) begin
                     fpc_s_covpoint = fpc_s_covpoint.next();
                 end 
 
@@ -588,18 +637,24 @@ package uni_fma_cov_pkg;
         endfunction
 
         function automatic int WhichFPC_Category(bit isDouble);
-            bit corner = isDouble ? fp_d_corner_c : fp_s_corner_c;
-            case ({ fp_norm_c, fp_subnorm_c, fp_zero_c, corner})
-                4'b1000 :   return 0;
-                4'b0100 :   return 1;
-                4'b0010 :   return 2;
-                4'b0001 :   return 3;
-                default:    return 7;
+            bit corner  = isDouble ? fp_d_corner_c  : fp_s_corner_c;
+            bit qnan    = isDouble ? fp_d_qnan_c    : fp_s_qnan_c;
+            bit snan    = isDouble ? fp_d_snan_c    : fp_s_snan_c;
+            bit inf     = isDouble ? fp_d_inf_c     : fp_s_inf_c;
+            case ({ fp_norm_c, fp_subnorm_c, fp_zero_c, corner, qnan, snan, inf })
+                7'b1000_000 :   return 0;
+                7'b0100_000 :   return 1;
+                7'b0010_000 :   return 2;
+                7'b0001_000 :   return 3;
+                7'b0000_100 :   return 4;
+                7'b0000_010 :   return 5;
+                7'b0000_001 :   return 6;
+                default     :   return 7;
             endcase
         endfunction
 
-        function automatic bit[2:0] WhichFPSignCategory(bit [63:0] inA, bit [63:0] inB, bit [63:0] inC);
-            return {inC[63] ,inB[63], inA[63]};
+        function automatic bit[2:0] WhichFPSignCategory(bit [63:0] inA, bit [63:0] inB, bit [63:0] inC, bit hasOpC);
+            return {(inC[63] && hasOpC), inB[63], inA[63]};
         endfunction
 
     endclass //className

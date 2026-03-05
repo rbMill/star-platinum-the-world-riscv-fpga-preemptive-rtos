@@ -22,8 +22,7 @@ module uni_fma_test;
     // DUT Signals
     bit [63:0] dut_out64;
     bit [31:0] dut_out32;
-    bit [2:0] dut_flags;
-    bit [2:0] ref_flags_concat;
+    bit [3:0] dut_flags;
 
     // Reference Model Signals
     bit                     clk;
@@ -36,13 +35,14 @@ module uni_fma_test;
     bit      [63:0]         ref_result64;
     bit      [31:0]         ref_result32;
     bit      [63:0]         ref_result;
+    bit                     in_valid_dut;
     bit                     in_valid_i;
     bit                     valid_o_dut;
     bit                     valid_o_64;
     bit                     valid_o_32;
     fpnew_pkg::status_t     ref_flags64;
     fpnew_pkg::status_t     ref_flags32;
-    bit       [2:0]         ref_flags;
+    bit       [3:0]         ref_flags;
 
     // For Display
     string ctrl_str[] = '{
@@ -96,7 +96,9 @@ module uni_fma_test;
                     .valid_o(valid_o_dut),
                     .of_o(dut_flags[2]),
                     .uf_o(dut_flags[1]),
-                    .nx_o(dut_flags[0]));
+                    .nx_o(dut_flags[0]),
+                    .nv_o(dut_flags[3])
+                    );
 
     fpnew_top #(
         .Features       ( fpnew_pkg::RV64D          ),
@@ -176,13 +178,39 @@ module uni_fma_test;
     /********************************************************************************************************************************************
                                                                 STIMULI
     ********************************************************************************************************************************************/
+    `ifdef FMA
+        localparam COUNT = 5;
+        localparam ENDCOUNT = 6;
+    `elsif NFMA
+        localparam COUNT = 6;
+        localparam ENDCOUNT = 7;
+    `elsif ADDSUB
+        localparam COUNT = 3;
+        localparam ENDCOUNT = 4;
+    `elsif MUL
+        localparam COUNT = 4;
+        localparam ENDCOUNT = 5;
+    `elsif FP
+        localparam COUNT = 3;
+        localparam ENDCOUNT = 7;
+    `elsif INT
+        localparam COUNT = 0;
+        localparam ENDCOUNT = 3;
+    `elsif GENERAL
+        localparam COUNT = 7;
+        localparam ENDCOUNT = 11;
+    `else
+        localparam COUNT = 0;
+        localparam ENDCOUNT = 11;
+    `endif 
+
     initial begin
 
         @(posedge clk); 
         rst_n = 1; 
         @(posedge clk);
 
-        for (i = 5; i < 6; i++) begin   : FOR_LOOP
+        for (i = COUNT; i < ENDCOUNT; i++) begin   : FOR_LOOP
 
             cov.constraint_mode(0);
             case (i)
@@ -202,7 +230,6 @@ module uni_fma_test;
             repeat (TESTNUM) begin           : REPEAT_LOOP
                 in_valid_i = 0;
                 @(posedge clk);
-                @(posedge clk);
                 
                 void'(cov.randomize()); 
                 -> rand_done;
@@ -210,7 +237,7 @@ module uni_fma_test;
 
                 @(ctrl_decode);
 
-                if (i == 4) begin
+                if ( cov.ctrl inside {14, 21} ) begin
                     // Double Operands
                     if (cov.rm == 010) begin
                         bin64_ops_i = '{$realtobits(+0.0), cov.op_b, cov.op_a };    
@@ -223,7 +250,7 @@ module uni_fma_test;
                     singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
                     bin32_ops_i = '{32'h00000000,singleB_bin, singleA_bin};
                 end
-                else if (i == 3) begin
+                else if ( cov.ctrl inside {12, 13, 19, 20} ) begin
                     // Double Operands
                     bin64_ops_i = '{cov.op_b, cov.op_a, $realtobits(1.0)};
 
@@ -260,20 +287,14 @@ module uni_fma_test;
 
                 in_valid_i = 1;
 
-                // @(posedge clk);
-                // @(posedge clk);
-                // @(posedge clk);
-                // @(posedge clk);
-                // @(posedge clk);
-                // @(posedge clk);
-                // @(posedge clk);
+                // wait_FPevent();
 
                 // // Delay to allow the reference model to process the inputs
                 case (cov.ctrl) inside
                     [ 0: 1], [6:11] : wait(valid_int.triggered);                // For 1-Cycle Operations
                     [ 2: 5]         : @(posedge valid_o_dut);
-                    [12:18]         : @(posedge(valid_o_32 && valid_o_dut));
-                    [19:25]         : @(posedge(valid_o_64 && valid_o_dut));
+                    [12:18]         : wait( valid_o_32 && valid_o_dut );
+                    [19:25]         : wait( valid_o_64 && valid_o_dut );
                 endcase
                 -> valid_actout;
                 `ifdef EVENT_DISP $display("ValidActOut"); `endif
@@ -360,12 +381,12 @@ module uni_fma_test;
                 11: ref_result      = $signed(cov.intA) != $signed(cov.intB);
                 [12:18] : begin
                     ref_result      = {ref_result32[31], 3'd0, ref_result32[30 -: 8], ref_result32[22:0], 29'd0};
-                    ref_flags       = {ref_flags32.OF, ref_flags32.UF, ref_flags32.NX};
+                    ref_flags       = {ref_flags32.NV, ref_flags32.OF, ref_flags32.UF, ref_flags32.NX};
                     dut_out32       = {dut_out64[63], dut_out64[59 -: 8], dut_out64[51 -: 23]};
                 end
                 [19:25] : begin
                     ref_result      = ref_result64;
-                    ref_flags       = {ref_flags64.OF, ref_flags64.UF, ref_flags64.NX};
+                    ref_flags       = {ref_flags64.NV, ref_flags64.OF, ref_flags64.UF, ref_flags64.NX};
                 end
             endcase
 
@@ -427,6 +448,11 @@ module uni_fma_test;
                     $fdisplay(file, "            DUT_OpB: %s  %g", score.ToReadableBinary(dut.opb_i, datatype), $bitstoreal(dut.opb_i));
                     $fdisplay(file, "                OpC: %s  %g", score.ToReadableBinary(cov.op_c, datatype), $bitstoreal(cov.op_c));
                     $fdisplay(file, "            DUT_OpC: %s  %g", score.ToReadableBinary(dut.opc_i, datatype), $bitstoreal(dut.opc_i));
+                    $fdisplay(file, "      Special Cases: %b"    , dut.op_checker_isSpecial);
+                    $fdisplay(file, "             FPCatA: %b"    , dut.op_checker.fpa_cat);
+                    $fdisplay(file, "             FPCatB: %b"    , dut.op_checker.fpb_cat);
+                    $fdisplay(file, "             FPCatC: %b"    , dut.op_checker.fpc_cat);
+                    $fdisplay(file, "  Special Cases Cat: %d"    , dut.op_checker.category);
                     $fdisplay(file, "           MulMantA: %b"    , dut.mul.opa_i);
                     $fdisplay(file, "           MulMantB: %b"    , dut.mul.opb_i);
                     $fdisplay(file, "           MulMantO: %b"    , dut.mul.prod_o);

@@ -115,13 +115,15 @@ module fma_align (
     ********************************************************************/    
 
     logic altb;
+    logic aeqb;
     magcomp #(12) exp_comp (.opa_i(eff_expa),
                             .opb_i(eff_expb),
-                            .lt_o(altb));
+                            .lt_o(altb),
+                            .eq_o(aeqb));
 
     logic final_altb;
     always_comb begin
-        final_altb = adjusted_expa[12] || altb;
+        final_altb = adjusted_expa[12] || altb || aeqb;
     end
 
     logic [12:0] addsub_a;
@@ -272,7 +274,7 @@ module fma_align (
     ********************************************************************/    
 
     always_comb begin
-        exp_o = final_altb ? expb_i : adjusted_expa;
+        exp_o = final_altb ? eff_expb : eff_expa;
     end
 
     always_comb begin

@@ -117,11 +117,11 @@ module fma_norm (
     always_comb begin : GRS_OUTPUT
         if (isDouble_i) begin
             grs_o[-1:-2] = norm_buf[-53 : -54];
-            grs_o[-3]    = unnormalized_i[1] ? |unnormalized_i[-54:-107] : |unnormalized_i[-55:-107];
+            grs_o[-3]    = unnormalized_i[1] ? |unnormalized_i[-54:-107] : |norm_buf[-55:-106] || unnormalized_i[-107];
         end
         else begin
             grs_o[-1:-2] = norm_buf[-24 : -25];
-            grs_o[-3]    = unnormalized_i[1] ? |unnormalized_i[-25:-107] : |unnormalized_i[-26:-107];
+            grs_o[-3]    = unnormalized_i[1] ? |unnormalized_i[-25:-107] : |norm_buf[-26:-106] || unnormalized_i[-49];
         end
     end
 

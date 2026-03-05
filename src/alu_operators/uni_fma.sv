@@ -5,6 +5,7 @@
     `include "src/alu_operators/rounder.sv"
     `include "src/alu_operators/fp_addsub_sign.sv"
     `include "src/alu_operators/fma_pipe/fma_input_prep.sv"
+    `include "src/alu_operators/fma_pipe/fma_valid_op.sv"
     `include "src/alu_operators/fma_pipe/dadda.sv"
     `include "src/alu_operators/fma_pipe/fma_mulsign.sv"
     `include "src/alu_operators/fma_pipe/fma_align.sv"
@@ -23,6 +24,7 @@ module uni_fma #(
 )(
     input   logic        clk,
     input   logic        rst_n,
+    input   logic        ack_i,
     input   logic        valid_i,
     input   logic [63:0] opa_i,
     input   logic [63:0] opb_i,
@@ -34,7 +36,8 @@ module uni_fma #(
     output  logic        ready_o,
     output  logic        of_o,
     output  logic        uf_o,
-    output  logic        nx_o
+    output  logic        nx_o,
+    output  logic        nv_o
 );
 
     /*********************************************************
@@ -51,9 +54,22 @@ module uni_fma #(
                                 .opb_o(prep_opb),
                                 .int_mulsign_o(int_mulsign));
 
+    logic [63:0] op_checker_out;
+    logic        op_checker_nv;
+    logic        op_checker_isSpecial;
+    fma_valid_op op_checker (   .opa_i(opa_i),
+                                .opb_i(opb_i),
+                                .opc_i(opc_i),
+                                .ctrl_i(ctrl_i),
+                                .out_o(op_checker_out),
+                                .nv_o(op_checker_nv),
+                                .isSpecial_o(op_checker_isSpecial));
+
     /*********************************************************
                      END OF INPUT PREPROCESSING
     *********************************************************/
+
+
 
     //////////////////////////////////////////////////////////
     /*             START OF PIPELINE 1 REGISTERS            */
@@ -137,7 +153,7 @@ module uni_fma #(
         //     expc_P1  <= expc_P1;
         // end
         else if (&ctrl_i[3:2]) begin
-            expc_P1  <= prep_opb;          // Store ExpA + ExpB - Bias when Op is FP Mul
+            expc_P1  <= 0;                  
         end
         else if (ctrl_i[4:3] == 2'b10) begin
             expc_P1  <= opc_i[62:52];       // Store ExpC when Op is FP N/MAddSub
@@ -392,7 +408,7 @@ module uni_fma #(
         else begin
             ctrl_P2  <= ctrl_P1;
             rm_P2    <= rm_P1;
-            valid_P2 <= valid_P1;
+            valid_P2 <= valid_P1 && ~(valid_P3 || valid_P4 || valid_P5);
         end
     end 
 
@@ -716,7 +732,7 @@ module uni_fma #(
                              .signb_i(signc_P4),
                              .rm_i(rm_P4),
                              .isFPMul_i(isFPMul),
-                             .mag_eq_i(manta_eq_mantb_P4 && (expab_P4 == expc_P4)),
+                             .mag_eq_i(manta_eq_mantb_P4),
                              .manta_lt_mantb_i(manta_lt_mantb_P4),
                              .mode_i(fp_sub),
                              .sign_o(addsub_sign_o));
@@ -828,6 +844,9 @@ module uni_fma #(
     *********************************************************/    
 
     logic [63:0] round_fp_o;
+    logic        round_nx;
+    logic        round_of;
+    logic        round_uf;
     rounder rounder (.sign_i(sign_P5),
                      .isDouble_i(isDouble_P5),
                      .rm_i(rm_P5),
@@ -835,9 +854,9 @@ module uni_fma #(
                      .unrounded_i(mant_P5),
                      .old_exp_i(expab_P5),
                      .fp_o(round_fp_o),
-                     .of_o(of_o),
-                     .uf_o(uf_o),
-                     .nx_o(nx_o));
+                     .of_o(round_of),
+                     .uf_o(round_uf),
+                     .nx_o(round_nx));
 
     /*********************************************************
                          END OF ROUNDING
@@ -879,7 +898,11 @@ module uni_fma #(
     */
 
     always_comb begin
-        if (ctrl_i[4:1] == 4'd0 || ctrl_i[4:3] == 2'b11) begin
+        if (op_checker_isSpecial) begin
+            out_o   = op_checker_out;
+            valid_o = valid_i;
+        end
+        else if (ctrl_i[4:1] == 4'd0 || ctrl_i[4:3] == 2'b11) begin
             out_o   = prep_opa;
             valid_o = valid_i;
         end
@@ -902,8 +925,17 @@ module uni_fma #(
     end
 
     always_comb begin
-        ready_o = !align_stall;
+        nv_o =  op_checker_isSpecial && op_checker_nv;
     end
 
+    always_comb begin
+        of_o = !op_checker_isSpecial && round_of;
+        uf_o = !op_checker_isSpecial && round_uf;
+        nx_o = !op_checker_isSpecial && round_nx;
+    end
+
+    always_comb begin
+        ready_o = !align_stall;
+    end
 
 endmodule
