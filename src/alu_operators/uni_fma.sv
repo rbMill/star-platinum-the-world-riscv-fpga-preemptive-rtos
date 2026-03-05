@@ -408,7 +408,7 @@ module uni_fma #(
         else begin
             ctrl_P2  <= ctrl_P1;
             rm_P2    <= rm_P1;
-            valid_P2 <= valid_P1 && ~(valid_P3 || valid_P4 || valid_P5);
+            valid_P2 <= valid_P1 && ((~(valid_P3 || valid_P4 || valid_P5) && ((~valid_P2 && (ctrl_P1[4:2] == 3'b010)) || (ctrl_P1[4:2] != 3'b010))) || (~valid_P2 && ctrl_P1 == 5'b01011));
         end
     end 
 
