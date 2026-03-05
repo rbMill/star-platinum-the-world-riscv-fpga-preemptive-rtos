@@ -16,7 +16,6 @@
     `include "include/typedefs.sv"
 `endif
 
-import typedefs::*;
 module uni_fma #(
     parameter MWIDTH = 53,
     parameter EWIDTH = 11,
@@ -24,7 +23,6 @@ module uni_fma #(
 )(
     input   logic        clk,
     input   logic        rst_n,
-    input   logic        ack_i,
     input   logic        valid_i,
     input   logic [63:0] opa_i,
     input   logic [63:0] opb_i,
@@ -33,12 +31,50 @@ module uni_fma #(
     input   rm_t         rm_i,
     output  logic [63:0] out_o,
     output  logic        valid_o,
-    output  logic        ready_o,
     output  logic        of_o,
     output  logic        uf_o,
     output  logic        nx_o,
     output  logic        nv_o
 );
+
+    import typedefs::*;
+
+    /*********************************************************
+    
+            TIMING REQUIREMENTS FOR EACH INSTRUCTIONS
+
+        CTRL_i    INSTRUCTION     NUMBER CYCLE TO COMPLETE
+        00_000     INT32 ADD                 1
+        00_001     INT32 SUB                 1
+        00_100     FP32  ADD                 6
+        00_101     FP32  SUB                 6
+        00_110     FP64  ADD                 6
+        00_111     FP64  SUB                 6
+
+        01_000     INT32 MUL                 3
+        01_001     INT32 MULH                3
+        01_010     INT32 MULSU               3
+        01_011     INT32 MULU                2
+        01_100     FP32  MUL                 6
+        01_110     FP64  MUL                 6
+
+        10_000     FP32 FMADD                6
+        10_001     FP32 FMSUB                6
+        10_010     FP32 FNMADD               6
+        10_011     FP32 FNMSUB               6
+        10_100     FP64 FMADD                6
+        10_101     FP64 FMSUB                6
+        10_110     FP64 FNMADD               6
+        10_111     FP64 FNMSUB               6
+
+        11_000     INT32 LT                  1
+        11_001     INT32 LTU                 1
+        11_010     INT32 GTEQ                1
+        11_011     INT32 GTEQU               1
+        11_100     INT32 EQ                  1
+        11_101     INT32 NEQ                 1
+
+    *********************************************************/
 
     /*********************************************************
                     START OF INPUT PREPROCESSING
@@ -68,7 +104,6 @@ module uni_fma #(
     /*********************************************************
                      END OF INPUT PREPROCESSING
     *********************************************************/
-
 
 
     //////////////////////////////////////////////////////////
@@ -223,24 +258,6 @@ module uni_fma #(
         end
     end
 
-    // always_ff @( posedge clk or negedge rst_n ) begin
-    //     if (!valid_i || !rst_n) begin
-    //         opc_P1   <= 0;
-    //     end
-    //     // else if (align_stall) begin
-    //     //     opc_P1   <= opc_P1;
-    //     // end
-    //     else if (ctrl_i[4:3] == 2'b00) begin
-    //         opc_P1   <= opb_i;                          // For AddSub, opb is stored into opc
-    //     end
-    //     else if (ctrl_i[4:3] == 2'b01) begin
-    //         opc_P1   <= 0;                              // For Mul, opc is 0
-    //     end
-    //     else if (ctrl_i[4:3] == 2'b10) begin
-    //         opc_P1   <= opc_i;                          // For Fused, opc is stored into opc
-    //     end
-    // end
-
     always_ff @( posedge clk or negedge rst_n ) begin
         if (!rst_n) begin
             ctrl_P1  <= 0;
@@ -297,7 +314,6 @@ module uni_fma #(
     logic            signc_P2;
     logic [10:    0] expc_P2;
     logic [ 1:  -52] mantc_P2;
-    // logic [63:    0] opc_P2;
     logic [ 4:    0] ctrl_P2;
     rm_t             rm_P2;
     logic            valid_P2;
@@ -376,18 +392,6 @@ module uni_fma #(
             mantc_P2   <= mantc_P1;
         end
     end
-
-    // always_ff @( posedge clk or negedge rst_n ) begin
-    //     if (!valid_P1 || !rst_n) begin
-    //         opc_P2   <= 0;
-    //     end
-    //     // else if (align_stall) begin
-    //     //     opc_P2   <= opc_P2; 
-    //     // end
-    //     else begin
-    //         opc_P2   <= opc_P1;
-    //     end
-    // end 
 
     always_ff @( posedge clk or negedge rst_n ) begin
         if (!rst_n) begin
@@ -517,22 +521,6 @@ module uni_fma #(
             expc_P3     <= expc_P2;
         end
     end
-
-    // logic isSubnormFromNegExp_P3;
-    // always_ff @( posedge clk or negedge rst_n ) begin
-    //     if (!rst_n) begin
-    //         isSubnormFromNegExp_P3 <= 0;    
-    //     end
-    //     else if (!align_valid) begin
-    //         isSubnormFromNegExp_P3 <= 0;
-    //     end
-    //     else if (align_stall) begin
-    //         isSubnormFromNegExp_P3 <= isSubnormFromNegExp_P3;
-    //     end
-    //     else begin
-    //         isSubnormFromNegExp_P3 <= isSubnormFromNegExp;
-    //     end
-    // end
 
     logic [4:0] ctrl_P3;
     rm_t        rm_P3;
@@ -932,10 +920,6 @@ module uni_fma #(
         of_o = !op_checker_isSpecial && round_of;
         uf_o = !op_checker_isSpecial && round_uf;
         nx_o = !op_checker_isSpecial && round_nx;
-    end
-
-    always_comb begin
-        ready_o = !align_stall;
     end
 
 endmodule
