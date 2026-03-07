@@ -20,8 +20,7 @@ module alu_top (
     input   logic [ 2:0] drm_i,
     output  logic [63:0] out_o,
     output  logic [ 4:0] flags_o,
-    output  logic        valid_o,
-    output  logic        ready_o
+    output  logic        valid_o
 );
 
     logic [63:0] prep_opa;
@@ -113,7 +112,6 @@ module alu_top (
                         .flags_i(store_flags),
                         .result_o(out_o),
                         .flags_o(flags_o),
-                        .valid_o(valid_o),
-                        .ready_o(ready_o));
+                        .valid_o(valid_o));
 
 endmodule

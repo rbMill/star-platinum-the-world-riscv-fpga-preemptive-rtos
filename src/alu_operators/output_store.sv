@@ -7,8 +7,7 @@ module output_store (
     input   logic [ 4:0] flags_i,
     output  logic [63:0] result_o,
     output  logic [ 4:0] flags_o,
-    output  logic        valid_o,
-    output  logic        ready_o
+    output  logic        valid_o
 );
 
     logic valid_reg;
@@ -53,10 +52,6 @@ module output_store (
             flags_o  = 0;
             valid_o  = 0;
         end
-    end
-
-    always_comb begin
-        ready_o = !valid_reg;
     end
 
 endmodule
