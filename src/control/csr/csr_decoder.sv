@@ -1,6 +1,7 @@
 module csr_decoder (
     input   logic   [ 1:0]  machine_state,
     input   logic   [11:0]  csr_addr,
+    input   logic           csr_active,
     
     output  logic           fflags_active,
     output  logic           frm_active,
@@ -19,20 +20,20 @@ module csr_decoder (
 
     always_comb begin : csr_active_update
         // CSR
-        fflags_active   = (csr_addr == 12'h001);
-        frm_active      = (csr_addr == 12'h002);
-        fcsr_active     = (csr_addr == 12'h003);
+        fflags_active   = csr_active & (csr_addr == 12'h001);
+        frm_active      = csr_active & (csr_addr == 12'h002);
+        fcsr_active     = csr_active & (csr_addr == 12'h003);
 
         // M-mode
-        mstatus_active  = (machine_state >= 2'b11) & (csr_addr == 12'h300);
-        mie_active      = (machine_state >= 2'b11) & (csr_addr == 12'h304);
-        mtvec_active    = (machine_state >= 2'b11) & (csr_addr == 12'h305);
-        mstatush_active = (machine_state >= 2'b11) & (csr_addr == 12'h310);
+        mstatus_active  = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h300);
+        mie_active      = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h304);
+        mtvec_active    = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h305);
+        mstatush_active = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h310);
 
-        mscratch_active = (machine_state >= 2'b11) & (csr_addr == 12'h340);
-        mepc_active     = (machine_state >= 2'b11) & (csr_addr == 12'h341);
-        mcause_active   = (machine_state >= 2'b11) & (csr_addr == 12'h342);
-        mip_active      = (machine_state >= 2'b11) & (csr_addr == 12'h344);
+        mscratch_active = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h340);
+        mepc_active     = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h341);
+        mcause_active   = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h342);
+        mip_active      = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h344);
     end
 
     

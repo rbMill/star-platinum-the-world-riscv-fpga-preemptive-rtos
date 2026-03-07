@@ -1,5 +1,7 @@
 
-module axi_read_top import axi_read_pkg::*; (
+module axi_read_top import axi_read_pkg::*; #(
+    parameter logic [7:0]   AXI_ID = 8'b0
+) (
     axi_if  bus,
 
     input   logic   [31:0]  axi_rd_addr,
@@ -7,6 +9,7 @@ module axi_read_top import axi_read_pkg::*; (
     input   logic   [ 2:0]  axi_rd_length,
     input   logic   [ 2:0]  axi_rd_size,
     output  logic           axi_rd_done,
+    output  logic   [31:0]  axi_addr_val,
     output  logic   [31:0]  axi_rd_out  [0:7]
 );
 
@@ -24,14 +27,20 @@ module axi_read_top import axi_read_pkg::*; (
     logic   [2:0]   next_arsize;
     logic           next_arvalid;
     
+    logic   [31:0]  next_addr_val;
     logic           next_rd_done;
 
 
-    axi_read_fsm    fsm     (.*);
+    axi_read_fsm #(
+        .AXI_ID (AXI_ID)
+    ) fsm (.*);
 
-    axi_read_comb   comb    (
+    axi_read_comb #(
+        .AXI_ID (AXI_ID)
+    ) comb (
         .*,
         .axi_arready    (bus.axi_arready),
+        .axi_rid        (bus.axi_rid),
         .axi_rvalid     (bus.axi_rvalid)
     );
 

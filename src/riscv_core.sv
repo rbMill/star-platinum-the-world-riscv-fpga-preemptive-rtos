@@ -1,7 +1,8 @@
 module riscv_core #(
     parameter AXI_ID = 0
 ) (
-    axi_if  bus,
+    axi_if  bus0,
+    axi_if  bus1,
 
     input   logic           clock,
     input   logic           reset_n
@@ -23,7 +24,7 @@ module riscv_core #(
 
     // Instruction fetch signals
     logic           if_done;
-    logic   [31:0]  if_pc;
+    // logic   [31:0]  if_pc;
 
     // Instruction decode signals
     logic   [31:0]  id_pc;
@@ -42,13 +43,13 @@ module riscv_core #(
     logic           ex_jump;
     logic           ex_fence;
     logic           ex_alu_imm;
-    logic           ex_alu_pc;
     logic   [ 3:0]  ex_alu_block;
     logic   [ 2:0]  ex_alu_ctrl;
     logic   [ 1:0]  ex_result_src;
     logic   [ 1:0]  ex_upper_imm;
 
     logic   [ 2:0]  ex_rm;
+    logic           ex_csr_active;
     logic   [11:0]  ex_csr_addr;
     logic   [ 1:0]  ex_csr_op;
     logic   [31:0]  ex_csr_in;
@@ -104,14 +105,15 @@ module riscv_core #(
     logic   invalid_instr;
     logic   invalid_csr_write;
     logic   misalign_jump;
-    logic   misalign_load;
-    logic   misalign_store;
-    logic   mcall_trig;
+    logic   misalign_ls;
+    logic   ecall_trig;
     
     logic           global_enable;
     logic           trap_trig;
     logic   [31:0]  trap_number;
     logic   [31:0]  trap_pc;
+    logic   [31:0]  mtvec_csr;
+    logic           mode_vector;
 
 
     // CSR signals
@@ -119,23 +121,21 @@ module riscv_core #(
     logic   [31:0]  mie_csr;
     logic   [31:0]  mip_csr;
 
-    logic   [ 4:0]  fpu_flags; 
+    logic   [ 4:0]  fpu_flags;
     logic           fp_disabled;
 
 
     // Pipeline stages top blocks
-    fetch_top   fetch   (.*);
+    fetch_top   #(AXI_ID) fetch   (.*, .bus (bus0));
     decode_top  decode  (.*);
     execute_top execute (.*);
     memory_top  memory  (.*);
     write_top   write   (.*);
 
 
-    memory_unit #(AXI_ID) mmu (
+    memory_unit #(AXI_ID + 1'b1) mmu (
         .*,
-        .fetch_addr     (if_pc[31:0]),
-        .fetch_data     (id_instr),
-        .fetch_valid    (if_done),
+        .bus            (bus1),
         .load_enable    (ex_memload),
         .store_enable   (ex_memstore),
         .fence_enable   (ex_fence),
@@ -153,6 +153,7 @@ module riscv_core #(
     csr rvcsr (
         .*,
         .flags_in   (fpu_flags),
+        .csr_active (ex_csr_active),
         .csr_op     (ex_csr_op),
         .csr_in     (ex_csr_in),
         .csr_addr   (ex_csr_addr),
@@ -168,6 +169,16 @@ module riscv_core #(
 
     always_comb begin : misalign_jump_update
         misalign_jump = ex_pc_src && ex_pc_target[1:0];
+    end
+
+
+    always_comb begin : misalign_ls_update
+        casez (ex_memsize)
+            3'bz00 : misalign_ls = 1'b0;
+            3'bz01 : misalign_ls = (ex_memload | ex_memstore) &  ex_alu_result[0];
+            3'bz1z : misalign_ls = (ex_memload | ex_memstore) & |ex_alu_result[1:0];
+            default: misalign_ls = 1'bX;
+        endcase
     end
     
     

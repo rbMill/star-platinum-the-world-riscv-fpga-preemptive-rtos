@@ -1,5 +1,6 @@
 module hazard_unit (
     input   logic           if_done,
+    input   logic           trap_trig,
     input   logic           mm_memload,
     input   logic           mm_memstore,
     input   logic           mm_done,
@@ -41,12 +42,12 @@ module hazard_unit (
 
 
     always_comb begin : id_flush_update
-        id_flush = ex_pc_src;
+        id_flush = ex_pc_src | trap_trig;
     end
 
 
     always_comb begin : ex_flush_update
-        ex_flush = ex_pc_src;
+        ex_flush = ex_pc_src | trap_trig;
     end
 
 

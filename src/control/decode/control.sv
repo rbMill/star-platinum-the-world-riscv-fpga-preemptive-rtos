@@ -1,29 +1,32 @@
 module control (
-    input   logic   [6:0]   opcode,
-    input   logic   [2:0]   funct3,
-    input   logic   [4:0]   funct5,
-    input   logic   [6:0]   funct7,
-    input   logic   [3:0]   fence_pred,
-    input   logic   [3:0]   fence_succ,
-    output  logic   [2:0]   imm_src,
-    output  logic           invalid_instr,
+    input   logic   [ 6:0]  opcode,
+    input   logic   [ 2:0]  funct3,
+    input   logic   [ 4:0]  funct5,
+    input   logic   [ 6:0]  funct7,
+    input   logic   [ 3:0]  fence_pred,
+    input   logic   [ 3:0]  fence_succ,
+    input   logic   [11:0]  system_imm,
+    output  logic   [ 2:0]  imm_src,
+    output  logic           id_invalid_instr,
     output  logic           id_fp_mode,
-    output  logic   [1:0]   id_csr_op,
+    output  logic   [ 1:0]  id_csr_op,
     output  logic           id_jalr,
     output  logic           id_int_store,
     output  logic           id_fp_store,
     output  logic           id_memstore,
     output  logic           id_memload,
-    output  logic   [2:0]   id_memsize,
+    output  logic   [ 2:0]  id_memsize,
     output  logic           id_branch,
     output  logic           id_jump,
     output  logic           id_fence,
     output  logic           id_alu_imm,
-    output  logic           id_alu_pc,
-    output  logic   [3:0]   id_alu_block,
-    output  logic   [2:0]   id_alu_ctrl,
-    output  logic   [1:0]   id_result_src,
-    output  logic   [1:0]   id_upper_imm
+    output  logic   [ 3:0]  id_alu_block,
+    output  logic   [ 2:0]  id_alu_ctrl,
+    output  logic   [ 1:0]  id_result_src,
+    output  logic   [ 1:0]  id_upper_imm,
+    output  logic           id_csr_active,
+    output  logic           id_ecall_trig,
+    output  logic           id_ebreak_trig
 );
 
 
@@ -75,7 +78,7 @@ module control (
 
 
     always_comb begin : int_store_update
-        id_int_store = (opcode ==? 7'b0z10011) || ((opcode == 7'b0000011) && (funct3 inside {3'h0, 3'h1, 3'h2, 3'h4, 3'h5})) || (opcode == 7'b1101111) || ((opcode == 7'b1100111) && (funct3 == 3'b000)) || (opcode ==? 7'b0z10111) || (opcode == 7'b1110011);
+        id_int_store = (opcode ==? 7'b0z10011) || ((opcode == 7'b0000011) && (funct3 inside {3'h0, 3'h1, 3'h2, 3'h4, 3'h5})) || (opcode == 7'b1101111) || ((opcode == 7'b1100111) && (funct3 == 3'b000)) || (opcode ==? 7'b0z10111) || ((opcode == 7'b1110011) & |funct3[1:0]);
     end
 
     // TO-DO: Store FP to reg signal
@@ -119,11 +122,6 @@ module control (
     end
 
 
-    always_comb begin : alu_pc_update
-        id_alu_pc = opcode == 7'b0010111;
-    end
-
-
     always_comb begin : alu_block_op_update
         logic   int_add_sub;
         logic   int_logical;
@@ -144,7 +142,13 @@ module control (
         branch = (opcode == 7'b1100011);
         upper_imm = (opcode ==? 7'b0z10111);
 
-        if (int_add_sub | load_store | upper_imm) begin
+        id_csr_active  = (opcode == 7'b1110011) & |funct3[1:0];
+        id_ecall_trig  = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h0);
+        id_ebreak_trig = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h1);
+
+        id_invalid_instr = ~(int_add_sub | int_logical | id_jump | id_fence | int_cmpr | int_mul | int_div | load_store | branch | upper_imm | id_csr_active | id_ecall_trig | id_ebreak_trig);
+
+        if (int_add_sub | id_jump | id_fence | load_store | upper_imm | id_csr_active | id_ecall_trig | id_ebreak_trig) begin
             id_alu_block = 4'h2;
             id_alu_ctrl = ((opcode == 7'b0110011) & (funct7 == 7'h20)) ? 3'h1 : 3'h0;
         end

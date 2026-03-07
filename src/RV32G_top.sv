@@ -1,5 +1,4 @@
 `include "include/define.vh"
-`define ASSIGN_PORT(y,x) .s_``x (s``y``_``x``)
 
 
 module RV32G_top(
@@ -35,7 +34,8 @@ module RV32G_top(
 	logic	sda_in;
 	logic	sda_oe;
 
-	`TOP_AXI_IF(0);
+	`TOP_AXI_IF(0)
+	`TOP_AXI_IF(1)
 
 	// AXI bus for core and peripherals
 	axi_if	bus(clock, reset_n);
@@ -56,43 +56,8 @@ module RV32G_top(
 	// Instantiate core
 	core_wrapper	core0	(
 		.*,
-		`ASSIGN_PORT(0,axi_araddr),
-		`ASSIGN_PORT(0,axi_arburst),
-		`ASSIGN_PORT(0,axi_arid),
-		`ASSIGN_PORT(0,axi_arlen),
-		`ASSIGN_PORT(0,axi_arlock),
-		`ASSIGN_PORT(0,axi_arprot),
-		`ASSIGN_PORT(0,axi_arready),
-		`ASSIGN_PORT(0,axi_arsize),
-		`ASSIGN_PORT(0,axi_arvalid),
-
-		`ASSIGN_PORT(0,axi_awaddr),
-		`ASSIGN_PORT(0,axi_awburst),
-		`ASSIGN_PORT(0,axi_awid),
-		`ASSIGN_PORT(0,axi_awlen),
-		`ASSIGN_PORT(0,axi_awlock),
-		`ASSIGN_PORT(0,axi_awprot),
-		`ASSIGN_PORT(0,axi_awready),
-		`ASSIGN_PORT(0,axi_awsize),
-		`ASSIGN_PORT(0,axi_awvalid),
-
-		`ASSIGN_PORT(0,axi_bid),
-		`ASSIGN_PORT(0,axi_bready),
-		`ASSIGN_PORT(0,axi_bresp),
-		`ASSIGN_PORT(0,axi_bvalid),
-
-		`ASSIGN_PORT(0,axi_rdata),
-		`ASSIGN_PORT(0,axi_rid),
-		`ASSIGN_PORT(0,axi_rlast),
-		`ASSIGN_PORT(0,axi_rready),
-		`ASSIGN_PORT(0,axi_rresp),
-		`ASSIGN_PORT(0,axi_rvalid),
-
-		`ASSIGN_PORT(0,axi_wdata),
-		`ASSIGN_PORT(0,axi_wlast),
-		`ASSIGN_PORT(0,axi_wready),
-		`ASSIGN_PORT(0,axi_wstrb),
-		`ASSIGN_PORT(0,axi_wvalid)
+		`ASSIGN_TOP_PORTS(0),
+		`ASSIGN_TOP_PORTS(1)
 	);
 	// riscv_core	core0		(.*);
 	

@@ -7,6 +7,7 @@ module splitter (
     output  logic   [ 3:0]  fence_pred,
     output  logic   [ 3:0]  fence_succ,
     output  logic   [11:0]  id_csr_addr,
+    output  logic   [11:0]  system_imm,
     output  logic   [ 1:0]  fmt,
     output  logic   [ 4:0]  id_return_addr,
     output  logic   [ 4:0]  id_read_addr1,
@@ -28,6 +29,8 @@ module splitter (
         fence_succ = id_instr[23:20];
 
         id_csr_addr = id_instr[31:20];
+
+        system_imm  = id_instr[31:20];
 
         id_return_addr = id_instr[11:7];
 

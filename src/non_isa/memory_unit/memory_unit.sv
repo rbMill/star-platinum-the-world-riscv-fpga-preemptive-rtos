@@ -1,5 +1,5 @@
 module memory_unit #(
-    parameter AXI_ID = 0
+    parameter logic [7:0] AXI_ID = 0
 ) (
 
     // Memory-facing I/O
@@ -8,12 +8,14 @@ module memory_unit #(
     // Core-facing I/O
     input   logic           clock,
     input   logic           reset_n,
-    input   logic           if_stall,
-    input   logic           id_stall,
-    input   logic           id_flush,
-    input   logic   [31:0]  fetch_addr,
-    output  logic   [31:0]  fetch_data,
-    output  logic           fetch_valid,
+    // input   logic           if_stall,
+    // input   logic           id_stall,
+    // input   logic           id_flush,
+    input   logic           mm_stall,
+    input   logic           mm_flush,
+    // input   logic   [31:0]  fetch_addr,
+    // output  logic   [31:0]  fetch_data,
+    // output  logic           fetch_valid,
     input   logic           load_enable,
     input   logic           store_enable,
     input   logic           fence_enable,
@@ -52,7 +54,9 @@ module memory_unit #(
     );
 
 
-    load_buffer load_block (
+    load_buffer #(
+        .AXI_ID (AXI_ID)
+    ) load_block (
         .*,
         .load_enable    (load_enable_buffer),
         .load_addr      (address_buffer),
@@ -68,6 +72,10 @@ module memory_unit #(
     always_ff @( posedge clock ) begin : address_update
         if (~reset_n)
             address_buffer <= 32'b0;
+        else if (mm_stall)
+            address_buffer <= address_buffer;
+        else if (mm_flush)
+            address_buffer <= 32'b0;
         else if (mmu_ready)
             address_buffer <= address;
     end
@@ -75,6 +83,10 @@ module memory_unit #(
 
     always_ff @( posedge clock ) begin : store_data_update
         if (~reset_n)
+            store_data_buffer <= 64'b0;
+        else if (mm_stall)
+            store_data_buffer <= store_data_buffer;
+        else if (mm_flush)
             store_data_buffer <= 64'b0;
         else if (mmu_ready)
             store_data_buffer <= store_data;
@@ -84,6 +96,10 @@ module memory_unit #(
     always_ff @( posedge clock ) begin : size_update
         if (~reset_n)
             size_buffer <= 3'b0;
+        else if (mm_stall)
+            size_buffer <= size_buffer;
+        else if (mm_flush)
+            size_buffer <= 3'b0;
         else if (mmu_ready)
             size_buffer <= size;
     end
@@ -91,6 +107,10 @@ module memory_unit #(
 
     always_ff @( posedge clock ) begin : store_enable_update
         if (~reset_n)
+            store_enable_buffer <= 1'b0;
+        else if (mm_stall)
+            store_enable_buffer <= store_enable_buffer;
+        else if (mm_flush)
             store_enable_buffer <= 1'b0;
         else if (mmu_ready)
             store_enable_buffer <= store_enable;
@@ -100,6 +120,10 @@ module memory_unit #(
     always_ff @( posedge clock ) begin : load_enable_update
         if (~reset_n)
             load_enable_buffer <= 1'b0;
+        else if (mm_stall)
+            load_enable_buffer <= load_enable_buffer;
+        else if (mm_flush)
+            load_enable_buffer <= 1'b0;
         else if (mmu_ready)
             load_enable_buffer <= load_enable;
     end
@@ -107,6 +131,10 @@ module memory_unit #(
 
     always_ff @( posedge clock ) begin : fence_enable_update
         if (~reset_n)
+            fence_enable_buffer0 <= 1'b0;
+        else if (mm_stall)
+            fence_enable_buffer0 <= fence_enable_buffer0;
+        else if (mm_flush)
             fence_enable_buffer0 <= 1'b0;
         else if (mmu_ready)
             fence_enable_buffer0 <= fence_enable;

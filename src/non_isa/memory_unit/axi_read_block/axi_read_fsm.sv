@@ -14,10 +14,12 @@ module axi_read_fsm import axi_read_pkg::*; #(
     input   logic               next_arvalid,
     input   logic   [ 2:0]      buffer_addr,
     input   logic               buffer_write,
+    input   logic   [31:0]      next_addr_val,
     output  axi_read_state_t    state,
     output  logic   [ 2:0]      count,
     output  logic   [ 2:0]      max_count,
     output  logic               axi_rd_done,
+    output  logic   [31:0]      axi_addr_val,
     output  logic   [31:0]      axi_rd_out  [0:7]
 );
 
@@ -113,6 +115,14 @@ module axi_read_fsm import axi_read_pkg::*; #(
             axi_rd_done <= 1'b0;
         else
             axi_rd_done <= next_rd_done;
+    end
+
+
+    always_ff @( posedge bus.m_axi_clock ) begin : axi_addr_val_update
+        if (~bus.m_axi_reset_n)
+            axi_addr_val <= 32'b0;
+        else
+            axi_addr_val <= next_addr_val;
     end
 
 

@@ -20,6 +20,10 @@ module csr #(
     input   logic   [31:0]  trap_pc,
     output  logic           global_enable,
 
+    output  logic   [31:0]  mtvec_csr,
+    output  logic           mode_vector,
+
+    input   logic           csr_active,
     input   logic   [ 1:0]  csr_op,
     input   logic   [31:0]  csr_in,
     input   logic   [11:0]  csr_addr,
@@ -41,12 +45,12 @@ module csr #(
 
     logic   [31:0]  mstatus;
     logic   [31:0]  misa;
-    logic   [31:0]  medeleg;
-    logic   [31:0]  mideleg;
+    // logic   [31:0]  medeleg;
+    // logic   [31:0]  mideleg;
     logic   [31:0]  mie;
     logic   [31:0]  mtvec;
     logic   [31:0]  mstatush;
-    logic   [31:0]  medelegh;
+    // logic   [31:0]  medelegh;
 
     logic   [31:0]  mscratch;
     logic   [31:0]  mepc;
@@ -151,7 +155,7 @@ module csr #(
 
 
     always_comb begin : invalid_csr_write_update
-        invalid_csr_write = (&csr_addr[11:10]) & (|csr_op) & (machine_state < csr_addr[9:8]);
+        invalid_csr_write = (&csr_addr[11:10]) & (|csr_op) & (machine_state < csr_addr[9:8]) & !(csr_addr inside {[12'h01:12'h03], [12'hF11:12'hF14], 12'h300, 12'h301, 12'h304, 12'h305, 12'h310, [12'h340:12'h342], 12'h344});
     end
 
 
@@ -173,12 +177,12 @@ module csr #(
 
                 12'h300: csr_out <= mstatus;
                 12'h301: csr_out <= misa;
-                12'h302: csr_out <= medeleg;
-                12'h303: csr_out <= mideleg;
+                // 12'h302: csr_out <= medeleg;
+                // 12'h303: csr_out <= mideleg;
                 12'h304: csr_out <= mie;
                 12'h305: csr_out <= mtvec;
                 12'h310: csr_out <= mstatush;
-                12'h312: csr_out <= medelegh;
+                // 12'h312: csr_out <= medelegh;
 
                 12'h340: csr_out <= mscratch;
                 12'h341: csr_out <= mepc;

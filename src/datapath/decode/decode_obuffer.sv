@@ -3,6 +3,8 @@ module decode_obuffer (
     input   logic           reset_n,
     input   logic           ex_stall,
     input   logic           ex_flush,
+    input   logic           id_invalid_instr,
+    input   logic           id_ecall_trig,
     input   logic           id_fp_mode,
     input   logic           id_jalr,
     input   logic           id_int_store,
@@ -14,12 +16,12 @@ module decode_obuffer (
     input   logic           id_jump,
     input   logic           id_fence,
     input   logic           id_alu_imm,
-    input   logic           id_alu_pc,
     input   logic   [ 3:0]  id_alu_block,
     input   logic   [ 2:0]  id_alu_ctrl,
     input   logic   [ 1:0]  id_result_src,
     input   logic   [ 1:0]  id_upper_imm,
     input   logic   [ 2:0]  id_rm,
+    input   logic           id_csr_active,
     input   logic   [ 1:0]  id_csr_op,
     input   logic   [11:0]  id_csr_addr,
     input   logic   [ 4:0]  id_read_addr1,
@@ -32,6 +34,8 @@ module decode_obuffer (
     input   logic   [63:0]  id_read_data1,
     input   logic   [63:0]  id_read_data2,
     input   logic   [63:0]  id_read_data3,
+    output  logic           invalid_instr,
+    output  logic           ecall_trig,
     output  logic           ex_fp_mode,
     output  logic           ex_jalr,
     output  logic           ex_int_store,
@@ -43,12 +47,12 @@ module decode_obuffer (
     output  logic           ex_jump,
     output  logic           ex_fence,
     output  logic           ex_alu_imm,
-    output  logic           ex_alu_pc,
     output  logic   [ 3:0]  ex_alu_block,
     output  logic   [ 2:0]  ex_alu_ctrl,
     output  logic   [ 1:0]  ex_result_src,
     output  logic   [ 1:0]  ex_upper_imm,
     output  logic   [ 2:0]  ex_rm,
+    output  logic           ex_csr_active,
     output  logic   [ 1:0]  ex_csr_op,
     output  logic   [11:0]  ex_csr_addr,
     output  logic   [ 4:0]  ex_read_addr1,
@@ -62,6 +66,30 @@ module decode_obuffer (
     output  logic   [63:0]  ex_read_data2,
     output  logic   [63:0]  ex_read_data3
 );
+
+    always_ff @( posedge clock ) begin : blockName
+        if (~reset_n)
+            invalid_instr <= 1'b0;
+        else if (ex_stall)
+            invalid_instr <= invalid_instr;
+        else if (ex_flush)
+            invalid_instr <= 1'b0;
+        else
+            invalid_instr <= id_invalid_instr;
+    end
+
+
+    always_ff @( posedge clock ) begin : ecall_trig_update
+        if (~reset_n)
+            ecall_trig <= 1'b0;
+        else if (ex_stall)
+            ecall_trig <= ecall_trig;
+        else if (ex_flush)
+            ecall_trig <= 1'b0;
+        else
+            ecall_trig <= id_ecall_trig;
+    end
+
 
     always_ff @( posedge clock ) begin : fp_mode_update
         if (~reset_n)
@@ -195,18 +223,6 @@ module decode_obuffer (
     end
 
 
-    always_ff @( posedge clock ) begin : alu_pc_update
-        if (~reset_n)
-            ex_alu_pc <= 1'b0;
-        else if (ex_stall)
-            ex_alu_pc <= ex_alu_pc;
-        else if (ex_flush)
-            ex_alu_pc <= 1'b0;
-        else
-            ex_alu_pc <= id_alu_pc;
-    end
-
-
     always_ff @( posedge clock ) begin : alu_block_update
         if (~reset_n)
             ex_alu_block <= 4'b0;
@@ -264,6 +280,18 @@ module decode_obuffer (
             ex_rm <= 3'b0;
         else
             ex_rm <= id_rm;        
+    end
+
+
+    always_ff @( posedge clock ) begin : csr_active__update
+        if (~reset_n)
+            ex_csr_active <= 1'b0;
+        else if (ex_stall)
+            ex_csr_active <= ex_csr_active;
+        else if (ex_flush)
+            ex_csr_active <= 1'b0;
+        else
+            ex_csr_active <= id_csr_active;
     end
 
 

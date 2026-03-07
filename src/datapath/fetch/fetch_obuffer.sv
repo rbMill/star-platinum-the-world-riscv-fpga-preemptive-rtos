@@ -11,17 +11,25 @@ module fetch_obuffer (
 
 
     always_ff @( posedge clock ) begin : pc_update
-        if (~reset_n | id_flush)
+        if (~reset_n)
             id_pc <= 32'b0;
-        else if (~id_stall)
+        else if (id_stall)
+            id_pc <= id_pc;
+        else if (id_flush)
+            id_pc <= 32'b0;
+        else
             id_pc <= if_pc;
     end
 
 
     always_ff @( posedge clock ) begin : pc_next_update
-        if (~reset_n | id_flush)
+        if (~reset_n)
             id_pc_next <= 32'b0;
-        else if (~id_stall)
+        else if (id_stall)
+            id_pc_next <= id_pc_next;
+        else if (id_flush)
+            id_pc_next <= 32'b0;
+        else
             id_pc_next <= if_pc_next;
     end
 

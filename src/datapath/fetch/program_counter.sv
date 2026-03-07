@@ -3,14 +3,26 @@ module program_counter (
     input   logic           reset_n,
     input   logic           if_stall,
     input   logic   [31:0]  pc_addr,
-    output  logic   [31:0]  if_pc
+    output  logic   [31:0]  if_pc,
+
+    input   logic           trap_trig,
+    input   logic   [31:0]  trap_number,
+    input   logic           mode_vector,
+    input   logic   [31:0]  mtvec_csr
 );
 
 
     always_ff @( posedge clock ) begin : pc_update
         if (~reset_n)
             if_pc <= 32'b0;
-        else if (~if_stall)
+        else if (if_stall)
+            if_pc <= if_pc;
+        else if (trap_trig)
+            if (trap_number[31] & mode_vector)
+                if_pc <= mtvec_csr + {trap_number[29:0], 2'b0};
+            else
+                if_pc <= mtvec_csr;
+        else
             if_pc <= pc_addr;
     end
 
