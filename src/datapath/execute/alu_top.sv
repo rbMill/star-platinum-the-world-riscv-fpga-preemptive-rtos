@@ -63,7 +63,7 @@ module alu_top (
     logic        fma_nv;
     uni_fma fma (   .clk(clk),
                     .rst_n(rst_n),
-                    .valid_i(valid_i && opgroup_i == 0),
+                    .valid_i(prep_valid_i && opgroup_i == 0),
                     .opa_i(prep_opa),
                     .opb_i(prep_opb),
                     .opc_i(prep_opc),
