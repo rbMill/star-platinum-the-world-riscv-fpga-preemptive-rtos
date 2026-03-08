@@ -4,6 +4,9 @@ module execute_top (
     input   logic           mm_stall,
     input   logic   [63:0]  mm_result,
     input   logic   [63:0]  wb_result,
+    input   logic           fp_disabled,
+    input   logic           mm_done,
+    input   logic   [ 2:0]  rm_csr,
     input   logic   [ 1:0]  ex_fwd_sel1,
     input   logic   [ 1:0]  ex_fwd_sel2,
     input   logic           ex_fp_mode,
@@ -20,8 +23,8 @@ module execute_top (
     input   logic   [31:0]  ex_pc,
     input   logic   [31:0]  ex_pc_next,
     input   logic   [ 4:0]  ex_return_addr,
-    input   logic   [ 3:0]  ex_alu_block,
-    input   logic   [ 2:0]  ex_alu_ctrl,
+    input   logic   [ 1:0]  ex_alu_group,
+    input   logic   [ 4:0]  ex_alu_ctrl,
     input   logic   [ 1:0]  ex_result_src,
     input   logic   [ 1:0]  ex_upper_imm,
     input   logic   [63:0]  ex_read_data1,
@@ -34,6 +37,7 @@ module execute_top (
     output  logic   [31:0]  ex_csr_in,
     output  logic   [63:0]  ex_fwd_rs2,
     output  logic   [ 4:0]  fpu_flags,
+    output  logic           alu_done,
     output  logic           mm_int_store,
     output  logic           mm_fp_store,
     output  logic           mm_memstore,
@@ -51,20 +55,24 @@ module execute_top (
     logic [63:0]    ex_fwd_op1;
     logic [63:0]    ex_fwd_op2;
 
-    logic           alu_done;
-
-
     logic [31:0]    fwd_pc_op;
 
     alu_top alu (
-        .*,
-        .block      (ex_alu_block),
-        .ctrl       (ex_alu_ctrl),
-        .rm         (ex_rm),
-        .op1        (ex_fwd_op1),
-        .op2        (ex_fwd_op2),
-        .op3        (ex_read_data3),
-        .alu_result (ex_alu_result)
+        .clk        (clock),
+        .rst_n      (reset_n),
+        .fpdisable_i(fp_disabled),
+        .valid_i    (mm_done),
+        .ack_i      (~mm_stall),
+        .opa_i      (ex_fwd_op1),
+        .opb_i      (ex_fwd_op2),
+        .opc_i      (ex_read_data3),
+        .opgroup_i  (ex_alu_group),
+        .ctrl_i     (ex_alu_ctrl),
+        .rm_i       (ex_rm),
+        .drm_i      (rm_csr),
+        .out_o      (ex_alu_result),
+        .flags_o    (fpu_flags),
+        .valid_o    (alu_done)
     );
 
 

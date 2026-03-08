@@ -20,8 +20,8 @@ module control (
     output  logic           id_jump,
     output  logic           id_fence,
     output  logic           id_alu_imm,
-    output  logic   [ 3:0]  id_alu_block,
-    output  logic   [ 2:0]  id_alu_ctrl,
+    output  logic   [ 1:0]  id_alu_group,
+    output  logic   [ 4:0]  id_alu_ctrl,
     output  logic   [ 1:0]  id_result_src,
     output  logic   [ 1:0]  id_upper_imm,
     output  logic           id_csr_active,
@@ -149,52 +149,54 @@ module control (
         id_invalid_instr = ~(int_add_sub | int_logical | id_jump | id_fence | int_cmpr | int_mul | int_div | load_store | branch | upper_imm | id_csr_active | id_ecall_trig | id_ebreak_trig);
 
         if (int_add_sub | id_jump | id_fence | load_store | upper_imm | id_csr_active | id_ecall_trig | id_ebreak_trig) begin
-            id_alu_block = 4'h2;
-            id_alu_ctrl = ((opcode == 7'b0110011) & (funct7 == 7'h20)) ? 3'h1 : 3'h0;
+            id_alu_group = 2'b0;
+            id_alu_ctrl  = ((opcode == 7'b0110011) & (funct7 == 7'h20)) ? 5'h1 : 5'h0;
         end
 
         else if (int_logical) begin
-            id_alu_block = 4'h0;
+            id_alu_group     = 2'h2;
+            id_alu_ctrl[4:3] = 2'h3;
 
             case (funct3)
-                3'h4   : id_alu_ctrl = 3'h0;
-                3'h6   : id_alu_ctrl = 3'h1;
-                3'h7   : id_alu_ctrl = 3'h2;
-                3'h1   : id_alu_ctrl = 3'h3;
-                3'h5   : id_alu_ctrl = (funct7 == 7'h20) ? 3'h5 : 3'h4;
-                default: id_alu_ctrl = 3'hX;
+                3'h4   : id_alu_ctrl[2:0] = 3'h0;
+                3'h6   : id_alu_ctrl[2:0] = 3'h1;
+                3'h7   : id_alu_ctrl[2:0] = 3'h2;
+                3'h1   : id_alu_ctrl[2:0] = 3'h3;
+                3'h5   : id_alu_ctrl[2:0] = (funct7 == 7'h20) ? 3'h5 : 3'h4;
+                default: id_alu_ctrl[2:0] = 3'hX;
             endcase
         end
 
         else if (int_mul) begin
-            id_alu_block = 4'h3;
-            id_alu_ctrl = {1'b0, funct3[1:0]};
+            id_alu_group = 2'b0;
+            id_alu_ctrl  = {3'b01, funct3[1:0]};
         end
 
         else if (int_div) begin
-            id_alu_block = 4'h4;
-            id_alu_ctrl = {1'b0, funct3[1:0]};
+            id_alu_group = 2'h1;
+            id_alu_ctrl = {3'b0, funct3[1:0]};
         end
 
         else if (int_cmpr | branch) begin
-            id_alu_block = 4'h1;
+            id_alu_group     = 2'h0;
+            id_alu_ctrl[4:3] = 2'bX;
 
             case (funct3)
-                3'h0   : id_alu_ctrl = 3'h4;
-                3'h1   : id_alu_ctrl = 3'h5;
-                3'h2   : id_alu_ctrl = 3'h0;
-                3'h3   : id_alu_ctrl = 3'h1;
-                3'h4   : id_alu_ctrl = 3'h0;
-                3'h5   : id_alu_ctrl = 3'h2;
-                3'h6   : id_alu_ctrl = 3'h1;
-                3'h7   : id_alu_ctrl = 3'h3;
-                default: id_alu_ctrl = 3'hX;
+                3'h0   : id_alu_ctrl[2:0] = 3'h4;
+                3'h1   : id_alu_ctrl[2:0] = 3'h5;
+                3'h2   : id_alu_ctrl[2:0] = 3'h0;
+                3'h3   : id_alu_ctrl[2:0] = 3'h1;
+                3'h4   : id_alu_ctrl[2:0] = 3'h0;
+                3'h5   : id_alu_ctrl[2:0] = 3'h2;
+                3'h6   : id_alu_ctrl[2:0] = 3'h1;
+                3'h7   : id_alu_ctrl[2:0] = 3'h3;
+                default: id_alu_ctrl[2:0] = 3'hX;
             endcase
         end
 
         else begin
-            id_alu_block = 4'hX;
-            id_alu_ctrl = 3'hX;
+            id_alu_group = 2'hX;
+            id_alu_ctrl = 5'hX;
         end
         
     end

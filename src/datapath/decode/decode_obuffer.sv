@@ -16,8 +16,8 @@ module decode_obuffer (
     input   logic           id_jump,
     input   logic           id_fence,
     input   logic           id_alu_imm,
-    input   logic   [ 3:0]  id_alu_block,
-    input   logic   [ 2:0]  id_alu_ctrl,
+    input   logic   [ 1:0]  id_alu_group,
+    input   logic   [ 4:0]  id_alu_ctrl,
     input   logic   [ 1:0]  id_result_src,
     input   logic   [ 1:0]  id_upper_imm,
     input   logic   [ 2:0]  id_rm,
@@ -47,8 +47,8 @@ module decode_obuffer (
     output  logic           ex_jump,
     output  logic           ex_fence,
     output  logic           ex_alu_imm,
-    output  logic   [ 3:0]  ex_alu_block,
-    output  logic   [ 2:0]  ex_alu_ctrl,
+    output  logic   [ 1:0]  ex_alu_group,
+    output  logic   [ 4:0]  ex_alu_ctrl,
     output  logic   [ 1:0]  ex_result_src,
     output  logic   [ 1:0]  ex_upper_imm,
     output  logic   [ 2:0]  ex_rm,
@@ -223,25 +223,25 @@ module decode_obuffer (
     end
 
 
-    always_ff @( posedge clock ) begin : alu_block_update
+    always_ff @( posedge clock ) begin : alu_group_update
         if (~reset_n)
-            ex_alu_block <= 4'b0;
+            ex_alu_group <= 2'b0;
         else if (ex_stall)
-            ex_alu_block <= ex_alu_block;
+            ex_alu_group <= ex_alu_group;
         else if (ex_flush)
-            ex_alu_block <= 4'b0;
+            ex_alu_group <= 2'b0;
         else
-            ex_alu_block <= id_alu_block;
+            ex_alu_group <= id_alu_group;
     end
 
 
     always_ff @( posedge clock ) begin : alu_ctrl_update
         if (~reset_n)
-            ex_alu_ctrl <= 3'b0;
+            ex_alu_ctrl <= 5'b0;
         else if (ex_stall)
             ex_alu_ctrl <= ex_alu_ctrl;
         else if (ex_flush)
-            ex_alu_ctrl <= 3'b0;
+            ex_alu_ctrl <= 5'b0;
         else
             ex_alu_ctrl <= id_alu_ctrl;
     end

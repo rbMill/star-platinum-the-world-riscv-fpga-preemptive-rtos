@@ -64,14 +64,16 @@ module leadzero #(
 
     `else
         // 2-Bit Leading Zero Counter
+        // always_comb begin
+        // end
+
         always_comb begin
+            
             for (int i = 0; i < (EXACT_BASE2 >> 1) ; i++) begin
                 z[0][i] = ~base_2_input[2*i+1] && base_2_input[2*i];
                 v[0][i] = ~|base_2_input[2*i +: 2];
             end
-        end
 
-        always_comb begin
             for (int i = 1; i < $clog2(DWIDTH) ; i++) begin             
                 for (int j = 0;  j < (EXACT_BASE2 >> (i+1)); j++) begin    
                     

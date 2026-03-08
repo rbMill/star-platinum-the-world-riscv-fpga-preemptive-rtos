@@ -16,6 +16,8 @@
     `include "include/typedefs.sv"
 `endif
 
+import typedefs::*;
+
 module uni_fma #(
     parameter MWIDTH = 53,
     parameter EWIDTH = 11,
@@ -37,7 +39,7 @@ module uni_fma #(
     output  logic        nv_o
 );
 
-    import typedefs::*;
+    
 
     /*********************************************************
     

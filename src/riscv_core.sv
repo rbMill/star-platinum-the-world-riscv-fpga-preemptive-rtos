@@ -24,6 +24,7 @@ module riscv_core #(
 
     // Instruction fetch signals
     logic           if_done;
+    logic           alu_done;
     // logic   [31:0]  if_pc;
 
     // Instruction decode signals
@@ -43,8 +44,8 @@ module riscv_core #(
     logic           ex_jump;
     logic           ex_fence;
     logic           ex_alu_imm;
-    logic   [ 3:0]  ex_alu_block;
-    logic   [ 2:0]  ex_alu_ctrl;
+    logic   [ 1:0]  ex_alu_group;
+    logic   [ 4:0]  ex_alu_ctrl;
     logic   [ 1:0]  ex_result_src;
     logic   [ 1:0]  ex_upper_imm;
 

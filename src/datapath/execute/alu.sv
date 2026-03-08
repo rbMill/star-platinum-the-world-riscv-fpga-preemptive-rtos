@@ -1,4 +1,4 @@
-module alu_top (
+module alu_model (
     input   logic           clock,
     input   logic           reset_n,
     input   logic   [ 3:0]  block,
