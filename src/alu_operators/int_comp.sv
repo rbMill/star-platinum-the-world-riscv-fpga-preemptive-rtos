@@ -5,7 +5,8 @@
 module int_comp (
     input logic [31:0] opa_i, opb_i,
     input logic [2:0] ctrl_i, 
-    output logic [31:0] out);
+    output logic [31:0] out
+);
 
     logic gt, lt, eq, sign_comp, lt_s, gt_s;
     

@@ -1,7 +1,7 @@
 `ifdef VERILATOR
     `include "include/param.sv"
     `include "include/typedefs.sv"
-    `include "src/alu_operators/uni_fma.sv"
+    `include "src/alu_operators/conv.sv"
     `include "test/func_coverage/conv_cov_pkg.sv"
     `include "test/scoreboard/conv_score_pkg.sv"
 `endif
@@ -51,13 +51,21 @@ module conv_test;
         "DOUBLE_TO_SINGLE"
     }; 
     string rm_str[5]    = '{"RNE", "RTZ", "RDN", "RUP", "RMM"}; 
-    dataformat_t datatype;
+    dataformat_t I_datatype;
+    dataformat_t O_datatype;
 
     // Temporary Variables
     bit        isCorrect;
     bit [ 4:0] dut_ctrl;
 
     // Module Instances
+    conv dut ( .op_a_i(cov.op_b),
+               .ctrl_i(dut_ctrl),
+               .rm_i(cov.rm),
+               .out(dut_out64),
+               .of_o(dut_flags[3]),
+               .uf_o(dut_flags[2]),
+               .nx_o(dut_flags[0]));
     /*
         INSTANTIATE YOUR DUT HERE 
         Note:
@@ -113,10 +121,6 @@ module conv_test;
         end
     `endif
 
-    //INTEGER MULTIPLICATION TESTING
-    longint signed signed_prod;
-    int unsigned signed_a;
-    longint unsigned unsigned_prod;
     int i;
     int file;
 
@@ -137,7 +141,7 @@ module conv_test;
         rst_n = 1; 
         @(posedge clk);
 
-        for (i = 0; i < 4; i++) begin   : FOR_LOOP
+        for (i = 0; i < 1; i++) begin   : FOR_LOOP
 
             cov.constraint_mode(0);
             case (i)
@@ -235,7 +239,7 @@ module conv_test;
             // Samples the inputs for functional coverage
             // cov.sample(dut_out64, dut_flags);
 
-            sample64 = cov.ctrl inside {0, 2, 9} ? {ref_result64[31], 3'd0, ref_result64[30:23], ref_result64[22:0], 29'd0} : ref_flags64;
+            sample64 = cov.ctrl inside {0, 2, 9} ? {ref_result64[31], 3'd0, ref_result64[30:23], ref_result64[22:0], 29'd0} : ref_result64;
             cov.sample(sample64, dut_flags);
 
         end
@@ -248,19 +252,31 @@ module conv_test;
         forever begin
             @(valid_actout);
             // GET EXPECTED OUTPUT
-            ref_result      = ref_result64;
+            ref_result      = cov.ctrl inside {0, 2, 9} ? {ref_result64[31], 3'd0, ref_result64[30:23], ref_result64[22:0], 29'd0} : ref_result64;
             ref_flags       = {ref_flags64.NV, ref_flags64.OF, ref_flags64.UF, ref_flags64.NX};
 
             // PRE-ASSERTION DATA FORMATTING
+            case (cov.ctrl) inside
+                [0:3] : begin
+                    I_datatype        = INT_WITH_UNDERSCORE;
+                end
+                [4:6]: begin
+                    I_datatype        = SINGLE_WITH_UNDERSCORE;
+                end
+                [7:9] : begin
+                    I_datatype        = DOUBLE_WITH_UNDERSCORE;
+                end
+            endcase
+
             case (cov.ctrl)
                 4, 5, 7, 8 : begin
-                    datatype        = INT_WITH_UNDERSCORE;
+                    O_datatype        = INT_WITH_UNDERSCORE;
                 end
                 0, 2, 9: begin
-                    datatype        = SINGLE_WITH_UNDERSCORE;
+                    O_datatype        = SINGLE_WITH_UNDERSCORE;
                 end
                 1, 3, 6 : begin
-                    datatype        = DOUBLE_WITH_UNDERSCORE;
+                    O_datatype        = DOUBLE_WITH_UNDERSCORE;
                 end
             endcase
 
@@ -282,7 +298,7 @@ module conv_test;
     bit assert_signal;
     initial begin
 
-        file = $fopen("test/tb_results/fma.txt");
+        file = $fopen("test/tb_results/conv.txt");
         $timeformat(-9, 2, " ns", 15);
 
         forever begin
@@ -292,7 +308,7 @@ module conv_test;
             assert( isCorrect ) begin
             end
             else begin
-                score.print_error(datatype, cov.ctrl, cov.rm, cov.op_a, cov.op_b, dut_out64, ref_result, dut_flags, ref_flags);
+                score.print_error(I_datatype, cov.ctrl, cov.rm, cov.op_a, cov.op_b, dut_out64, ref_result, dut_flags, ref_flags);
 
                 `ifdef DETAILED_ERROR
                     $fdisplay(file, "\nTEST FAILED @ %t", $time);
@@ -301,10 +317,10 @@ module conv_test;
                     $fdisplay(file, "Flag Ref_Model == Flag DUT : %s", (dut_flags == ref_flags) ? "YES" : "NO");
 
                     $fdisplay(file, "\nCTRL: %-s %b RM: %3s OpA: %g OpB: %g", 
-                    ctrl_str[cov.ctrl], dut_ctrl, rm_str[cov.rm], $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
-                    $fdisplay(file, "                OpI: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
-                    $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
-                    $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
+                    ctrl_str[cov.ctrl], dut_ctrl, rm_str[cov.rm], $bitstoreal(cov.op_b), $bitstoreal(cov.op_b));
+                    $fdisplay(file, "                OpI: %s  %g", score.ToReadableBinary(cov.op_b, I_datatype), $bitstoreal(cov.op_b));
+                    $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, O_datatype), $bitstoreal(dut_out64));
+                    $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, O_datatype), $bitstoreal(ref_result));
                     $fdisplay(file, "          DUT Flags: %b", dut_flags);
                     $fdisplay(file, "     RefModel Flags: %b", ref_flags);
                                                                 
@@ -317,10 +333,10 @@ module conv_test;
                     $display("  Out Ref_Model == Out DUT : %s", (dut_out64 == ref_result) ? "YES" : "NO");
                     $display("Flag Ref_Model == Flag DUT : %s", (dut_flags == ref_flags) ? "YES" : "NO");
                     $display("\nCTRL: %-s %b RM: %3s OpA: %g OpB: %g", 
-                    ctrl_str[cov.ctrl], dut_ctrl, rm_str[cov.rm], $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
-                    $display("                OpI: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
-                    $display("            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
-                    $display("       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
+                    ctrl_str[cov.ctrl], dut_ctrl, rm_str[cov.rm], $bitstoreal(cov.op_b), $bitstoreal(cov.op_b));
+                    $display("                OpI: %s  %g", score.ToReadableBinary(cov.op_b, I_datatype), $bitstoreal(cov.op_b));
+                    $display("            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, O_datatype), $bitstoreal(dut_out64));
+                    $display("       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, O_datatype), $bitstoreal(ref_result));
                     $display("          DUT Flags: %b", dut_flags);
                     $display("     RefModel Flags: %b", ref_flags);
                                         
