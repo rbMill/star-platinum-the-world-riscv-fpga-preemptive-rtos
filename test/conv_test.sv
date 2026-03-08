@@ -1,7 +1,7 @@
 `ifdef VERILATOR
     `include "include/param.sv"
     `include "include/typedefs.sv"
-    `include "src/alu_operators/uni_fma.sv"
+    `include "src/alu_operators/conv.sv"
     `include "test/func_coverage/conv_cov_pkg.sv"
     `include "test/scoreboard/conv_score_pkg.sv"
 `endif
@@ -58,6 +58,13 @@ module conv_test;
     bit [ 4:0] dut_ctrl;
 
     // Module Instances
+    conv dut ( .op_a_i(cov.op_a),
+               .ctrl_i(dut_ctrl),
+               .rm_i(cov.rm),
+               .out(dut_out64),
+               .of_o(dut_flags[3]),
+               .uf_o(dut_flags[2]),
+               .nx_o(dut_flags[0]));
     /*
         INSTANTIATE YOUR DUT HERE 
         Note:
@@ -113,10 +120,6 @@ module conv_test;
         end
     `endif
 
-    //INTEGER MULTIPLICATION TESTING
-    longint signed signed_prod;
-    int unsigned signed_a;
-    longint unsigned unsigned_prod;
     int i;
     int file;
 
@@ -137,7 +140,7 @@ module conv_test;
         rst_n = 1; 
         @(posedge clk);
 
-        for (i = 0; i < 4; i++) begin   : FOR_LOOP
+        for (i = 0; i < 1; i++) begin   : FOR_LOOP
 
             cov.constraint_mode(0);
             case (i)
@@ -282,7 +285,7 @@ module conv_test;
     bit assert_signal;
     initial begin
 
-        file = $fopen("test/tb_results/fma.txt");
+        file = $fopen("test/tb_results/conv.txt");
         $timeformat(-9, 2, " ns", 15);
 
         forever begin

@@ -5,5 +5,6 @@
     "verilog.linting.linter": "iverilog",
     "verilog.linting.path": "C:\\iverilog\\bin",
     "verilog.linting.iverilog.includePath": ["${workspaceFolder}\\src"],
-    "verilog.linting.iverilog.arguments": "-g2012 -Wall -Wfloating-nets"
+    "verilog.linting.iverilog.arguments": "-g2012 -Wall -Wfloating-nets",
+    "editor.fontSize": 16
 }
