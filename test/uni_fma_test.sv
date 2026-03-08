@@ -202,6 +202,9 @@ module uni_fma_test;
     `elsif GENERAL
         localparam COUNT = 7;
         localparam ENDCOUNT = 11;
+    `elsif ISOLATED
+        localparam COUNT = 0;
+        localparam ENDCOUNT = 7;
     `else
         localparam COUNT = 0;
         localparam ENDCOUNT = 11;
@@ -555,9 +558,11 @@ module uni_fma_test;
     /********************************************************************************************************************************************
                                                         COV.CTRL TO DUT_CTRL DECODER
     ********************************************************************************************************************************************/
+    logic [3:0] cov_ctrl;
     initial begin
         forever begin
             @(rand_done);
+            cov_ctrl = cov.ctrl;
             case (cov.ctrl)
                 0 : dut_ctrl = 5'b00_000;
                 1 : dut_ctrl = 5'b00_001;
