@@ -18,8 +18,6 @@ src/alu_operators/fma_pipe/fma_norm.sv
 src/alu_operators/fma_pipe/fma_valid_op.sv
 src/alu_operators/rounder.sv
 src/alu_operators/uni_fma.sv
-test/base_class/randomizer_pkg.sv
-test/base_class/cover_pkg.sv
 test/base_class/new_randomizer_pkg.sv
 test/base_class/scoreboard_pkg.sv
 test/base_class/new_cover_pkg.sv
