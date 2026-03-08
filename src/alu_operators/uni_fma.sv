@@ -398,7 +398,7 @@ module uni_fma #(
             rm_P2    <= RNE;
             valid_P2 <= 0;
         end
-        else if (!valid_P1) begin
+        else if (!valid_P1 || ~valid_i) begin
             ctrl_P2  <= 0;
             rm_P2    <= RNE;
             valid_P2 <= 0;
@@ -530,7 +530,7 @@ module uni_fma #(
             rm_P3    <= RNE;
             valid_P3 <= 0;
         end
-        else if (!align_valid) begin
+        else if (!align_valid || ~valid_i) begin
             ctrl_P3  <= 0;
             rm_P3    <= RNE;
             valid_P3 <= 0;
@@ -685,7 +685,7 @@ module uni_fma #(
         if (!rst_n) begin
             valid_P4 <= 0;
         end
-        else if (!valid_P3) begin
+        else if (!valid_P3 || ~valid_i) begin
             valid_P4 <= 0;
         end
         else if (!align_stall) begin
@@ -805,7 +805,7 @@ module uni_fma #(
             rm_P5    <= RNE;
             valid_P5 <= 0;
         end
-        else if (!valid_P4) begin
+        else if (!valid_P4 || ~valid_i) begin
             ctrl_P5  <= 0;
             rm_P5    <= RNE;
             valid_P5 <= 0;

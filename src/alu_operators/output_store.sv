@@ -40,18 +40,15 @@ module output_store (
         if (valid_reg) begin
             result_o = result_reg;
             flags_o  = flags_reg;
-            valid_o  = valid_reg;
-        end
-        else if (valid_i) begin
-            result_o = result_i;
-            flags_o  = flags_i;
-            valid_o  = valid_i;
         end
         else begin
             result_o = 0;
             flags_o  = 0;
-            valid_o  = 0;
         end
+    end
+    
+    always_comb begin
+        valid_o = valid_reg;
     end
 
 endmodule

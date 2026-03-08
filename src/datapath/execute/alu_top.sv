@@ -22,15 +22,17 @@ module alu_top (
     output  logic [ 4:0] flags_o,
     output  logic        valid_o
 );
+    logic fma_fpOps;
+    always_comb begin
+        fma_fpOps = ctrl_i[2] || (ctrl_i[4:3] == 2'b10);
+    end
 
     logic [63:0] prep_opa;
     logic [63:0] prep_opb;
     logic [63:0] prep_opc;
     logic        prep_valid_i;
     always_comb begin
-        if ( fpdisable_i && ((opgroup_i == 0 && (ctrl_i[2] || ctrl_i[4:3] == 2'b10)) || 
-                             (opgroup_i == 1 &&  ctrl_i[2])                          ||
-                             (opgroup_i == 3))) begin
+        if ( fpdisable_i && ((opgroup_i == 0 && fma_fpOps) || (opgroup_i == 1 && ctrl_i[2]) || (opgroup_i == 3))) begin
             prep_opa        = 0;
             prep_opb        = 0;
             prep_opc        = 0;
@@ -41,6 +43,16 @@ module alu_top (
             prep_opb        = opb_i;
             prep_opc        = opc_i;
             prep_valid_i    = valid_i;
+        end
+    end
+
+    logic fma_valid_i;
+    always_comb begin
+        if ((fma_fpOps || ctrl_i[4:3] == 2'b01) ) begin
+            fma_valid_i = prep_valid_i && ~valid_o && opgroup_i == 0;
+        end
+        else begin
+            fma_valid_i = prep_valid_i && opgroup_i == 0;
         end
     end
 
@@ -62,7 +74,7 @@ module alu_top (
     logic        fma_nv;
     uni_fma fma (   .clk(clk),
                     .rst_n(rst_n),
-                    .valid_i(prep_valid_i && opgroup_i == 0),
+                    .valid_i(fma_valid_i),
                     .opa_i(prep_opa),
                     .opb_i(prep_opb),
                     .opc_i(prep_opc),
