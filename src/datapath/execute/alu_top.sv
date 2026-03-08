@@ -89,7 +89,7 @@ module alu_top (
                     .nx_o(fma_nx),
                     .nv_o(fma_nv));
 
-    logic logicOp_out;
+    logic [31:0] logicOp_out;
     logic_op logicOp (  .opa_i(prep_opa),
                         .opb_i(prep_opb),
                         .ctrl_i(ctrl_i),
@@ -107,7 +107,7 @@ module alu_top (
             end
             2: begin
                 store_valid     = 1;
-                store_result    = logicOp_out;
+                store_result    = {32'b0, logicOp_out};
                 store_flags     = 0;    
             end
             default: begin
