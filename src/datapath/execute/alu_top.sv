@@ -1,1 +1,131 @@
-/home/patrick/Development/Digital/rv32modharvard/src/datapath/execute/alu_top.sv
+`ifdef VERILATOR
+    `include "include/typedefs.sv"
+    `include "src/alu_operators/uni_fma.sv"
+    `include "src/alu_operators/logic_op.sv"
+    `include "src/alu_operators/output_store.sv"
+`endif
+
+import typedefs::*;
+
+module alu_top (
+    input   logic        clk,
+    input   logic        rst_n,
+    input   logic        fpdisable_i,
+    input   logic        valid_i,
+    input   logic        ack_i,
+    input   logic [63:0] opa_i,
+    input   logic [63:0] opb_i,
+    input   logic [63:0] opc_i,
+    input   logic [ 1:0] opgroup_i,
+    input   logic [ 4:0] ctrl_i,
+    input   logic [ 2:0] rm_i,
+    input   logic [ 2:0] drm_i,
+    output  logic [63:0] out_o,
+    output  logic [ 4:0] flags_o,
+    output  logic        valid_o
+);
+    logic fma_fpOps;
+    always_comb begin
+        fma_fpOps = ctrl_i[2] || (ctrl_i[4:3] == 2'b10);
+    end
+
+    logic [63:0] prep_opa;
+    logic [63:0] prep_opb;
+    logic [63:0] prep_opc;
+    logic        prep_valid_i;
+    always_comb begin
+        if ( fpdisable_i && ((opgroup_i == 0 && fma_fpOps) || (opgroup_i == 1 && ctrl_i[2]) || (opgroup_i == 3))) begin
+            prep_opa        = 0;
+            prep_opb        = 0;
+            prep_opc        = 0;
+            prep_valid_i    = 0;
+        end
+        else begin
+            prep_opa        = opa_i;
+            prep_opb        = opb_i;
+            prep_opc        = opc_i;
+            prep_valid_i    = valid_i;
+        end
+    end
+
+    logic fma_valid_i;
+    always_comb begin
+        if ((fma_fpOps || ctrl_i[4:3] == 2'b01) ) begin
+            fma_valid_i = prep_valid_i && ~valid_o && opgroup_i == 0;
+        end
+        else begin
+            fma_valid_i = prep_valid_i && opgroup_i == 0;
+        end
+    end
+
+    rm_t prep_rm;
+    always_comb begin
+        if (&rm_i) begin
+            prep_rm = rm_t'(drm_i);
+        end
+        else begin
+            prep_rm = rm_t'(rm_i);
+        end
+    end
+
+    logic [63:0] fma_out;
+    logic        fma_valid_o;
+    logic        fma_of;
+    logic        fma_uf;
+    logic        fma_nx;
+    logic        fma_nv;
+    uni_fma fma (   .clk(clk),
+                    .rst_n(rst_n),
+                    .valid_i(fma_valid_i),
+                    .opa_i(prep_opa),
+                    .opb_i(prep_opb),
+                    .opc_i(prep_opc),
+                    .ctrl_i(ctrl_i),
+                    .rm_i(prep_rm),
+                    .out_o(fma_out),
+                    .valid_o(fma_valid_o),
+                    .of_o(fma_of),
+                    .uf_o(fma_uf),
+                    .nx_o(fma_nx),
+                    .nv_o(fma_nv));
+
+    logic logicOp_out;
+    logic_op logicOp (  .opa_i(prep_opa),
+                        .opb_i(prep_opb),
+                        .ctrl_i(ctrl_i),
+                        .out(logicOp_out));
+
+    logic        store_valid;
+    logic [63:0] store_result;
+    logic [ 4:0] store_flags;
+    always_comb begin
+        case (opgroup_i)
+            0: begin
+                store_valid     = fma_valid_o;
+                store_result    = fma_out;
+                store_flags     = {fma_nv, 1'b0, fma_of, fma_uf, fma_nx};    
+            end
+            2: begin
+                store_valid     = 1;
+                store_result    = logicOp_out;
+                store_flags     = 0;    
+            end
+            default: begin
+                store_valid     = 0;
+                store_result    = 0;
+                store_flags     = 0;    
+            end
+        endcase
+    end
+
+    output_store store (.clk(clk),
+                        .rst_n(rst_n),
+                        .ack_i(ack_i),
+                        .valid_i(store_valid),
+                        .result_i(store_result),
+                        .flags_i(store_flags),
+                        .result_o(out_o),
+                        .flags_o(flags_o),
+                        .valid_o(valid_o));
+
+endmodule
