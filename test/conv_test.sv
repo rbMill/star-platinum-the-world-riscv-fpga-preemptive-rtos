@@ -141,14 +141,15 @@ module conv_test;
         rst_n = 1; 
         @(posedge clk);
 
-        for (i = 0; i < 1; i++) begin   : FOR_LOOP
+        for (i = 4; i < 5; i++) begin   : FOR_LOOP
 
             cov.constraint_mode(0);
             case (i)
                 0 : cov.int_only.constraint_mode(1);
                 1 : cov.s_only.constraint_mode(1);
                 2 : cov.d_only.constraint_mode(1);
-                3 : cov.all.constraint_mode(1);       
+                3 : cov.all.constraint_mode(1);
+                4 : cov.i2f_s.constraint_mode(1);       
             endcase
 
             repeat (TESTNUM) begin           : REPEAT_LOOP
@@ -319,6 +320,11 @@ module conv_test;
                     $fdisplay(file, "\nCTRL: %-s %b RM: %3s OpA: %g OpB: %g", 
                     ctrl_str[cov.ctrl], dut_ctrl, rm_str[cov.rm], $bitstoreal(cov.op_b), $bitstoreal(cov.op_b));
                     $fdisplay(file, "                OpI: %s  %g", score.ToReadableBinary(cov.op_b, I_datatype), $bitstoreal(cov.op_b));
+
+                    $fdisplay(file, "         Zero_Count: %b", dut.lz.out);
+                    $fdisplay(file, "        Shifter_Out: %b", dut.shifter.out);
+                    $fdisplay(file, "         AddSub_Out: %b", dut.exp_addsub.out);
+
                     $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, O_datatype), $bitstoreal(dut_out64));
                     $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, O_datatype), $bitstoreal(ref_result));
                     $fdisplay(file, "          DUT Flags: %b", dut_flags);
