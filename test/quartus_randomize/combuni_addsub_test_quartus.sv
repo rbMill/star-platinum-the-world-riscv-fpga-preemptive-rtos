@@ -1,10 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-    `include "src/fpga_wreg/combuni_addsub_wreg.sv"
-    `include "test/quartus_randomize/pipeuni_addsub_rnd_pkg.sv"
-`endif
-
 `timescale 1ns/100ps
 
 module combuni_addsub_test_quartus;

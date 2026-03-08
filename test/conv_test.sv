@@ -1,11 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-    `include "src/alu_operators/conv.sv"
-    `include "test/func_coverage/conv_cov_pkg.sv"
-    `include "test/scoreboard/conv_score_pkg.sv"
-`endif
-
 `timescale 1ns/100ps
 
 import conv_cov_pkg::*;

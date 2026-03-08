@@ -1,8 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/fp_addsub_sign.sv"
-    `include "include/typedefs.sv"
-`endif
-
 import typedefs::*;
 module fma_addsign (
     input   logic signa_i,

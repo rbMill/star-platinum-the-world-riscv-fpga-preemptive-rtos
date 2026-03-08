@@ -1,10 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-    `include "src/alu_operators/combuni_addsub.sv"
-    `include "test/func_coverage/pipeuni_addsub_cov_pkg.sv"
-`endif
-
 `timescale 1ns/100ps
 
 import typedefs::*;

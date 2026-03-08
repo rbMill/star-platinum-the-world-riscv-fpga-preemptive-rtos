@@ -1,8 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/ha.sv"
-    `include "src/alu_operators/kogge.sv"
-`endif
-
 module vedic #(
     parameter DWIDTH = 53
 ) (

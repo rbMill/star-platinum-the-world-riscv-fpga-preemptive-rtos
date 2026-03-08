@@ -1,9 +1,5 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-`endif
-
-import param::*;
 package randomizer_pkg;
+    import param::*;
     
     class rand_class;
 

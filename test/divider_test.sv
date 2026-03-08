@@ -1,9 +1,5 @@
 `timescale 1ns/100ps
 
-`ifdef VERILATOR
-    `include "src/alu_operators/divider.sv"
-`endif 
-
 module divider_test;
 
     localparam DWIDTH = 53;

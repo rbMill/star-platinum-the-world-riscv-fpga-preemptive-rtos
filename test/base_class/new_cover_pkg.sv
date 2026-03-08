@@ -1,12 +1,7 @@
-
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "test/base_class/new_randomizer_pkg.sv"
-`endif 
-
 package new_cover_pkg;
-import new_randomizer_pkg::*;
-import param::*;
+
+    import new_randomizer_pkg::*;
+    import param::*;
 
     class new_cover_class extends new_rand_class;
 

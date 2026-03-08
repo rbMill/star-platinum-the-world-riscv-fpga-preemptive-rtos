@@ -1,10 +1,3 @@
-`ifdef VERILATOR
-    `include "test/base_class/new_cover_pkg.sv"
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-`endif 
-
-
 package conv_cov_pkg;
     
     import typedefs::*;

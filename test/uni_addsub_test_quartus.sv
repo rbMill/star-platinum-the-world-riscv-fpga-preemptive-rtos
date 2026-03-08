@@ -1,10 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-    `include "src/alu_operators/uni_addsub.sv"
-    `include "test/base_class/randomizer_pkg.sv"
-`endif
-
 `timescale 1ns/100ps
 
 import typedefs::*;

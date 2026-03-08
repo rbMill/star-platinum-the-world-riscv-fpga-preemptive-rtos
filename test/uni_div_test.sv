@@ -1,13 +1,5 @@
 `timescale 1ns/100ps
 
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-    `include "src/alu_operators/uni_div.sv"
-    `include "test/func_coverage/uni_div_cov_pkg.sv"
-    `include "test/scoreboard/uni_div_score_pkg.sv"
-`endif
-
 import uni_div_cov_pkg::*;
 import uni_div_score_pkg::*;
 import param::*;

@@ -1,7 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/addsub.sv"
-`endif
-
 module fma_input_prep (
     input   logic [62:0] opa_i,
     input   logic [62:0] opb_i,

@@ -1,21 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/kogge.sv"
-    `include "src/alu_operators/addsub.sv"
-    `include "src/alu_operators/magcomp.sv"
-    `include "src/alu_operators/rounder.sv"
-    `include "src/alu_operators/fp_addsub_sign.sv"
-    `include "src/alu_operators/fma_pipe/fma_input_prep.sv"
-    `include "src/alu_operators/fma_pipe/fma_valid_op.sv"
-    `include "src/alu_operators/fma_pipe/dadda.sv"
-    `include "src/alu_operators/fma_pipe/fma_mulsign.sv"
-    `include "src/alu_operators/fma_pipe/fma_align.sv"
-    `include "src/alu_operators/fma_pipe/fma_format_addsub.sv"
-    `include "src/alu_operators/fma_pipe/fma_addsign.sv"
-    `include "src/alu_operators/fma_pipe/fma_norm.sv"
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-`endif
-
 import typedefs::*;
 
 module uni_fma #(

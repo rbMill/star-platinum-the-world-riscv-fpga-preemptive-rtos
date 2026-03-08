@@ -1,12 +1,4 @@
-
 `timescale 1ns/100ps
-
-`ifdef VERILATOR
-    `include "src/alu_operators/b_shift.sv"
-    `include "src/alu_operators/leadzero.sv"
-    `include "src/alu_operators/addsub.sv"
-    `include "src/alu_operators/dadda78.sv"
-`endif
 
 module int_div #(
     parameter MWIDTH = 53, 

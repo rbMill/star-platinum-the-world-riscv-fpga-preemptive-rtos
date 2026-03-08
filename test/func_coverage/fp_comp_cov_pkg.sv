@@ -1,9 +1,3 @@
-`ifdef VERILATOR
-    `include "test/base_class/new_cover_pkg.sv"
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-`endif 
-
 import typedefs::*;
 import new_cover_pkg::*;
 import param::MIN_COVER;

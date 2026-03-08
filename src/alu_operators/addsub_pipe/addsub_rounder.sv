@@ -1,9 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/kogge.sv"
-    `include "src/alu_operators/b_shift.sv"
-    `include "include/typedefs.sv"
-`endif 
-
 `timescale 1ns/100ps
 /*******************************************************
 

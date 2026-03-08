@@ -1,7 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-`endif 
-
 import param::*;
 package norm_cov;
 

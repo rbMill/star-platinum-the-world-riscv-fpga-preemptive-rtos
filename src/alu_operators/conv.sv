@@ -1,11 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/b_shift.sv"
-    `include "src/alu_operators/addsub.sv"
-    `include "src/alu_operators/leadzero.sv"
-    `include "src/alu_operators/conv_rounder.sv"
-    `include "src/alu_operators/rounder.sv"
-`endif 
-
 module conv (
     input logic [63:0] op_a_i,
     input logic [4:0] ctrl_i,

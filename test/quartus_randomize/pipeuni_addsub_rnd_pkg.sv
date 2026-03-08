@@ -1,9 +1,3 @@
-`ifdef VERILATOR
-    `include "test/base_class/new_randomizer_pkg.sv"
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-`endif 
-
 package pipeuni_addsub_rnd_pkg;
 
 import typedefs::*;

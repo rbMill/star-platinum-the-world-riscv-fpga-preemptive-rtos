@@ -1,7 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/b_shift.sv"
-`endif 
-
 module logic_op (
     input   logic [31:0] opa_i,
     input   logic [31:0] opb_i,

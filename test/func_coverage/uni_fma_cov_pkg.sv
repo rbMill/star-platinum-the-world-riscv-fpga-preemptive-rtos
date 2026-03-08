@@ -1,9 +1,3 @@
-`ifdef VERILATOR
-    `include "test/base_class/new_cover_pkg.sv"
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-`endif 
-
 package uni_fma_cov_pkg;
 
 import typedefs::*;

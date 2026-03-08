@@ -1,9 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/ha.sv"
-    `include "src/alu_operators/fa.sv"
-    `include "src/alu_operators/mux2x1.sv"
-`endif
-
 module braun #(
     parameter DWIDTH = 78
 )(

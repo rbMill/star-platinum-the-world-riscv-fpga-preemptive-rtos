@@ -1,8 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/leadzero.sv"
-    `include "include/param.sv"
-`endif 
-
 `timescale 1ns/100ps
 
 import param::*;

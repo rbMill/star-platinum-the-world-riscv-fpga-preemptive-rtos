@@ -1,15 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/addsub_pipe/addsub_valid_op.sv"
-    `include "src/alu_operators/addsub_pipe/addsub_rounder.sv"
-    `include "src/alu_operators/kogge.sv"
-    `include "src/alu_operators/aligner.sv"
-    `include "src/alu_operators/magcomp.sv"
-    `include "src/alu_operators/sep_addsub/sep_normalizer.sv"
-    `include "src/alu_operators/fp_addsub_sign.sv"
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-`endif
-
 /*
     A: Align
     F: Format & AddSub

@@ -1,10 +1,3 @@
-`ifdef VERILATOR
-    `include "include/typedefs.sv"
-    `include "src/alu_operators/uni_fma.sv"
-    `include "src/alu_operators/logic_op.sv"
-    `include "src/alu_operators/output_store.sv"
-`endif
-
 import typedefs::*;
 
 module alu_top (

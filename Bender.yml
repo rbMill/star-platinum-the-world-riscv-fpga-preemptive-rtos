@@ -3,7 +3,13 @@ package:
 
 # Include all RTL files recursively using a wildcard pattern
 sources:
+  - include/*
   - src/alu_operators/**/*.sv   # all .sv files inside alu_operators and subfolders    
+  - test/base_class/randomizer_pkg.sv       # Needed to Prioritize this since cover_pkg depends on this
+  - test/base_class/new_randomizer_pkg.sv   # Needed to Prioritize this since new_cover_pkg depends on this
+  - test/base_class/*.sv
+  - test/func_coverage/*.sv
+  - test/scoreboard/*.sv
   - test/*uni_*_test.sv
   - test/sep_addsub_test.sv
   - test/fp_comp_test.sv

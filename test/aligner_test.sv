@@ -1,9 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "src/alu_operators/aligner.sv"
-    `include "test/func_coverage/aligner_cov.sv"
-`endif 
-
 import aligner_pkg::*;
 import param::*;
 module aligner_test;

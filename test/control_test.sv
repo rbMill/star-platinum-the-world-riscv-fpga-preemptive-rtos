@@ -1,8 +1,3 @@
-`ifdef VERILATOR
-    `include "src/control.v"
-    `include "include/constants.vh"
-`endif 
-
 `timescale 1ps/1ps
 module tb_control;
 

@@ -1,7 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/output_store.sv"
-`endif
-
 `timescale 1ns/100ps
 
 module output_store_test;

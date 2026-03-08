@@ -1,9 +1,3 @@
-`ifdef VERILATOR
-    `include "test/func_coverage/logic_op_cov.sv"
-    `include "include/param.sv"
-    `include "src/alu_operators/logic_op.sv"
-`endif
-
 `timescale 1ns/100ps
 import logic_op_pkg::*;
 import param::*;

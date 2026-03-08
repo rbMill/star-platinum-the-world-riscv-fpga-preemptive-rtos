@@ -1,8 +1,3 @@
-`ifdef VERILATOR
-  `include "src/alu_operators/fa.sv"
-  `include "src/alu_operators/kogge.sv"
-`endif
-
 module dadda78
 (
     input  logic [ 77:0] opa_i,

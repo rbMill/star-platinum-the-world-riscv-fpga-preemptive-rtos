@@ -1,7 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/leadzero.sv"
-    `include "src/alu_operators/b_shift.sv"
-`endif 
 /*
 
     NOTE: 

@@ -1,7 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/fp_comp.sv"
-`endif
-
 module uni_fpcomp #(
     parameter MWIDTH       = 52,
     parameter EWIDTH       = 11

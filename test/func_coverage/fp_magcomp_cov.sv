@@ -1,8 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-`endif
-
 /*
 
     FUNCTIONAL COVERAGE

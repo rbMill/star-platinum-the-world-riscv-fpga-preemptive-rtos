@@ -1,8 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/kogge.sv"
-    `include "src/alu_operators/magcomp.sv"
-`endif
-
 module fma_format_addsub (
     input   logic          signa_i,
     input   logic          signb_i,

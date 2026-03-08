@@ -1,9 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-    `include "src/datapath/execute/alu_top.sv"
-`endif
-
 module alu_top_test;
     
     bit         clk;

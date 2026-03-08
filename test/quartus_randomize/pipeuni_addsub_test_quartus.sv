@@ -1,10 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-    `include "src/alu_operators/pipeuni_addsub.sv"
-    `include "src/fpga_wreg/pipeuni_addsub_wreg.sv"
-`endif
-
 `timescale 1ns/100ps
 
 module pipeuni_addsub_test_quartus;

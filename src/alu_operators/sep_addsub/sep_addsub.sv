@@ -1,10 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/addsub.sv"
-    `include "src/alu_operators/sep_addsub/fp_addsub.sv"
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-`endif
-
 /*
     A: Align
     F: Format & AddSub

@@ -1,8 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "src/alu_operators/fp_magcomp.sv"
-    `include "test/func_coverage/fp_magcomp_cov.sv"
-`endif 
 
 import param::*;
 import fp_magcomp_pkg::*;

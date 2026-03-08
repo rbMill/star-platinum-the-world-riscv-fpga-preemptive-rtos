@@ -1,7 +1,3 @@
-`ifdef VERILATOR
-    `include "include/typedefs.sv"
-`endif
-
 import typedefs::*;
 module fp_addsub_sign (
     input   logic signa_i,

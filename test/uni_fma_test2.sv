@@ -1,11 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-    `include "src/alu_operators/uni_fma.sv"
-    `include "test/func_coverage/uni_fma_cov_pkg.sv"
-    `include "test/scoreboard/uni_fma_score_pkg.sv"
-`endif
-
 module uni_fma_test2;
     
     bit         clk;

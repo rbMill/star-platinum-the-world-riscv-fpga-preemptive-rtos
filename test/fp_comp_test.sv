@@ -1,11 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-    `include "src/alu_operators/uni_fpcomp.sv"
-    `include "test/func_coverage/fp_comp_cov_pkg.sv"
-    `include "test/scoreboard/fp_comp_score_pkg.sv"
-`endif
-
 `timescale 1ns/100ps
 
 import fp_comp_cov_pkg::*;

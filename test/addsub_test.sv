@@ -1,8 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/addsub.sv"
-    `include "include/param.sv"
-`endif 
-
 import param::*;
 module addsub_test;
 

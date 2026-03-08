@@ -1,9 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/dadda78.sv"
-    `include "src/alu_operators/vedic.sv"
-    `include "src/alu_operators/wallace78.sv"
-`endif 
-
 `timescale 1ns/100ps
 
 module multopo_test;

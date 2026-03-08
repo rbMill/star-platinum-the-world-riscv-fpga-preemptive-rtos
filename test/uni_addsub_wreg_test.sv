@@ -1,11 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-    `include "src/fpga_wreg/uni_addsub_wreg.sv"
-    `include "test/func_coverage/uni_addsub_cov_pkg.sv"
-    `include "test/scoreboard/uni_addsub_score_pkg.sv"
-`endif
-
 `timescale 1ns/100ps
 
 import uni_addsub_cov_pkg::*;

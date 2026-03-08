@@ -1,14 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/kogge.sv"
-    `include "src/alu_operators/aligner.sv"
-    `include "src/alu_operators/magcomp.sv"
-    `include "src/alu_operators/normalizer.sv"
-    `include "src/alu_operators/rounder.sv"
-    `include "src/alu_operators/fp_addsub_sign.sv"
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-`endif 
-
 /*
 
     INPUT: Double

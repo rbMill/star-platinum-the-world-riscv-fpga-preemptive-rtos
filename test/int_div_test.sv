@@ -1,10 +1,5 @@
 `timescale 1ns/100ps
 
-`ifdef VERILATOR
-    `include "src/alu_operators/int_div.sv"
-    `include "./include/param.sv"
-`endif
-
 import param::*;
 module int_div_test;
     

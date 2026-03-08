@@ -1,10 +1,5 @@
-
-`ifdef VERILATOR
-    `include "test/base_class/randomizer_pkg.sv"
-`endif 
-
-import randomizer_pkg::*;
 package cover_pkg;
+    import randomizer_pkg::*;
 
     class cover_class extends rand_class;
 

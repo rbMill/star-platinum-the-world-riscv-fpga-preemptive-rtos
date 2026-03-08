@@ -1,7 +1,3 @@
-`ifdef VERILATOR
-    `include "test/base_class/scoreboard_pkg.sv"
-`endif
-
 import scoreboard_pkg::*;
 package conv_score_pkg;
 

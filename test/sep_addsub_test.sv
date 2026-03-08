@@ -1,11 +1,3 @@
-`ifdef VERILATOR
-    `include "include/param.sv"
-    `include "include/typedefs.sv"
-    `include "src/alu_operators/sep_addsub/sep_addsub.sv"
-    `include "test/func_coverage/pipeuni_addsub_cov_pkg.sv"
-    `include "test/scoreboard/uni_addsub_score_pkg.sv"
-`endif
-
 `timescale 1ns/100ps
 
 import pipeuni_addsub_cov_pkg::*;

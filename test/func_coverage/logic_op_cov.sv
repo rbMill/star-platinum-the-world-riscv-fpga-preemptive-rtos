@@ -1,8 +1,3 @@
-`ifdef VERILATOR
-    `include "include/typedefs.sv"
-    `include "include/param.sv"
-`endif
- 
 import typedefs::*;
 import param::*;
 package logic_op_pkg;

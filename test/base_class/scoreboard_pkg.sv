@@ -1,9 +1,5 @@
-`ifdef VERILATOR
-    `include "include/typedefs.sv"
-`endif
-
-import typedefs::dataformat_t;
 package scoreboard_pkg;
+    import typedefs::dataformat_t;
 
     class scoreboard;
         int int_test_count;

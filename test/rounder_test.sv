@@ -1,11 +1,5 @@
 `timescale 1ns/100ps
 
-`ifdef VERILATOR
-    `include "src/alu_operators/rounder.sv"
-    `include "include/typedefs.sv"
-    `include "include/param.sv"
-    `include "test/func_coverage/round_cov.sv"
-`endif 
 /*
 
     Do NOT define "MUL" during compilation as it will cause error

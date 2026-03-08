@@ -1,8 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/norm_add.sv"
-    `include "test/func_coverage/norm_cov.sv"
-`endif 
-
 /*
 
     FUNCTIONAL COVERAGE

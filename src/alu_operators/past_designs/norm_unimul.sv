@@ -1,8 +1,3 @@
-`ifdef VERILATOR
-    `include "src/alu_operators/leadzero.sv"
-    `include "src/alu_operators/b_shift.sv"
-`endif 
-
 module norm_unimul ( input  logic           isDouble_i,
                      input  logic [52:-53]  unnormalized_i,
                      input  logic [12:0]    old_exp_i,
