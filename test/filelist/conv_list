@@ -1,0 +1,15 @@
+include/param.sv
+include/typedefs.sv
+src/alu_operators/kogge.sv
+src/alu_operators/addsub.sv
+src/alu_operators/b_shift.sv
+src/alu_operators/leadzero.sv
+src/alu_operators/magcomp.sv
+src/alu_operators/rounder.sv
+src/alu_operators/uni_fma.sv
+test/base_class/new_randomizer_pkg.sv
+test/base_class/scoreboard_pkg.sv
+test/base_class/new_cover_pkg.sv
+test/func_coverage/conv_cov_pkg.sv
+test/scoreboard/conv_score_pkg.sv
+test/conv_test.sv
