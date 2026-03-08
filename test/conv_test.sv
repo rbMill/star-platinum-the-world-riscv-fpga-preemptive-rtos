@@ -326,7 +326,6 @@ module conv_test;
                     $fdisplay(file, "  Binary Error Diff: %d", ref_result - dut_out64);
                 `elsif MUL_SIM
                     $display("\nTEST FAILED @ %t", $time);
-                    $display("Ref Flags32 %b", ref_flags32);
                     $display("Ref Flags64 %b", ref_flags64);
                     $display("  Out Ref_Model == Out DUT : %s", (dut_out64 == ref_result) ? "YES" : "NO");
                     $display("Flag Ref_Model == Flag DUT : %s", (dut_flags == ref_flags) ? "YES" : "NO");
