@@ -1,7 +1,7 @@
 `ifdef VERILATOR
     `include "include/param.sv"
     `include "include/typedefs.sv"
-    `include "src/alu_operators/fp_comp.sv"
+    `include "src/alu_operators/uni_fpcomp.sv"
     `include "test/func_coverage/fp_comp_cov_pkg.sv"
     `include "test/scoreboard/fp_comp_score_pkg.sv"
 `endif
@@ -53,7 +53,12 @@ module fp_comp_test;
     // Module Instances
     // INSTANTIATE THE DUT
     // the invalid flag will be assigned to the variable "dut_nv"
-
+    uni_fpcomp dut (
+                    .opa_i(cov.op_a),
+                    .opb_i(cov.op_b),
+                    .ctrl_i(cov.ctrl),
+                    .out_o(dut_out64),
+                    .nv_o(dut_nv));
 
 
     fpnew_top #(

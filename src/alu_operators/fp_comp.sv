@@ -1,15 +1,14 @@
-
-
 module fp_comp #(
-    localparam MWIDTH = 52,
-    localparam EWIDTH = 11
+    parameter MWIDTH = 52,
+    parameter EWIDTH = 11
 ) (
     input   logic [63:0] opA,
     input   logic [63:0] opB,
     input   logic        isDouble,
     output  logic        gt,
     output  logic        lt,
-    output  logic        eq
+    output  logic        eq,
+    output  logic        nv
 );
 
     logic [MWIDTH-1:0]  mant_A;
@@ -28,6 +27,25 @@ module fp_comp #(
         sign_B  = opB[63];
     end                 : PREPROCESSING
     
-    
+    // --------------
+    // NaN detection
+    logic isNaN_A, isNaN_B;
+    always_comb begin
+        isNaN_A = (exp_A == {EWIDTH{1'b1}}) && (mant_A != 0);
+        isNaN_B = (exp_B == {EWIDTH{1'b1}}) && (mant_B != 0);
+    end
+
+    // Comparison
+    always_comb begin
+        if (isNaN_A || isNaN_B) begin
+            gt = 1'b0; lt = 1'b0; eq = 1'b0;
+        end else if (opA == opB) begin
+            eq = 1'b1; gt = 1'b0; lt = 1'b0;
+        end else if ($signed(opA) < $signed(opB)) begin
+            lt = 1'b1; gt = 1'b0; eq = 1'b0;
+        end else begin
+            gt = 1'b1; lt = 1'b0; eq = 1'b0;
+        end
+    end
 
 endmodule
