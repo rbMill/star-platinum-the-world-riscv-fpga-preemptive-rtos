@@ -89,6 +89,12 @@ module uni_fma #(
                      END OF INPUT PREPROCESSING
     *********************************************************/
 
+    // VALID REGISTERS
+    logic valid_P1;
+    logic valid_P2;
+    logic valid_P3;
+    logic valid_P4;
+    logic valid_P5;
 
     //////////////////////////////////////////////////////////
     /*             START OF PIPELINE 1 REGISTERS            */
@@ -104,7 +110,6 @@ module uni_fma #(
     logic [ 0:-52] mantc_P1;
     logic [ 4:  0] ctrl_P1;
     rm_t           rm_P1;
-    logic          valid_P1;
 
     always_ff @( posedge clk or negedge rst_n ) begin
         if (!rst_n) begin
@@ -299,7 +304,6 @@ module uni_fma #(
     logic [ 1:  -52] mantc_P2;
     logic [ 4:    0] ctrl_P2;
     rm_t             rm_P2;
-    logic            valid_P2;
 
     always_ff @( posedge clk or negedge rst_n ) begin
         if (!rst_n) begin
@@ -507,7 +511,6 @@ module uni_fma #(
 
     logic [4:0] ctrl_P3;
     rm_t        rm_P3;
-    logic       valid_P3;
     always_ff @( posedge clk or negedge rst_n ) begin
         if (!rst_n) begin
             ctrl_P3  <= 0;
@@ -664,7 +667,6 @@ module uni_fma #(
         end
     end 
 
-    logic valid_P4;
     always_ff @( posedge clk or negedge rst_n ) begin
         if (!rst_n) begin
             valid_P4 <= 0;
@@ -782,7 +784,6 @@ module uni_fma #(
 
     logic [4:0] ctrl_P5;
     rm_t        rm_P5;
-    logic       valid_P5;
     always_ff @( posedge clk or negedge rst_n ) begin
         if (!rst_n) begin
             ctrl_P5  <= 0;
