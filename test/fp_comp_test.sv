@@ -214,8 +214,14 @@ module fp_comp_test;
                         $fdisplay(file, "\nCTRL: %d OpA: %g OpB: %g", cov.ctrl, $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
                         $fdisplay(file, "                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
                         $fdisplay(file, "                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), $bitstoreal(cov.op_b));
-                        $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
-                        $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
+                        if (cov.ctrl inside {[8:12]}) begin
+                            $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
+                            $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
+                        end
+                        else begin
+                            $fdisplay(file, "            DUT Out: %s", printFP32(dut_out32));
+                            $fdisplay(file, "       RefModel_Out: %s", printFP32(ref_result32));  
+                        end
                         $fdisplay(file, "          DUT Flags: %b", dut_nv);
                         $fdisplay(file, "     RefModel Flags: %b", ref_nv);
                                                                     
@@ -250,5 +256,9 @@ module fp_comp_test;
         cov.print_cover(MIN_COVER, 0);
         $finish();
     end
+
+    function string printFP32(input bit [31:0] in);
+        return $sformatf("%b_%b_%b", in[31], in[30:23], in[22:0]);
+    endfunction
 
 endmodule
