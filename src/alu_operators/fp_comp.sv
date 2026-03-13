@@ -28,15 +28,17 @@ module fp_comp #(
         sign_A  = opA[63];
         sign_B  = opB[63];
 
-        if (isDouble) begin
-            exp_A   = opA[62:52];
+            if (isDouble) begin
+            // Double Precision: native fields
+            exp_A   = opA[62:52];   // 11-bit exponent
             exp_B   = opB[62:52];
-            mant_A  = opA[51:0];
+            mant_A  = opA[51:0];    // 52-bit mantissa
             mant_B  = opB[51:0];
         end else begin
-            exp_A   = {3'd0, opA[30:23]};
-            exp_B   = {3'd0, opB[30:23]};
-            mant_A  = {opA[22:0], 29'd0};
+            // Single Precision: padded into DP-sized fields
+            exp_A   = {3'b000, opA[30:23]};   // 3 zeros + 8-bit exponent = 11 bits
+            exp_B   = {3'b000, opB[30:23]};
+            mant_A  = {opA[22:0], 29'd0};     // 23-bit mantissa + 29 zeros = 52 bits
             mant_B  = {opB[22:0], 29'd0};
         end
     end
