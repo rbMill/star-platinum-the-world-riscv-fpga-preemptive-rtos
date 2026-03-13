@@ -265,7 +265,7 @@ module uni_fma #(
         else begin
             ctrl_P1  <= ctrl_i;
             rm_P1    <= rm_i;
-            valid_P1 <= valid_i;
+            valid_P1 <= valid_i && (ctrl_i[4] ^ ctrl_i[3]);
         end
     end 
 
