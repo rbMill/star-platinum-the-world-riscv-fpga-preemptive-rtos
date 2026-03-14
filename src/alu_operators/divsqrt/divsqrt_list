@@ -1,0 +1,9 @@
+include/typedefs.sv
+src/alu_operators/kogge.sv
+src/alu_operators/addsub.sv
+src/alu_operators/ha.sv
+src/alu_operators/fa.sv
+src/alu_operators/multiplier/dadda60.sv
+src/alu_operators/divsqrt/divsqrt.sv
+src/alu_operators/divsqrt/divsqrt_state.sv
+src/alu_operators/divsqrt/divsqrt_test.sv
