@@ -23,4 +23,4 @@ test/base_class/scoreboard_pkg.sv
 test/base_class/new_cover_pkg.sv
 test/func_coverage/uni_fma_cov_pkg.sv
 test/scoreboard/uni_fma_score_pkg.sv
-test/uni_fma_test.sv
+test/uni_fma_test2.sv
