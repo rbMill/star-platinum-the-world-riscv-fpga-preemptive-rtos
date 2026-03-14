@@ -22,6 +22,17 @@ package typedefs;
         DOUBLE_WITH_UNDERSCORE
     } dataformat_t;
 
+    typedef enum logic [2:0] { 
+        INT_DIV,
+        INT_REM,
+        UINT_DIV,
+        UINT_REM,
+        FP32_DIV,
+        FP32_SQRT,
+        FP64_DIV,
+        FP64_SQRT
+    } div_sqrt_opmode_t;
+
     typedef enum bit [1:0] { 
         ALL,
         INT,
