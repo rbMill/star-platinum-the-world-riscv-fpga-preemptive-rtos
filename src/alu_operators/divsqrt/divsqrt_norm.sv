@@ -73,7 +73,6 @@ module divsqrt_norm (
                              END OF LEADING ZERO COUNTER
     *******************************************************************************/    
 
-
     /*******************************************************************************
                         START OF INTERMEDIATE EXPONENT CALCULATION
     *******************************************************************************/
@@ -85,16 +84,38 @@ module divsqrt_norm (
     always_comb begin   : EXPCALC_INPUTS
         case (expOp_i)
             1: begin
-                if (opa_i[0] ^ opb_i[0]) begin
-                    expcalc_a    = numshift_count;
-                    expcalc_b    = denshift_count;
-                    expcalc_mode = 0;
-                end
-                else begin
-                    expcalc_a    = denshift_count;
-                    expcalc_b    = numshift_count;
-                    expcalc_mode = 1;
-                end
+                case ({opa_i[0], opb_i[0]})
+                    2'b00: begin
+                        expcalc_a    = denlzc_zeros;
+                        expcalc_b    = numlzc_zeros;
+                        expcalc_mode = 1;
+                    end
+                    2'b11: begin
+                        expcalc_a    = 1;
+                        expcalc_b    = 1;
+                        expcalc_mode = 1;
+                    end
+                    2'b01: begin
+                        expcalc_a    = numlzc_zeros;
+                        expcalc_b    = 1;
+                        expcalc_mode = 0;
+                    end
+                    2'b10: begin
+                        expcalc_a    = 1;
+                        expcalc_b    = denlzc_zeros;
+                        expcalc_mode = 0;
+                    end
+                endcase
+                // if (opa_i[0] ^ opb_i[0]) begin
+                //     expcalc_a    = numshift_count;
+                //     expcalc_b    = denshift_count;
+                //     expcalc_mode = 0;
+                // end
+                // else begin
+                //     expcalc_a    = denshift_count;
+                //     expcalc_b    = numshift_count;
+                //     expcalc_mode = 1;
+                // end
             end
             2: begin
                 expcalc_a    = opa_i;
@@ -222,8 +243,21 @@ module divsqrt_norm (
         end
     end
 
+    logic [0:-54] numshift_i;
+    always_comb begin   : NUMSHIFT_INPUT
+        if (expOp_i == 1) begin
+            numshift_i = {opa_i, 1'b0};
+        end
+        else if (expOp_i == 0) begin
+            numshift_i = opa_i;
+        end
+        else begin
+            numshift_i = {opa_i, rs_i[-2]};
+        end
+    end
+
     logic [0:-54] numshift_o;
-    b_shift #(55) numshift (.in({opa_i, rs_i[-2]}),
+    b_shift #(55) numshift (.in(numshift_i),
                             .s(numshift_count),
                             .lr(numshift_lr),
                             .m(0),
@@ -251,6 +285,9 @@ module divsqrt_norm (
         if (expOp_i == 6) begin
             denshift_count = 55 - numshift_count;         
         end
+        else if (expOp_i == 7) begin
+            denshift_count = 0;
+        end
         else if (opb_i[0]) begin
             denshift_count = 1;
         end
@@ -263,6 +300,9 @@ module divsqrt_norm (
     always_comb begin   : DENSHIFT_INPUT
         if (expOp_i == 1) begin
             denshift_i = {opb_i, 1'b0};
+        end
+        else if (expOp_i == 7) begin
+            denshift_i = opb_i;
         end
         else begin
             denshift_i = {opa_i, rs_i[-2]};
@@ -289,7 +329,7 @@ module divsqrt_norm (
     end                             // only be norma_o[0:-52]
 
     always_comb begin   : NORMB_OUTPUT
-        if (expOp_i > 5) begin
+        if (~isInt_i && (expOp_i > 5)) begin
             normb_o = expcalc_o;
         end
         else begin

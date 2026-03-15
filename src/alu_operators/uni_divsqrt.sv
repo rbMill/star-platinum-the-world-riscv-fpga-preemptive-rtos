@@ -140,7 +140,7 @@ module uni_divsqrt (
         end
         else if (isInt && state == 4) begin
             norm_ai = iterator_o;
-            norm_bi = 0;
+            norm_bi = complemented_b;
         end
         else begin
             norm_ai = {hbitA, opa_i[51:32], complemented_a};
@@ -179,9 +179,17 @@ module uni_divsqrt (
         intsign = ((ctrl_i == 0) && (opa_i[31] ^ opb_i[31])) || (ctrl_i == 1 && opa_i[31]); 
     end
 
+    logic isRem;
+    always_comb begin : ISREM
+        isRem = ~ctrl_i[2] && ctrl_i[0];
+    end
+
     logic [0:-53] iterator_ai;
     always_comb begin
-        if (state == 0 && valid_i && norm_EqualDiv) begin
+        if (state == 0 && valid_i && norm_EqualDiv && isRem) begin
+            iterator_ai = 0;
+        end
+        else if (state == 0 && valid_i && norm_EqualDiv && isDiv) begin
             iterator_ai = {1'b1, 53'd0};
         end
         else begin
@@ -189,11 +197,21 @@ module uni_divsqrt (
         end
     end
 
+    logic [0:-53] iterator_bi;
+    always_comb begin
+        if (state == 0 && valid_i && norm_EqualDiv && isRem) begin
+            iterator_bi = 0;
+        end
+        else begin
+            iterator_bi = norm_bo;
+        end
+    end
+
     divsqrt iterator (  .clk(clk),
                         .rst_n(rst_n),
                         .valid_i(valid_i),
                         .opa_i(iterator_ai),
-                        .opb_i(norm_bo),
+                        .opb_i(iterator_bi),
                         .approx_i(lut_approx),
                         .ctrl_i(ctrl_i),
                         .state_i(state),

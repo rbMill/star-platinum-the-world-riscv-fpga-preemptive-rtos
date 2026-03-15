@@ -16,7 +16,7 @@ module divsqrt_state (
         if (~rst_n) begin
             state_o <= 0;
         end
-        else if (isSpecialOrInvalidOp_i) begin
+        else if (isSpecialOrInvalidOp_i || ~valid_i) begin
             state_o <= 0;
         end
         else if (valid_i) begin
@@ -27,7 +27,10 @@ module divsqrt_state (
     always_comb begin   : NEXT_STATE
         case (div_sqrt_opmode_t'(ctrl_i))
             UINT_DIV, FP32_DIV: 
-                if (state_o < 4) begin
+                if (isEqualDiv_i) begin
+                    next_state = 4;
+                end
+                else if (state_o < 4) begin
                     next_state = state_o + 1; 
                 end
                 else begin
@@ -44,7 +47,10 @@ module divsqrt_state (
                     next_state = 0;
                 end
             INT_REM, UINT_REM, FP32_SQRT : 
-                if (state_o < 6) begin
+                if (((div_sqrt_opmode_t'(ctrl_i) == INT_REM) || (div_sqrt_opmode_t'(ctrl_i) == UINT_REM)) && isEqualDiv_i) begin
+                    next_state = 6;
+                end
+                else if (state_o < 6) begin
                     next_state = state_o + 1; 
                 end
                 else begin
@@ -63,13 +69,13 @@ module divsqrt_state (
     always_comb begin   : VALID_OUTPUT
         case (div_sqrt_opmode_t'(ctrl_i))
             UINT_DIV, FP32_DIV: 
-                valid_o = state_o == 4 || isSpecialOrInvalidOp_i;
+                valid_o = (state_o == 4 || isSpecialOrInvalidOp_i) && valid_i;
             INT_DIV, FP64_DIV : 
-                valid_o = state_o == 5 || isSpecialOrInvalidOp_i;
+                valid_o = (state_o == 5 || isSpecialOrInvalidOp_i) && valid_i;
             INT_REM, UINT_REM, FP32_SQRT : 
-                valid_o = state_o == 6 || isSpecialOrInvalidOp_i;
+                valid_o = (state_o == 6 || isSpecialOrInvalidOp_i) && valid_i;
             FP64_SQRT : 
-                valid_o = state_o == 8 || isSpecialOrInvalidOp_i;
+                valid_o = (state_o == 8 || isSpecialOrInvalidOp_i) && valid_i;
         endcase
     end
 

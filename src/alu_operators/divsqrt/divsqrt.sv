@@ -26,7 +26,7 @@ module divsqrt (
 
     logic isIntDiv;
     always_comb begin : ISINTDIV
-        isIntDiv = ctrl_i == 0;
+        isIntDiv = ~ctrl_i[2] && ~ctrl_i[0];
     end
 
     logic [11:0] approx_reg;
@@ -49,7 +49,7 @@ module divsqrt (
     logic         nround_incB;
 
     always_comb begin
-        if (isIntDiv && isRem) begin
+        if (isIntDiv || isRem) begin
             nround_i = {nmul_out[0:-35], 24'd0};
         end
         else begin
@@ -89,6 +89,9 @@ module divsqrt (
             nextnum_reg = 0;        // Temporary
         end
         else if ((isRem || isIntDiv) && state_i == 4) begin         // For Remainder where Quotient (in NumReg) * Den is needed
+            nextnum_reg = opa_i;                                    // For IntDiv where 2's Complemented Quotient Is needed
+        end
+        else if (isRem && state_i == 5) begin                       // For Remainder where Quotient (in NumReg) * Den is needed
             nextnum_reg = opa_i;                                    // For IntDiv where 2's Complemented Quotient Is needed
         end
         else begin
@@ -213,8 +216,8 @@ module divsqrt (
                 end
                 else begin
                     fcomp_mode= 1;          
-                    fcomp_opa = !sign_i ? opa_i : den_reg;  // If REM out is +, Numerator - (Quotient * Denominator stored in Den Reg)
-                    fcomp_opb =  sign_i ? opa_i : den_reg;  // Else, (Quotient * Denominator stored in Den Reg) - Numerator
+                    fcomp_opa = !sign_i ? num_reg : den_reg;  // If REM out is +, Numerator - (Quotient * Denominator stored in Den Reg)
+                    fcomp_opb =  sign_i ? num_reg : den_reg;  // Else, (Quotient * Denominator stored in Den Reg) - Numerator
                 end 
             end
             default: begin
@@ -242,6 +245,9 @@ module divsqrt (
     always_comb begin   : NMUL_OPA
         if (isSqrt) begin
             nmul_opa = 0;                   // Temporary
+        end
+        else if ( isRem && state_i == 5 ) begin
+            nmul_opa = den_reg;
         end
         else begin
             nmul_opa = fcomp_out;
