@@ -2,10 +2,10 @@ include/typedefs.sv
 include/param.sv
 src/alu_operators/kogge.sv
 src/alu_operators/addsub.sv
+src/alu_operators/divsqrt/incrementer.sv
 src/alu_operators/b_shift.sv
 src/alu_operators/ha.sv
 src/alu_operators/fa.sv
-src/alu_operators/multiplier/dadda60.sv
 src/alu_operators/multiplier/dadda61_60.sv
 src/alu_operators/leadzero.sv
 src/alu_operators/rounder.sv
@@ -16,4 +16,9 @@ src/alu_operators/divsqrt/divsqrt_special_op.sv
 src/alu_operators/divsqrt/divsqrt_state.sv
 src/alu_operators/divsqrt/divsqrt.sv
 src/alu_operators/uni_divsqrt.sv
+test/base_class/new_randomizer_pkg.sv
+test/base_class/new_cover_pkg.sv
+test/func_coverage/uni_divsqrt_cov_pkg.sv
+test/base_class/scoreboard_pkg.sv
+test/scoreboard/uni_divsqrt_score_pkg.sv
 test/uni_divsqrt_test.sv

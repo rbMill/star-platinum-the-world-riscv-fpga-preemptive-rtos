@@ -184,7 +184,7 @@ module divsqrt_norm (
     end
 
     always_comb begin   : NUMSHIFT_COUNT
-        if (expOp_i == 7 && inter_expsign) begin
+        if (expOp_i == 7 && (inter_expsign || inter_exp[12])) begin
             numshift_count = {6{1'b1}};
         end
         else if (expOp_i == 7 && ~inter_expsign) begin

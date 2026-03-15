@@ -43,6 +43,33 @@ module divsqrt (
                          START OF NUM_REG AND DEN_REG LOGIC
     **************************************************************************/
 
+    logic [0:-59] nround_i;
+    logic [0:-59] nround_o;
+    logic         nround_incA;
+    logic         nround_incB;
+
+    always_comb begin
+        if (isIntDiv && isRem) begin
+            nround_i = {nmul_out[0:-35], 24'd0};
+        end
+        else begin
+            nround_i = nmul_out[0:-59];
+        end
+    end
+
+    always_comb begin
+        nround_incA = ~&ctrl_i[2:1] && ((nmul_out[-36] && |nmul_out[-37:-118]) || (&nmul_out[-35:-36] && ~|nmul_out[-37:-118]));
+    end
+
+    always_comb begin
+        nround_incB = &ctrl_i[2:1] && ((nmul_out[-60] && |nmul_out[-61:-118]) || (&nmul_out[-59:-60] && ~|nmul_out[-61:-118]));
+    end
+
+    incrementer num_inc (   .incrementA_i(nround_incA),
+                            .incrementB_i(nround_incB),
+                            .op_i(nround_i),
+                            .out(nround_o));
+
     logic [0:-59] num_reg;
     logic [0:-59] nextnum_reg;
     always_ff @( posedge clk or negedge rst_n ) begin   : NUM_REG
@@ -65,7 +92,7 @@ module divsqrt (
             nextnum_reg = opa_i;                                    // For IntDiv where 2's Complemented Quotient Is needed
         end
         else begin
-            nextnum_reg = {nmul_out[0:-58], |nmul_out[-59:-118]};
+            nextnum_reg = nround_o;
         end
     end
 
@@ -276,7 +303,7 @@ module divsqrt (
             out_o = {dmul_out[0:-58], |dmul_out[-59:-118]};
         end
         else if ((isIntDiv && state_i == 5) || (isRem && state_i == 6)) begin
-            out_o = num_reg;
+            out_o = fcomp_out;
         end
         else if ((isIntDiv || isRem) && state_i == 4) begin
             out_o = num_reg[0-:54];

@@ -16,10 +16,11 @@ module uni_divsqrt (
     // Logic needed ahead of its use
     logic [0:-55] iterator_o;
     logic isDiv;
-    logic EqualDiv;
+    logic norm_EqualDiv;
 
     logic [63:0] op_checker_result;
     logic        op_checker_isSpecial;
+    logic        op_checker_isInvalidOp;
     logic        op_checker_intComp;
     logic        op_checker_nv;
     logic        op_checker_dz;
@@ -28,15 +29,22 @@ module uni_divsqrt (
                                     .ctrl_i(ctrl_i),
                                     .result_o(op_checker_result),
                                     .isSpecial_o(op_checker_isSpecial),
+                                    .isInvalidOp_o(op_checker_isInvalidOp),
                                     .intcomp_o(op_checker_intComp),
                                     .nv_o(op_checker_nv),
                                     .dz_o(op_checker_dz));
+
+    logic fsm_SpecialOrInvalidOp;
+    always_comb begin : IsSpecialOrInvalidOp
+        fsm_SpecialOrInvalidOp = op_checker_isSpecial || op_checker_isInvalidOp;
+    end
 
     logic [3:0] state;
     divsqrt_state fsm ( .clk(clk),
                         .rst_n(rst_n),
                         .valid_i(valid_i),
-                        .isEqualDiv_i(EqualDiv),
+                        .isEqualDiv_i(norm_EqualDiv),
+                        .isSpecialOrInvalidOp_i(fsm_SpecialOrInvalidOp),
                         .ctrl_i(ctrl_i),
                         .state_o(state),
                         .valid_o(valid_o));
@@ -47,7 +55,7 @@ module uni_divsqrt (
             compa = op_checker_intComp;
         end
         else begin
-            compa = ~|ctrl_i[2:1] && opb_i[31];
+            compa = ~|ctrl_i[2:1] && opa_i[31];
         end
     end
 
@@ -116,6 +124,13 @@ module uni_divsqrt (
         end
     end
 
+    logic hbitA;
+    logic hbitB;
+    always_comb begin
+        hbitA = |opa_i[62:52];
+        hbitB = |opb_i[62:52];
+    end
+
     logic [0:-53] norm_ai;
     logic [0:-53] norm_bi;
     always_comb begin
@@ -128,8 +143,8 @@ module uni_divsqrt (
             norm_bi = 0;
         end
         else begin
-            norm_ai = opa_i;
-            norm_bi = opb_i;
+            norm_ai = {hbitA, opa_i[51:32], complemented_a};
+            norm_bi = {hbitB, opb_i[51:32], complemented_b};
         end
     end
 
@@ -147,7 +162,7 @@ module uni_divsqrt (
                                 .norma_o(norm_ao),
                                 .normb_o(norm_bo),
                                 .grs_o(norm_grs),
-                                .isEqualDiv_o(EqualDiv)
+                                .isEqualDiv_o(norm_EqualDiv)
                                 );
 
     always_comb begin
@@ -166,7 +181,7 @@ module uni_divsqrt (
 
     logic [0:-53] iterator_ai;
     always_comb begin
-        if (state == 0 && valid_i && EqualDiv) begin
+        if (state == 0 && valid_i && norm_EqualDiv) begin
             iterator_ai = {1'b1, 53'd0};
         end
         else begin
@@ -204,7 +219,10 @@ module uni_divsqrt (
                      .nx_o(rounder_flags[0]));
 
     always_comb begin
-        if (ctrl_i == 3'b010 && valid_o) begin
+        if (op_checker_isInvalidOp && valid_o) begin
+            out_o = op_checker_result;
+        end
+        else if (ctrl_i == 3'b010 && valid_o) begin
             out_o = norm_ao;
         end
         else if (~ctrl_i[2] && valid_o) begin

@@ -4,6 +4,7 @@ module divsqrt_state (
     input   logic       clk,
     input   logic       rst_n,
     input   logic       valid_i,
+    input   logic       isSpecialOrInvalidOp_i,
     input   logic       isEqualDiv_i,
     input   logic [2:0] ctrl_i,
     output  logic [3:0] state_o,
@@ -13,6 +14,9 @@ module divsqrt_state (
     logic [3:0] next_state;
     always_ff @( posedge clk or negedge rst_n ) begin   : CURRENT_STATE
         if (~rst_n) begin
+            state_o <= 0;
+        end
+        else if (isSpecialOrInvalidOp_i) begin
             state_o <= 0;
         end
         else if (valid_i) begin
@@ -59,13 +63,13 @@ module divsqrt_state (
     always_comb begin   : VALID_OUTPUT
         case (div_sqrt_opmode_t'(ctrl_i))
             UINT_DIV, FP32_DIV: 
-                valid_o = state_o == 4;
+                valid_o = state_o == 4 || isSpecialOrInvalidOp_i;
             INT_DIV, FP64_DIV : 
-                valid_o = state_o == 5;
+                valid_o = state_o == 5 || isSpecialOrInvalidOp_i;
             INT_REM, UINT_REM, FP32_SQRT : 
-                valid_o = state_o == 6;
+                valid_o = state_o == 6 || isSpecialOrInvalidOp_i;
             FP64_SQRT : 
-                valid_o = state_o == 8;
+                valid_o = state_o == 8 || isSpecialOrInvalidOp_i;
         endcase
     end
 
