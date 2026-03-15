@@ -18,6 +18,17 @@ src/alu_operators/fma_pipe/fma_norm.sv
 src/alu_operators/fma_pipe/fma_valid_op.sv
 src/alu_operators/rounder.sv
 src/alu_operators/uni_fma.sv
+
+src/alu_operators/divsqrt/incrementer.sv
+src/alu_operators/multiplier/dadda61_60.sv
+src/alu_operators/divsqrt/divsqrt_complement.sv
+src/alu_operators/divsqrt/divsqrt_lut.sv
+src/alu_operators/divsqrt/divsqrt_norm.sv
+src/alu_operators/divsqrt/divsqrt_special_op.sv
+src/alu_operators/divsqrt/divsqrt_state.sv
+src/alu_operators/divsqrt/divsqrt.sv
+src/alu_operators/uni_divsqrt.sv
+
 src/alu_operators/logic_op.sv
 src/alu_operators/output_store.sv
 src/datapath/execute/alu_top.sv

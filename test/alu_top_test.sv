@@ -13,6 +13,7 @@ module alu_top_test;
     bit [63:0]  opc_i;
     bit [ 4:0]  ctrl_i;
     rm_t        rm_i;
+    bit [ 1:0]  opgroup_i;
     bit [63:0]  out_o;
     bit [ 4:0]  flags_o;
     bit         valid_o;
@@ -31,7 +32,7 @@ module alu_top_test;
                     .opb_i(opb_i),
                     .opc_i(opc_i),
                     .ctrl_i(ctrl_i),
-                    .opgroup_i(0),
+                    .opgroup_i(opgroup_i),
                     .rm_i(rm_i),
                     .drm_i(rm_i),
                     .out_o(out_o),
@@ -55,6 +56,7 @@ module alu_top_test;
         opb_i   = 0;
         opc_i   = 0;
         ctrl_i  = 0;
+        opgroup_i = 0;
         rm_i    = RNE;
         @(posedge clk);
         rst_n   = 1;
@@ -77,20 +79,22 @@ module alu_top_test;
             endcase
 
             repeat (TESTNUM) begin
+                
+                opgroup_i = $urandom_range(1);
                 void'(cov.randomize());
-                ctrl_i  = CtrlDecode(cov.ctrl);
+                ctrl_i  = opgroup_i ? $urandom_range(3) : CtrlDecode(cov.ctrl);
                 valid_i = 1;
                 opa_i   = cov.op_a;
                 opb_i   = cov.op_b;
                 rm_i    = rm_t'(cov.rm);
                 @(posedge valid_o);
-                repeat ($urandom_range(1, 5)) @(posedge clk);
+                repeat ($urandom_range(1, 5)) @(negedge clk);
                 ack_i   = 1;
-                @(posedge clk);
+                @(negedge clk);
                 ack_i   = 0;
                 repeat ($urandom_range(0, 1)) begin 
                     valid_i = 0;
-                    @(posedge clk);
+                    @(negedge clk);
                 end
             end
         end
@@ -110,42 +114,51 @@ module alu_top_test;
         file = $fopen("test/tb_results/alu_top.txt");
 
         forever begin
-            @(posedge valid_o);
+            @(posedge (~clk && valid_o));
             // GET EXPECTED OUTPUT
-            case (cov.ctrl) inside
-                0 : ref_result      = cov.intA + cov.intB;
-                1 : ref_result      = cov.intA - cov.intB;
-                2 : ref_result      = $signed(cov.intA) * $signed(cov.intB);
-                3 : begin
-                    signed_prod     = $signed(cov.intA) * $signed(cov.intB);
-                    ref_result      = signed_prod[63:32];
+            case (opgroup_i)
+                0: begin
+                    case (cov.ctrl) inside
+                        0 : ref_result      = cov.intA + cov.intB;
+                        1 : ref_result      = cov.intA - cov.intB;
+                        2 : ref_result      = $signed(cov.intA) * $signed(cov.intB);
+                        3 : begin
+                            signed_prod     = $signed(cov.intA) * $signed(cov.intB);
+                            ref_result      = signed_prod[63:32];
+                        end
+                        4 : begin
+                            signed_a        = cov.intA[31] ? -$signed(cov.intA[31:0]) : (cov.intA[31:0]);
+                            unsigned_prod   = signed_a * cov.intB;
+                            signed_prod     = cov.intA[31] ? ~unsigned_prod + 1 : unsigned_prod;
+                            ref_result      = signed_prod[63:32];
+                        end
+                        5 : begin
+                            unsigned_prod   = cov.intA[31:0] * cov.intB[31:0];
+                            ref_result      = unsigned_prod[63:32];
+                        end
+                        6 : ref_result      = $signed(cov.intA) < $signed(cov.intB);
+                        7 : ref_result      = $unsigned(cov.intA) < $unsigned(cov.intB);
+                        8 : ref_result      = $signed(cov.intA) >= $signed(cov.intB);
+                        9 : ref_result      = $unsigned(cov.intA) >= $unsigned(cov.intB);
+                        10: ref_result      = $signed(cov.intA) == $signed(cov.intB);
+                        11: ref_result      = $signed(cov.intA) != $signed(cov.intB);
+                        // [12:18] : begin
+                        //     ref_result      = {ref_result32[31], 3'd0, ref_result32[30 -: 8], ref_result32[22:0], 29'd0};
+                        //     ref_flags       = {ref_flags32.NV, ref_flags32.OF, ref_flags32.UF, ref_flags32.NX};
+                        //     dut_out32       = {dut_out64[63], dut_out64[59 -: 8], dut_out64[51 -: 23]};
+                        // end
+                        // [19:25] : begin
+                        //     ref_result      = ref_result64;
+                        //     ref_flags       = {ref_flags64.NV, ref_flags64.OF, ref_flags64.UF, ref_flags64.NX};
+                        // end
+                    endcase
                 end
-                4 : begin
-                    signed_a        = cov.intA[31] ? -$signed(cov.intA[31:0]) : (cov.intA[31:0]);
-                    unsigned_prod   = signed_a * cov.intB;
-                    signed_prod     = cov.intA[31] ? ~unsigned_prod + 1 : unsigned_prod;
-                    ref_result      = signed_prod[63:32];
+                1: begin
+                    ref_result = GetExpDivRem(ctrl_i, cov.op_a, cov.op_b);
                 end
-                5 : begin
-                    unsigned_prod   = cov.intA[31:0] * cov.intB[31:0];
-                    ref_result      = unsigned_prod[63:32];
-                end
-                6 : ref_result      = $signed(cov.intA) < $signed(cov.intB);
-                7 : ref_result      = $unsigned(cov.intA) < $unsigned(cov.intB);
-                8 : ref_result      = $signed(cov.intA) >= $signed(cov.intB);
-                9 : ref_result      = $unsigned(cov.intA) >= $unsigned(cov.intB);
-                10: ref_result      = $signed(cov.intA) == $signed(cov.intB);
-                11: ref_result      = $signed(cov.intA) != $signed(cov.intB);
-                // [12:18] : begin
-                //     ref_result      = {ref_result32[31], 3'd0, ref_result32[30 -: 8], ref_result32[22:0], 29'd0};
-                //     ref_flags       = {ref_flags32.NV, ref_flags32.OF, ref_flags32.UF, ref_flags32.NX};
-                //     dut_out32       = {dut_out64[63], dut_out64[59 -: 8], dut_out64[51 -: 23]};
-                // end
-                // [19:25] : begin
-                //     ref_result      = ref_result64;
-                //     ref_flags       = {ref_flags64.NV, ref_flags64.OF, ref_flags64.UF, ref_flags64.NX};
-                // end
+                default: ref_result = 0;
             endcase
+                
 
             // Checks if the DUT output == Reference Model Output
             case (cov.ctrl) inside
@@ -165,6 +178,52 @@ module alu_top_test;
             
         end
     end
+
+    function int GetExpDivRem (input bit [2:0] ctrl_i, input int opa_i, input int opb_i);
+        case (ctrl_i)
+            0: begin
+                if (opb_i == 0) begin
+                    return -1;
+                end
+                else if (($signed(opa_i) == -2**31) && ($signed(opb_i) == -1)) begin
+                    return opa_i;
+                end
+                else begin
+                    return $signed(opa_i) / $signed(opb_i);
+                end   
+            end 
+            1: begin
+                if (opb_i == 0) begin
+                    return opa_i;
+                end
+                else if (($signed(opa_i) == -2**31) && ($signed(opb_i) == -1)) begin
+                    return 0;
+                end
+                else begin
+                    return $signed(opa_i) % $signed(opb_i);
+                end   
+            end 
+            2: begin
+                if (opb_i == 0) begin
+                    return 2**32 - 1;
+                end
+                else begin
+                    return $unsigned(opa_i) / $unsigned(opb_i); 
+                end   
+            end 
+            3: begin
+                if (opb_i == 0) begin
+                    return opa_i;
+                end
+                else begin
+                    return $unsigned(opa_i) % $unsigned(opb_i); 
+                end   
+            end 
+
+            default: return 0;
+        endcase
+        
+    endfunction
 
     function bit [4:0] CtrlDecode (input bit [3:0] ctrl_i);
         case (ctrl_i)

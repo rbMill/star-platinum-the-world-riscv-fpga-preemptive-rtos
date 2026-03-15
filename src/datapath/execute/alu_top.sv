@@ -17,17 +17,31 @@ module alu_top (
     output  logic [ 4:0] flags_o,
     output  logic        valid_o
 );
+
+    /****************************************************************************
+                      START OF FLOATING POINT OPERATION DETECTION
+    ****************************************************************************/
+
     logic fma_fpOps;
     always_comb begin
         fma_fpOps = ctrl_i[2] || (ctrl_i[4:3] == 2'b10);
     end
+
+    logic divsqrt_fpOps;
+    always_comb begin
+        divsqrt_fpOps = ctrl_i[2];
+    end
+
+    /****************************************************************************
+                       END OF FLOATING POINT OPERATION DETECTION
+    ****************************************************************************/
 
     logic [63:0] prep_opa;
     logic [63:0] prep_opb;
     logic [63:0] prep_opc;
     logic        prep_valid_i;
     always_comb begin
-        if ( fpdisable_i && ((opgroup_i == 0 && fma_fpOps) || (opgroup_i == 1 && ctrl_i[2]) || (opgroup_i == 3))) begin
+        if ( fpdisable_i && ((opgroup_i == 0 && fma_fpOps) || (opgroup_i == 1 && divsqrt_fpOps) || (opgroup_i == 1 && ctrl_i[2]) || (opgroup_i == 3))) begin
             prep_opa        = 0;
             prep_opb        = 0;
             prep_opc        = 0;
@@ -37,17 +51,7 @@ module alu_top (
             prep_opa        = opa_i;
             prep_opb        = opb_i;
             prep_opc        = opc_i;
-            prep_valid_i    = valid_i;
-        end
-    end
-
-    logic fma_valid_i;
-    always_comb begin
-        if ((fma_fpOps || ctrl_i[4:3] == 2'b01) ) begin
-            fma_valid_i = prep_valid_i && ~valid_o && opgroup_i == 0;
-        end
-        else begin
-            fma_valid_i = prep_valid_i && opgroup_i == 0;
+            prep_valid_i    = valid_i && ~ack_i;
         end
     end
 
@@ -58,6 +62,20 @@ module alu_top (
         end
         else begin
             prep_rm = rm_t'(rm_i);
+        end
+    end
+
+    /****************************************************************************
+                               START OF OPERATION GROUP 0
+    ****************************************************************************/
+
+    logic fma_valid_i;
+    always_comb begin
+        if ((fma_fpOps || ctrl_i[4:3] == 2'b01) ) begin
+            fma_valid_i = prep_valid_i && ~valid_o && opgroup_i == 0;
+        end
+        else begin
+            fma_valid_i = prep_valid_i && opgroup_i == 0;
         end
     end
 
@@ -82,11 +100,50 @@ module alu_top (
                     .nx_o(fma_nx),
                     .nv_o(fma_nv));
 
+    /****************************************************************************
+                                END OF OPERATION GROUP 0
+    ****************************************************************************/
+
+
+    /****************************************************************************
+                               START OF OPERATION GROUP 1
+    ****************************************************************************/
+
+    logic divsqrt_valid_i;
+    always_comb begin
+        divsqrt_valid_i = prep_valid_i && ~valid_o && opgroup_i == 1;
+    end
+
+    logic [63:0] divsqrt_out;
+    logic        divsqrt_valid_o;
+    logic [ 4:0] divsqrt_flags;
+    uni_divsqrt divsqrt (.clk(clk),
+                         .rst_n(rst_n),
+                         .valid_i(divsqrt_valid_i),
+                         .opa_i(prep_opa),
+                         .opb_i(prep_opb),
+                         .ctrl_i(ctrl_i),
+                         .rm_i(prep_rm),
+                         .out_o(divsqrt_out),
+                         .flags_o(divsqrt_flags),
+                         .valid_o(divsqrt_valid_o)
+                         );
+
+    /****************************************************************************
+                                END OF OPERATION GROUP 1
+    ****************************************************************************/
+
     logic [31:0] logicOp_out;
     logic_op logicOp (  .opa_i(prep_opa),
                         .opb_i(prep_opb),
                         .ctrl_i(ctrl_i),
                         .out(logicOp_out));
+
+
+
+    /****************************************************************************
+                                START OF OUTPUT STORAGE
+    ****************************************************************************/
 
     logic        store_valid;
     logic [63:0] store_result;
@@ -97,6 +154,11 @@ module alu_top (
                 store_valid     = fma_valid_o;
                 store_result    = fma_out;
                 store_flags     = {fma_nv, 1'b0, fma_of, fma_uf, fma_nx};    
+            end
+            1: begin
+                store_valid     = divsqrt_valid_o;
+                store_result    = divsqrt_out;
+                store_flags     = divsqrt_flags;    
             end
             2: begin
                 store_valid     = 1;
@@ -120,5 +182,9 @@ module alu_top (
                         .result_o(out_o),
                         .flags_o(flags_o),
                         .valid_o(valid_o));
+
+    /****************************************************************************
+                                 END OF OUTPUT STORAGE
+    ****************************************************************************/
 
 endmodule
