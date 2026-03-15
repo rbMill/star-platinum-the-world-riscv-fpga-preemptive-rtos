@@ -2,7 +2,6 @@ module dadda61_60
 (
     input  logic [ 60:0] opa_i,
     input  logic [ 59:0] opb_i,
-    input  logic         roundup_i = 0,
     output logic [120:0] prod_o
 );
   timeunit 1ns;
@@ -18,7 +17,7 @@ module dadda61_60
   logic [3479 : 0] S;
   logic [3479 : 0] C;
 
-  kogge #(121) ks (.opa_i(z0), .opb_i(z1), .cin_i(roundup_i), .sum_o(prod_o));
+  kogge #(121) ks (.opa_i(z0), .opb_i(z1), .cin_i(0), .sum_o(prod_o));
 
   assign x = opa_i;
   assign y = opb_i;
