@@ -15,3 +15,4 @@ sim_logs
 .bender
 **.gtkw
 flags.f
+Bender.lock
