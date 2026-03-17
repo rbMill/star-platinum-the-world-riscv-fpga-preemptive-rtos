@@ -117,8 +117,8 @@ module conv_test;
     int i;
     int file;
 
-    bit [3:0] ctrl;
-
+    bit [ 3:0] ctrl;
+    bit [63:0] op64_i;
     event rand_done;
     event ctrl_decode;
     event valid_actout;
@@ -130,6 +130,7 @@ module conv_test;
     ********************************************************************************************************************************************/
     initial begin
 
+        rst_n = 0;
         @(posedge clk); 
         rst_n = 1; 
         @(posedge clk);
@@ -158,10 +159,11 @@ module conv_test;
                 ctrl = cov.ctrl;
                 // Some Reference Model Input Signal
                 if (cov.ctrl inside {[4:6]}) begin
-                    bin64_ops_i = '{0.0, 0.0, {32'd0, cov.op_b[63], cov.op_b[59:52], cov.op_b[51 -: 23]}};
+                    op64_i      = {{32{1'b1}}, cov.op_b[63], cov.op_b[59:52], cov.op_b[51 -: 23]};
+                    bin64_ops_i = '{op64_i, op64_i, op64_i};
                 end
                 else begin
-                    bin64_ops_i = '{0.0, 0.0, cov.op_b};
+                    bin64_ops_i = '{cov.op_b, cov.op_b, cov.op_b};
                 end
 
                 rnd_mode_i = fpnew_pkg::roundmode_e'(cov.rm);
