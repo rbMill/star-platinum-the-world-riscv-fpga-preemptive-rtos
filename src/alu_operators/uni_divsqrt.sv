@@ -134,7 +134,7 @@ module uni_divsqrt (
     logic [0:-53] norm_ai;
     logic [0:-53] norm_bi;
     always_comb begin
-        if (state == 2) begin
+        if (state == 1) begin
             norm_ai = opa_i[60:52];
             norm_bi = opb_i[60:52];
         end
@@ -237,7 +237,7 @@ module uni_divsqrt (
                      .nx_o(rounder_flags[0]));
 
     always_comb begin
-        if (op_checker_isInvalidOp && valid_o) begin
+        if (fsm_SpecialOrInvalidOp && valid_o) begin
             out_o = op_checker_result;
         end
         else if (ctrl_i == 3'b010 && valid_o) begin
