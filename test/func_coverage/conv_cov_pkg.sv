@@ -60,8 +60,8 @@ package conv_cov_pkg;
         constraint all {
             ctrl inside {[0:9]}; 
         }
-        constraint i2f_s {
-            ctrl inside {[0:1]};
+        constraint f2i_s {
+            ctrl inside {6};
         }
 
         function new();

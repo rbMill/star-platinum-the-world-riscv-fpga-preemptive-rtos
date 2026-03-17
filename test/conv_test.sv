@@ -55,8 +55,9 @@ module conv_test;
                .ctrl_i(dut_ctrl),
                .rm_i(cov.rm),
                .out(dut_out64),
-               .of_o(dut_flags[3]),
-               .uf_o(dut_flags[2]),
+               .nv_o(dut_flags[3]),
+               .of_o(dut_flags[2]),
+               .uf_o(dut_flags[1]),
                .nx_o(dut_flags[0]));
     /*
         INSTANTIATE YOUR DUT HERE 
@@ -141,7 +142,7 @@ module conv_test;
                 1 : cov.s_only.constraint_mode(1);
                 2 : cov.d_only.constraint_mode(1);
                 3 : cov.all.constraint_mode(1);
-                4 : cov.i2f_s.constraint_mode(1);       
+                4 : cov.f2i_s.constraint_mode(1);       
             endcase
 
             repeat (TESTNUM) begin           : REPEAT_LOOP
@@ -313,9 +314,16 @@ module conv_test;
                     ctrl_str[cov.ctrl], dut_ctrl, rm_str[cov.rm], $bitstoreal(cov.op_b), $bitstoreal(cov.op_b));
                     $fdisplay(file, "                OpI: %s  %g", score.ToReadableBinary(cov.op_b, I_datatype), $bitstoreal(cov.op_b));
 
-                    $fdisplay(file, "         Zero_Count: %b", dut.lz.out);
+                    $fdisplay(file, "               Sign: %b", dut.sign);
+                    $fdisplay(file, "           Exponent: %b", dut.exp_in);
+                    $fdisplay(file, "           Mantissa: %b", dut.mantissa);
+                    $fdisplay(file, "         Shifter_In: %b", dut.shifter.in);
                     $fdisplay(file, "        Shifter_Out: %b", dut.shifter.out);
+                    $fdisplay(file, "           AddSub_A: %b", dut.exp_addsub.opa_i);                    
+                    $fdisplay(file, "           AddSub_B: %b", dut.exp_addsub.opb_i);
                     $fdisplay(file, "         AddSub_Out: %b", dut.exp_addsub.out);
+                    $fdisplay(file, "        IntRound_In: %b", dut.rounder.op_a_i);
+                    $fdisplay(file, "       IntRound_Out: %b", dut.rounder.out_o);
 
                     $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, O_datatype), $bitstoreal(dut_out64));
                     $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, O_datatype), $bitstoreal(ref_result));
