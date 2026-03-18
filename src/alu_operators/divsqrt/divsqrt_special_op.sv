@@ -1,6 +1,7 @@
 import typedefs::*;
 
 module divsqrt_special_op (
+    input   logic        valid_i,
     input   logic [63:0] opa_i,
     input   logic [63:0] opb_i,
     input   logic [ 2:0] ctrl_i,
@@ -63,143 +64,145 @@ module divsqrt_special_op (
         fpb_isZero = (opb_i == 64'h0000_0000_0000_0000 || opb_i == 64'h8000_0000_0000_0000);
     end
 
+    logic isInvalidOp;
+    logic isSpecial;
     always_comb begin   : RESULT_ISSPECIAL_OUTPUT
         case (div_sqrt_opmode_t'(ctrl_i))
             INT_DIV: begin
                 if (~|opb_i[31:0]) begin                            // Divisor == 0
                     result_o    = {32'd0, {32{1'b1}}};
-                    isInvalidOp_o = 1;
-                    isSpecial_o = 0;
+                    isInvalidOp = 1;
+                    isSpecial = 0;
                 end
                 else if ((opa_i[31] && ~|opa_i[30:0]) && &opb_i[31:0]) begin    // Overflow == 0
                     result_o    = opa_i;
-                    isInvalidOp_o = 1;
-                    isSpecial_o = 0;
+                    isInvalidOp = 1;
+                    isSpecial = 0;
                 end
                 else if (~|opa_i[31:0]) begin                       // Dividend == 0
                     result_o    = 0;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 1;
+                    isInvalidOp = 0;
+                    isSpecial = 1;
                 end
                 else if (opb_i[31:0] == 1 || &opb_i[31:0]) begin    // Division by 1 or -1
                     result_o    = opa_i;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 1;
+                    isInvalidOp = 0;
+                    isSpecial = 1;
                 end
                 else begin
                     result_o    = 0;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 0;
+                    isInvalidOp = 0;
+                    isSpecial = 0;
                 end
             end
             INT_REM: begin
                 if (~|opb_i[31:0]) begin                            // Divisor == 0
                     result_o    = opa_i;
-                    isInvalidOp_o = 1;
-                    isSpecial_o = 0;
+                    isInvalidOp = 1;
+                    isSpecial = 0;
                 end
                 else if (~|opa_i[31:0]) begin                       // Dividend == 0
                     result_o    = 0;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 1;
+                    isInvalidOp = 0;
+                    isSpecial = 1;
                 end
                 else if (opb_i[31:0] == 1 || &opb_i[31:0]) begin    // Remainder by 1 or -1
                     result_o    = 0;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 1;
+                    isInvalidOp = 0;
+                    isSpecial = 1;
                 end
                 else begin
                     result_o    = 0;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 0;
+                    isInvalidOp = 0;
+                    isSpecial = 0;
                 end
             end
             UINT_DIV: begin
                 if (~|opb_i[31:0]) begin
                     result_o    = {32'd0, {32{1'b1}}};
-                    isInvalidOp_o = 1;
-                    isSpecial_o = 0;
+                    isInvalidOp = 1;
+                    isSpecial = 0;
                 end 
                 else if (~|opa_i[31:0]) begin                       // Dividend == 0
                     result_o    = 0;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 1;
+                    isInvalidOp = 0;
+                    isSpecial = 1;
                 end
                 else if (opb_i[31:0] == 1) begin                    // Division by 1
                     result_o    = opa_i;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 1;
+                    isInvalidOp = 0;
+                    isSpecial = 1;
                 end
                 else begin
                     result_o    = 0;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 0;
+                    isInvalidOp = 0;
+                    isSpecial = 0;
                 end
             end
             UINT_REM: begin
                 if (~|opb_i[31:0]) begin                            // Divisor == 0
                     result_o    = opa_i;
-                    isInvalidOp_o = 1;
-                    isSpecial_o = 0;
+                    isInvalidOp = 1;
+                    isSpecial = 0;
                 end
                 else if (~|opa_i[31:0]) begin                       // Dividend == 0
                     result_o    = 0;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 1;
+                    isInvalidOp = 0;
+                    isSpecial = 1;
                 end
                 else if (opb_i[31:0] == 1 || &opb_i[31:0]) begin    // Remainder by 1 or -1
                     result_o    = 0;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 1;
+                    isInvalidOp = 0;
+                    isSpecial = 1;
                 end
                 else begin
                     result_o    = 0;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 0;
+                    isInvalidOp = 0;
+                    isSpecial = 0;
                 end
             end
             FP32_DIV, FP64_DIV: begin
                 if (fpa_cat == SNAN || fpb_cat == SNAN || fpa_cat == QNAN || fpb_cat == QNAN) begin
                     result_o    = 64'h7FF8_0000_0000_0000;           // Canonical NaN
-                    isInvalidOp_o = 1;
-                    isSpecial_o = 0;
+                    isInvalidOp = 1;
+                    isSpecial = 0;
                 end
                 else if ( (fpa_isZero && fpb_isZero) || (fpa_cat == INF && fpb_cat == INF)) begin
                     result_o    = 64'h7FF8_0000_0000_0000;           // Canonical NaN
-                    isInvalidOp_o = 1;
-                    isSpecial_o = 0;
+                    isInvalidOp = 1;
+                    isSpecial = 0;
                 end
                 else if ( fpb_isZero ) begin
                     result_o    = {opa_i[63] ^ opb_i[63], 63'h7FF0_0000_0000_0000};
-                    isInvalidOp_o = 1;
-                    isSpecial_o = 0;
+                    isInvalidOp = 1;
+                    isSpecial = 0;
                 end
                 else begin
                     result_o    = 0;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 0;
+                    isInvalidOp = 0;
+                    isSpecial = 0;
                 end
             end
             FP32_SQRT, FP64_SQRT: begin
                 if (fpa_cat == SNAN || fpa_cat == QNAN) begin
                     result_o    = 64'h7FF8_0000_0000_0000;           // Canonical NaN
-                    isInvalidOp_o = 1;
-                    isSpecial_o = 0;
+                    isInvalidOp = 1;
+                    isSpecial = 0;
                 end
                 else if ( fpa_isZero ) begin
                     result_o    = opa_i;  
-                    isInvalidOp_o = 1;
-                    isSpecial_o = 0;         
+                    isInvalidOp = 1;
+                    isSpecial = 0;         
                 end
                 else if ( opa_i[63] ) begin
                     result_o    = 64'h7FF8_0000_0000_0000;           // Canonical NaN
-                    isInvalidOp_o = 1;
-                    isSpecial_o = 0;
+                    isInvalidOp = 1;
+                    isSpecial = 0;
                 end
                 else begin
                     result_o    = 0;
-                    isInvalidOp_o = 0;
-                    isSpecial_o = 0;
+                    isInvalidOp = 0;
+                    isSpecial = 0;
                 end
             end
         endcase
@@ -234,6 +237,11 @@ module divsqrt_special_op (
     always_comb begin   : DIVIDE_BY_ZERO_OUTPUT
         dz_o = (div_sqrt_opmode_t'(ctrl_i) == FP32_DIV || div_sqrt_opmode_t'(ctrl_i) == FP64_DIV) && 
                (~fpa_isZero && fpb_isZero);
+    end
+
+    always_comb begin
+        isInvalidOp_o   = isInvalidOp && valid_i;
+        isSpecial_o     = isSpecial && valid_i;
     end
 
 endmodule

@@ -47,8 +47,8 @@ module divsqrt_state (
                     next_state = 0;
                 end
             INT_REM, UINT_REM, FP32_SQRT : 
-                if (((div_sqrt_opmode_t'(ctrl_i) == INT_REM) || (div_sqrt_opmode_t'(ctrl_i) == UINT_REM)) && isEqualDiv_i) begin
-                    next_state = 6;
+                if (isEqualDiv_i) begin
+                    next_state = 4;
                 end
                 else if (state_o < 6) begin
                     next_state = state_o + 1; 

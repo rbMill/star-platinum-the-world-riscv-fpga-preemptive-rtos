@@ -62,11 +62,11 @@ module divsqrt_norm (
     *******************************************************************************/
 
     logic [6:0] numlzc_zeros;
-    leadzero #(52) numlzc ( .in(opa_i[-1:-53]),          // Fractional Part only
+    leadzero #(53) numlzc ( .in(opa_i[-1:-53]),          // Fractional Part only
                             .out(numlzc_zeros));
 
     logic [6:0] denlzc_zeros;
-    leadzero #(52) denlzc ( .in(opb_i[-1:-53]),          // Fractional Part only
+    leadzero #(53) denlzc ( .in(opb_i[-1:-53]),          // Fractional Part only
                             .out(denlzc_zeros));
 
     /*******************************************************************************
@@ -171,6 +171,10 @@ module divsqrt_norm (
             inter_exp     <= expcalc_o;
             inter_expsign <= isInt_i && (~opa_i[0] && opb_i[0]);
         end
+        // else if (expOp_i  > 1) begin
+        //     inter_exp     <= expcalc_o;
+        //     inter_expsign <= expcalc_o[12];
+        // end
     end
 
     always_ff @( posedge clk or negedge rst_n ) begin : EXP_DIFF_REG
@@ -246,7 +250,7 @@ module divsqrt_norm (
     logic [0:-54] numshift_i;
     always_comb begin   : NUMSHIFT_INPUT
         if (expOp_i == 1) begin
-            numshift_i = {opa_i, 1'b0};
+            numshift_i = opa_i;
         end
         else if (expOp_i == 0) begin
             numshift_i = opa_i;
@@ -299,7 +303,7 @@ module divsqrt_norm (
     logic [0:-54] denshift_i;
     always_comb begin   : DENSHIFT_INPUT
         if (expOp_i == 1) begin
-            denshift_i = {opb_i, 1'b0};
+            denshift_i = opb_i;
         end
         else if (expOp_i == 7) begin
             denshift_i = opb_i;

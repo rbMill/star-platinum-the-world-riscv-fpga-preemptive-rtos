@@ -7,6 +7,7 @@ module divsqrt (
     input   logic [ 1: -10] approx_i,           // Approximate is in the format XX.XXXX_XXXX_XX
     input   logic [ 2:   0] ctrl_i,
     input   logic [ 3:   0] state_i,
+    input   logic           isEqualDiv_i,
     input   logic           sign_i,
     output  logic [ 0: -55] out_o               // [0:-52] -> Mantissa , [-53:-55] -> GRS
 );
@@ -38,6 +39,19 @@ module divsqrt (
             approx_reg <= approx_i;
         end
     end
+
+    // logic isEqualDiv;
+    // always_ff @( posedge clk or negedge rst_n ) begin
+    //     if (~rst_n) begin
+    //         isEqualDiv <= 0;
+    //     end
+    //     else if (state_i == 0 && valid_i) begin
+    //         isEqualDiv <= isEqualDiv_i;
+    //     end
+    //     else begin
+    //         isEqualDiv <= 0;
+    //     end
+    // end
 
     /**************************************************************************
                          START OF NUM_REG AND DEN_REG LOGIC
@@ -82,7 +96,10 @@ module divsqrt (
     end
 
     always_comb begin   : NEXTNUM_REG
-        if (state_i == 0 && valid_i) begin
+        if (isEqualDiv_i && state_i == 0 && valid_i) begin
+            nextnum_reg = {1'b1, 59'd0};
+        end
+        else if (~isEqualDiv_i && state_i == 0 && valid_i) begin
             nextnum_reg = {opa_i, 6'd0};
         end
         else if (isSqrt) begin
@@ -98,6 +115,33 @@ module divsqrt (
             nextnum_reg = nround_o;
         end
     end
+
+    logic [0:-59] dround_i;
+    logic [0:-59] dround_o;
+    logic         dround_incA;
+    logic         dround_incB;
+
+    always_comb begin
+        if (isIntDiv || isRem) begin
+            dround_i = {dmul_out[0:-35], 24'd0};
+        end
+        else begin
+            dround_i = dmul_out[0:-59];
+        end
+    end
+
+    always_comb begin
+        dround_incA = ~&ctrl_i[2:1] && ((dmul_out[-36] && |dmul_out[-37:-118]) || (&dmul_out[-35:-36] && ~|dmul_out[-37:-118]));
+    end
+
+    always_comb begin
+        dround_incB = &ctrl_i[2:1] && ((dmul_out[-60] && |dmul_out[-61:-118]) || (&dmul_out[-59:-60] && ~|dmul_out[-61:-118]));
+    end
+
+    incrementer den_inc (   .incrementA_i(dround_incA),
+                            .incrementB_i(dround_incB),
+                            .op_i(dround_i),
+                            .out(dround_o));
 
     logic [0:-59] den_reg;
     logic [0:-59] nextden_reg;
@@ -124,7 +168,7 @@ module divsqrt (
             nextden_reg = dmul_out;
         end
         else begin
-            nextden_reg = {dmul_out[0:-58], |dmul_out[-59:-118]};
+            nextden_reg = dround_o;
         end
     end
     /**************************************************************************

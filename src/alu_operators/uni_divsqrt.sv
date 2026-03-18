@@ -18,13 +18,18 @@ module uni_divsqrt (
     logic isDiv;
     logic norm_EqualDiv;
 
+    /*********************************************************************************
+                            START OF SPECIAL OPERATION CHECKER
+    *********************************************************************************/
+
     logic [63:0] op_checker_result;
     logic        op_checker_isSpecial;
     logic        op_checker_isInvalidOp;
     logic        op_checker_intComp;
     logic        op_checker_nv;
     logic        op_checker_dz;
-    divsqrt_special_op op_checker ( .opa_i(opa_i),
+    divsqrt_special_op op_checker ( .valid_i(valid_i),
+                                    .opa_i(opa_i),
                                     .opb_i(opb_i),
                                     .ctrl_i(ctrl_i),
                                     .result_o(op_checker_result),
@@ -39,6 +44,14 @@ module uni_divsqrt (
         fsm_SpecialOrInvalidOp = op_checker_isSpecial || op_checker_isInvalidOp;
     end
 
+    /*********************************************************************************
+                             END OF SPECIAL OPERATION CHECKER
+    *********************************************************************************/
+
+
+    /*********************************************************************************
+                               START OF FINITE STATE MACHINE
+    *********************************************************************************/
     logic [3:0] state;
     divsqrt_state fsm ( .clk(clk),
                         .rst_n(rst_n),
@@ -49,6 +62,15 @@ module uni_divsqrt (
                         .state_o(state),
                         .valid_o(valid_o));
 
+    /*********************************************************************************
+                                END OF FINITE STATE MACHINE
+    *********************************************************************************/
+
+
+    /*********************************************************************************
+                                 START OF 2's COMPLEMENTER
+    *********************************************************************************/
+    
     logic compa;
     always_comb begin
         if (op_checker_isSpecial) begin
@@ -82,6 +104,15 @@ module uni_divsqrt (
                                         .compb_i(compb),
                                         .opa_o(complemented_a),
                                         .opb_o(complemented_b));
+
+    /*********************************************************************************
+                                  END OF 2's COMPLEMENTER
+    *********************************************************************************/
+
+
+    /*********************************************************************************
+                                    START OF NORMALIZER
+    *********************************************************************************/
 
     logic isInt;
     always_comb begin
@@ -165,6 +196,14 @@ module uni_divsqrt (
                                 .isEqualDiv_o(norm_EqualDiv)
                                 );
 
+    /*********************************************************************************
+                                     END OF NORMALIZER
+    *********************************************************************************/
+
+    /*********************************************************************************
+                                   START OF LOOKUP-TABLE
+    *********************************************************************************/
+
     always_comb begin
         isDiv = ~(ctrl_i[2] && ctrl_i[0]);
     end
@@ -173,7 +212,16 @@ module uni_divsqrt (
     divsqrt_lut lut (   .index_i(norm_bo[-2 -: 8]),
                         .isDiv_i(isDiv),
                         .approx_o(lut_approx));
+
+    /*********************************************************************************
+                                    END OF LOOKUP-TABLE
+    *********************************************************************************/
     
+
+    /*********************************************************************************
+                                START OF GOLDSCHMIDT ITERATOR
+    *********************************************************************************/
+
     logic intsign;
     always_comb begin
         intsign = ((ctrl_i == 0) && (opa_i[31] ^ opb_i[31])) || (ctrl_i == 1 && opa_i[31]); 
@@ -215,9 +263,18 @@ module uni_divsqrt (
                         .approx_i(lut_approx),
                         .ctrl_i(ctrl_i),
                         .state_i(state),
+                        .isEqualDiv_i(norm_EqualDiv),
                         .sign_i(intsign),
                         .out_o(iterator_o));
 
+    /*********************************************************************************
+                                 END OF GOLDSCHMIDT ITERATOR
+    *********************************************************************************/
+
+    /*********************************************************************************
+                                      START OF ROUNDER
+    *********************************************************************************/
+    
     logic fpsign;
     always_comb begin
         fpsign = opa_i[63] ^ opb_i[63];
@@ -235,6 +292,10 @@ module uni_divsqrt (
                      .of_o(rounder_flags[2]),
                      .uf_o(rounder_flags[1]),
                      .nx_o(rounder_flags[0]));
+
+    /*********************************************************************************
+                                       END OF ROUNDER
+    *********************************************************************************/
 
     always_comb begin
         if (fsm_SpecialOrInvalidOp && valid_o) begin
