@@ -150,7 +150,7 @@ module divsqrt_special_op (
                     isInvalidOp = 0;
                     isSpecial = 1;
                 end
-                else if (opb_i[31:0] == 1 || &opb_i[31:0]) begin    // Remainder by 1 or -1
+                else if (opb_i[31:0] == 1) begin                    // Remainder by 1
                     result_o    = 0;
                     isInvalidOp = 0;
                     isSpecial = 1;
