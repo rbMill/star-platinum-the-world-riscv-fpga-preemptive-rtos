@@ -172,17 +172,12 @@ module divsqrt_special_op (
                     isInvalidOp = 1;
                     isSpecial = 0;
                 end
-                else if ( fpb_isZero ) begin
+                else if ( fpb_isZero || fpa_cat == INF ) begin
                     result_o    = {opa_i[63] ^ opb_i[63], 63'h7FF0_0000_0000_0000};
                     isInvalidOp = 1;
                     isSpecial = 0;
                 end
-                else if ( fpa_isZero ) begin
-                    result_o    = {opa_i[63] ^ opb_i[63], 63'h0000_0000_0000_0000};
-                    isInvalidOp = 0;
-                    isSpecial   = 1;
-                end
-                else if ( fpb_cat == INF ) begin
+                else if ( fpa_isZero || fpb_cat == INF) begin
                     result_o    = {opa_i[63] ^ opb_i[63], 63'h0000_0000_0000_0000};
                     isInvalidOp = 0;
                     isSpecial   = 1;
@@ -246,7 +241,7 @@ module divsqrt_special_op (
 
     always_comb begin   : DIVIDE_BY_ZERO_OUTPUT
         dz_o = (div_sqrt_opmode_t'(ctrl_i) == FP32_DIV || div_sqrt_opmode_t'(ctrl_i) == FP64_DIV) && 
-               (~fpa_isZero && fpb_isZero);
+               (~(fpa_isZero || fpa_cat != NORM) && fpb_isZero);
     end
 
     always_comb begin
