@@ -177,6 +177,16 @@ module divsqrt_special_op (
                     isInvalidOp = 1;
                     isSpecial = 0;
                 end
+                else if ( fpa_isZero ) begin
+                    result_o    = {opa_i[63] ^ opb_i[63], 63'h0000_0000_0000_0000};
+                    isInvalidOp = 0;
+                    isSpecial   = 1;
+                end
+                else if ( fpb_cat == INF ) begin
+                    result_o    = {opa_i[63] ^ opb_i[63], 63'h0000_0000_0000_0000};
+                    isInvalidOp = 0;
+                    isSpecial   = 1;
+                end
                 else begin
                     result_o    = 0;
                     isInvalidOp = 0;

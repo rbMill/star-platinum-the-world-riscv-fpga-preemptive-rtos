@@ -117,7 +117,7 @@ module alu_top (
     logic [63:0] divsqrt_out;
     logic        divsqrt_valid_o;
     logic [ 4:0] divsqrt_flags;
-    uni_divsqrt divsqrt (.clk(clk),
+    uni_divsqrt2 divsqrt (.clk(clk),
                          .rst_n(rst_n),
                          .valid_i(divsqrt_valid_i),
                          .opa_i(prep_opa),
@@ -128,6 +128,8 @@ module alu_top (
                          .flags_o(divsqrt_flags),
                          .valid_o(divsqrt_valid_o)
                          );
+
+    
 
     /****************************************************************************
                                 END OF OPERATION GROUP 1

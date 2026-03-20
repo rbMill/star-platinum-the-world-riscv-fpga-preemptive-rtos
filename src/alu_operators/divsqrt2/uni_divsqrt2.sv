@@ -1,0 +1,322 @@
+import typedefs::*;
+module uni_divsqrt2 #(
+    parameter MWIDTH    = 53, 
+    parameter GRS_WIDTH = 6,
+    parameter MAX_ITER  = $clog2(MWIDTH+GRS_WIDTH) + 1
+)(
+    input   logic        clk,
+    input   logic        rst_n,
+    input   logic        valid_i,
+    input   logic [63:0] opa_i,
+    input   logic [63:0] opb_i,
+    input   logic [ 2:0] ctrl_i,
+    input   rm_t         rm_i,
+    output  logic [63:0] out_o,
+    output  logic [ 2:0] flags_o,
+    output  logic        valid_o
+);
+
+    //Temporary Solution for Lack of rst_n in the initial design
+    logic gatedvalid;
+    always_comb begin
+        gatedvalid = valid_i && rst_n;
+    end
+
+    /*********************************************************************************
+                            START OF SPECIAL OPERATION CHECKER
+    *********************************************************************************/
+
+    logic [63:0] op_checker_result;
+    logic        op_checker_isSpecial;
+    logic        op_checker_isInvalidOp;
+    logic        op_checker_intComp;
+    logic        op_checker_nv;
+    logic        op_checker_dz;
+    divsqrt_special_op op_checker ( .valid_i(gatedvalid),
+                                    .opa_i(opa_i),
+                                    .opb_i(opb_i),
+                                    .ctrl_i(ctrl_i),
+                                    .result_o(op_checker_result),
+                                    .isSpecial_o(op_checker_isSpecial),
+                                    .isInvalidOp_o(op_checker_isInvalidOp),
+                                    .intcomp_o(op_checker_intComp),
+                                    .nv_o(op_checker_nv),
+                                    .dz_o(op_checker_dz));
+
+    logic fsm_SpecialOrInvalidOp;
+    always_comb begin : IsSpecialOrInvalidOp
+        fsm_SpecialOrInvalidOp = op_checker_isSpecial || op_checker_isInvalidOp;
+    end
+
+    /*********************************************************************************
+                             END OF SPECIAL OPERATION CHECKER
+    *********************************************************************************/
+
+    logic       quo_valid;
+    logic [1:0] state;
+    logic [1:0] next_state;
+    always_ff @( posedge clk ) begin
+        if (!gatedvalid) begin
+            state <= 0;
+        end
+        else begin
+            state <= next_state;
+        end
+    end
+
+    always_comb begin
+        if (ctrl_i[2]) begin
+            if (fsm_SpecialOrInvalidOp) begin
+                next_state = 0;
+            end
+            else if (state == 2) begin
+                next_state = 0;
+            end
+            else if (state == 1 &&  quo_valid) begin
+                next_state = 2;
+            end
+            else if (state == 1 && !quo_valid) begin
+                next_state = state;
+            end
+            else if (state == 3) begin
+                next_state = 0;
+            end
+            else begin
+                next_state = state + 1;
+            end
+        end
+        else begin
+            if (fsm_SpecialOrInvalidOp) begin
+                next_state = 0;
+            end
+            else if (state == 1 && quo_valid) begin
+                next_state = 0;
+            end
+            else if (state == 1 && ~quo_valid) begin
+                next_state = 1;
+            end
+            else if (state == 2 || state == 3) begin
+                next_state = 0;
+            end
+            else begin
+                next_state = state + 1;
+            end
+        end
+    end
+
+    /**********************************************************************
+                    START OF SIGNED TO UNSIGNED CONVERSION
+    **********************************************************************/
+
+    logic get2scomp_a;
+    always_comb begin
+        get2scomp_a = ~|ctrl_i[2:1] && opa_i[31];
+    end
+
+    logic get2scomp_b;
+    always_comb begin
+        get2scomp_b = ~|ctrl_i[2:1] && opb_i[31];
+    end
+
+    logic [31:0] opa_1s;
+    always_comb begin
+        opa_1s = {32{ get2scomp_a }} ^ opa_i;
+    end
+
+    logic [31:0] opb_1s;
+    always_comb begin
+        opb_1s = {32{ get2scomp_b }} ^ opb_i;
+    end
+
+    logic int_sign;
+    always_comb begin
+        int_sign = (opa_i[31] ^ opb_i[31] && ctrl_i == 0) || (opa_i[31] && ctrl_i == 1);
+    end
+
+    logic [31:0] opa2s_o;
+    kogge #(32) opa_twos (
+        .opa_i(opa_1s),
+        .opb_i(0),
+        .cin_i(get2scomp_a),
+        .sum_o(opa2s_o));
+
+    logic [31:0] opb2s_o;
+    kogge #(32) opb_twos (
+        .opa_i(opb_1s),
+        .opb_i(0),
+        .cin_i(get2scomp_b),
+        .sum_o(opb2s_o));
+
+    /**********************************************************************
+                     END OF SIGNED TO UNSIGNED CONVERSION
+    **********************************************************************/
+
+    // TWO'S COMPLEMENT / DIVIDER: Pipeline Registers 1
+    logic [52:0] u_opa;
+    logic [52:0] u_opb;
+    always_ff @( posedge clk ) begin
+        if (!gatedvalid) begin
+            u_opa <= 0;
+            u_opb <= 0;
+        end
+        else if (state == 0) begin
+            if (ctrl_i[2]) begin
+                u_opa <= {|opa_i[62:52], opa_i[51:32], opa2s_o[31:0]};
+                u_opb <= {|opb_i[62:52], opb_i[51:32], opb2s_o[31:0]};
+            end
+            else begin
+                u_opa <= {21'd0, opa2s_o[31:0]};
+                u_opb <= {21'd0, opb2s_o[31:0]};
+            end
+        end
+    end
+
+    logic [2:0] ctrl_2D;
+    rm_t        rm_2D;
+    logic       sign_2D;
+    always_ff @( posedge clk ) begin
+        if (!gatedvalid) begin
+            ctrl_2D <= 0;
+            rm_2D   <= RNE;
+            sign_2D <= 0;
+        end
+        else if (state == 0) begin
+            ctrl_2D <= ctrl_i;
+            rm_2D   <= rm_i;
+            sign_2D <= opa_i[63] ^ opb_i[63];
+        end
+    end
+
+    /**********************************************************************
+                              START OF DIVISION
+    **********************************************************************/
+
+    logic [52:0] quo_D;
+    logic [31:0] rem_D;
+    logic [10:0] exp_D;
+    logic [ 2:0] grs_D;
+    divsqrt2 #(.GRS_WIDTH(GRS_WIDTH), .MAX_ITER(MAX_ITER))
+        div (
+        .clk(clk),
+        .valid_i(gatedvalid && |state),
+        .ctrl_i(ctrl_2D),
+        .opa_i(u_opa),
+        .opb_i(u_opb),
+        .expa_i(opa_i[62:52]),
+        .expb_i(opb_i[62:52]),
+        .int_sign_i(int_sign),
+        .quo_o(quo_D),
+        .rem_o(rem_D),
+        .exp_o(exp_D),
+        .grs_o(grs_D),
+        .valid_o(quo_valid));
+
+    /**********************************************************************
+                               END OF DIVISION
+    **********************************************************************/
+
+    // DIVIDER / ROUNDER: Pipeline Registers
+    logic [51:0] norm_mant_DR;
+    always_ff @( posedge clk ) begin
+        if (!gatedvalid) begin
+            norm_mant_DR <= 0;
+        end
+        else if (state == 1) begin
+            norm_mant_DR <= quo_D;
+        end
+    end
+
+    logic [12:0] norm_exp_DR;
+    always_ff @( posedge clk ) begin
+        if (!gatedvalid) begin
+            norm_exp_DR <= 0;
+        end
+        else if (state == 1) begin
+            norm_exp_DR <= exp_D;
+        end
+    end
+
+    logic [2:0] norm_grs_DR;
+    always_ff @( posedge clk ) begin
+        if (!gatedvalid) begin
+            norm_grs_DR <= 0;
+        end
+        else if (state == 1) begin
+            norm_grs_DR <= grs_D;
+        end
+    end
+
+    logic isDouble_DR;
+    rm_t  rm_DR;
+    logic sign_DR;
+    always_ff @( posedge clk ) begin
+        if (!gatedvalid) begin
+            isDouble_DR <= 0;
+            rm_DR       <= RNE;
+            sign_DR     <= 0;
+        end
+        else if (state == 1) begin
+            isDouble_DR <= &ctrl_2D[2:1];
+            rm_DR       <= rm_2D;
+            sign_DR     <= sign_2D;
+        end
+    end
+
+    /**********************************************************************
+                                START OF ROUNDER
+    **********************************************************************/
+
+    logic [63:0] fp_o;
+    logic [ 2:0] rounder_flags;
+    rounder round (
+        .sign_i(sign_DR),
+        .isDouble_i(isDouble_DR),
+        .rm_i(rm_DR),
+        .grs_i(norm_grs_DR),
+        .unrounded_i(norm_mant_DR),
+        .old_exp_i(norm_exp_DR),
+        .fp_o(fp_o),
+        .of_o(rounder_flags[2]),
+        .uf_o(rounder_flags[1]),
+        .nx_o(rounder_flags[0])
+    );
+
+    /**********************************************************************
+                                 END OF ROUNDER
+    **********************************************************************/
+
+    /**********************************************************************
+                            START OF OUTPUT LOGIC
+    **********************************************************************/   
+
+    always_comb begin
+        valid_o = fsm_SpecialOrInvalidOp || (state == 1 && quo_valid && !ctrl_i[2]) || (state == 2 && ctrl_i[2]);
+    end
+
+    always_comb begin
+        if (fsm_SpecialOrInvalidOp) begin
+            out_o = op_checker_result;
+        end
+        else if (state == 1 && quo_valid && !ctrl_i[2] && !ctrl_i[0]) begin
+            out_o = quo_D;
+        end
+        else if (state == 1 && quo_valid && !ctrl_i[2] && ctrl_i[0]) begin
+            out_o = rem_D;
+        end
+        else if (state == 2 && ctrl_i[2])begin
+            out_o = fp_o;
+        end
+        else begin
+            out_o = 0;
+        end
+    end
+
+    always_comb begin
+        flags_o = {op_checker_nv, op_checker_dz, rounder_flags & {3{~fsm_SpecialOrInvalidOp}}};
+    end
+
+    /**********************************************************************
+                             END OF OUTPUT LOGIC
+    **********************************************************************/    
+
+endmodule
