@@ -12,7 +12,7 @@ module uni_divsqrt2 #(
     input   logic [ 2:0] ctrl_i,
     input   rm_t         rm_i,
     output  logic [63:0] out_o,
-    output  logic [ 2:0] flags_o,
+    output  logic [ 4:0] flags_o,
     output  logic        valid_o
 );
 
@@ -312,7 +312,7 @@ module uni_divsqrt2 #(
     end
 
     always_comb begin
-        flags_o = {op_checker_nv, op_checker_dz, rounder_flags & {3{~fsm_SpecialOrInvalidOp}}};
+        flags_o = {op_checker_nv, op_checker_dz, (rounder_flags & {3{~fsm_SpecialOrInvalidOp}})};
     end
 
     /**********************************************************************

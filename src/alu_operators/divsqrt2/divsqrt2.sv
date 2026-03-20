@@ -319,6 +319,25 @@ module divsqrt2 #(
     /********************************************************************
                        START OF GOLDSCHMIDT ITERATOR
     ********************************************************************/
+    logic isDiv;
+    always_comb begin
+        isDiv = ~(ctrl_i[2] && ctrl_i[0]);
+    end
+
+    logic [11:0] approx;
+    divsqrt_lut lut (   .index_i(denshift_o[MWIDTH-3 -: 8]),
+                        .isDiv_i(isDiv),
+                        .approx_o(approx));
+
+    logic [11:0] lut_approx;
+    always_ff @( posedge clk ) begin
+        if (!valid_i) begin
+            lut_approx <= 0;
+        end
+        else begin
+            lut_approx <= approx;
+        end
+    end
 
     logic [MWIDTH : -GRS_WIDTH] coeff;
     logic [MWIDTH : -GRS_WIDTH] coeff_calc_ai;
@@ -331,7 +350,11 @@ module divsqrt2 #(
     );
 
     always_comb begin
-        if (((state < MAX_ITER + 1) && ctrl_i[2]) || ((state < 7) && !ctrl_i[2])) begin
+        if (state == 1) begin
+            coeff_calc_ai = {lut_approx, (MWIDTH+GRS_WIDTH+1-12)'(0)};
+            coeff_calc_bi = 0;
+        end
+        else if (((state < MAX_ITER + 1) && ctrl_i[2]) || ((state < 7) && !ctrl_i[2])) begin
             coeff_calc_ai = {1'b1, (MWIDTH+GRS_WIDTH)'(0)};
             coeff_calc_bi = den_reg;
         end
