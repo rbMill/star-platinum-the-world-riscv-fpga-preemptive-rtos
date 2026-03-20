@@ -36,7 +36,9 @@ package new_randomizer_pkg;
             INT_ZEROxCORNER,
             INT_CORNERxNORM,
             INT_CORNERxZERO,
-            INT_CORNERxCORNER            
+            INT_CORNERxCORNER,
+            INT_EQUAL,
+            INT_MAGEQUAL            
         } int_coverpoint_t;
 
         // Variables for Generated Ctrl and Rounding Mode
@@ -288,7 +290,7 @@ package new_randomizer_pkg;
 
         endfunction
 
-        function void int_manual_randomize(int int_divisor = 9, int_coverpoint_t whichCoverpoint = int_covpoint);
+        function void int_manual_randomize(int int_divisor = 11, int_coverpoint_t whichCoverpoint = int_covpoint);
 
             int_counter_div = TESTNUM / int_divisor;
 
@@ -343,6 +345,14 @@ package new_randomizer_pkg;
                     intA = signA ? INT32_MIN : INT32_MAX;
                     intB = signB ? INT32_MIN : INT32_MAX;
                 end
+                INT_EQUAL: begin
+                    intA = $random;
+                    intB = intA;
+                end
+                INT_MAGEQUAL: begin
+                    intA = $urandom;
+                    intB = intA;
+                end 
             endcase
             
             op_a = {32'd0, intA};

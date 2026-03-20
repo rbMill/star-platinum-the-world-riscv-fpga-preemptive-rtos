@@ -96,6 +96,8 @@ package new_cover_pkg;
             "INT_CORNER_CASE_x_NORMAL",
             "INT_CORNER_CASE_x_ZERO",
             "INT_CORNER_CASE_x_CORNER_CASE",
+            "INT_EQUAL",
+            "INT_MAGEQUAL",
             "INVALID CATEGORY"
         };
 
