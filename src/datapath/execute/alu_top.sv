@@ -24,7 +24,7 @@ module alu_top (
 
     logic fma_fpOps;
     always_comb begin
-        fma_fpOps = ctrl_i[2] || (ctrl_i[4:3] == 2'b10);
+        fma_fpOps = (ctrl_i[2] && ~&ctrl_i[4:3]) || (ctrl_i[4:3] == 2'b10);
     end
 
     logic divsqrt_fpOps;
@@ -41,7 +41,7 @@ module alu_top (
     logic [63:0] prep_opc;
     logic        prep_valid_i;
     always_comb begin
-        if ( fpdisable_i && ((opgroup_i == 0 && fma_fpOps) || (opgroup_i == 1 && divsqrt_fpOps) || (opgroup_i == 1 && ctrl_i[2]) || (opgroup_i == 3))) begin
+        if ( fpdisable_i && ((opgroup_i == 0 && fma_fpOps) || (opgroup_i == 1 && divsqrt_fpOps) || (opgroup_i == 3))) begin
             prep_opa        = 0;
             prep_opb        = 0;
             prep_opc        = 0;
