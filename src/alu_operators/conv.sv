@@ -27,6 +27,11 @@ module conv (
             shift_count = addsub_out[5:0];
             lr = 1;   
         end
+        else if (&ctrl_i[4:3] & ctrl_i[0] ) begin
+            shifter_in = {mantissa, 53'd0};
+            shift_count = addsub_out[12] ? ~addsub_out + 1 : 0;
+            lr = 0;
+        end
         else begin
             shifter_in = {74'd0, abs_value};
             shift_count = zero_count;
@@ -59,7 +64,7 @@ module conv (
                 mode = ctrl_i[0];
                 addsub_a = exp_in;
                 addsub_b = 11'd896;
-         end
+        end    
     end
 
     // INT to FP
@@ -67,6 +72,8 @@ module conv (
     logic [5:0] zero_count;
     logic [51:0] mantissa_buf;
     logic [10:0] bias_ifp;
+    logic overflow_buf, underflow_buf, inexact_buf;
+
 
     always_comb begin : PREPROCESS_INT
         abs_value = ctrl_i[1] ?  op_a_i : (op_a_i[31] ? (~op_a_i + 1) : op_a_i);     
@@ -88,8 +95,7 @@ module conv (
                         .uf_o(underflow_buf),
                         .nx_o(inexact_buf));
 
-
-    // FP to INT
+    // FP to INT ----------------------------------------------------------------------------------------------------------
     logic sign;
     logic [10:0] exp_in;
     logic [10:0] bias_fpi;
@@ -134,25 +140,84 @@ module conv (
     end
 
 
-    // FP64 to FP32
+    // FP64 to FP32 ----------------------------------------------------------------------------------------------------------
+
+    logic of_buf, uf_buf, nx_buf;
     logic [2:0] grs_ff;
     logic [63:0] round_out;
-    logic overflow_buf, underflow_buf, inexact_buf;
-    always_comb begin : GRS
-        grs_ff[2:1] = mantissa[27:26];
-        grs_ff[0] = |mantissa[25:0];
+    logic [10:0] old_exp_i;
+    logic [51:0] unrounded_i;
+    always_comb begin : ROUNDER_IN
+        if (addsub_out[12]) begin
+            old_exp_i = 0;
+            unrounded_i = {shift_out[105:83], 29'd0};
+            grs_ff[2:1] = shift_out[82:81];
+            grs_ff[0] = |shift_out[80:0];
+        end
+        else if (|addsub_out[11:8] & ~(&op_a_i[62:53] & ~op_a_i[52])) begin
+            old_exp_i = 8'b11111111;
+            unrounded_i = 0;
+            grs_ff = 0;
+       end
+       else begin
+            old_exp_i = addsub_out[7:0];
+            unrounded_i = {op_a_i[51:28], 28'd0};
+            grs_ff[2:1] = op_a_i[27:26];
+            grs_ff[0] = |op_a_i[25:0];
+       end
     end
+
     rounder round ( .sign_i(sign),
-                    .isDouble_i(~isDouble),
+                    .isDouble_i(~ctrl_i[0]),
                     .rm_i(rm_i),
                     .grs_i (ctrl_i[0] ? grs_ff : 3'b0),
-                    .unrounded_i(mantissa[51:28]),
-                    .old_exp_i(exp_in),
+                    .unrounded_i(unrounded_i),
+                    .old_exp_i(old_exp_i),
                     .fp_o(round_out),
-                    .of_o(overflow_buf),
-                    .uf_o(underflow_buf),
-                    .nx_o(inexact_buf));
+                    .of_o(of_buf),
+                    .uf_o(uf_buf),
+                    .nx_o(nx_buf));
 
+    logic [63:0] out_buf;
+    logic nv_out, of_out, uf_out, nx_out;
+        always_comb begin : SPECIAL_CASES
+        if (~|op_a_i[62:0]) begin
+            out_buf = {sign, 63'd0};
+            nv_out = 0;
+            of_out = 0;
+            uf_out = 0;
+            nx_out = 0; 
+        end
+        else if (&op_a_i[62:52] & |op_a_i[51:0]) begin
+            out_buf = {4'd0, {9{1'b1}}, 51'd0};
+            nv_out = op_a_i[51] ? 0 : 1;      
+        end
+        else if (&op_a_i[62:52] & ~|op_a_i[51:0]) begin
+            out_buf = {sign, {3{1'b0}}, {8{1'b1}}, {52{1'b0}}};
+            nv_out = 0;
+            of_out = 0;
+            uf_out = 0;
+            nx_out = 0; 
+        end
+        else begin
+            out_buf = round_out;
+            of_out = of_buf;
+            uf_out = uf_buf;
+            nx_out = nx_buf;
+        end
+    end
+
+//FP32 TO FP64
+    logic [51:0] normalized;
+    logic [10:0] final_exp;
+    logic [2:0] grs_bits;
+    normalizer norm ( .isDouble_i(~ctrl_i[0]),
+                      .isInt_n(0),  
+                      .unnormalized_i({3'b000, op_a_i[51:28], 32'd0}),
+                      .old_exp_i(addsub_out),
+                      .normalized_o(normalized),
+                      .new_exp_o(final_exp),
+                      .grs_o(grs_bits));        
 
     //OUTPUT
     always_comb begin : OUT_STATUSFLAGS
@@ -195,10 +260,35 @@ module conv (
         end
         
         else begin
-            out = ctrl_i[0] ? round_out : {sign, addsub_out[10:0], 29'd0,mantissa[51:28]};
-            of_o = overflow_buf;
-            uf_o = underflow_buf;
-            nx_o = inexact_buf;
+            if (ctrl_i[0]) begin
+                out = out_buf;
+                nv_o = nv_out;
+                of_o = of_out;
+                uf_o = uf_out;
+                nx_o = nx_out; 
+            end
+            else begin
+                if (|op_a_i[62:0]) begin
+                    if (~|op_a_i[59:52]) begin
+                        out = {sign, final_exp, normalized}; 
+                    end
+                    else if (&op_a_i[59:52] & |op_a_i[51:28]) begin
+                        out = {1'b0, {12{1'b1}}, 51'd0};
+                        nv_o = op_a_i[51] ? 0 : 1;
+                    end
+                    else if (&op_a_i[59:52]) begin
+                        out = {sign, 11'b11111111111, 52'd0};
+                        nv_o = 0;
+                    end
+                    else begin
+                        out = {sign, addsub_out[10:0], op_a_i[51-:23], 29'd0};
+                        nv_o = 0;
+                    end
+                end
+                else begin
+                   out = {sign, 63'd0}; 
+                end
+            end
         end
     end
 endmodule
