@@ -61,7 +61,7 @@ package conv_cov_pkg;
             ctrl inside {[0:9]}; 
         }
         constraint f2i_s {
-            ctrl inside {4,5};
+            ctrl inside {9};
         }
 
         function new();

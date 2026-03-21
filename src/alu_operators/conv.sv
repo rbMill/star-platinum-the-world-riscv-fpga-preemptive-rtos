@@ -1,12 +1,9 @@
 module conv (
-    input logic [63:0] op_a_i,
-    input logic [4:0] ctrl_i,
-    input logic [2:0] rm_i,
-    output logic [63:0] out,
-    output logic nv_o,
-    output logic of_o,
-    output logic uf_o,
-    output logic nx_o
+    input logic     [63:0]  op_a_i,
+    input logic     [4:0]   ctrl_i,
+    input logic     [2:0]   rm_i,
+    output logic    [63:0]  out,
+    output logic    [3:0]   status_flags_o // {NV, OF, UF, NX}
 );
 
     // SHIFTER AND ADDSUB BLOCK
@@ -67,7 +64,7 @@ module conv (
         end    
     end
 
-    // INT to FP
+    // INT to FP --------------------------------------------------------------------------------------------------------
     logic [31:0] abs_value;
     logic [5:0] zero_count;
     logic [51:0] mantissa_buf;
@@ -143,6 +140,7 @@ module conv (
     // FP64 to FP32 ----------------------------------------------------------------------------------------------------------
 
     logic of_buf, uf_buf, nx_buf;
+    logic [3:0] status_flags_buf;
     logic [2:0] grs_ff;
     logic [63:0] round_out;
     logic [10:0] old_exp_i;
@@ -174,36 +172,29 @@ module conv (
                     .unrounded_i(unrounded_i),
                     .old_exp_i(old_exp_i),
                     .fp_o(round_out),
-                    .of_o(of_buf),
-                    .uf_o(uf_buf),
-                    .nx_o(nx_buf));
+                    .of_o(status_flags_buf[2]),
+                    .uf_o(status_flags_buf[1]),
+                    .nx_o(status_flags_buf[0]));
 
     logic [63:0] out_buf;
-    logic nv_out, of_out, uf_out, nx_out;
+    logic [3:0] status_flags_out;
         always_comb begin : SPECIAL_CASES
         if (~|op_a_i[62:0]) begin
             out_buf = {sign, 63'd0};
-            nv_out = 0;
-            of_out = 0;
-            uf_out = 0;
-            nx_out = 0; 
+            status_flags_out = 4'd0;
         end
         else if (&op_a_i[62:52] & |op_a_i[51:0]) begin
             out_buf = {4'd0, {9{1'b1}}, 51'd0};
-            nv_out = op_a_i[51] ? 0 : 1;      
+            status_flags_out[3] = op_a_i[51] ? 0 : 1;
+            status_flags_out[2:0] = 0;      
         end
         else if (&op_a_i[62:52] & ~|op_a_i[51:0]) begin
             out_buf = {sign, {3{1'b0}}, {8{1'b1}}, {52{1'b0}}};
-            nv_out = 0;
-            of_out = 0;
-            uf_out = 0;
-            nx_out = 0; 
+            status_flags_out = 4'd0;
         end
         else begin
             out_buf = round_out;
-            of_out = of_buf;
-            uf_out = uf_buf;
-            nx_out = nx_buf;
+            status_flags_out = status_flags_buf;
         end
     end
 
@@ -225,36 +216,41 @@ module conv (
 
             if (ctrl_i[2]) begin
                 if (ctrl_i[1]) begin
-                    nv_o = (|int_out ? 0 : (addsub_out[12] ? 0 : 1)) | &int_out[30:0] ;
-                    nx_o = |int_out ? 0 : (addsub_out[12] ? 1 : 0) ;
+                    status_flags_o[3] = (|int_out ? 0 : (addsub_out[12] ? 0 : 1)) | &int_out[30:0] ;
+                    status_flags_o[0] = |int_out ? 0 : (addsub_out[12] ? 1 : 0) ;
 
                     if (addsub_out >= 31 && ~addsub_out[12]) begin
                         out = sign? ~int_out : int_out;
+                        status_flags_o[2:1] = 0;
                     end
                     else begin
                         out = int_out;
+                        status_flags_o[2:1] = 0;
                     end
                 end
                 else begin
                     out = int_out;
-                    nv_o = (&int_out[30:0]); 
-                    nx_o =  ~|int_out[31:0] ;
+                    status_flags_o[3] = (&int_out[30:0]); 
+                    status_flags_o[0] =  ~|int_out[31:0] ;
+                    status_flags_o[2:1] = 0;
                 end
             end
 
             else begin
                 if (ctrl_i[0]) begin
-                    nx_o = 0;
                     if (ctrl_i[1]) begin
                         out = |op_a_i ? {1'b0, addsub_out[10:0], shift_out[30:0],21'b0} : 64'd0;
+                        status_flags_o = 4'd0;
                     end
                     else begin
                         out = |op_a_i ? {op_a_i[31], addsub_out[10:0], shift_out[30:0],21'b0} : 64'd0;
+                        status_flags_o = 4'd0;
                     end
                 end
                 else begin
                     out = |op_a_i ? i2f_round_out : 64'd0;
-                    nx_o = inexact_buf;
+                    status_flags_o[0] = inexact_buf;
+                    status_flags_o[3:1] = 0;
                 end
             end
         end
@@ -262,31 +258,30 @@ module conv (
         else begin
             if (ctrl_i[0]) begin
                 out = out_buf;
-                nv_o = nv_out;
-                of_o = of_out;
-                uf_o = uf_out;
-                nx_o = nx_out; 
+                status_flags_o = status_flags_out;
             end
             else begin
                 if (|op_a_i[62:0]) begin
+                    status_flags_o[2:0] = 0;
                     if (~|op_a_i[59:52]) begin
                         out = {sign, final_exp, normalized}; 
                     end
                     else if (&op_a_i[59:52] & |op_a_i[51:28]) begin
                         out = {1'b0, {12{1'b1}}, 51'd0};
-                        nv_o = op_a_i[51] ? 0 : 1;
+                        status_flags_o[3] = op_a_i[51] ? 0 : 1;
                     end
                     else if (&op_a_i[59:52]) begin
                         out = {sign, 11'b11111111111, 52'd0};
-                        nv_o = 0;
+                        status_flags_o[3] = 0;
                     end
                     else begin
                         out = {sign, addsub_out[10:0], op_a_i[51-:23], 29'd0};
-                        nv_o = 0;
+                        status_flags_o[3] = 0;
                     end
                 end
                 else begin
                    out = {sign, 63'd0}; 
+                   status_flags_o = 4'd0;
                 end
             end
         end

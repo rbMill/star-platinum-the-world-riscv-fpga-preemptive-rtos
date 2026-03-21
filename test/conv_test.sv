@@ -55,10 +55,8 @@ module conv_test;
                .ctrl_i(dut_ctrl),
                .rm_i(cov.rm),
                .out(dut_out64),
-               .nv_o(dut_flags[3]),
-               .of_o(dut_flags[2]),
-               .uf_o(dut_flags[1]),
-               .nx_o(dut_flags[0]));
+               .status_flags_o(dut_flags)
+            );
     /*
         INSTANTIATE YOUR DUT HERE 
         Note:
@@ -324,8 +322,8 @@ module conv_test;
                     $fdisplay(file, "           AddSub_A: %b", dut.exp_addsub.opa_i);                    
                     $fdisplay(file, "           AddSub_B: %b", dut.exp_addsub.opb_i);
                     $fdisplay(file, "         AddSub_Out: %b", dut.exp_addsub.out);
-                    $fdisplay(file, "        IntRound_In: %b", dut.rounder.op_a_i);
-                    $fdisplay(file, "       IntRound_Out: %b", dut.rounder.out_o);
+                    //$fdisplay(file, "        IntRound_In: %b", dut.rounder.op_a_i);
+                    //$fdisplay(file, "       IntRound_Out: %b", dut.rounder.out_o);
                     $fdisplay(file, "          Round_Exp: %b", dut.round.old_exp_i);
                     $fdisplay(file, "     Round_Mantissa: %b", dut.round.unrounded_i);
                     $fdisplay(file, "          Round_Out: %b", dut.round.fp_o);
