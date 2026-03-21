@@ -125,7 +125,7 @@ module conv (
             if (addsub_out >= 31) begin
                 int_out =  ctrl_i[0] ?  {64{1'b1}} : {31{1'b1}} ;
             end
-            else if (addsub_out < 31) begin
+            else begin
                 if (|int_buf & ~(int_buf == 1)) begin
                     int_out = sign ? ~int_buf + 1 : int_buf;
                 end
