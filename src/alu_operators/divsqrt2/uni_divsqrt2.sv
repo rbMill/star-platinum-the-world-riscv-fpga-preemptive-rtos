@@ -1,8 +1,8 @@
 import typedefs::*;
 module uni_divsqrt2 #(
     parameter MWIDTH    = 53, 
-    parameter GRS_WIDTH = 6,
-    parameter MAX_ITER  = $clog2(MWIDTH+GRS_WIDTH) + 1
+    parameter GRS_WIDTH = 10,
+    parameter MAX_ITER  = 9
 )(
     input   logic        clk,
     input   logic        rst_n,
@@ -18,7 +18,7 @@ module uni_divsqrt2 #(
 
     //Temporary Solution for Lack of rst_n in the initial design
     logic gatedvalid;
-    always_comb begin
+    always_comb begin   : GATED_VALID
         gatedvalid = valid_i && rst_n;
     end
 
@@ -44,7 +44,7 @@ module uni_divsqrt2 #(
                                     .dz_o(op_checker_dz));
 
     logic fsm_SpecialOrInvalidOp;
-    always_comb begin : IsSpecialOrInvalidOp
+    always_comb begin : IS_SPECIAL_OR_INVALID_OP
         fsm_SpecialOrInvalidOp = op_checker_isSpecial || op_checker_isInvalidOp;
     end
 
@@ -55,7 +55,7 @@ module uni_divsqrt2 #(
     logic       quo_valid;
     logic [1:0] state;
     logic [1:0] next_state;
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin    : UNI_DIVSQRT_STATE
         if (!gatedvalid) begin
             state <= 0;
         end
@@ -64,8 +64,8 @@ module uni_divsqrt2 #(
         end
     end
 
-    always_comb begin
-        if (ctrl_i[2]) begin
+    always_comb begin   : UNI_DIVSQRT_NEXT_STATE
+        if (ctrl_i[2]) begin    
             if (fsm_SpecialOrInvalidOp) begin
                 next_state = 0;
             end
@@ -109,28 +109,28 @@ module uni_divsqrt2 #(
     **********************************************************************/
 
     logic get2scomp_a;
-    always_comb begin
+    always_comb begin   : COMPLEMENT_OPA_SIGNAL
         get2scomp_a = ~|ctrl_i[2:1] && opa_i[31];
     end
 
     logic get2scomp_b;
-    always_comb begin
+    always_comb begin   : COMPLEMENT_OPB_SIGNAL
         get2scomp_b = ~|ctrl_i[2:1] && opb_i[31];
     end
 
     logic [31:0] opa_1s;
-    always_comb begin
+    always_comb begin   : ONES_COMPLEMENT_OPA_INPUT
         opa_1s = {32{ get2scomp_a }} ^ opa_i;
     end
 
     logic [31:0] opb_1s;
-    always_comb begin
+    always_comb begin   : ONES_COMPLEMENT_OPB_INPUT
         opb_1s = {32{ get2scomp_b }} ^ opb_i;
     end
 
     logic int_sign;
-    always_comb begin
-        int_sign = (opa_i[31] ^ opb_i[31] && ctrl_i == 0) || (opa_i[31] && ctrl_i == 1);
+    always_comb begin   : INTEGER_SIGN
+        int_sign = ((opa_i[31] ^ opb_i[31]) && (ctrl_i == 0)) || (opa_i[31] && ctrl_i == 1);
     end
 
     logic [31:0] opa2s_o;
@@ -154,7 +154,7 @@ module uni_divsqrt2 #(
     // TWO'S COMPLEMENT / DIVIDER: Pipeline Registers 1
     logic [52:0] u_opa;
     logic [52:0] u_opb;
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin    : UNSIGNED_OPA_OPB_REGISTERS
         if (!gatedvalid) begin
             u_opa <= 0;
             u_opb <= 0;
@@ -174,8 +174,8 @@ module uni_divsqrt2 #(
     logic [2:0] ctrl_2D;
     rm_t        rm_2D;
     logic       sign_2D;
-    always_ff @( posedge clk ) begin
-        if (!gatedvalid) begin
+    always_ff @( posedge clk ) begin    : CTRL_RM_SIGN_REGISTERS
+        if (!gatedvalid) begin  
             ctrl_2D <= 0;
             rm_2D   <= RNE;
             sign_2D <= 0;
@@ -217,7 +217,7 @@ module uni_divsqrt2 #(
 
     // DIVIDER / ROUNDER: Pipeline Registers
     logic [51:0] norm_mant_DR;
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin    : NORMALIZED_MANTISSA_REGISTER
         if (!gatedvalid) begin
             norm_mant_DR <= 0;
         end
@@ -227,7 +227,7 @@ module uni_divsqrt2 #(
     end
 
     logic [12:0] norm_exp_DR;
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin    : NORMALIZED_EXPONENT_REGISTER
         if (!gatedvalid) begin
             norm_exp_DR <= 0;
         end
@@ -237,7 +237,7 @@ module uni_divsqrt2 #(
     end
 
     logic [2:0] norm_grs_DR;
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin    : NORMALIZED_GRS_REGISTER
         if (!gatedvalid) begin
             norm_grs_DR <= 0;
         end
@@ -249,7 +249,7 @@ module uni_divsqrt2 #(
     logic isDouble_DR;
     rm_t  rm_DR;
     logic sign_DR;
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin    : ISDOUBLE_RM_SIGN_REGISTER
         if (!gatedvalid) begin
             isDouble_DR <= 0;
             rm_DR       <= RNE;
@@ -289,11 +289,11 @@ module uni_divsqrt2 #(
                             START OF OUTPUT LOGIC
     **********************************************************************/   
 
-    always_comb begin
+    always_comb begin   : OUTPUT_FINAL_VALID
         valid_o = fsm_SpecialOrInvalidOp || (state == 1 && quo_valid && !ctrl_i[2]) || (state == 2 && ctrl_i[2]);
     end
 
-    always_comb begin
+    always_comb begin   : OUTPUT_FINAL
         if (fsm_SpecialOrInvalidOp) begin
             out_o = op_checker_result;
         end
@@ -311,7 +311,7 @@ module uni_divsqrt2 #(
         end
     end
 
-    always_comb begin
+    always_comb begin   : OUTPUT_FLAGS
         flags_o = {op_checker_nv, op_checker_dz, (rounder_flags & {3{~fsm_SpecialOrInvalidOp}})};
     end
 

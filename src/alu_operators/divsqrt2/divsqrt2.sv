@@ -33,7 +33,7 @@ module divsqrt2 #(
     logic [FSMWIDTH - 1 : 0] state;
     logic [FSMWIDTH - 1 : 0] next_state;
 
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin : STATE
         if (!valid_i) begin
             state <= 0;
         end
@@ -42,7 +42,7 @@ module divsqrt2 #(
         end
     end
      
-    always_comb begin
+    always_comb begin   : NEXT_STATE
         if ( (({ctrl_i[2], ctrl_i[0]} == 0 && state == 8)  ||
                    ({ctrl_i[2], ctrl_i[0]} == 1 && state == 9)  ||
                    ( ctrl_i[2] && state == MAX_ITER+2) )) begin
@@ -71,7 +71,7 @@ module divsqrt2 #(
         .out(num_lzc_o)
     );
 
-    always_comb begin
+    always_comb begin   : NUMERATOR_LZC_INPUT
         if (state > MAX_ITER) begin
             num_lzc_i = num_reg;
         end
@@ -87,7 +87,7 @@ module divsqrt2 #(
         .out(den_lzc_o)
     );
 
-    always_comb begin
+    always_comb begin   : DENOMINATOR_LZC_INPUT
         if (state > MAX_ITER) begin
             den_lzc_i = den_reg;
         end
@@ -116,7 +116,7 @@ module divsqrt2 #(
     );
 
     logic [12:0] exp_buf_reg;
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin    : EXP_BUFFER
         if (!valid_i) begin
             exp_buf_reg <= 0;
         end
@@ -126,7 +126,7 @@ module divsqrt2 #(
     end
 
     logic [12:0] new_exp_reg;
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin    : NEW_EXP_BUFFER
         if (!valid_i) begin
             new_exp_reg <= 0;
         end
@@ -136,7 +136,7 @@ module divsqrt2 #(
     end
 
     logic IsNewExpNeg;
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin    : IS_NEWEXP_NEG
         if (!valid_i) begin
             IsNewExpNeg <= 0;
         end
@@ -145,7 +145,7 @@ module divsqrt2 #(
         end
     end
 
-    always_comb begin
+    always_comb begin   : EXP_ADDSUB_INPUTS
         case (state)
             0: begin
                 exp_calc_ai     = exp_buf_reg;
@@ -230,7 +230,7 @@ module divsqrt2 #(
         .out(numshift_o)
     );
 
-    always_comb begin
+    always_comb begin   : NUMERATOR_SHIFTER_INPUTS
         if (state == 7 && !ctrl_i[2]) begin
             numshift_i      = num_reg;
             numshift_count  = exp_buf_reg[12] ? 0 : exp_buf_reg[11:0];
@@ -261,7 +261,7 @@ module divsqrt2 #(
         .out(denshift_o)
     );
 
-    always_comb begin
+    always_comb begin   : DENOMINATOR_SHIFTER_INPUTS
         if (state == MAX_ITER + 1 && ctrl_i[2]) begin
             if (IsNewExpNeg) begin
                 denshift_i      = den_reg;
@@ -320,7 +320,7 @@ module divsqrt2 #(
                        START OF GOLDSCHMIDT ITERATOR
     ********************************************************************/
     logic isDiv;
-    always_comb begin
+    always_comb begin   : IS_DIV
         isDiv = ~(ctrl_i[2] && ctrl_i[0]);
     end
 
@@ -330,7 +330,7 @@ module divsqrt2 #(
                         .approx_o(approx));
 
     logic [11:0] lut_approx;
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin    : LUT_APPROX_REG
         if (!valid_i) begin
             lut_approx <= 0;
         end
@@ -349,7 +349,7 @@ module divsqrt2 #(
         .out(coeff)
     );
 
-    always_comb begin
+    always_comb begin   : COEFFICIENT_ADDSUB
         if (state == 1) begin
             coeff_calc_ai = {lut_approx, (MWIDTH+GRS_WIDTH+1-12)'(0)};
             coeff_calc_bi = 0;
@@ -382,7 +382,7 @@ module divsqrt2 #(
 
     logic [MWIDTH     :   -GRS_WIDTH] num_fact_b;
     logic [2*MWIDTH-1 : -2*GRS_WIDTH] num_prod;
-    always_comb begin
+    always_comb begin   : OPB_NUMERATOR_MULTIPLIER
         if (state == 8 && (ctrl_i == 1 || ctrl_i == 3)) begin
             num_fact_b = opb_i;
         end
@@ -413,7 +413,7 @@ module divsqrt2 #(
                         END OF GOLDSCHMIDT ITERATOR
     ********************************************************************/
 
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin    : NUMERATOR_REGISTER
         if (!valid_i) begin
             num_reg <= 0;
         end
@@ -423,11 +423,22 @@ module divsqrt2 #(
         else if (!ctrl_i[2] && (state == 0 || state == 7)) begin
             num_reg <= numshift_o;
         end
+        else if (opa_i == opb_i) begin
+            num_reg <= {2'd1, (MWIDTH+GRS_WIDTH-1)'(0)};
+        end
         else if ( ctrl_i[2] && (state > 0 && state < MAX_ITER)) begin
-            num_reg[MWIDTH-1:-GRS_WIDTH+1] <=  num_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
-            num_reg[         -GRS_WIDTH  ] <= |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
+            if (&num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1) -: 6]) begin
+                num_reg[MWIDTH-1:-GRS_WIDTH+1] <=  num_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
+                num_reg[         -GRS_WIDTH  ] <= |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
+            end
+            else begin
+                num_reg <=  num_prod[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH];
+            end
+            // num_reg[MWIDTH-1:-GRS_WIDTH+1] <=  num_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
+            // num_reg[         -GRS_WIDTH  ] <= |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
         end
         else if (!ctrl_i[2] && (state > 0 && state < 7)) begin
+            // num_reg <=  num_prod[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH];
             num_reg[MWIDTH-1:-GRS_WIDTH+1] <=  num_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
             num_reg[         -GRS_WIDTH  ] <= |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
         end
@@ -436,9 +447,15 @@ module divsqrt2 #(
         end
     end
 
-    always_ff @( posedge clk ) begin
+    always_ff @( posedge clk ) begin    : DENOMINATOR_REGISTER
         if (!valid_i) begin
             den_reg <= 0;
+        end
+        else if (opa_i == opb_i) begin
+            den_reg <= {2'd1, (MWIDTH+GRS_WIDTH-1)'(0)};
+        end
+        else if (state == 5) begin
+            den_reg <= {2'd1, (MWIDTH+GRS_WIDTH-1)'(0)};
         end
         else if (state == 0 || state == MAX_ITER + 1) begin
             den_reg <= denshift_o;
@@ -447,19 +464,44 @@ module divsqrt2 #(
             den_reg <= num_reg;
         end
         else if ( ctrl_i[2] && (state > 0 && state < MAX_ITER)) begin
-            den_reg[MWIDTH-1:-GRS_WIDTH+1] <=  den_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
-            den_reg[         -GRS_WIDTH  ] <= |den_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
+            den_reg <=  den_prod[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH];
+            // den_reg[MWIDTH-1:-GRS_WIDTH+1] <=  den_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
+            // den_reg[         -GRS_WIDTH  ] <= |den_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
         end
         else if (!ctrl_i[2] && (state > 0 && state < 7)) begin
-            den_reg[MWIDTH-1:-GRS_WIDTH+1] <=  den_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
-            den_reg[         -GRS_WIDTH  ] <= |den_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
+            den_reg <=  den_prod[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH];
+            // den_reg[MWIDTH-1:-GRS_WIDTH+1] <=  den_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
+            // den_reg[         -GRS_WIDTH  ] <= |den_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
         end
     end
 
     /********************************************************************
+                          START OF STICKY BIT LOGIC
+    ********************************************************************/ 
+
+    logic sticky;
+    always_ff @( posedge clk ) begin    : STICKY_BIT
+        if (~valid_i) begin
+            sticky <= 0;
+        end
+        else if (state < 6 && isDiv &&  &ctrl_i[2:1]) begin
+            sticky <= sticky || |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH) : -2*GRS_WIDTH];
+        end
+        else if (state < 6 && isDiv && ~&ctrl_i[2:1]) begin
+            sticky <= sticky || |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH) -: 2*GRS_WIDTH];
+        end
+    end
+
+    /********************************************************************
+                           END OF STICKY BIT LOGIC
+    ********************************************************************/ 
+
+
+
+    /********************************************************************
                             START OF OUTPUT LOGIC
     ********************************************************************/
-    always_comb begin
+    always_comb begin   : OUTPUT_EXPONENT
         if (((new_exp_reg >= 2047) && ctrl_i == 6) ||
             ((new_exp_reg >=  255) && ctrl_i == 4)) begin
             exp_o = {11{1'b1}};
@@ -469,7 +511,7 @@ module divsqrt2 #(
         end
     end
     
-    always_comb begin
+    always_comb begin   : OUTPUT_QUOTIENT_MANTISSA
         if (opb_i == 1) begin
             quo_o = opa_i;
         end
@@ -489,15 +531,18 @@ module divsqrt2 #(
         else if (exp_buf_reg[12]) begin
             quo_o = 0;
         end
-        else if (!ctrl_i[2] && opa_i == opb_i) begin
-            quo_o = 1;
-        end
+        // else if (!ctrl_i[2] && (opa_i == opb_i) && ~int_sign_i) begin
+        //     quo_o = 1;
+        // end
+        // else if (!ctrl_i[2] && (opa_i == opb_i) &&  int_sign_i) begin
+        //     quo_o = {32{1'b1}};
+        // end
         else begin
             quo_o = coeff;
         end
     end
 
-    always_comb begin
+    always_comb begin   : OUTPUT_REMAINDER
         if (opb_i == 1 || opa_i == 0 || (opa_i == opb_i)) begin
             rem_o = 0;
         end
@@ -506,21 +551,21 @@ module divsqrt2 #(
         end
     end
 
-    always_comb begin
+    always_comb begin   : OUTPUT_GRS
         if (opa_i == opb_i) begin
             grs_o        = 0;
         end 
         else if (&ctrl_i[2:1]) begin
             grs_o[-1:-2] =  den_reg[-1 :         -2];
-            grs_o[   -3] = |den_reg[-3 : -GRS_WIDTH] || (IsNewExpNeg && |opa_i);
+            grs_o[   -3] = |den_reg[-3 : -GRS_WIDTH] || (IsNewExpNeg && |opa_i) || sticky;
         end
         else begin
             grs_o[-1:-2] =  den_reg[28 : 27];
-            grs_o[   -3] = |den_reg[26 : 10] || (IsNewExpNeg && |opa_i);
+            grs_o[   -3] = |den_reg[26 : 10] || (IsNewExpNeg && |opa_i) || sticky;
         end
     end
 
-    always_comb begin
+    always_comb begin   : OUTPUT_VALID
         if ({ctrl_i[2], ctrl_i[0]} == 0) begin
             valid_o = state == 8;
         end
