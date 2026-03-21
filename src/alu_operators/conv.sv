@@ -92,6 +92,26 @@ module conv (
                         .uf_o(underflow_buf),
                         .nx_o(inexact_buf));
 
+    logic [63:0] i2f_o;
+    logic [3:0] i2f_sf_o;
+    always_comb begin : I2F_OUT
+        if (ctrl_i[0]) begin
+            if (ctrl_i[1]) begin
+                i2f_o = |op_a_i ? {1'b0, addsub_out[10:0], shift_out[30:0],21'b0} : 64'd0;
+                i2f_sf_o = 4'd0;
+            end
+            else begin
+                i2f_o = |op_a_i ? {op_a_i[31], addsub_out[10:0], shift_out[30:0],21'b0} : 64'd0;
+                i2f_sf_o = 4'd0;
+            end
+        end
+        else begin
+            i2f_o = |op_a_i ? i2f_round_out : 64'd0;
+            i2f_sf_o[0] = inexact_buf;
+            i2f_sf_o[3:1] = 0;
+        end
+    end
+
     // FP to INT ----------------------------------------------------------------------------------------------------------
     logic sign;
     logic [10:0] exp_in;
@@ -136,6 +156,29 @@ module conv (
         end   
     end
 
+    logic [63:0] f2i_o;
+    logic [3:0] f2i_sf_o;
+    always_comb begin : F2I_OUT
+        if (ctrl_i[1]) begin
+            f2i_sf_o[3] = (|int_out ? 0 : (addsub_out[12] ? 0 : 1)) | &int_out[30:0] ;
+            f2i_sf_o[0] = |int_out ? 0 : (addsub_out[12] ? 1 : 0) ;
+
+            if (addsub_out >= 31 && ~addsub_out[12]) begin
+                f2i_o = sign? ~int_out : int_out;
+                f2i_sf_o[2:1] = 0;
+            end
+            else begin
+                f2i_o = int_out;
+                f2i_sf_o[2:1] = 0;
+            end
+        end
+        else begin
+            f2i_o = int_out;
+            f2i_sf_o[3] = (&int_out[30:0]); 
+            f2i_sf_o[0] =  ~|int_out[31:0] ;
+            f2i_sf_o[2:1] = 0;
+        end
+    end    
 
     // FP64 to FP32 ----------------------------------------------------------------------------------------------------------
 
@@ -176,25 +219,25 @@ module conv (
                     .uf_o(status_flags_buf[1]),
                     .nx_o(status_flags_buf[0]));
 
-    logic [63:0] out_buf;
-    logic [3:0] status_flags_out;
-        always_comb begin : SPECIAL_CASES
+    logic [63:0] dpsp_o;
+    logic [3:0] dpsp_sf_o;
+        always_comb begin : FP64_TO_FP32_OUT
         if (~|op_a_i[62:0]) begin
-            out_buf = {sign, 63'd0};
-            status_flags_out = 4'd0;
+            dpsp_o = {sign, 63'd0};
+            dpsp_sf_o = 4'd0;
         end
         else if (&op_a_i[62:52] & |op_a_i[51:0]) begin
-            out_buf = {4'd0, {9{1'b1}}, 51'd0};
-            status_flags_out[3] = op_a_i[51] ? 0 : 1;
-            status_flags_out[2:0] = 0;      
+            dpsp_o = {4'd0, {9{1'b1}}, 51'd0};
+            dpsp_sf_o[3] = op_a_i[51] ? 0 : 1;
+            dpsp_sf_o[2:0] = 0;      
         end
         else if (&op_a_i[62:52] & ~|op_a_i[51:0]) begin
-            out_buf = {sign, {3{1'b0}}, {8{1'b1}}, {52{1'b0}}};
-            status_flags_out = 4'd0;
+            dpsp_o = {sign, {3{1'b0}}, {8{1'b1}}, {52{1'b0}}};
+            dpsp_sf_o = 4'd0;
         end
         else begin
-            out_buf = round_out;
-            status_flags_out = status_flags_buf;
+            dpsp_o = round_out;
+            dpsp_sf_o = status_flags_buf;
         end
     end
 
@@ -208,81 +251,57 @@ module conv (
                       .old_exp_i(addsub_out),
                       .normalized_o(normalized),
                       .new_exp_o(final_exp),
-                      .grs_o(grs_bits));        
+                      .grs_o(grs_bits));      
 
-    //OUTPUT
+    logic [63:0] spdp_o;
+    logic [3:0] spdp_sf_o;
+    always_comb begin : FP32_TO_FP64_OUT
+        if (|op_a_i[62:0]) begin
+            spdp_sf_o[2:0] = 0;
+            if (~|op_a_i[59:52]) begin
+                spdp_o = {sign, final_exp, normalized};
+                spdp_sf_o[3] = 0; 
+            end
+            else if (&op_a_i[59:52] & |op_a_i[51:28]) begin
+                spdp_o = {1'b0, {12{1'b1}}, 51'd0};
+                spdp_sf_o[3] = op_a_i[51] ? 0 : 1;
+            end
+            else if (&op_a_i[59:52]) begin
+                spdp_o = {sign, 11'b11111111111, 52'd0};
+                spdp_sf_o[3] = 0;
+            end
+            else begin
+                spdp_o = {sign, addsub_out[10:0], op_a_i[51-:23], 29'd0};
+                spdp_sf_o[3] = 0;
+            end
+        end
+        else begin
+            spdp_o = {sign, 63'd0}; 
+            spdp_sf_o = 4'd0;
+        end
+    end
+
+    //OUTPUT -----------------------------------------------------------------------------------------------------------
     always_comb begin : OUT_STATUSFLAGS
         if (^ctrl_i[4:3]) begin
-
             if (ctrl_i[2]) begin
-                if (ctrl_i[1]) begin
-                    status_flags_o[3] = (|int_out ? 0 : (addsub_out[12] ? 0 : 1)) | &int_out[30:0] ;
-                    status_flags_o[0] = |int_out ? 0 : (addsub_out[12] ? 1 : 0) ;
-
-                    if (addsub_out >= 31 && ~addsub_out[12]) begin
-                        out = sign? ~int_out : int_out;
-                        status_flags_o[2:1] = 0;
-                    end
-                    else begin
-                        out = int_out;
-                        status_flags_o[2:1] = 0;
-                    end
-                end
-                else begin
-                    out = int_out;
-                    status_flags_o[3] = (&int_out[30:0]); 
-                    status_flags_o[0] =  ~|int_out[31:0] ;
-                    status_flags_o[2:1] = 0;
-                end
+                out = f2i_o;
+                status_flags_o = f2i_sf_o;
             end
-
             else begin
-                if (ctrl_i[0]) begin
-                    if (ctrl_i[1]) begin
-                        out = |op_a_i ? {1'b0, addsub_out[10:0], shift_out[30:0],21'b0} : 64'd0;
-                        status_flags_o = 4'd0;
-                    end
-                    else begin
-                        out = |op_a_i ? {op_a_i[31], addsub_out[10:0], shift_out[30:0],21'b0} : 64'd0;
-                        status_flags_o = 4'd0;
-                    end
-                end
-                else begin
-                    out = |op_a_i ? i2f_round_out : 64'd0;
-                    status_flags_o[0] = inexact_buf;
-                    status_flags_o[3:1] = 0;
-                end
+                out = i2f_o;
+                status_flags_o = i2f_sf_o; 
             end
         end
         
         else begin
             if (ctrl_i[0]) begin
-                out = out_buf;
-                status_flags_o = status_flags_out;
+                out = dpsp_o;
+                status_flags_o = dpsp_sf_o;
             end
             else begin
-                if (|op_a_i[62:0]) begin
-                    status_flags_o[2:0] = 0;
-                    if (~|op_a_i[59:52]) begin
-                        out = {sign, final_exp, normalized}; 
-                    end
-                    else if (&op_a_i[59:52] & |op_a_i[51:28]) begin
-                        out = {1'b0, {12{1'b1}}, 51'd0};
-                        status_flags_o[3] = op_a_i[51] ? 0 : 1;
-                    end
-                    else if (&op_a_i[59:52]) begin
-                        out = {sign, 11'b11111111111, 52'd0};
-                        status_flags_o[3] = 0;
-                    end
-                    else begin
-                        out = {sign, addsub_out[10:0], op_a_i[51-:23], 29'd0};
-                        status_flags_o[3] = 0;
-                    end
-                end
-                else begin
-                   out = {sign, 63'd0}; 
-                   status_flags_o = 4'd0;
-                end
+                out = spdp_o;
+                status_flags_o = spdp_sf_o;
             end
         end
     end
