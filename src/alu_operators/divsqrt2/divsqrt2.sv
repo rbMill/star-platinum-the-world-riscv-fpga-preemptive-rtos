@@ -427,20 +427,14 @@ module divsqrt2 #(
             num_reg <= {2'd1, (MWIDTH+GRS_WIDTH-1)'(0)};
         end
         else if ( ctrl_i[2] && (state > 0 && state < MAX_ITER)) begin
-            if (&num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1) -: 6]) begin
-                num_reg[MWIDTH-1:-GRS_WIDTH+1] <=  num_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
-                num_reg[         -GRS_WIDTH  ] <= |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
-            end
-            else begin
-                num_reg <=  num_prod[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH];
-            end
+            num_reg <=  num_prod[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] + (num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH)]);
             // num_reg[MWIDTH-1:-GRS_WIDTH+1] <=  num_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
             // num_reg[         -GRS_WIDTH  ] <= |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
         end
         else if (!ctrl_i[2] && (state > 0 && state < 7)) begin
-            // num_reg <=  num_prod[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH];
-            num_reg[MWIDTH-1:-GRS_WIDTH+1] <=  num_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
-            num_reg[         -GRS_WIDTH  ] <= |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
+            num_reg <=  num_prod[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] + (num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH)]);
+            // num_reg[MWIDTH-1:-GRS_WIDTH+1] <=  num_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
+            // num_reg[         -GRS_WIDTH  ] <= |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
         end
         else if (state == 8 && (ctrl_i == 1 || ctrl_i == 3)) begin
             num_reg <= num_prod;
@@ -454,7 +448,7 @@ module divsqrt2 #(
         else if (opa_i == opb_i) begin
             den_reg <= {2'd1, (MWIDTH+GRS_WIDTH-1)'(0)};
         end
-        else if (state == 5) begin
+        else if (state == 4) begin
             den_reg <= {2'd1, (MWIDTH+GRS_WIDTH-1)'(0)};
         end
         else if (state == 0 || state == MAX_ITER + 1) begin
@@ -464,12 +458,12 @@ module divsqrt2 #(
             den_reg <= num_reg;
         end
         else if ( ctrl_i[2] && (state > 0 && state < MAX_ITER)) begin
-            den_reg <=  den_prod[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH];
+            den_reg <=  den_prod[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] + (den_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH)]);
             // den_reg[MWIDTH-1:-GRS_WIDTH+1] <=  den_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
             // den_reg[         -GRS_WIDTH  ] <= |den_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
         end
         else if (!ctrl_i[2] && (state > 0 && state < 7)) begin
-            den_reg <=  den_prod[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH];
+            den_reg <=  den_prod[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] + (den_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH)]);
             // den_reg[MWIDTH-1:-GRS_WIDTH+1] <=  den_prod[2*MWIDTH-2                      -: MWIDTH+GRS_WIDTH-1];
             // den_reg[         -GRS_WIDTH  ] <= |den_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH-1)  :       -2*GRS_WIDTH];
         end
@@ -557,11 +551,13 @@ module divsqrt2 #(
         end 
         else if (&ctrl_i[2:1]) begin
             grs_o[-1:-2] =  den_reg[-1 :         -2];
-            grs_o[   -3] = |den_reg[-3 : -GRS_WIDTH] || (IsNewExpNeg && |opa_i) || sticky;
+            grs_o[   -3] = |den_reg[-3 : -GRS_WIDTH] || (IsNewExpNeg && |opa_i);
+            // grs_o[   -3] = |den_reg[-3 : -GRS_WIDTH] || (IsNewExpNeg && |opa_i) || sticky;
         end
         else begin
             grs_o[-1:-2] =  den_reg[28 : 27];
-            grs_o[   -3] = |den_reg[26 : 10] || (IsNewExpNeg && |opa_i) || sticky;
+            grs_o[   -3] = |den_reg[26 : 10] || (IsNewExpNeg && |opa_i);
+            // grs_o[   -3] = |den_reg[26 : 10] || (IsNewExpNeg && |opa_i) || sticky;
         end
     end
 
