@@ -391,7 +391,7 @@ module divsqrt2 #(
             num_fact_b = num_reg;
         end
     end
-    dadda71 num_mul (.opa_i(coeff), .opb_i(num_fact_b), .prod_o(num_prod));
+    dadda78 num_mul (.opa_i(coeff), .opb_i(num_fact_b), .prod_o(num_prod));
 
     // always_comb begin
     //     if (state == 8 && (ctrl_i == 1 || ctrl_i == 3)) begin
@@ -404,7 +404,7 @@ module divsqrt2 #(
 
     // DENOMINATOR MULTIPLIER
     logic [2*MWIDTH-1 : -2*GRS_WIDTH] den_prod;
-    dadda71 den_mul (.opa_i(coeff), .opb_i(den_reg), .prod_o(den_prod));
+    dadda78 den_mul (.opa_i(coeff), .opb_i(den_reg), .prod_o(den_prod));
 
     // always_comb begin
     //     den_prod = coeff * den_reg;
