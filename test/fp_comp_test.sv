@@ -202,7 +202,7 @@ module fp_comp_test;
                 end
 
                 else begin
-                    score.print_error(datatype, cov.ctrl, cov.rm, cov.op_a, cov.op_b, dut_out64, ref_result, dut_nv, ref_nv);
+                    // score.print_error(datatype, cov.ctrl, cov.rm, cov.op_a, cov.op_b, dut_out64, ref_result, dut_nv, ref_nv);
 
                     `ifdef DETAILED_ERROR
                         $fdisplay(file, "\nTEST FAILED @ %t", $time);
@@ -227,6 +227,29 @@ module fp_comp_test;
                                                                     
                         $fdisplay(file, "         Error Diff: %g", $bitstoreal(ref_result) - $bitstoreal(dut_out64));
                         $fdisplay(file, "  Binary Error Diff: %d", ref_result - dut_out64);
+                    `else
+                        $display("\nTEST FAILED @ %t", $time);
+                        $display("Ref Flags32 %b", ref_flags32);
+                        $display("Ref Flags64 %b", ref_flags64);
+                        $display("  Out Ref_Model == Out DUT : %s", (dut_out64 == ref_result) ? "YES" : "NO");
+                        $display("Flag Ref_Model == Flag DUT : %s", (dut_nv == ref_nv) ? "YES" : "NO");
+
+                        $display("\nCTRL: %d OpA: %g OpB: %g", cov.ctrl, $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
+                        $display("                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
+                        $display("                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), $bitstoreal(cov.op_b));
+                        if (cov.ctrl inside {[8:12]}) begin
+                            $display("            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
+                            $display("       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
+                        end
+                        else begin
+                            $display("            DUT Out: %s", printFP32(dut_out32));
+                            $display("       RefModel_Out: %s", printFP32(ref_result32));  
+                        end
+                        $display("          DUT Flags: %b", dut_nv);
+                        $display("     RefModel Flags: %b", ref_nv);
+                                                                    
+                        $display("         Error Diff: %g", $bitstoreal(ref_result) - $bitstoreal(dut_out64));
+                        $display("  Binary Error Diff: %d", ref_result - dut_out64);
                     `endif
 
                     `ifdef ERROR
