@@ -1,7 +1,7 @@
 import typedefs::*;
 module uni_divsqrt2 #(
     parameter MWIDTH    = 53, 
-    parameter GRS_WIDTH = 18,
+    parameter GRS_WIDTH = 22,
     parameter MAX_ITER  = 9
 )(
     input   logic        clk,
@@ -16,12 +16,6 @@ module uni_divsqrt2 #(
     output  logic        valid_o
 );
 
-    //Temporary Solution for Lack of rst_n in the initial design
-    logic gatedvalid;
-    always_comb begin   : GATED_VALID
-        gatedvalid = valid_i && rst_n;
-    end
-
     /*********************************************************************************
                             START OF SPECIAL OPERATION CHECKER
     *********************************************************************************/
@@ -32,7 +26,7 @@ module uni_divsqrt2 #(
     logic        op_checker_intComp;
     logic        op_checker_nv;
     logic        op_checker_dz;
-    divsqrt_special_op op_checker ( .valid_i(gatedvalid),
+    divsqrt_special_op op_checker ( .valid_i(valid_i),
                                     .opa_i(opa_i),
                                     .opb_i(opb_i),
                                     .ctrl_i(ctrl_i),
@@ -56,7 +50,7 @@ module uni_divsqrt2 #(
     logic [1:0] state;
     logic [1:0] next_state;
     always_ff @( posedge clk ) begin    : UNI_DIVSQRT_STATE
-        if (!gatedvalid) begin
+        if (!valid_i) begin
             state <= 0;
         end
         else begin
@@ -155,7 +149,7 @@ module uni_divsqrt2 #(
     logic [52:0] u_opa;
     logic [52:0] u_opb;
     always_ff @( posedge clk ) begin    : UNSIGNED_OPA_OPB_REGISTERS
-        if (!gatedvalid) begin
+        if (!valid_i) begin
             u_opa <= 0;
             u_opb <= 0;
         end
@@ -175,7 +169,7 @@ module uni_divsqrt2 #(
     rm_t        rm_2D;
     logic       sign_2D;
     always_ff @( posedge clk ) begin    : CTRL_RM_SIGN_REGISTERS
-        if (!gatedvalid) begin  
+        if (!valid_i) begin  
             ctrl_2D <= 0;
             rm_2D   <= RNE;
             sign_2D <= 0;
@@ -198,7 +192,8 @@ module uni_divsqrt2 #(
     divsqrt2 #(.GRS_WIDTH(GRS_WIDTH), .MAX_ITER(MAX_ITER))
         div (
         .clk(clk),
-        .valid_i(gatedvalid && |state),
+        .rst_n(rst_n),
+        .valid_i(valid_i && |state),
         .ctrl_i(ctrl_2D),
         .opa_i(u_opa),
         .opb_i(u_opb),
@@ -218,7 +213,7 @@ module uni_divsqrt2 #(
     // DIVIDER / ROUNDER: Pipeline Registers
     logic [51:0] norm_mant_DR;
     always_ff @( posedge clk ) begin    : NORMALIZED_MANTISSA_REGISTER
-        if (!gatedvalid) begin
+        if (!valid_i) begin
             norm_mant_DR <= 0;
         end
         else if (state == 1) begin
@@ -228,7 +223,7 @@ module uni_divsqrt2 #(
 
     logic [12:0] norm_exp_DR;
     always_ff @( posedge clk ) begin    : NORMALIZED_EXPONENT_REGISTER
-        if (!gatedvalid) begin
+        if (!valid_i) begin
             norm_exp_DR <= 0;
         end
         else if (state == 1) begin
@@ -238,7 +233,7 @@ module uni_divsqrt2 #(
 
     logic [2:0] norm_grs_DR;
     always_ff @( posedge clk ) begin    : NORMALIZED_GRS_REGISTER
-        if (!gatedvalid) begin
+        if (!valid_i) begin
             norm_grs_DR <= 0;
         end
         else if (state == 1) begin
@@ -250,7 +245,7 @@ module uni_divsqrt2 #(
     rm_t  rm_DR;
     logic sign_DR;
     always_ff @( posedge clk ) begin    : ISDOUBLE_RM_SIGN_REGISTER
-        if (!gatedvalid) begin
+        if (!valid_i) begin
             isDouble_DR <= 0;
             rm_DR       <= RNE;
             sign_DR     <= 0;
