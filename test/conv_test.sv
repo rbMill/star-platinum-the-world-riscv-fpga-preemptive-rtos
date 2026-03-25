@@ -133,7 +133,7 @@ module conv_test;
         rst_n = 1; 
         @(posedge clk);
 
-        for (i = 4; i < 5; i++) begin   : FOR_LOOP
+        for (i = 0; i < 4; i++) begin   : FOR_LOOP
 
             cov.constraint_mode(0);
             case (i)
@@ -267,6 +267,11 @@ module conv_test;
                     O_datatype        = INT_WITH_UNDERSCORE;
                 end
                 0, 2, 9: begin
+                    $fdisplay(file, "         Shifter_In: %b", dut.shifter.in);
+                    $fdisplay(file, "        Shifter_Out: %b", dut.shifter.out);
+                    $fdisplay(file, "           AddSub_A: %b", dut.exp_addsub.opa_i);                    
+                    $fdisplay(file, "           AddSub_B: %b", dut.exp_addsub.opb_i);
+                    $fdisplay(file, "         AddSub_Out: %b", dut.exp_addsub.out);
                     O_datatype        = SINGLE_WITH_UNDERSCORE;
                 end
                 1, 3, 6 : begin
@@ -322,11 +327,12 @@ module conv_test;
                     $fdisplay(file, "           AddSub_A: %b", dut.exp_addsub.opa_i);                    
                     $fdisplay(file, "           AddSub_B: %b", dut.exp_addsub.opb_i);
                     $fdisplay(file, "         AddSub_Out: %b", dut.exp_addsub.out);
-                    //$fdisplay(file, "        IntRound_In: %b", dut.rounder.op_a_i);
-                    //$fdisplay(file, "       IntRound_Out: %b", dut.rounder.out_o);
-                    $fdisplay(file, "          Round_Exp: %b", dut.round.old_exp_i);
-                    $fdisplay(file, "     Round_Mantissa: %b", dut.round.unrounded_i);
-                    $fdisplay(file, "          Round_Out: %b", dut.round.fp_o);
+                    $fdisplay(file, "        IntRound_In: %b", dut.rounder.op_a_i);
+                    $fdisplay(file, "       IntRound_Out: %b", dut.rounder.out_o);
+                    $fdisplay(file, "       IntRound_NX: %b", dut.rounder.nx_o);
+                    //$fdisplay(file, "          Round_Exp: %b", dut.round.old_exp_i);
+                    //$fdisplay(file, "     Round_Mantissa: %b", dut.round.unrounded_i);
+                    //$fdisplay(file, "          Round_Out: %b", dut.round.fp_o);
                     //$fdisplay(file, "            Norm_In: %b", dut.norm.unnormalized_i);
                     //$fdisplay(file, "           Norm_Out: %b", dut.norm.normalized_o);                    
 

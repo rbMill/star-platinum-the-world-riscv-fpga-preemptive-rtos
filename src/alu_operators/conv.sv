@@ -22,12 +22,12 @@ module conv (
         if (ctrl_i[2]) begin
             shifter_in = {53'd0, hidden_bit, mantissa};
             shift_count = addsub_out[5:0];
-            lr = 1;   
+            lr = 0;   
         end
         else if (&ctrl_i[4:3] & ctrl_i[0] ) begin
-            shifter_in = {mantissa, 53'd0};
-            shift_count = addsub_out[12] ? ~addsub_out + 1 : 0;
-            lr = 0;
+            shifter_in = {1'b1,mantissa, 52'd0};
+            shift_count = addsub_out[12] ? ~addsub_out : 1;
+            lr = 1;
         end
         else begin
             shifter_in = {74'd0, abs_value};
@@ -117,67 +117,81 @@ module conv (
     logic [10:0] exp_in;
     logic [10:0] bias_fpi;
     logic [51:0] mantissa;
-    logic hidden_bit;
+    logic        hidden_bit;
     logic [31:0] int_buf;
     logic [63:0] int_out;
-    logic isDouble;
+    logic        isDouble;
+    logic        nx_o;
 
     always_comb begin : PREPROCESS_IN
-        isDouble = (^ctrl_i[4:3] & ctrl_i[1]) | &ctrl_i[4:3] & ctrl_i[0];
+        isDouble = ctrl_i[1];
         sign = op_a_i[63];
         exp_in = isDouble ? op_a_i[62:52] : op_a_i[59:52];
-        mantissa = isDouble ? op_a_i[51:0] : {op_a_i[51:28],29'd0};
+        mantissa = isDouble ? op_a_i[51:0] : {op_a_i[51:29], 29'd0};
         bias_fpi = ctrl_i[1] ? 1023 : 127;
         hidden_bit = |exp_in ? 1 : 0;
     end
 
-    conv_rounder rounder (  .op_a_i(ctrl_i[1]? shift_out[74:43] : shift_out[105:53]),
-                            .sign_i(sign),
-                            .grs_i(shift_out[52:0]),
-                            .rm_i(rm_i),
-                            .out_o(int_buf));
-
-    always_comb begin : INT_OUT
-        if (addsub_out[12]) begin
-            int_out = ctrl_i[1] ? 0 : (ctrl_i[0] ? {64{1'b1}} : {31{1'b1}});
+    logic [52:0] grs_i;
+    logic [31:0] f2i_round_i;
+    always_comb begin : F2I_ROUNDER_IN
+        if (~|exp_in && |op_a_i[51:0])  begin
+            f2i_round_i = 0;
+            grs_i = 3'b001;
+        end
+        else if ((~ctrl_i[1] && exp_in == 8'b01111110) || (ctrl_i[1] && exp_in == 11'b01111111110)) begin
+            f2i_round_i = 0;
+            grs_i = {1'b1, mantissa[51:1]};
+        end
+        else if (addsub_out[12] & |exp_in) begin
+            f2i_round_i = 0;
+            grs_i = 3'b001;
         end
         else begin
-            if (addsub_out >= 31) begin
-                int_out =  ctrl_i[0] ?  {64{1'b1}} : {31{1'b1}} ;
-            end
-            else begin
-                if (|int_buf & ~(int_buf == 1)) begin
-                    int_out = sign ? ~int_buf + 1 : int_buf;
-                end
-                else begin
-                    int_out = ctrl_i[0] ? {64{1'b1}} : {31{1'b1}};
-                end
-            end
-        end   
+            f2i_round_i = shift_out[83:52];
+            grs_i = shift_out[51:0];
+        end
     end
+    
+    conv_rounder rounder (  .op_a_i(f2i_round_i),
+                            .sign_i(sign),
+                            .grs_i(grs_i),
+                            .rm_i(rm_i),
+                            .out_o(int_buf),
+                            .nx_o(nx_o)
+                         );
+
 
     logic [63:0] f2i_o;
     logic [3:0] f2i_sf_o;
     always_comb begin : F2I_OUT
-        if (ctrl_i[1]) begin
-            f2i_sf_o[3] = (|int_out ? 0 : (addsub_out[12] ? 0 : 1)) | &int_out[30:0] ;
-            f2i_sf_o[0] = |int_out ? 0 : (addsub_out[12] ? 1 : 0) ;
+            f2i_sf_o[2:1] = 0;
 
-            if (addsub_out >= 31 && ~addsub_out[12]) begin
-                f2i_o = sign? ~int_out : int_out;
-                f2i_sf_o[2:1] = 0;
+            if (~|op_a_i[62:0]) begin  // zero
+                f2i_o = 64'd0;
+                f2i_sf_o[3] = 0;
+                f2i_sf_o[0] = 0;
+            end
+            else if (((&op_a_i[59:52] & ~ctrl_i[1]) || (&op_a_i[62:52] & ctrl_i[1]) ) && |op_a_i[51:0]) begin // NaN
+                f2i_o = ctrl_i[0] ? {64{1'b1}} : {31{1'b1}}; 
+                f2i_sf_o[3] = 1;
+                f2i_sf_o[0] = 0;  
+            end
+            else if (ctrl_i[0] & sign) begin //unsigned with negative sign
+                f2i_o = 0;
+                f2i_sf_o[3] = (~addsub_out[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1]));
+                f2i_sf_o[0] = ~(~addsub_out[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1]));
+            end
+            else if ((addsub_out > (ctrl_i[0] ? 31 : 30)) & ~addsub_out[12]) begin //overflow
+                f2i_sf_o[3] = 1;
+                f2i_sf_o[0] = 0;
+                f2i_o = ctrl_i[0] ? {64{1'b1}} : (sign ? {{33{1'b1}}, 31'd0} : {31{1'b1}});    
             end
             else begin
-                f2i_o = int_out;
-                f2i_sf_o[2:1] = 0;
+                f2i_o = ctrl_i[0]? int_buf : (sign ? ~int_buf + 1 : int_buf);
+                f2i_sf_o[0] = nx_o;
+                f2i_sf_o[3] = 0;
             end
-        end
-        else begin
-            f2i_o = int_out;
-            f2i_sf_o[3] = (&int_out[30:0]); 
-            f2i_sf_o[0] =  ~|int_out[31:0] ;
-            f2i_sf_o[2:1] = 0;
-        end
     end    
 
     // FP64 to FP32 ----------------------------------------------------------------------------------------------------------
@@ -188,23 +202,34 @@ module conv (
     logic [63:0] round_out;
     logic [10:0] old_exp_i;
     logic [51:0] unrounded_i;
+    logic [10:0] exp_abs;
+    always_comb begin : EXP_ABS
+        exp_abs = ~addsub_out + 1;
+    end
+
     always_comb begin : ROUNDER_IN
         if (addsub_out[12]) begin
             old_exp_i = 0;
-            unrounded_i = {shift_out[105:83], 29'd0};
-            grs_ff[2:1] = shift_out[82:81];
-            grs_ff[0] = |shift_out[80:0];
+            unrounded_i = (exp_abs < 52) ? {shift_out[105:83], 29'd0} : 0;
+            grs_ff[2:1] = (exp_abs < 52) ? shift_out[82:81] : shifter_in[105:104];
+            grs_ff[0] = (exp_abs < 52) ? |shift_out[80:0] : |shifter_in[103:0];
         end
-        else if (|addsub_out[11:8] & ~(&op_a_i[62:53] & ~op_a_i[52])) begin
+        else if (addsub_out == 0) begin
+            old_exp_i = 0;
+            unrounded_i = {1'b1, op_a_i[51:30], 29'd0};
+            grs_ff[2:1] = op_a_i[29:28];
+            grs_ff[0] = |op_a_i[27:0];
+        end
+        else if (|addsub_out[11:8] & ~(&op_a_i[62:52] & ~op_a_i[52])) begin
             old_exp_i = 8'b11111111;
             unrounded_i = 0;
-            grs_ff = 0;
+            grs_ff = 3'b100;
        end
        else begin
             old_exp_i = addsub_out[7:0];
-            unrounded_i = {op_a_i[51:28], 28'd0};
-            grs_ff[2:1] = op_a_i[27:26];
-            grs_ff[0] = |op_a_i[25:0];
+            unrounded_i = {op_a_i[51-:23], 29'd0};
+            grs_ff[2:1] = op_a_i[28:27];
+            grs_ff[0] = |op_a_i[26:0];
        end
     end
 
@@ -241,7 +266,7 @@ module conv (
         end
     end
 
-//FP32 TO FP64
+//FP32 TO FP64 ----------------------------------------------------------------------------------------------------------
     logic [51:0] normalized;
     logic [10:0] final_exp;
     logic [2:0] grs_bits;
