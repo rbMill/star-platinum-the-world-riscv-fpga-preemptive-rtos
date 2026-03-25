@@ -267,11 +267,6 @@ module conv_test;
                     O_datatype        = INT_WITH_UNDERSCORE;
                 end
                 0, 2, 9: begin
-                    $fdisplay(file, "         Shifter_In: %b", dut.shifter.in);
-                    $fdisplay(file, "        Shifter_Out: %b", dut.shifter.out);
-                    $fdisplay(file, "           AddSub_A: %b", dut.exp_addsub.opa_i);                    
-                    $fdisplay(file, "           AddSub_B: %b", dut.exp_addsub.opb_i);
-                    $fdisplay(file, "         AddSub_Out: %b", dut.exp_addsub.out);
                     O_datatype        = SINGLE_WITH_UNDERSCORE;
                 end
                 1, 3, 6 : begin

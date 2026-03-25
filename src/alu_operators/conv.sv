@@ -25,7 +25,7 @@ module conv (
             lr = 0;   
         end
         else if (&ctrl_i[4:3] & ctrl_i[0] ) begin
-            shifter_in = {1'b1,mantissa, 52'd0};
+            shifter_in = {1'b1,op_a_i[51:0], 52'd0};
             shift_count = addsub_out[12] ? ~addsub_out : 1;
             lr = 1;
         end
@@ -59,7 +59,7 @@ module conv (
        end
         else begin
                 mode = ctrl_i[0];
-                addsub_a = exp_in;
+                addsub_a = ctrl_i[0] ? op_a_i[62:52] : op_a_i[59:52];
                 addsub_b = 11'd896;
         end    
     end
