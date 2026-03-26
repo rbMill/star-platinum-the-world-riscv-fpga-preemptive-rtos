@@ -8,7 +8,10 @@ module program_counter (
     input   logic           trap_trig,
     input   logic   [31:0]  trap_number,
     input   logic           mode_vector,
-    input   logic   [31:0]  mtvec_csr
+    input   logic   [31:0]  mtvec_csr,
+
+    input   logic           mret_trig,
+    input   logic   [31:0]  mepc_csr
 );
 
 
@@ -17,6 +20,8 @@ module program_counter (
             if_pc <= 32'b0;
         else if (if_stall)
             if_pc <= if_pc;
+        else if (mret_trig)
+            if_pc <= mepc_csr;
         else if (trap_trig)
             if (trap_number[31] & mode_vector)
                 if_pc <= mtvec_csr + {trap_number[29:0], 2'b0};

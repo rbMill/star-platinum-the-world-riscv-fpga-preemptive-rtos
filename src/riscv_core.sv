@@ -106,14 +106,16 @@ module riscv_core #(
     logic   invalid_instr;
     logic   invalid_csr_write;
     logic   misalign_jump;
-    logic   misalign_ls;
+    logic   misalign_load;
+    logic   misalign_store;
     logic   ecall_trig;
+    logic   mret_trig;
     
     logic           global_enable;
     logic           trap_trig;
     logic   [31:0]  trap_number;
     logic   [31:0]  trap_pc;
-    logic   [31:0]  mtvec_csr;
+    logic   [31:0]  trap_value;
     logic           mode_vector;
 
 
@@ -121,6 +123,9 @@ module riscv_core #(
     logic   [ 2:0]  rm_csr;
     logic   [31:0]  mie_csr;
     logic   [31:0]  mip_csr;
+    logic   [31:0]  mtvec_csr;
+    logic   [31:0]  mepc_csr;
+    logic   [ 1:0]  mpp_csr;
 
     logic   [ 4:0]  fpu_flags;
     logic           fp_disabled;
@@ -165,6 +170,8 @@ module riscv_core #(
     always_ff @( posedge clock ) begin : machine_state_update
         if (~reset_n)
             machine_state <= 2'b11;
+        else if (mret_trig)
+            machine_state <= mpp_csr;
     end
 
 
@@ -173,12 +180,22 @@ module riscv_core #(
     end
 
 
-    always_comb begin : misalign_ls_update
+    always_comb begin : misalign_load_update
         casez (ex_memsize)
-            3'bz00 : misalign_ls = 1'b0;
-            3'bz01 : misalign_ls = (ex_memload | ex_memstore) &  ex_alu_result[0];
-            3'bz1z : misalign_ls = (ex_memload | ex_memstore) & |ex_alu_result[1:0];
-            default: misalign_ls = 1'bX;
+            3'bz00 : misalign_load = 1'b0;
+            3'bz01 : misalign_load = ex_memload &  ex_alu_result[0];
+            3'bz1z : misalign_load = ex_memload & |ex_alu_result[1:0];
+            default: misalign_load = 1'bX;
+        endcase
+    end
+
+
+    always_comb begin : misalign_store_update
+        casez (ex_memsize)
+            3'bz00 : misalign_store = 1'b0;
+            3'bz01 : misalign_store = ex_memstore &  ex_alu_result[0];
+            3'bz1z : misalign_store = ex_memstore & |ex_alu_result[1:0];
+            default: misalign_store = 1'bX;
         endcase
     end
     

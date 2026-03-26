@@ -5,6 +5,7 @@ module load_buffer #(
 
     input   logic           clock,
     input   logic           reset_n,
+    input   logic           mm_stall,
     // input   logic           if_stall,
     // input   logic           id_stall,
     // input   logic           id_flush,
@@ -119,10 +120,10 @@ module load_buffer #(
     always_ff @( posedge clock ) begin : load_ready_update
         if (~reset_n)
             load_ready <= 1'b0;
+        else if (~mm_stall)
+            load_ready <= 1'b0;
         else if (axi_rd_done & (load_addr == axi_addr_val))
             load_ready <= 1'b1;
-        else
-            load_ready <= 1'b0;
     end
 
 
@@ -143,7 +144,9 @@ module load_buffer #(
         //     axi_rd_valid <= 1'b0;
         // else if (base_addr != loaded_addr)
         //     axi_rd_valid <= 1'b1;
-        else if (load_enable & ~load_ready)
+        else if (load_ready)
+            axi_rd_valid <= 1'b0;
+        else if (load_enable)
             axi_rd_valid <= 1'b1;
     end
 

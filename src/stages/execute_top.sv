@@ -2,6 +2,7 @@ module execute_top (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           mm_stall,
+    input   logic           mm_flush,
     input   logic   [63:0]  mm_result,
     input   logic   [63:0]  wb_result,
     input   logic           fp_disabled,
@@ -110,7 +111,7 @@ module execute_top (
         .src0   (ex_fwd_rs1),
         .src1   ({32'b0, ex_pc}),
         .src2   (64'b0),
-        .src3   (64'b0),
+        .src3   (ex_alu_imm),
         .mux_out(ex_fwd_op1)
     );
 

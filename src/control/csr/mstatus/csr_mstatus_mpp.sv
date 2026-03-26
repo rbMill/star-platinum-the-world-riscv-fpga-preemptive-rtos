@@ -7,7 +7,8 @@ module csr_mstatus_mpp (
     input   logic           mpp_active,
     input   logic   [1:0]   mpp_in,
     input   logic   [1:0]   mpp_op,
-    output  logic   [1:0]   mpp
+    output  logic   [1:0]   mpp,
+    output  logic   [1:0]   mpp_csr
 );
 
 
@@ -25,6 +26,11 @@ module csr_mstatus_mpp (
                 2'b11  : mpp <= ~mpp_in & mpp; 
                 default: mpp <=  mpp;
             endcase
+    end
+
+
+    always_comb begin : mpp_csr_update
+        mpp_csr = mpp;
     end
 
     

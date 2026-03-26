@@ -12,6 +12,7 @@ module decode_top (
     input   logic   [31:0]  id_pc_next,
     output  logic           invalid_instr,
     output  logic           ecall_trig,
+    output  logic           mret_trig,
     output  logic           ex_fp_mode,
     output  logic           ex_jalr,
     output  logic           ex_int_store,
@@ -74,6 +75,7 @@ module decode_top (
     logic [1:0] id_upper_imm;
     logic       id_ecall_trig;
     logic       id_ebreak_trig;
+    logic       id_mret_trig;
 
     logic [ 2:0] id_rm;
     logic        id_csr_active;

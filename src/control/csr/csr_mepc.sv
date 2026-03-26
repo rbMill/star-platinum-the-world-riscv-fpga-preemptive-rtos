@@ -9,7 +9,8 @@ module csr_mepc (
     input   logic           mepc_active,
     input   logic   [ 1:0]  mepc_op,
     input   logic   [31:0]  mepc_in,
-    output  logic   [31:0]  mepc
+    output  logic   [31:0]  mepc,
+    output  logic   [31:0]  mepc_csr
 );
 
 
@@ -27,6 +28,11 @@ module csr_mepc (
                 2'b11  : mepc <= ~mepc_in & mepc; 
                 default: mepc <= mepc;
             endcase
+    end
+
+
+    always_comb begin : mepc_csr_update
+        mepc_csr = mepc;
     end
 
     

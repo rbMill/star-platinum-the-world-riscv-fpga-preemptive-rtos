@@ -18,7 +18,10 @@ module fetch_top #(
     input   logic           trap_trig,
     input   logic   [31:0]  trap_number,
     input   logic           mode_vector,
-    input   logic   [31:0]  mtvec_csr
+    input   logic   [31:0]  mtvec_csr,
+
+    input   logic           mret_trig,
+    input   logic   [31:0]  mepc_csr
 );
 
     logic   [31:0]  if_pc;

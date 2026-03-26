@@ -34,7 +34,7 @@ module memory_unit #(
     logic           fence_enable_buffer0;
     logic           fence_enable_buffer1;
 
-    logic store_buffer_empty;
+    // logic store_buffer_empty;
 
     logic store_ready;
     logic load_ready;
@@ -44,13 +44,14 @@ module memory_unit #(
     logic [31:0] axi_wr_data;
 
 
-    store_buffer store_block (
+    store_buffer #(
+        .AXI_ID (AXI_ID)
+    ) store_block (
         .*,
         .store_enable   (store_enable_buffer),
         .address        (address_buffer),
         .data           (store_data_buffer),
-        .size           (size_buffer),
-        .buffer_empty   (store_buffer_empty)
+        .size           (size_buffer)
     );
 
 
@@ -65,7 +66,7 @@ module memory_unit #(
 
 
     always_comb begin : ready_update
-        mmu_ready = (~fence_enable_buffer0 | (fence_enable_buffer0 & fence_enable_buffer1 & store_buffer_empty)) & (~load_enable_buffer | load_ready) & (~store_enable_buffer | store_ready);
+        mmu_ready = (~fence_enable_buffer0 | (fence_enable_buffer0 & fence_enable_buffer1)) & (~load_enable_buffer | load_ready) & (~store_enable_buffer | store_ready);
     end
 
     

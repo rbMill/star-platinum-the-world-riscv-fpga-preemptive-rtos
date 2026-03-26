@@ -1,10 +1,14 @@
 module hazard_unit (
     input   logic           if_done,
     input   logic           trap_trig,
+    input   logic           mret_trig,
     input   logic           alu_done,
     input   logic           mm_memload,
     input   logic           mm_memstore,
     input   logic           mm_done,
+    input   logic           misalign_load,
+    input   logic           misalign_store,
+    input   logic           invalid_csr_write,
     input   logic           ex_pc_src,
     output  logic           if_stall,
     output  logic           id_stall,
@@ -43,17 +47,17 @@ module hazard_unit (
 
 
     always_comb begin : id_flush_update
-        id_flush = ex_pc_src | trap_trig;
+        id_flush = ex_pc_src | trap_trig | mret_trig;
     end
 
 
     always_comb begin : ex_flush_update
-        ex_flush = ex_pc_src | trap_trig;
+        ex_flush = ex_pc_src | trap_trig | mret_trig;
     end
 
 
     always_comb begin : mm_flush_udpate
-        mm_flush = 1'b0;
+        mm_flush = misalign_load | misalign_store | invalid_csr_write;
     end
 
     

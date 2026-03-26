@@ -1,5 +1,7 @@
 
-module axi_write_top import axi_write_pkg::*; (
+module axi_write_top import axi_write_pkg::*; #(
+    parameter logic [7:0]   AXI_ID = 8'b0
+) (
     axi_if  bus,
 
     input   logic           axi_wr_valid,
@@ -21,7 +23,7 @@ module axi_write_top import axi_write_pkg::*; (
     logic           next_axi_wr_done;
     
 
-    axi_write_fsm   fsm     (.*);
+    axi_write_fsm #(AXI_ID) fsm (.*);
 
     axi_write_comb  comb    (
         .*,

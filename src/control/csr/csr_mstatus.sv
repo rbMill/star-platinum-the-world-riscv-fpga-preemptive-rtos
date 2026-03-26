@@ -14,6 +14,8 @@ module csr_mstatus (
     input   logic   [ 1:0]  mstatus_op,
     input   logic   [31:0]  mstatus_in,
 
+    output  logic   [ 1:0]  mpp_csr,
+
     output  struct packed   {
         logic           sd;
         logic   [5:0]   wpri0;

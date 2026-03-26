@@ -18,10 +18,14 @@ module csr #(
     input   logic           trap_trig,
     input   logic   [31:0]  trap_number,
     input   logic   [31:0]  trap_pc,
+    input   logic   [31:0]  trap_value,
     output  logic           global_enable,
 
     output  logic   [31:0]  mtvec_csr,
     output  logic           mode_vector,
+
+    output  logic   [31:0]  mepc_csr,
+    output  logic   [ 1:0]  mpp_csr,
 
     input   logic           csr_active,
     input   logic   [ 1:0]  csr_op,
@@ -56,6 +60,7 @@ module csr #(
     logic   [31:0]  mepc;
     logic   [31:0]  mcause;
     logic   [31:0]  mip;
+    logic   [31:0]  mtval;
 
 
     always_comb begin : misa_set
@@ -93,6 +98,7 @@ module csr #(
     logic   mepc_active;
     logic   mie_active;
     logic   mip_active;
+    logic   mtval_active;
 
 
     csr_decoder decoder (.*);
@@ -154,8 +160,15 @@ module csr #(
     );
 
 
+    csr_mtval trap_val (
+        .*,
+        .mtval_in   (csr_in),
+        .mtval_op   (csr_op)
+    );
+
+
     always_comb begin : invalid_csr_write_update
-        invalid_csr_write = (&csr_addr[11:10]) & (|csr_op) & (machine_state < csr_addr[9:8]) & !(csr_addr inside {[12'h01:12'h03], [12'hF11:12'hF14], 12'h300, 12'h301, 12'h304, 12'h305, 12'h310, [12'h340:12'h342], 12'h344});
+        invalid_csr_write = (&csr_addr[11:10]) & (|csr_op) & (machine_state < csr_addr[9:8]) & !(csr_addr inside {[12'h01:12'h03], [12'hF11:12'hF14], 12'h300, 12'h301, 12'h304, 12'h305, 12'h310, [12'h340:12'h344]});
     end
 
 
@@ -187,6 +200,7 @@ module csr #(
                 12'h340: csr_out <= mscratch;
                 12'h341: csr_out <= mepc;
                 12'h342: csr_out <= mcause;
+                12'h343: csr_out <= mtval;
                 12'h344: csr_out <= mip;
 
                 default: csr_out <= 32'b0;

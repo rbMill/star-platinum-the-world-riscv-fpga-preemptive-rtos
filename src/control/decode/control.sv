@@ -26,7 +26,8 @@ module control (
     output  logic   [ 1:0]  id_upper_imm,
     output  logic           id_csr_active,
     output  logic           id_ecall_trig,
-    output  logic           id_ebreak_trig
+    output  logic           id_ebreak_trig,
+    output  logic           id_mret_trig
 );
 
 
@@ -83,9 +84,8 @@ module control (
 
     // TO-DO: Store FP to reg signal
     always_comb begin : fp_store_update
-        id_fp_store = 1'b0;
+        id_fp_store = (opcode == 7'b0000111);
     end
-
 
     always_comb begin : memstore_update
         id_memstore = (opcode == 7'b0100011) && (funct3 inside {[3'h0:3'h2]});
@@ -98,7 +98,10 @@ module control (
 
 
     always_comb begin : memsize_update
-        id_memsize = funct3;
+        if (opcode ==? 7'b0z00111)
+            id_memsize = {1'b1, funct3[1:0]};
+        else
+            id_memsize = funct3;
     end
 
 
@@ -125,6 +128,7 @@ module control (
     always_comb begin : alu_block_op_update
         logic   int_add_sub;
         logic   int_logical;
+        logic   int_logical_imm;
         logic   int_mul;
         logic   int_cmpr;
         logic   int_div;
@@ -133,27 +137,43 @@ module control (
         logic   upper_imm;
 
         int_add_sub = (funct3 == 3'h0) && ((opcode == 7'b0010011) || ((opcode == 7'b0110011) && (funct7 inside {7'h00, 7'h20})));
-        int_logical = (opcode ==? 7'b0z10011) && ~(funct3 inside {3'h0, 3'h2, 3'h3}) && (~(funct3 inside {3'h1, 3'h5}) || (funct7 inside {7'h00, 7'h20}));
+
+        if ((opcode == 7'b0110011) && ~(funct3 inside {3'h0, 3'h2, 3'h3}))
+            int_logical = (funct3 == 3'h5) ? (funct7 ==? 7'b0z0_0000) : (funct7 == 7'b0);
+        else
+            int_logical = 1'b0;
+
+        if ((opcode == 7'b0010011) && (funct3 inside {3'h4, 3'h6, 3'h7}))
+            int_logical_imm = 1'b1;
+        else if ((opcode == 7'b0010011) && (funct3 == 3'h1) && (funct7 == 7'b0))
+            int_logical_imm = 1'b1;
+        else if ((opcode == 7'b0010011) && (funct3 == 3'h5) && (funct7 ==? 7'b0z0_0000))
+            int_logical_imm = 1'b1;
+        else
+            int_logical_imm = 1'b0;
+
         int_cmpr = (((opcode == 7'b0110011) && (funct7 == 7'h00)) || (opcode == 7'b0010011)) && (funct3 inside {3'h2, 3'h3});
         int_mul = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b0zz);
         int_div = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b1zz);
 
-        load_store = (opcode ==? 7'b0z00011);
+        load_store = (opcode ==? 7'b0z00z11);
         branch = (opcode == 7'b1100011);
         upper_imm = (opcode ==? 7'b0z10111);
 
         id_csr_active  = (opcode == 7'b1110011) & |funct3[1:0];
+
         id_ecall_trig  = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h0);
         id_ebreak_trig = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h1);
+        id_mret_trig   = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h302);
 
-        id_invalid_instr = ~(int_add_sub | int_logical | id_jump | id_fence | int_cmpr | int_mul | int_div | load_store | branch | upper_imm | id_csr_active | id_ecall_trig | id_ebreak_trig);
+        id_invalid_instr = ~(int_add_sub | int_logical | int_logical_imm | id_jump | id_fence | int_cmpr | int_mul | int_div | load_store | branch | upper_imm | id_csr_active | id_ecall_trig | id_ebreak_trig | id_mret_trig);
 
-        if (int_add_sub | id_jump | id_fence | load_store | upper_imm | id_csr_active | id_ecall_trig | id_ebreak_trig) begin
+        if (int_add_sub | id_jump | id_fence | load_store | upper_imm | id_csr_active | id_ecall_trig | id_ebreak_trig | id_mret_trig) begin
             id_alu_group = 2'b0;
             id_alu_ctrl  = ((opcode == 7'b0110011) & (funct7 == 7'h20)) ? 5'h1 : 5'h0;
         end
 
-        else if (int_logical) begin
+        else if (int_logical | int_logical_imm) begin
             id_alu_group     = 2'h2;
             id_alu_ctrl[4:3] = 2'h3;
 
@@ -169,17 +189,17 @@ module control (
 
         else if (int_mul) begin
             id_alu_group = 2'b0;
-            id_alu_ctrl  = {3'b01, funct3[1:0]};
+            id_alu_ctrl  = {3'b010, funct3[1:0]};
         end
 
         else if (int_div) begin
             id_alu_group = 2'h1;
-            id_alu_ctrl = {3'b0, funct3[1:0]};
+            id_alu_ctrl = {3'b0, funct3[0], funct3[1]};
         end
 
         else if (int_cmpr | branch) begin
             id_alu_group     = 2'h0;
-            id_alu_ctrl[4:3] = 2'bX;
+            id_alu_ctrl[4:3] = 2'h3;
 
             case (funct3)
                 3'h0   : id_alu_ctrl[2:0] = 3'h4;
@@ -207,6 +227,8 @@ module control (
             id_upper_imm = 2'b01;
         else if (opcode == 7'b0110111)
             id_upper_imm = 2'b10;
+        else if (id_csr_active & funct3[2])
+            id_upper_imm = 2'b11;
         else
             id_upper_imm = 2'b00;
     end

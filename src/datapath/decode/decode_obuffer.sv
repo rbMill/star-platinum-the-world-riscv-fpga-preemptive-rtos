@@ -5,6 +5,7 @@ module decode_obuffer (
     input   logic           ex_flush,
     input   logic           id_invalid_instr,
     input   logic           id_ecall_trig,
+    input   logic           id_mret_trig,
     input   logic           id_fp_mode,
     input   logic           id_jalr,
     input   logic           id_int_store,
@@ -36,6 +37,7 @@ module decode_obuffer (
     input   logic   [63:0]  id_read_data3,
     output  logic           invalid_instr,
     output  logic           ecall_trig,
+    output  logic           mret_trig,
     output  logic           ex_fp_mode,
     output  logic           ex_jalr,
     output  logic           ex_int_store,
@@ -67,7 +69,7 @@ module decode_obuffer (
     output  logic   [63:0]  ex_read_data3
 );
 
-    always_ff @( posedge clock ) begin : blockName
+    always_ff @( posedge clock ) begin : invalid_instr_update
         if (~reset_n)
             invalid_instr <= 1'b0;
         else if (ex_stall)
@@ -88,6 +90,18 @@ module decode_obuffer (
             ecall_trig <= 1'b0;
         else
             ecall_trig <= id_ecall_trig;
+    end
+
+
+    always_ff @( posedge clock ) begin : mret_trig_update
+        if (~reset_n)
+            mret_trig <= 1'b0;
+        else if (ex_stall)
+            mret_trig <= mret_trig;
+        else if (ex_flush)
+            mret_trig <= 1'b0;
+        else
+            mret_trig <= id_mret_trig;
     end
 
 

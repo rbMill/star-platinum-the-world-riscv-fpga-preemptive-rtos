@@ -2,6 +2,8 @@ module csr_decoder (
     input   logic   [ 1:0]  machine_state,
     input   logic   [11:0]  csr_addr,
     input   logic           csr_active,
+
+    input   logic           invalid_csr_write,
     
     output  logic           fflags_active,
     output  logic           frm_active,
@@ -14,26 +16,28 @@ module csr_decoder (
     output  logic           mscratch_active,
     output  logic           mepc_active,
     output  logic           mcause_active,
+    output  logic           mtval_active,
     output  logic           mip_active
 );
 
 
     always_comb begin : csr_active_update
         // CSR
-        fflags_active   = csr_active & (csr_addr == 12'h001);
-        frm_active      = csr_active & (csr_addr == 12'h002);
-        fcsr_active     = csr_active & (csr_addr == 12'h003);
+        fflags_active   = ~invalid_csr_write & csr_active & (csr_addr == 12'h001);
+        frm_active      = ~invalid_csr_write & csr_active & (csr_addr == 12'h002);
+        fcsr_active     = ~invalid_csr_write & csr_active & (csr_addr == 12'h003);
 
         // M-mode
-        mstatus_active  = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h300);
-        mie_active      = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h304);
-        mtvec_active    = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h305);
-        mstatush_active = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h310);
+        mstatus_active  = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h300);
+        mie_active      = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h304);
+        mtvec_active    = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h305);
+        mstatush_active = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h310);
 
-        mscratch_active = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h340);
-        mepc_active     = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h341);
-        mcause_active   = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h342);
-        mip_active      = csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h344);
+        mscratch_active = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h340);
+        mepc_active     = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h341);
+        mcause_active   = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h342);
+        mtval_active    = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h343);
+        mip_active      = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h344);
     end
 
     

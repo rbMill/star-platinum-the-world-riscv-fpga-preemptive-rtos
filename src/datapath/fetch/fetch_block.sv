@@ -54,6 +54,8 @@ module fetch_block #(
     always_ff @( posedge clock ) begin : loaded_addr_upper_update
         if (~reset_n)
             loaded_addr_h <= 32'hFF_FF_FF_FF;
+        else if (loaded_addr_l == (base_addr + 32'h20))
+            loaded_addr_h <= loaded_addr_l;
         else if (axi_rd_done & ((base_addr + 32'h20) == axi_addr_val))
             loaded_addr_h <= base_addr + 32'h20;
     end
