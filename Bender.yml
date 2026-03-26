@@ -11,9 +11,12 @@ sources:
   - test/func_coverage/*.sv
   - test/scoreboard/*.sv
   - test/*uni_*_test.sv
+  - test/*uni_*_test2.sv
   - test/sep_addsub_test.sv
   - test/fp_comp_test.sv
   - test/conv_test.sv
+  - test/classify_test.sv
+  - test/sign_inj_test.sv
 
 dependencies:
   fpnew:
