@@ -1,5 +1,5 @@
 import typedefs::*;
-module uni_divsqrt2 #(
+module uni_divsqrt #(
     parameter MWIDTH    = 53, 
     parameter GRS_WIDTH = 22,
     parameter MAX_ITER  = 9
@@ -189,7 +189,7 @@ module uni_divsqrt2 #(
     logic [31:0] rem_D;
     logic [10:0] exp_D;
     logic [ 2:0] grs_D;
-    divsqrt2 #(.GRS_WIDTH(GRS_WIDTH), .MAX_ITER(MAX_ITER))
+    divsqrt #(.GRS_WIDTH(GRS_WIDTH), .MAX_ITER(MAX_ITER))
         div (
         .clk(clk),
         .rst_n(rst_n),
