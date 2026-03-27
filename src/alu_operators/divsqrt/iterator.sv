@@ -17,7 +17,8 @@ module iterator #(
     output  logic [2*MWIDTH-1 : -2*GRS_WIDTH] den_prod_o,
     output  logic [MWIDTH - 1 :   -GRS_WIDTH] num_reg_o,
     output  logic [MWIDTH - 1 :   -GRS_WIDTH] den_reg_o,
-    output  logic [MWIDTH     :   -GRS_WIDTH] coeff_o
+    output  logic [MWIDTH     :   -GRS_WIDTH] coeff_o,
+    output  logic                             iter_done_o
 );
 
     /********************************************************************
@@ -123,20 +124,22 @@ module iterator #(
         else if (!valid_i) begin
             num_reg_o <= 0;
         end
+        else if ( state_i >= 1 && (numshift_i == denshift_i) ) begin
+            num_reg_o <= {1'b1, (MWIDTH+GRS_WIDTH-1)'(0)};
+        end
         else if ( ctrl_i[2] && (state_i == 0)) begin
             num_reg_o <= numshift_i;
         end
         else if (!ctrl_i[2] && (state_i == 0 || state_i == 4)) begin
             num_reg_o <= numshift_i;
         end
-        else if (opa_i == opb_i) begin
-            num_reg_o <= {2'd1, (MWIDTH+GRS_WIDTH-1)'(0)};
-        end
         else if (state_i == 5 && (ctrl_i == 1 || ctrl_i == 3)) begin
             num_reg_o <= num_prod_o;
         end
-        else if (state_i > 0 &&  ctrl_i[2]) begin
-            num_reg_o <=  num_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH];
+        else if (state_i > 0) begin
+            num_reg_o <=  num_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] + ((( num_prod_o[2*MWIDTH-2-(MWIDTH+GRS_WIDTH)   ] &&  |num_prod_o[2*MWIDTH-2-(MWIDTH+GRS_WIDTH+1):-2*GRS_WIDTH]) || 
+                                                                         (&num_prod_o[2*MWIDTH-2-(MWIDTH+GRS_WIDTH)-:2] && ~|num_prod_o[2*MWIDTH-2-(MWIDTH+GRS_WIDTH+2):-2*GRS_WIDTH])) 
+                            && iter_done);
         end
         else if (state_i > 0 && ~ctrl_i[2]) begin
             num_reg_o <=  {num_prod_o[2*MWIDTH-2 -: 32], (MWIDTH+GRS_WIDTH-32)'(0)} + {num_prod_o[2*MWIDTH-2-32], (MWIDTH+GRS_WIDTH-32)'(0)};
@@ -150,20 +153,44 @@ module iterator #(
         else if (!valid_i) begin
             den_reg_o <= 0;
         end
-        else if (opa_i == opb_i) begin
-            den_reg_o <= {2'd1, (MWIDTH+GRS_WIDTH-1)'(0)};
+        else if (state_i >= 1 && (numshift_i == denshift_i)) begin
+            den_reg_o <= {1'b1, (MWIDTH+GRS_WIDTH-1)'(0)};
         end
         else if (state_i == 3 && ~ctrl_i[2]) begin
-            den_reg_o <= {2'd1, (MWIDTH+GRS_WIDTH-1)'(0)};
+            den_reg_o <= {1'b1, (MWIDTH+GRS_WIDTH-1)'(0)};
         end
         else if (state_i == 0) begin
             den_reg_o <= denshift_i;
         end
         else if (state_i > 0 && ctrl_i[2]) begin
-            den_reg_o <=  den_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH];
+            den_reg_o <=  den_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] + (den_prod_o[2*MWIDTH-2-(MWIDTH+GRS_WIDTH)] && iter_done);
         end
         else if (state_i > 0 && ~ctrl_i[2]) begin
             den_reg_o <=  {den_prod_o[2*MWIDTH-2 -: 32], (MWIDTH+GRS_WIDTH-32)'(0)} + {den_prod_o[2*MWIDTH-2-32], (MWIDTH+GRS_WIDTH-32)'(0)};
+        end
+    end
+
+    logic iter_done;
+    always_comb begin
+        iter_done = (  den_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] == {1'b0, {(MWIDTH+GRS_WIDTH-1){1'b1}}} ) || 
+                    (( den_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] == {1'b1, (MWIDTH+GRS_WIDTH-1)'(0)}) && state_i == 4);
+    end
+
+    always_ff @( posedge clk or negedge rst_n ) begin
+        if (!rst_n) begin
+            iter_done_o <= 0;
+        end
+        else if (!valid_i || iter_done_o) begin
+            iter_done_o <= 0;
+        end
+        else if (state_i > 3) begin
+            iter_done_o <= iter_done || (state_i == 10);
+            // iter_done_o <= ( den_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] == {1'b1, (MWIDTH+GRS_WIDTH-1)'(0)} );
+            // iter_done_o <= ( den_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] == {1'b0, {(MWIDTH+GRS_WIDTH-1){1'b1}}} ) || 
+            //                ( den_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] == {1'b1, (MWIDTH+GRS_WIDTH-1)'(0)} );
+        end
+        else begin
+            iter_done_o <= 0;
         end
     end
 
