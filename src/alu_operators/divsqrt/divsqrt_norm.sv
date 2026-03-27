@@ -5,6 +5,7 @@ module divsqrt_norm #(
 )(
     input   logic [         2 :            0] ctrl_i,
     input   logic [         3:             0] state_i,
+    input   logic                             iter_done_i,
     input   logic [MWIDTH - 1 :            0] opa_i,
     input   logic [MWIDTH - 1 :            0] opb_i,
     input   logic [MWIDTH - 1 :   -GRS_WIDTH] num_i,
@@ -31,7 +32,7 @@ module divsqrt_norm #(
         if (state_i == 4 && ~ctrl_i[2]) begin
             num_lzc_i = num_i;
         end
-        else if (state_i == 6) begin
+        else if ( iter_done_i ) begin
             num_lzc_i = num_i;
         end
         else begin
@@ -46,12 +47,12 @@ module divsqrt_norm #(
     );
 
     always_comb begin   : DENOMINATOR_LZC_INPUT
-        if (state_i == 6) begin
-            den_lzc_i = den_i;
-        end
-        else begin
+        // if (state_i == 6) begin
+        //     den_lzc_i = den_i;
+        // end
+        // else begin
             den_lzc_i = {opb_i, (GRS_WIDTH)'(0)};  
-        end        
+        // end        
     end
     /********************************************************************
                          END OF LEADING ZERO COUNTER
@@ -75,7 +76,7 @@ module divsqrt_norm #(
         end
 
         // Normalize the Mantissa Before Rounding
-        else if (state_i == 6 && ctrl_i[2]) begin                                 
+        else if ( iter_done_i && ctrl_i[2]) begin                                 
             if (IsNewExpNeg_i) begin                                              
                 numshift_i      = num_i;              
                 numshift_count  = new_exp_i > (MWIDTH + GRS_WIDTH - 1) ? {SWIDTH{1'b1}} : new_exp_i + 1;

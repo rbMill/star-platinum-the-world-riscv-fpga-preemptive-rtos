@@ -16,3 +16,4 @@ sim_logs
 **.gtkw
 flags.f
 Bender.lock
+bash_*

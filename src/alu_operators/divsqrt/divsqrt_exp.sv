@@ -7,6 +7,7 @@ module divsqrt_exp #(
     input   logic                     clk,
     input   logic                     rst_n,
     input   logic                     valid_i,
+    input   logic                     iter_done_i,
     input   logic [           2 :  0] ctrl_i,
     input   logic [FSMWIDTH - 1 :  0] state_i,
     input   logic [          12 :  0] expa_i,
@@ -80,57 +81,60 @@ module divsqrt_exp #(
 
     always_comb begin   : EXP_ADDSUB_INPUTS
     
-        case (state_i)
-            0: begin
-                exp_calc_ai     = den_lzc_i;                    // Initial Normalization to make num and den ...
-                exp_calc_bi     = num_lzc_i;                    // ... within the range [0.5, 1)          
-                exp_calc_mode   = 1;                            // Stored in interm_exp_reg
+        if (iter_done_i) begin
+            if (!IsNewExpNeg_reg && |new_exp_reg && !num_lzc_i[SWIDTH] && (new_exp_reg > num_lzc_i)) begin
+                exp_calc_ai     = new_exp_reg;              // Gets the Normalized Exponent
+                exp_calc_bi     = num_lzc_i;                // Subtracts leading zero if quotient mantissa has no HBit of 1
+                exp_calc_mode   = 1;
             end
-            1: begin
-                if (ctrl_i[2]) begin                                            // For FP Division
-                    exp_calc_ai     = ((~|expa_i) && (|opa_i)) ? 1 : expa_i;    // Gets ExpDiff = ExpA - ExpB
-                    exp_calc_bi     = ((~|expb_i) && (|opb_i)) ? 1 : expb_i;    // Stored in new_exp_reg
-                    exp_calc_mode   = 1;     
+            else begin
+                exp_calc_ai     = 0;                        // Normalized Exp = 0 for cases like:
+                exp_calc_bi     = 0;                        //  - Negative New Exp
+                exp_calc_mode   = 0;                        //  - Zero Quotient
+            end
+        end
+        else begin
+            case (state_i)
+                0: begin
+                    exp_calc_ai     = den_lzc_i;                    // Initial Normalization to make num and den ...
+                    exp_calc_bi     = num_lzc_i;                    // ... within the range [0.5, 1)          
+                    exp_calc_mode   = 1;                            // Stored in interm_exp_reg
                 end
-                else begin
-                    exp_calc_ai     = MWIDTH+GRS_WIDTH-1;       // Gets the Shift to Get the Quotient of Int Div
-                    exp_calc_bi     = interm_exp_reg[12] ? (MWIDTH+GRS_WIDTH-1 - (2**SWIDTH-1)) : interm_exp_reg[11:0];    
-                    exp_calc_mode   = 1;                        //Stored in interm_exp_reg
+                1: begin
+                    if (ctrl_i[2]) begin                                            // For FP Division
+                        exp_calc_ai     = ((~|expa_i) && (|opa_i)) ? 1 : expa_i;    // Gets ExpDiff = ExpA - ExpB
+                        exp_calc_bi     = ((~|expb_i) && (|opb_i)) ? 1 : expb_i;    // Stored in new_exp_reg
+                        exp_calc_mode   = 1;     
+                    end
+                    else begin
+                        exp_calc_ai     = MWIDTH+GRS_WIDTH-1;       // Gets the Shift to Get the Quotient of Int Div
+                        exp_calc_bi     = interm_exp_reg[12] ? (MWIDTH+GRS_WIDTH-1 - (2**SWIDTH-1)) : interm_exp_reg[11:0];    
+                        exp_calc_mode   = 1;                        //Stored in interm_exp_reg
+                    end
                 end
-            end
-            2: begin
-                exp_calc_ai     = new_exp_reg;                  // Gets the Underbiased New Exp = ExpDiff + interm_exp_reg
-                exp_calc_bi     = interm_exp_reg;               // Stored in new_exp_reg
-                exp_calc_mode   = 0;
-            end            
-            3: begin
-                exp_calc_ai     = new_exp_reg;                  // Gets the Unnormalized New Exp = Underbiased New Exp + Bias
-                exp_calc_bi     = &ctrl_i[2:1] ? 1023 : 127;    // Stored in new_exp_reg
-                exp_calc_mode   = 0;
-            end
-            4: begin
-                exp_calc_ai     = 0;                            // Gets the Magnitude of the Unnormalized New Exp
-                exp_calc_bi     = new_exp_reg;                  // Stored in new_exp_reg
-                exp_calc_mode   = new_exp_reg[12];
-            end
-            6: begin
-                if (!IsNewExpNeg_reg && |new_exp_reg && !num_lzc_i[SWIDTH] && (new_exp_reg > num_lzc_i)) begin
-                    exp_calc_ai     = new_exp_reg;              // Gets the Normalized Exponent
-                    exp_calc_bi     = num_lzc_i;                // Subtracts leading zero if quotient mantissa has no HBit of 1
-                    exp_calc_mode   = 1;
+                2: begin
+                    exp_calc_ai     = new_exp_reg;                  // Gets the Underbiased New Exp = ExpDiff + interm_exp_reg
+                    exp_calc_bi     = interm_exp_reg;               // Stored in new_exp_reg
+                    exp_calc_mode   = 0;
+                end            
+                3: begin
+                    exp_calc_ai     = new_exp_reg;                  // Gets the Unnormalized New Exp = Underbiased New Exp + Bias
+                    exp_calc_bi     = &ctrl_i[2:1] ? 1023 : 127;    // Stored in new_exp_reg
+                    exp_calc_mode   = 0;
                 end
-                else begin
-                    exp_calc_ai     = 0;                        // Normalized Exp = 0 for cases like:
-                    exp_calc_bi     = 0;                        //  - Negative New Exp
-                    exp_calc_mode   = 0;                        //  - Zero Quotient
+                4: begin
+                    exp_calc_ai     = 0;                            // Gets the Magnitude of the Unnormalized New Exp
+                    exp_calc_bi     = new_exp_reg;                  // Stored in new_exp_reg
+                    exp_calc_mode   = new_exp_reg[12];
                 end
-            end
-            default: begin
-                exp_calc_ai     = new_exp_reg;
-                exp_calc_bi     = 0;    
-                exp_calc_mode   = 0;
-            end
-        endcase
+                default: begin
+                    exp_calc_ai     = new_exp_reg;
+                    exp_calc_bi     = 0;    
+                    exp_calc_mode   = 0;
+                end
+            endcase
+        end
+
     end
 
     /********************************************************************

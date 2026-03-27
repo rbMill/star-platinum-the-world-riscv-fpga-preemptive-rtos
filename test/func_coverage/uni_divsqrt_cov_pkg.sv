@@ -310,6 +310,147 @@ package uni_divsqrt_cov_pkg;
 
         endfunction
 
+        typedef enum int { 
+            INTDIV_NORMxNORM,
+            INTDIV_NORMxZERO,
+            INTDIV_NORMxCORNER,
+            INTDIV_ZEROxNORM,
+            INTDIV_ZEROxZERO,
+            INTDIV_ZEROxCORNER,
+            INTDIV_CORNERxNORM,
+            INTDIV_CORNERxZERO,
+            INTDIV_CORNERxCORNER,
+            INTDIV_EQUAL,
+            INTDIV_MAGEQUAL,
+            INTDIV_LOW_DIVISOR1,
+            INTDIV_LOW_DIVISOR2,
+            INTDIV_LOW_DIVISOR3,
+            INTDIV_LOW_DIVISOR4,
+            INTDIV_LOW_DIVISOR5,
+            INTDIV_LOW_OPERANDS1,
+            INTDIV_LOW_OPERANDS2,
+            INTDIV_LOW_OPERANDS3,
+            INTDIV_LOW_OPERANDS4,
+            INTDIV_LOW_OPERANDS5
+        } intdiv_coverpoint_t;
+
+        intdiv_coverpoint_t intdiv_covpoint = INTDIV_NORMxNORM;
+
+        function void int_manual_randomize(int int_divisor = 21, intdiv_coverpoint_t whichCoverpoint = intdiv_covpoint);
+
+            int_counter_div = TESTNUM / int_divisor;
+
+            signA = $urandom;
+            signB = $urandom;
+
+            case (whichCoverpoint)
+                INTDIV_NORMxNORM: begin
+                    intA = $random;
+                    intA = (intA inside {0, INT32_MAX, INT32_MIN}) ? 1 : intA;  
+
+                    intB = $random;
+                    intB = (intB inside {0, INT32_MAX, INT32_MIN}) ? 1 : intB;  
+                end 
+                INTDIV_NORMxZERO: begin
+                    intA = $random;
+                    intA = (intA inside {0, INT32_MAX, INT32_MIN}) ? 1 : intA;  
+
+                    intB = 0;
+                end
+                INTDIV_NORMxCORNER: begin
+                    intA = $random;
+                    intA = (intA inside {0, INT32_MAX, INT32_MIN}) ? 1 : intA;  
+                
+                    intB = signB ? INT32_MIN : INT32_MAX;
+                end
+                INTDIV_ZEROxNORM: begin
+                    intA = 0;
+
+                    intB = $random;
+                    intB = (intB inside {0, INT32_MAX, INT32_MIN}) ? 1 : intB;  
+                end
+                INTDIV_ZEROxZERO: begin
+                    intA = 0;
+                    intB = 0;
+                end
+                INTDIV_ZEROxCORNER: begin  
+                    intA = 0;
+                    intB = signB ? INT32_MIN : INT32_MAX;
+                end
+                INTDIV_CORNERxNORM: begin
+                    intA = signA ? INT32_MIN : INT32_MAX;
+
+                    intB = $random;
+                    intB = (intB inside {0, INT32_MAX, INT32_MIN}) ? 1 : intB;  
+                end
+                INTDIV_CORNERxZERO: begin
+                    intA = signA ? INT32_MIN : INT32_MAX;
+                    intB = 0;
+                end
+                INTDIV_CORNERxCORNER: begin
+                    intA = signA ? INT32_MIN : INT32_MAX;
+                    intB = signB ? INT32_MIN : INT32_MAX;
+                end
+                INTDIV_EQUAL: begin
+                    intA = $random;
+                    intB = intA;
+                end
+                INTDIV_MAGEQUAL: begin
+                    intA = $urandom;
+                    intB = intA;
+                end 
+                INTDIV_LOW_DIVISOR1: begin
+                    intA = $urandom;
+                    intB = 2'($urandom);
+                end 
+                INTDIV_LOW_DIVISOR2: begin
+                    intA = $urandom;
+                    intB = 4'($urandom);
+                end 
+                INTDIV_LOW_DIVISOR3: begin
+                    intA = $urandom;
+                    intB = 8'($urandom);
+                end 
+                INTDIV_LOW_DIVISOR4: begin
+                    intA = $urandom;
+                    intB = 16'($urandom);
+                end 
+                INTDIV_LOW_DIVISOR5: begin
+                    intA = $urandom;
+                    intB = 25'($urandom);
+                end 
+                INTDIV_LOW_OPERANDS1: begin
+                    intA = 2'($urandom);
+                    intB = 2'($urandom);
+                end 
+                INTDIV_LOW_OPERANDS2: begin
+                    intA = 4'($urandom);
+                    intB = 4'($urandom);
+                end 
+                INTDIV_LOW_OPERANDS3: begin
+                    intA = 8'($urandom);
+                    intB = 8'($urandom);
+                end 
+                INTDIV_LOW_OPERANDS4: begin
+                    intA = 16'($urandom);
+                    intB = 16'($urandom);
+                end 
+                INTDIV_LOW_OPERANDS5: begin
+                    intA = 25'($urandom);
+                    intB = 25'($urandom);
+                end 
+            endcase
+            
+            op_a = {32'd0, intA};
+            op_b = {32'd0, intB};
+
+            if (int_counter % int_counter_div == (int_counter_div - 1)) begin
+                $display("IntDivCovPoint %d", intdiv_covpoint);
+                intdiv_covpoint = intdiv_covpoint.next();
+            end 
+
+        endfunction
+
         function automatic bit isCovered(int min_cover = MIN_COVER, covergroup_t whichCovGroup = ALL);
             
             foreach(int_cov_array_i[mode, category, sign]) begin
