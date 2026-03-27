@@ -68,7 +68,10 @@ module classify_test;
             - Use cov.op_b as the floating point input to the dut
             - Use the dut_out64 variable as the output of the dut
     */
-
+    fp_classify dut (
+        .rs1_i(cov.op_b),
+        .ctrl_i(dut_ctrl),
+        .rd_o(dut_out64));
 
 
     fpnew_pkg::fp_format_e src_fmt_i;
