@@ -29,7 +29,7 @@ module divsqrt #(
     logic [SWIDTH       :          0] num_lzc;
     logic [SWIDTH       :          0] den_lzc;  
     logic [FSMWIDTH - 1 :          0] state;
-
+    logic                             iter_done;
 
     logic isDiv;
     always_comb begin   : IS_DIV
@@ -44,6 +44,7 @@ module divsqrt #(
         .clk(clk),
         .rst_n(rst_n),
         .valid_i(valid_i),
+        .iter_done_i(iter_done),
         .ctrl_i(ctrl_i),
         .state_o(state),
         .valid_o(valid_o)
@@ -66,6 +67,7 @@ module divsqrt #(
         .clk(clk),
         .rst_n(rst_n),
         .valid_i(valid_i),
+        .iter_done_i(iter_done),
         .ctrl_i(ctrl_i),
         .state_i(state),
         .expa_i(expa_i),
@@ -92,6 +94,7 @@ module divsqrt #(
     logic [MWIDTH - 1 :   -GRS_WIDTH] numshifted;
     logic [MWIDTH - 1 :   -GRS_WIDTH] denshifted;
     divsqrt_norm #(.MWIDTH(MWIDTH), .GRS_WIDTH(GRS_WIDTH), .SWIDTH(SWIDTH)) normalizer (
+        .iter_done_i(iter_done),
         .ctrl_i(ctrl_i),
         .state_i(state),
         .opa_i(opa_i),
@@ -134,7 +137,8 @@ module divsqrt #(
         .den_prod_o(den_prod),
         .num_reg_o(num_reg),
         .den_reg_o(den_reg),
-        .coeff_o(coeff)
+        .coeff_o(coeff),
+        .iter_done_o(iter_done)
     );
     
     /********************************************************************
@@ -154,7 +158,10 @@ module divsqrt #(
         else if (!valid_i) begin
             sticky <= 0;
         end
-        else if (state < 6 && isDiv &&  &ctrl_i[2:1]) begin
+        else if (~iter_done && isDiv && ctrl_i[2:1] == 2'b11) begin
+            sticky <= sticky || |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH) : -2*GRS_WIDTH];
+        end
+        else if (~iter_done && isDiv && ctrl_i[2:1] == 2'b10) begin
             sticky <= sticky || |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH) : -2*GRS_WIDTH];
         end
     end
@@ -182,9 +189,9 @@ module divsqrt #(
             ((exp_calc_o >=  255) && ctrl_i == 4)) begin
             quo_o = 0;        
         end
-        else if (ctrl_i[2] && opa_i == opb_i) begin
-            quo_o = {1'b1, (MWIDTH-1)'(0)};
-        end
+        // else if (ctrl_i[2] && opa_i == opb_i) begin
+        //     quo_o = {1'b1, (MWIDTH-1)'(0)};
+        // end
         else if (ctrl_i == 4) begin
             quo_o = {numshifted[52 -: 24], 29'd0};
         end
@@ -209,7 +216,7 @@ module divsqrt #(
     end
 
     always_comb begin   : OUTPUT_GRS
-        if (opa_i == opb_i) begin
+        if (numshifted == denshifted) begin
             grs_o        = 0;
         end 
         else if (&ctrl_i[2:1]) begin
@@ -218,7 +225,7 @@ module divsqrt #(
         end
         else begin
             grs_o[-1:-2] =  numshifted[28 : 27];
-            grs_o[   -3] = |numshifted[26 : 10] || (IsNewExpNeg && |opa_i);
+            grs_o[   -3] = |numshifted[26 : 10] || (IsNewExpNeg && |opa_i) || sticky;
         end
     end
 

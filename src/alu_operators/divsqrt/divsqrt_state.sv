@@ -2,6 +2,7 @@ module divsqrt_state #(parameter FSMWIDTH = 4) (
     input   logic                    clk,
     input   logic                    rst_n,
     input   logic                    valid_i,
+    input   logic                    iter_done_i,
     input   logic [           2 : 0] ctrl_i,
     output  logic [FSMWIDTH - 1 : 0] state_o,
     output  logic                    valid_o
@@ -28,7 +29,7 @@ module divsqrt_state #(parameter FSMWIDTH = 4) (
     always_comb begin   : NEXT_STATE
         if ( (({ctrl_i[2], ctrl_i[0]} == 0 && state == 5)  ||
               ({ctrl_i[2], ctrl_i[0]} == 1 && state == 6)  ||
-              ( ctrl_i[2] && state == 6) )) begin
+              ( ctrl_i[2] && iter_done_i) )) begin
             next_state = 0;
         end
         else begin
@@ -52,7 +53,7 @@ module divsqrt_state #(parameter FSMWIDTH = 4) (
             valid_o = state == 6;
         end
         else if (ctrl_i[2]) begin
-            valid_o = state == 6;
+            valid_o = iter_done_i;
         end
         else begin
             valid_o = 0;
