@@ -1,7 +1,7 @@
 import typedefs::*;
 module uni_divsqrt #(
     parameter MWIDTH    = 53, 
-    parameter GRS_WIDTH = 3,
+    parameter GRS_WIDTH = 20,
     parameter MAX_ITER  = 9
 )(
     input   logic        clk,

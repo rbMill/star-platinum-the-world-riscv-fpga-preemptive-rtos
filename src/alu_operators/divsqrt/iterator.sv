@@ -117,6 +117,7 @@ module iterator #(
                        START OF NUM AND DEN REGISTERS
     ********************************************************************/
 
+    logic iter_done;
     always_ff @( posedge clk or negedge rst_n ) begin    : NUMERATOR_REGISTER
         if (!rst_n) begin
             num_reg_o <= 0;
@@ -136,13 +137,13 @@ module iterator #(
         else if (state_i == 5 && (ctrl_i == 1 || ctrl_i == 3)) begin
             num_reg_o <= num_prod_o;
         end
-        else if (state_i > 0) begin
+        else if (state_i > 0 &&  ctrl_i[2]) begin
             num_reg_o <=  num_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] + ((( num_prod_o[2*MWIDTH-2-(MWIDTH+GRS_WIDTH)   ] &&  |num_prod_o[2*MWIDTH-2-(MWIDTH+GRS_WIDTH+1):-2*GRS_WIDTH]) || 
                                                                          (&num_prod_o[2*MWIDTH-2-(MWIDTH+GRS_WIDTH)-:2] && ~|num_prod_o[2*MWIDTH-2-(MWIDTH+GRS_WIDTH+2):-2*GRS_WIDTH])) 
                             && iter_done);
         end
         else if (state_i > 0 && ~ctrl_i[2]) begin
-            num_reg_o <=  {num_prod_o[2*MWIDTH-2 -: 32], (MWIDTH+GRS_WIDTH-32)'(0)} + {num_prod_o[2*MWIDTH-2-32], (MWIDTH+GRS_WIDTH-32)'(0)};
+            num_reg_o <=  {num_prod_o[2*MWIDTH-2 -: 33], (MWIDTH+GRS_WIDTH-33)'(0)} + {num_prod_o[2*MWIDTH-2-33], (MWIDTH+GRS_WIDTH-33)'(0)};
         end
     end
 
@@ -166,11 +167,10 @@ module iterator #(
             den_reg_o <=  den_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] + (den_prod_o[2*MWIDTH-2-(MWIDTH+GRS_WIDTH)] && iter_done);
         end
         else if (state_i > 0 && ~ctrl_i[2]) begin
-            den_reg_o <=  {den_prod_o[2*MWIDTH-2 -: 32], (MWIDTH+GRS_WIDTH-32)'(0)} + {den_prod_o[2*MWIDTH-2-32], (MWIDTH+GRS_WIDTH-32)'(0)};
+            den_reg_o <=  {den_prod_o[2*MWIDTH-2 -: 33], (MWIDTH+GRS_WIDTH-33)'(0)} + {den_prod_o[2*MWIDTH-2-33], (MWIDTH+GRS_WIDTH-33)'(0)};
         end
     end
 
-    logic iter_done;
     always_comb begin
         iter_done = (  den_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] == {1'b0, {(MWIDTH+GRS_WIDTH-1){1'b1}}} ) || 
                     (( den_prod_o[2*MWIDTH-2 -: MWIDTH+GRS_WIDTH] == {1'b1, (MWIDTH+GRS_WIDTH-1)'(0)}) && state_i == 4);
