@@ -61,6 +61,14 @@ module sign_inj_test;
     // Assign the output of the dut to the dut_out64 signal of the tb
     // the invalid flag will be assigned to the variable "dut_nv"
 
+    sign_inj dut (
+        .opa_i (cov.op_a),
+        .opb_i (cov.op_b),
+        .ctrl_i (dut_ctrl),
+        .out (dut_out64),
+        .nv_o (dut_nv)
+        );
+
 
 
     fpnew_top #(
@@ -230,6 +238,7 @@ module sign_inj_test;
                         $fdisplay(file, "\nCTRL: %d OpA: %g OpB: %g", cov.ctrl, $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
                         $fdisplay(file, "                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
                         $fdisplay(file, "                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), $bitstoreal(cov.op_b));
+                        $fdisplay(file, "             Sign_B: %b", dut.sign_b);
                         if (cov.ctrl inside {[3:5]}) begin
                             $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
                             $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
