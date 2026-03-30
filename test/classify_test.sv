@@ -198,10 +198,9 @@ module classify_test;
             end                         : REPEAT_LOOP
 
             case (i)
-                0 : $display("INTEGER DONE");
-                1 : $display("SINGLE DONE");
-                2 : $display("DOUBLE DONE");
-                3 : $display("ALL DONE");
+                0 : $display("SINGLE DONE");
+                1 : $display("DOUBLE DONE");
+                2 : $display("ALL DONE");
             endcase
 
         end                             : FOR_LOOP
