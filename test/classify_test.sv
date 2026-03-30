@@ -294,7 +294,7 @@ module classify_test;
                                                                 
                     $fdisplay(file, "         Error Diff: %g", $bitstoreal(ref_result) - $bitstoreal(dut_out64));
                     $fdisplay(file, "  Binary Error Diff: %d", ref_result - dut_out64);
-                `elsif MUL_SIM
+                `else
                     $display("\nTEST FAILED @ %t", $time);
                     $display("Ref Flags64 %b", ref_flags64);
                     $display("  Out Ref_Model == Out DUT : %s", (dut_out64 == ref_result) ? "YES" : "NO");
