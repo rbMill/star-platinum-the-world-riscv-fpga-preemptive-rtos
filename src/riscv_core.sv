@@ -56,6 +56,7 @@ module riscv_core #(
     logic   [31:0]  ex_csr_in;
     logic   [31:0]  ex_pc;
     logic   [31:0]  ex_pc_next;
+    logic   [31:0]  ex_instr;
     logic   [63:0]  ex_imm_ext;
     logic   [ 4:0]  ex_read_addr1;
     logic   [ 4:0]  ex_read_addr2;
@@ -109,6 +110,7 @@ module riscv_core #(
     logic   misalign_load;
     logic   misalign_store;
     logic   ecall_trig;
+    logic   ebreak_trig;
     logic   mret_trig;
     
     logic           global_enable;
