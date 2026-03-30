@@ -57,6 +57,7 @@ module execute_top (
     logic [63:0]    ex_fwd_op2;
 
     logic [31:0]    fwd_pc_op;
+    logic [31:0]    pc_target;
 
     alu_top alu (
         .clk        (clock),
@@ -134,7 +135,8 @@ module execute_top (
     );
 
 
-    assign ex_pc_target = fwd_pc_op + ex_imm_ext[31:0];
+    assign pc_target = fwd_pc_op + ex_imm_ext[31:0];
+    assign ex_pc_target = {pc_target[31:1], 1'b0};
     assign ex_pc_src = ex_jump | (ex_branch & |ex_alu_result);
     assign ex_csr_in = ex_fwd_op1;
     
