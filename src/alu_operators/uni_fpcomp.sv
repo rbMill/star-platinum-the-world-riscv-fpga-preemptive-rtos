@@ -4,22 +4,25 @@ module uni_fpcomp #(
 )(
     input  logic [63:0] opa_i,
     input  logic [63:0] opb_i,
-    input  logic [3:0]  ctrl_i,
+    input  logic [4:0]  ctrl_i,
     output logic [63:0] out_o,
-    output logic        nv_o   // Invalid operation flag
+    output logic        nv_o  
 );
 
-    // Precision detection (Ctrl: 1000-1100-DP, the rest-SP)
+    // Precision detection
     logic isDouble;
     always_comb begin
-        case (ctrl_i)
-            4'b1000, 4'b1001, 4'b1010, 4'b1011, 4'b1100: isDouble = 1'b1;
-            default: isDouble = 1'b0;
+        case (ctrl_i[4:3])
+            2'b00: isDouble = 1'b0;
+            2'b01: isDouble = 1'b1;
+            default: isDouble = 1'b0; 
         endcase
     end
 
-    // Instantiate Comparator
+    // Comparator outputs
     logic gt, lt, eq;
+    logic nv_comp;
+
     fp_comp #(MWIDTH, EWIDTH) comparator (
         .opA(opa_i),
         .opB(opb_i),
@@ -27,49 +30,100 @@ module uni_fpcomp #(
         .gt(gt),
         .lt(lt),
         .eq(eq),
-        .nv(nv_o)
+        .nv(nv_comp) 
     );
 
-    // 3. Min/Max Selection Logic
-logic [63:0] min_val, max_val;
-always_comb begin
-    // Default: just pick operands
-    min_val = opa_i;
-    max_val = opa_i;
-
-    if (nv_o) begin
-        // If either operand is NaN, propagate NaN
-        min_val = 64'h7FF8000000000000; // canonical NaN
-        max_val = 64'h7FF8000000000000;
-    end else if (eq) begin
-        // Handle signed zero case
-        if (opa_i[63] != opb_i[63]) begin
-            // If equal but signs differ, choose -0.0 for min, +0.0 for max
-            min_val = (opa_i[63]) ? opa_i : opb_i; // pick negative zero
-            max_val = (opa_i[63]) ? opb_i : opa_i; // pick positive zero
-        end else begin
-            // Equal and same sign → return either
-            min_val = opa_i;
-            max_val = opa_i;
-        end
-    end else begin
-        // Normal comparisons
-        min_val = lt ? opa_i : opb_i;
-        max_val = gt ? opa_i : opb_i;
-    end
-end
-
-    // 4. Output Mux
+     // NaN detection
+    logic isNaN_A, isNaN_B;
     always_comb begin
-    unique case (ctrl_i)
-        // SP       DP
-        4'b0000, 4'b1000: out_o = eq ? 64'd1 : 64'd0;           // FP EQ
-        4'b0001, 4'b1001: out_o = lt ? 64'd1 : 64'd0;           // FP LT
-       4'b0010, 4'b1010: out_o = (lt || eq) ? 64'd1 : 64'd0;    // FP LE
-        4'b0011, 4'b1011: out_o = min_val;                      // FP Min
-        4'b0100, 4'b1100: out_o = max_val;                      // FP Max
-        default: out_o = 64'd0;
-    endcase
+        if (isDouble) begin
+            isNaN_A = (&opa_i[62:52]) && (|opa_i[51:0]);
+            isNaN_B = (&opb_i[62:52]) && (|opb_i[51:0]);
+        end else begin
+            isNaN_A = (&opa_i[59:52]) && (|opa_i[51:29]);
+            isNaN_B = (&opb_i[59:52]) && (|opb_i[51:29]);
+        end
     end
+
+    
+    logic nv_final;
+
+    // Min/Max Selection Logic
+    logic [63:0] min_val, max_val;
+
+    always_comb begin
+        min_val   = opa_i;
+        max_val   = opa_i;
+        nv_final  = nv_comp;
+
+        if (isNaN_A && isNaN_B) begin
+                min_val = 64'h7FF8000000000000;
+                max_val = min_val;
+            end else if (isNaN_A) begin // A is NaN, B is number → propagate B
+                min_val  = opb_i;
+                max_val  = opb_i;
+            end else if (isNaN_B) begin // B is NaN, A is number → propagate A
+                min_val = opa_i; 
+                max_val = opa_i;
+            end else if (eq) begin
+            if (opa_i[63] != opb_i[63]) begin
+                min_val = (opa_i[63]) ? opa_i : opb_i;
+                max_val = (opa_i[63]) ? opb_i : opa_i;
+            end else begin
+                min_val = opa_i;
+                max_val = opa_i;
+            end 
+            end else begin
+            min_val = lt ? opa_i : opb_i;
+            max_val = gt ? opa_i : opb_i;
+            end
+    end
+    
+
+    // Output Mux
+    always_comb begin
+    unique case (ctrl_i[2:0])
+        3'b000: begin // EQ
+            if (isDouble) begin
+                out_o = eq ? 64'd1 : 64'd0;
+            end else begin
+                out_o = 64'd0;
+                out_o[29] = eq;
+            end
+                nv_o  = nv_comp;
+        end
+        3'b001: begin // LT
+            if (isDouble) begin
+                out_o = lt ? 64'd1 : 64'd0;
+            end else begin
+                out_o = 64'd0;
+                out_o[29] = lt;
+            end
+                nv_o  = (isNaN_A | isNaN_B);
+        end
+        3'b010: begin // LE
+            if (isDouble) begin
+                out_o = (lt || eq) ? 64'd1 : 64'd0;
+                nv_o  = (isNaN_A | isNaN_B);
+            end else begin
+                out_o = 64'd0;
+                out_o[29] = (lt || eq);
+            end
+                nv_o  = (isNaN_A | isNaN_B);
+        end
+        3'b011: begin // MIN
+            out_o = min_val;
+            nv_o  = nv_final;
+        end
+        3'b100: begin // MAX
+            out_o = max_val;
+            nv_o  = nv_final;
+        end
+        default: begin
+            out_o = opa_i;
+            nv_o  = 1'b1; 
+        end
+    endcase
+end
 
 endmodule

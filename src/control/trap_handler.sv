@@ -10,7 +10,9 @@ module trap_handler (
     input   logic           misalign_store,
     input   logic           invalid_csr_write,
     input   logic           ecall_trig,
+    input   logic           ebreak_trig,
     input   logic   [31:0]  ex_pc,
+    input   logic   [31:0]  ex_instr,
     input   logic   [31:0]  ex_pc_target,
     input   logic   [31:0]  ex_pc_next,
     input   logic   [31:0]  ex_alu_result,
@@ -22,7 +24,7 @@ module trap_handler (
 
 
     always_comb begin : exception_trig_update
-        trap_trig = invalid_instr | misalign_jump | misalign_load | misalign_store | invalid_csr_write | ecall_trig;
+        trap_trig = invalid_instr | misalign_jump | misalign_load | misalign_store | invalid_csr_write | ecall_trig | ebreak_trig;
     end
 
     always_comb begin
@@ -38,6 +40,8 @@ module trap_handler (
             trap_number = 32'h2;
         else if (ecall_trig)
             trap_number = 32'hB;
+        else if (ebreak_trig)
+            trap_number = 32'h3;
         else if (global_enable && (mie_csr & mip_csr)) begin
             logic [31:0] intr_triggered;
 
@@ -98,6 +102,8 @@ module trap_handler (
             trap_pc = ex_pc;
         else if (ecall_trig)
             trap_pc = ex_pc;
+        else if (ebreak_trig)
+            trap_pc = ex_pc;
         else if (global_enable && (mie_csr & mip_csr))
             trap_pc = ex_pc_next;
         else
@@ -108,6 +114,8 @@ module trap_handler (
     always_comb begin : trap_value_set
         if (misalign_jump)
             trap_value = ex_pc_target;
+        else if (invalid_instr)
+            trap_value = ex_instr;
         else if (misalign_load)
             trap_value = ex_alu_result;
         else if (misalign_store)

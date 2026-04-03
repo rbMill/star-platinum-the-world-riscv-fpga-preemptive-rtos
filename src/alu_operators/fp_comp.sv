@@ -36,39 +36,66 @@ module fp_comp #(
             mant_B  = opB[51:0];
         end else begin
             // Single Precision: padded into DP-sized fields
-            exp_A   = {3'b000, opA[30:23]};   // 3 zeros + 8-bit exponent = 11 bits
-            exp_B   = {3'b000, opB[30:23]};
-            mant_A  = {opA[22:0], 29'd0};     // 23-bit mantissa + 29 zeros = 52 bits
-            mant_B  = {opB[22:0], 29'd0};
+            exp_A   = {3'b000, opA[59:52]};   // 3 zeros + 8-bit exponent = 11 bits
+            exp_B   = {3'b000, opB[59:52]};
+            mant_A  = {opA[51:29], 29'd0};     // 23-bit mantissa + 29 zeros = 52 bits
+            mant_B  = {opB[51:29], 29'd0};
         end
     end
 
     // Section 2: Special Case Detection
-    logic isNaN_A, isNaN_B, isZero_A, isZero_B, isSubnormal_A, isSubnormal_B, isInf_A, isInf_B;
+    
+    logic isQNaN_A, isQNaN_B;
+    logic isSNaN_A, isSNaN_B;
+    logic isNaN_A, isNaN_B;
+    logic isZero_A, isZero_B;
+    logic isSubnormal_A, isSubnormal_B;
+    logic isInf_A, isInf_B;
+
     always_comb begin : Detection
-        if (isDouble) begin
-            isNaN_A  = (&exp_A) && (|mant_A);
-            isNaN_B  = (&exp_B) && (|mant_B);
+         if (isDouble) begin // DP
+            // QNaN Detection 
+            isQNaN_A = (&exp_A) && (|mant_A) && mant_A[MWIDTH-1]; // mantissa MSB = 1 
+            isQNaN_B = (&exp_B) && (|mant_B) && mant_B[MWIDTH-1];
+            // SNaN Detection
+            isSNaN_A = (&exp_A) && (|mant_A) && !mant_A[MWIDTH-1]; // mantissa MSB = 0
+            isSNaN_B = (&exp_B) && (|mant_B) && !mant_B[MWIDTH-1];
+            // NaN Detection
+            isNaN_A = isQNaN_A | isSNaN_A;
+            isNaN_B = isQNaN_B | isSNaN_B;
+            // Zero Detection
             isZero_A = (exp_A == 0) && (mant_A == 0);
             isZero_B = (exp_B == 0) && (mant_B == 0);
+            // Subnormal Detection
             isSubnormal_A = (exp_A == 0) && (mant_A != 0);
             isSubnormal_B = (exp_B == 0) && (mant_B != 0);
+            // Infinity Detection
             isInf_A = (&exp_A) && (mant_A == 0);
             isInf_B = (&exp_B) && (mant_B == 0);
-        end else begin
-            isNaN_A  = (&exp_A[7:0]) && (|mant_A);
-            isNaN_B  = (&exp_B[7:0]) && (|mant_B);
+        end else begin // SP
+            // QNaN Detection
+            isQNaN_A = (&exp_A[7:0]) && (|mant_A[51:29]) && mant_A[51];
+            isQNaN_B = (&exp_B[7:0]) && (|mant_B[51:29]) && mant_B[51];
+            // SNaN Detection
+            isSNaN_A = (&exp_A[7:0]) && (|mant_A[51:29]) && !mant_A[51];
+            isSNaN_B = (&exp_B[7:0]) && (|mant_B[51:29]) && !mant_B[51];
+            // NaN Detection
+            isNaN_A = isQNaN_A | isSNaN_A;
+            isNaN_B = isQNaN_B | isSNaN_B;
+            // Zero Detection
             isZero_A = (exp_A[7:0] == 0) && (mant_A[51:29] == 0);
             isZero_B = (exp_B[7:0] == 0) && (mant_B[51:29] == 0);
+            // Subnormal Detection
             isSubnormal_A = (exp_A[7:0] == 0) && (mant_A != 0);
             isSubnormal_B = (exp_B[7:0] == 0) && (mant_B != 0);
+            // Infinity Detection
             isInf_A = (&exp_A[7:0]) && (mant_A[51:29] == 0);
             isInf_B = (&exp_B[7:0]) && (mant_B[51:29] == 0);
         end
     end
 
     // Section 3: Comparison logic
-    assign nv = isNaN_A | isNaN_B;
+    assign nv = isSNaN_A | isSNaN_B;
 
     always_comb begin : Comparator
         {gt, lt, eq} = 3'b000;
@@ -81,11 +108,12 @@ module fp_comp #(
             magA = opA[62:0];
             magB = opB[62:0];
         end else begin
-            magA = {32'd0, opA[30:0]};
-            magB = {32'd0, opB[30:0]};
+            magA = {32'd0, opA[59-:31]};
+            magB = {32'd0, opB[59-:31]};
         end
-
-        if (nv) begin
+  if (isNaN_A || isNaN_B) begin
+            {gt, lt, eq} = 3'b000; 
+        end else if (nv) begin
             {gt, lt, eq} = 3'b000;
         end else if (isZero_A && isZero_B) begin
             eq = 1'b1;
@@ -116,4 +144,5 @@ module fp_comp #(
             end
         end
     end
+
 endmodule

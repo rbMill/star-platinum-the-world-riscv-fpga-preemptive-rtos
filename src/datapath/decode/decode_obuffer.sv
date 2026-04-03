@@ -5,6 +5,7 @@ module decode_obuffer (
     input   logic           ex_flush,
     input   logic           id_invalid_instr,
     input   logic           id_ecall_trig,
+    input   logic           id_ebreak_trig,
     input   logic           id_mret_trig,
     input   logic           id_fp_mode,
     input   logic           id_jalr,
@@ -31,12 +32,14 @@ module decode_obuffer (
     input   logic   [ 4:0]  id_return_addr,
     input   logic   [31:0]  id_pc,
     input   logic   [31:0]  id_pc_next,
+    input   logic   [31:0]  id_instr,
     input   logic   [63:0]  id_imm_ext,
     input   logic   [63:0]  id_read_data1,
     input   logic   [63:0]  id_read_data2,
     input   logic   [63:0]  id_read_data3,
     output  logic           invalid_instr,
     output  logic           ecall_trig,
+    output  logic           ebreak_trig,
     output  logic           mret_trig,
     output  logic           ex_fp_mode,
     output  logic           ex_jalr,
@@ -63,6 +66,7 @@ module decode_obuffer (
     output  logic   [ 4:0]  ex_return_addr,
     output  logic   [31:0]  ex_pc,
     output  logic   [31:0]  ex_pc_next,
+    output  logic   [31:0]  ex_instr,
     output  logic   [63:0]  ex_imm_ext,
     output  logic   [63:0]  ex_read_data1,
     output  logic   [63:0]  ex_read_data2,
@@ -90,6 +94,18 @@ module decode_obuffer (
             ecall_trig <= 1'b0;
         else
             ecall_trig <= id_ecall_trig;
+    end
+
+
+    always_ff @( posedge clock ) begin : ebreak_trig_update
+        if (~reset_n)
+            ebreak_trig <= 1'b0;
+        else if (ex_stall)
+            ebreak_trig <= ebreak_trig;
+        else if (ex_flush)
+            ebreak_trig <= 1'b0;
+        else
+            ebreak_trig <= id_ebreak_trig;
     end
 
 
@@ -354,6 +370,18 @@ module decode_obuffer (
             ex_pc_next <= 32'b0;
         else
             ex_pc_next <= id_pc_next;
+    end
+
+
+    always_ff @( posedge clock ) begin : instr_update
+        if (~reset_n)
+            ex_instr <= 32'b0;
+        else if (ex_stall)
+            ex_instr <= ex_instr;
+        else if (ex_flush)
+            ex_instr <= 32'b0;
+        else
+            ex_instr <= id_instr;
     end
 
 

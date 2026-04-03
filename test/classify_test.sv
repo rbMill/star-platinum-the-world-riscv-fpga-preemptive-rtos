@@ -198,10 +198,9 @@ module classify_test;
             end                         : REPEAT_LOOP
 
             case (i)
-                0 : $display("INTEGER DONE");
-                1 : $display("SINGLE DONE");
-                2 : $display("DOUBLE DONE");
-                3 : $display("ALL DONE");
+                0 : $display("SINGLE DONE");
+                1 : $display("DOUBLE DONE");
+                2 : $display("ALL DONE");
             endcase
 
         end                             : FOR_LOOP
@@ -295,7 +294,7 @@ module classify_test;
                                                                 
                     $fdisplay(file, "         Error Diff: %g", $bitstoreal(ref_result) - $bitstoreal(dut_out64));
                     $fdisplay(file, "  Binary Error Diff: %d", ref_result - dut_out64);
-                `elsif MUL_SIM
+                `else
                     $display("\nTEST FAILED @ %t", $time);
                     $display("Ref Flags64 %b", ref_flags64);
                     $display("  Out Ref_Model == Out DUT : %s", (dut_out64 == ref_result) ? "YES" : "NO");

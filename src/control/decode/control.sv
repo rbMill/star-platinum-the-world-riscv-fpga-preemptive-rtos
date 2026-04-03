@@ -302,8 +302,8 @@ module control (
         end
 
         else begin
-            id_alu_group = 2'hX;
-            id_alu_ctrl = 5'hX;
+            id_alu_group = 2'h0;
+            id_alu_ctrl = 5'h0;
         end
         
 

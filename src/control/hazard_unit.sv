@@ -57,7 +57,7 @@ module hazard_unit (
 
 
     always_comb begin : mm_flush_udpate
-        mm_flush = misalign_load | misalign_store | invalid_csr_write;
+        mm_flush = trap_trig;
     end
 
     
