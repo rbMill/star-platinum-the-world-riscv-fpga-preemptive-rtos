@@ -16,9 +16,9 @@ module sign_inj (
 
     always_comb begin : OUTPUT
         case (ctrl_i)
-            3'd1: out = {sign_b, exp_mantissa_a};
+            3'd1: out = {(sign_a ^ sign_b), exp_mantissa_a}; 
             3'd2: out = {(~sign_b), exp_mantissa_a};
-            3'd3: out = {(sign_a ^ sign_b), exp_mantissa_a};
+            3'd3: out = {sign_b, exp_mantissa_a};
             default:  out = 0;
         endcase
     end
