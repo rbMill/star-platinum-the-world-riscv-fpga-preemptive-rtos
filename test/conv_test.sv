@@ -374,17 +374,17 @@ module conv_test;
         forever begin
             @(rand_done);
             case (cov.ctrl)
-                0 : dut_ctrl = 5'b10_000;
-                1 : dut_ctrl = 5'b10_001;
-                2 : dut_ctrl = 5'b10_010;
-                3 : dut_ctrl = 5'b10_011;
-                4 : dut_ctrl = 5'b10_100;
-                5 : dut_ctrl = 5'b10_101;
-                6 : dut_ctrl = 5'b11_000;
-                7 : dut_ctrl = 5'b10_110;
-                8 : dut_ctrl = 5'b10_111;
-                9 : dut_ctrl = 5'b11_001;
-                default: dut_ctrl = 5'b10_000;
+                0 : dut_ctrl = 5'b11_010;
+                1 : dut_ctrl = 5'b11_001;
+                2 : dut_ctrl = 5'b11_110;
+                3 : dut_ctrl = 5'b11_101;
+                4 : dut_ctrl = 5'b11_000;
+                5 : dut_ctrl = 5'b11_100;
+                6 : dut_ctrl = 5'b10_000;
+                7 : dut_ctrl = 5'b11_011;
+                8 : dut_ctrl = 5'b11_111;
+                9 : dut_ctrl = 5'b10_001;
+                default: dut_ctrl = 5'b11_010;
             endcase
             -> ctrl_decode;
             `ifdef EVENT_DISP $display("CtrlDecode"); `endif

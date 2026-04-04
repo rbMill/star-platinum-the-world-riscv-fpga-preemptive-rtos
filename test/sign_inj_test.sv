@@ -160,12 +160,12 @@ module sign_inj_test;
                 void'(cov.randomize()); 
 
                 case (cov.ctrl)
-                    0 : dut_ctrl = 5'b00_101;
+                    0 : dut_ctrl = 5'b00_111;
                     1 : dut_ctrl = 5'b00_110;
-                    2 : dut_ctrl = 5'b00_111;
-                    3 : dut_ctrl = 5'b01_101;
+                    2 : dut_ctrl = 5'b00_101;
+                    3 : dut_ctrl = 5'b01_111;
                     4 : dut_ctrl = 5'b01_110;
-                    5 : dut_ctrl = 5'b01_111;
+                    5 : dut_ctrl = 5'b01_101;
                     default: dut_ctrl = 5'b00_101;
                 endcase
 

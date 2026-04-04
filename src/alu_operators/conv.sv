@@ -19,12 +19,12 @@ module conv (
                                .out(shift_out));
 
     always_comb begin : SHIFTER_CONFIG
-        if (ctrl_i[2]) begin
+        if (&ctrl_i[4:3] & ~^ctrl_i[1:0] ) begin //f2i
             shifter_in = {53'd0, hidden_bit, mantissa};
             shift_count = addsub_out[5:0];
             lr = 0;   
         end
-        else if (&ctrl_i[4:3] & ctrl_i[0] ) begin
+        else if (^ctrl_i[4:3] & ctrl_i[0] ) begin
             shifter_in = {1'b1,op_a_i[51:0], 52'd0};
             shift_count = addsub_out[12] ? ~addsub_out : 1;
             lr = 1;
@@ -45,16 +45,16 @@ module conv (
                       .out(addsub_out));
 
     always_comb begin : ADDSUB_CONFIG
-       if (^ctrl_i[4:3]) begin
-            if (ctrl_i[2]) begin
-                mode = 1;
-                addsub_a = exp_in;
-                addsub_b = bias_fpi;
-            end
-            else begin
+       if (&ctrl_i[4:3]) begin
+            if (^ctrl_i[1:0]) begin
                 mode = 1;
                 addsub_a = bias_ifp;
                 addsub_b = zero_count;
+            end
+            else begin
+                mode = 1;
+                addsub_a = exp_in;
+                addsub_b = bias_fpi;
             end
        end
         else begin
@@ -73,7 +73,7 @@ module conv (
 
 
     always_comb begin : PREPROCESS_INT
-        abs_value = ctrl_i[1] ?  op_a_i : (op_a_i[31] ? (~op_a_i + 1) : op_a_i);     
+        abs_value = ctrl_i[2] ?  op_a_i : (op_a_i[31] ? (~op_a_i + 1) : op_a_i);     
         bias_ifp = ctrl_i[0] ?  11'd1054 : 11'd158;  
     end
     
@@ -81,7 +81,7 @@ module conv (
                  .out(zero_count));
 
     logic [63:0] i2f_round_out;
-    rounder i2f_round ( .sign_i((op_a_i[31] & !ctrl_i[1])),
+    rounder i2f_round ( .sign_i((op_a_i[31] & !ctrl_i[2])),
                         .isDouble_i(0),
                         .rm_i(rm_i),
                         .grs_i({shift_out[7:6], |shift_out[5:0]}),
@@ -96,7 +96,7 @@ module conv (
     logic [3:0] i2f_sf_o;
     always_comb begin : I2F_OUT
         if (ctrl_i[0]) begin
-            if (ctrl_i[1]) begin
+            if (ctrl_i[2]) begin
                 i2f_o = |op_a_i ? {1'b0, addsub_out[10:0], shift_out[30:0],21'b0} : 64'd0;
                 i2f_sf_o = 4'd0;
             end
@@ -120,14 +120,12 @@ module conv (
     logic        hidden_bit;
     logic [31:0] int_buf;
     logic [63:0] int_out;
-    logic        isDouble;
     logic        nx_o;
 
     always_comb begin : PREPROCESS_IN
-        isDouble = ctrl_i[1];
         sign = op_a_i[63];
-        exp_in = isDouble ? op_a_i[62:52] : op_a_i[59:52];
-        mantissa = isDouble ? op_a_i[51:0] : {op_a_i[51:29], 29'd0};
+        exp_in = ctrl_i[1] ? op_a_i[62:52] : op_a_i[59:52];
+        mantissa = ctrl_i[1] ? op_a_i[51:0] : {op_a_i[51:29], 29'd0};
         bias_fpi = ctrl_i[1] ? 1023 : 127;
         hidden_bit = |exp_in ? 1 : 0;
     end
@@ -173,22 +171,22 @@ module conv (
                 f2i_sf_o[0] = 0;
             end
             else if (((&op_a_i[59:52] & ~ctrl_i[1]) || (&op_a_i[62:52] & ctrl_i[1]) ) && |op_a_i[51:0]) begin // NaN
-                f2i_o = ctrl_i[0] ? {64{1'b1}} : {31{1'b1}}; 
+                f2i_o = ctrl_i[2] ? {64{1'b1}} : {31{1'b1}}; 
                 f2i_sf_o[3] = 1;
                 f2i_sf_o[0] = 0;  
             end
-            else if (ctrl_i[0] & sign) begin //unsigned with negative sign
+            else if (ctrl_i[2] & sign) begin //unsigned with negative sign
                 f2i_o = 0;
                 f2i_sf_o[3] = (~addsub_out[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1]));
                 f2i_sf_o[0] = ~(~addsub_out[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1]));
             end
-            else if ((addsub_out > (ctrl_i[0] ? 31 : 30)) & ~addsub_out[12]) begin //overflow
+            else if ((addsub_out > (ctrl_i[2] ? 31 : 30)) & ~addsub_out[12]) begin //overflow
                 f2i_sf_o[3] = 1;
                 f2i_sf_o[0] = 0;
-                f2i_o = ctrl_i[0] ? {64{1'b1}} : (sign ? {{33{1'b1}}, 31'd0} : {31{1'b1}});    
+                f2i_o = ctrl_i[2] ? {64{1'b1}} : (sign ? {{33{1'b1}}, 31'd0} : {31{1'b1}});    
             end
             else begin
-                f2i_o = ctrl_i[0]? int_buf : (sign ? ~int_buf + 1 : int_buf);
+                f2i_o = ctrl_i[2] ? int_buf : (sign ? ~int_buf + 1 : int_buf);
                 f2i_sf_o[0] = nx_o;
                 f2i_sf_o[3] = 0;
             end
@@ -308,14 +306,14 @@ module conv (
 
     //OUTPUT -----------------------------------------------------------------------------------------------------------
     always_comb begin : OUT_STATUSFLAGS
-        if (^ctrl_i[4:3]) begin
-            if (ctrl_i[2]) begin
-                out = f2i_o;
-                status_flags_o = f2i_sf_o;
+        if (&ctrl_i[4:3]) begin
+            if (^ctrl_i[1:0]) begin
+                out = i2f_o;
+                status_flags_o = i2f_sf_o;
             end
             else begin
-                out = i2f_o;
-                status_flags_o = i2f_sf_o; 
+                out = f2i_o;
+                status_flags_o = f2i_sf_o; 
             end
         end
         
