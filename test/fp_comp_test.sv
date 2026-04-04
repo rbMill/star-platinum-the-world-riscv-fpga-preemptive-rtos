@@ -41,6 +41,7 @@ module fp_comp_test;
     bit      [31:0]         singleA_bin;
     bit      [31:0]         singleB_bin;
     bit                     isCorrect;
+    bit      [ 4:0]         dut_ctrl;
 
     // Module Instances
     // INSTANTIATE THE DUT
@@ -48,7 +49,7 @@ module fp_comp_test;
     uni_fpcomp dut (
                     .opa_i(cov.op_a),
                     .opb_i(cov.op_b),
-                    .ctrl_i(cov.ctrl),
+                    .ctrl_i(dut_ctrl),
                     .out_o(dut_out64),
                     .nv_o(dut_nv));
 
@@ -149,6 +150,21 @@ module fp_comp_test;
                 singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
                 singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
                 bin32_ops_i = '{32'h3F800000, singleB_bin, singleA_bin};
+
+                // COV.CTRL TO DUT_CTRL DECODER
+                case (cov.ctrl)
+                    0 : dut_ctrl = 5'b00_010;
+                    1 : dut_ctrl = 5'b00_001;
+                    2 : dut_ctrl = 5'b00_000;
+                    3 : dut_ctrl = 5'b10_100;
+                    4 : dut_ctrl = 5'b10_110;
+                    5 : dut_ctrl = 5'b01_010;
+                    6 : dut_ctrl = 5'b01_001;
+                    7 : dut_ctrl = 5'b01_000;
+                    8 : dut_ctrl = 5'b10_101;
+                    9 : dut_ctrl = 5'b10_111;
+                    default: dut_ctrl = 5'b00_010;
+                endcase
 
                 // Some Reference Model Input Signal
                 case (cov.ctrl[2:0])
