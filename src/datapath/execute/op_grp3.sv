@@ -12,8 +12,7 @@ logic [3:0] conv_flags_o;
 logic sign_inj_nv_o;
 
 conv converter (
-    .opa_i(opa_i),
-    .opb_i(opb_i),
+    .op_a_i(opa_i),
     .ctrl_i(ctrl_i),
     .rm_i(rm_i),
     .out(conv_o),
