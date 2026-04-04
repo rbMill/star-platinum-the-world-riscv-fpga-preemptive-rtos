@@ -430,7 +430,7 @@ module uni_fma_test;
             else begin
                 score.print_error(datatype, cov.ctrl, cov.rm, cov.op_a, cov.op_b, dut_out64, ref_result, dut_flags, ref_flags);
 
-                `ifdef DETAILED_ERROR
+                `ifndef MUL_SIM
                     $fdisplay(file, "\nTEST FAILED @ %t", $time);
                     $fdisplay(file, "Ref Flags32 %b", ref_flags32);
                     $fdisplay(file, "Ref Flags64 %b", ref_flags64);
@@ -483,7 +483,7 @@ module uni_fma_test;
                                                                 
                     $fdisplay(file, "         Error Diff: %g", $bitstoreal(ref_result) - $bitstoreal(dut_out64));
                     $fdisplay(file, "  Binary Error Diff: %d", ref_result - dut_out64);
-                `elsif MUL_SIM
+                `else
                     $display("\nTEST FAILED @ %t", $time);
                     $display("Ref Flags32 %b", ref_flags32);
                     $display("Ref Flags64 %b", ref_flags64);

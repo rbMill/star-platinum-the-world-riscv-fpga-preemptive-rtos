@@ -189,13 +189,15 @@ module fma_valid_op (
 
     logic [1:0] category;
     always_comb begin
-        if (fpa_cat == SNAN || fpb_cat == SNAN || fpc_cat == SNAN) begin
+        if (fpa_cat == SNAN || fpb_cat == SNAN || ((fpc_cat == SNAN) && allMAdd)) begin
             category = 0;
         end
-        else if (fpa_cat == QNAN || fpb_cat == QNAN || fpc_cat == QNAN) begin
+        else if (fpa_cat == QNAN || fpb_cat == QNAN || ((fpc_cat == QNAN) && allMAdd)) begin
             category = 1;
         end
-        else if (SNAN_fromInf_AddSub || SNAN_fromInf_Mul_MAdd || SNAN_fromInf_MAdd || (Inf_ABC && ~(PosInf_fromAllInf_MAdd || NegInf_fromAllInf_MAdd))) begin
+        else if ( SNAN_fromInf_AddSub || SNAN_fromInf_Mul_MAdd || SNAN_fromInf_MAdd || 
+                 (Inf_ABC && allMAdd && ~(PosInf_fromAllInf_MAdd || NegInf_fromAllInf_MAdd))
+                 ) begin
             category = 0;
         end
         else if (  Inf_fromInf_AddSub || Inf_fromInf_Mul || Inf_fromInf_AorB_MAdd || Inf_fromInfC || 
