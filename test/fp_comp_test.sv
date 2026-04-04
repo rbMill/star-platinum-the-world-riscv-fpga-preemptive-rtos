@@ -153,16 +153,16 @@ module fp_comp_test;
 
                 // COV.CTRL TO DUT_CTRL DECODER
                 case (cov.ctrl)
-                    0 : dut_ctrl = 5'b00_010;
-                    1 : dut_ctrl = 5'b00_001;
-                    2 : dut_ctrl = 5'b00_000;
-                    3 : dut_ctrl = 5'b10_100;
-                    4 : dut_ctrl = 5'b10_110;
-                    5 : dut_ctrl = 5'b01_010;
-                    6 : dut_ctrl = 5'b01_001;
-                    7 : dut_ctrl = 5'b01_000;
-                    8 : dut_ctrl = 5'b10_101;
-                    9 : dut_ctrl = 5'b10_111;
+                    0  : dut_ctrl = 5'b00_010;
+                    1  : dut_ctrl = 5'b00_001;
+                    2  : dut_ctrl = 5'b00_000;
+                    3  : dut_ctrl = 5'b10_100;
+                    4  : dut_ctrl = 5'b10_110;
+                    8  : dut_ctrl = 5'b01_010;
+                    9  : dut_ctrl = 5'b01_001;
+                    10 : dut_ctrl = 5'b01_000;
+                    11 : dut_ctrl = 5'b10_101;
+                    12 : dut_ctrl = 5'b10_111;
                     default: dut_ctrl = 5'b00_010;
                 endcase
 
