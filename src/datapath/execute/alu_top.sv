@@ -141,7 +141,21 @@ module alu_top (
                         .ctrl_i(ctrl_i),
                         .out(logicOp_out));
 
+    /****************************************************************************
+                               START OF OPERATION GROUP 3
+    ****************************************************************************/
+    logic [63:0] grp3_out;
+    logic [ 4:0] grp3_flags;
+    op_grp3 grp3 (  .opa_i(prep_opa),
+                    .opb_i(prep_opb),
+                    .ctrl_i(ctrl_i),
+                    .rm_i(prep_rm),
+                    .out_o(grp3_out),
+                    .flags_o(grp3_flags));
 
+    /****************************************************************************
+                                END OF OPERATION GROUP 3
+    ****************************************************************************/
 
     /****************************************************************************
                                 START OF OUTPUT STORAGE
@@ -166,6 +180,11 @@ module alu_top (
                 store_valid     = 1;
                 store_result    = {32'b0, logicOp_out};
                 store_flags     = 0;    
+            end
+            3: begin
+                store_valid     = 1;
+                store_result    = grp3_out;
+                store_flags     = grp3_flags;    
             end
             default: begin
                 store_valid     = 0;
