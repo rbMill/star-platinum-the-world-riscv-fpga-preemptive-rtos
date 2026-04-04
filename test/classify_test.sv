@@ -328,9 +328,9 @@ module classify_test;
         forever begin
             @(rand_done);
             case (cov.ctrl)
-                0 : dut_ctrl = 5'b11_100;
-                1 : dut_ctrl = 5'b11_101;
-                default: dut_ctrl = 5'b11_101;
+                0 : dut_ctrl = 5'b10_010;
+                1 : dut_ctrl = 5'b10_011;
+                default: dut_ctrl = 5'b10_011;
             endcase
             -> ctrl_decode;
             `ifdef EVENT_DISP $display("CtrlDecode"); `endif

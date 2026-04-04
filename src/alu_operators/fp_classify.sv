@@ -7,9 +7,9 @@ module fp_classify (
     logic isSingle;
     logic [9:0] rd_out; 
 
-    // Decode control signals
-    assign isSingle = (ctrl_i == 5'b11100); // fclass.s
-    assign isDouble = (ctrl_i == 5'b11101); // fclass.d
+    // Control signals
+    assign isSingle = (ctrl_i == 5'b10010); // fclass.s
+    assign isDouble = (ctrl_i == 5'b10011); // fclass.d
 
     // Instantiate submodule
     classify u_classify (
