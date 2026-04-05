@@ -32,6 +32,11 @@ module uni_divsqrt2_test;
     bit      [ 4:0]         ref_flags;
 
 
+    int REPEATNUM;
+    int p1_negrem;
+    int m1_negrem;
+    int p0_negrem;
+
     uni_divsqrt_cov     cov = new();
     uni_divsqrt_score score = new();
 
@@ -84,6 +89,7 @@ module uni_divsqrt2_test;
     `endif
 
     int i;
+    int specialerror_count;
     int COUNT;
     int ENDCOUNT;
     int STEPCOUNT;
@@ -95,6 +101,11 @@ module uni_divsqrt2_test;
 
 
     initial begin
+        `ifdef SPECIAL_ERROR
+            REPEATNUM = 50;
+        `else
+            REPEATNUM = TESTNUM;
+        `endif 
 
         $timeformat(-9, 4, " ns", 20);
 
@@ -184,41 +195,47 @@ module uni_divsqrt2_test;
                 11: cov.all.constraint_mode(1); 
             endcase
 
-            repeat (TESTNUM) begin : REPEAT_LOOP
+            repeat (REPEATNUM) begin : REPEAT_LOOP
                 in_valid_i  = 0;
                 valid_i     = 0;
                 rst_n       = 0;
                 @(negedge clk);
                 rst_n       = 1;
                 @(negedge clk);
-                void'(cov.randomize());
-                if (cov.ctrl inside {4, 5}) begin
-                    bin64_ops_i = '{64'd0, {32'd0 ,cov.op_b[63], cov.op_b[59:52], cov.op_b[51 -: 23]}, {32'd0 ,cov.op_a[63], cov.op_a[59:52], cov.op_a[51 -: 23]}};
-                    src_fmt_i   = fpnew_pkg::FP32;
-                    dst_fmt_i   = fpnew_pkg::FP32;
-                end
-                else begin
-                    bin64_ops_i = '{64'd0, cov.op_b, cov.op_a};
-                    src_fmt_i   = fpnew_pkg::FP64;
-                    dst_fmt_i   = fpnew_pkg::FP64;
-                end
+                // void'(cov.randomize());
 
                 valid_i = 1;
+                `ifdef SPECIAL_ERROR
+                    SpecialErrors(specialerror_count, cov.ctrl, cov.rm, cov.op_a, cov.op_b);
+                `else
+                    void'(cov.randomize());
+                `endif 
                 opa_i   = cov.op_a;
                 opb_i   = cov.op_b;
                 ctrl_i  = cov.ctrl;
                 rm_i    = rm_t'(cov.rm);
                 rnd_mode_i = fpnew_pkg::roundmode_e'(cov.rm);
-                op_i    = (cov.ctrl inside {4, 6}) ? fpnew_pkg::DIV : fpnew_pkg::SQRT;
+                op_i    = (ctrl_i inside {4, 6}) ? fpnew_pkg::DIV : fpnew_pkg::SQRT;
+
+                if (ctrl_i inside {4, 5}) begin
+                    bin64_ops_i = '{64'd0, {32'd0 ,opb_i[63], opb_i[59:52], opb_i[51 -: 23]}, {32'd0 ,opa_i[63], opa_i[59:52], opa_i[51 -: 23]}};
+                    src_fmt_i   = fpnew_pkg::FP32;
+                    dst_fmt_i   = fpnew_pkg::FP32;
+                end
+                else begin
+                    bin64_ops_i = '{64'd0, opb_i, opa_i};
+                    src_fmt_i   = fpnew_pkg::FP64;
+                    dst_fmt_i   = fpnew_pkg::FP64;
+                end
 
                 in_valid_i = 1;
                 
                 @(posedge(~clk && valid_o));
-                if (cov.ctrl inside {4, 5}) begin
+                if (ctrl_i inside {4, 5}) begin
                     ref_result  = {ref_result64[31], 3'b111, ref_result64[30:23], ref_result64[22:0], 29'd0};
                     ref_flags   = ref_flags64;
                 end
-                else if (cov.ctrl inside {6, 7}) begin
+                else if (ctrl_i inside {6, 7}) begin
                     ref_result  = ref_result64;
                     ref_flags   = ref_flags64;
                 end
@@ -227,10 +244,10 @@ module uni_divsqrt2_test;
                     ref_flags   = 0;
                 end
 
-                if (cov.ctrl inside {6, 7}) begin
+                if (ctrl_i inside {6, 7}) begin
                     isCorrect  = (out_o == ref_result) && (flags_o == ref_flags);
                 end
-                else if (cov.ctrl inside {4, 5}) begin
+                else if (ctrl_i inside {4, 5}) begin
                     isCorrect  = ({out_o[63], out_o[59:52], out_o[51-:23]} == ref_result64[31:0]) && (flags_o == ref_flags);
                 end
                 else begin
@@ -250,13 +267,13 @@ module uni_divsqrt2_test;
                         $display("RM  : %0b", rm_i);
                         $display("dutF: %0b", flags_o);
                         $display("refF: %0b", ref_flags);
-                        if (cov.ctrl inside {4, 5}) begin
+                        if (ctrl_i inside {4, 5}) begin
                             $display(" OpA: %s", score.ToReadableBinary(opa_i, SINGLE_WITH_UNDERSCORE));
                             $display(" OpB: %s", score.ToReadableBinary(opb_i, SINGLE_WITH_UNDERSCORE));
                             $display("dutO: %s", score.ToReadableBinary(out_o, SINGLE_WITH_UNDERSCORE));
                             $display("refO: %s\n", score.ToReadableBinary(ref_result, SINGLE_WITH_UNDERSCORE));
                         end
-                        else if (cov.ctrl inside {6, 7}) begin
+                        else if (ctrl_i inside {6, 7}) begin
                             $display(" OpA: %s %g", score.ToReadableBinary(opa_i, DOUBLE_WITH_UNDERSCORE), $bitstoreal(opa_i));
                             $display(" OpB: %s %g", score.ToReadableBinary(opb_i, DOUBLE_WITH_UNDERSCORE), $bitstoreal(opb_i));
                             $display("dutO: %s %g", score.ToReadableBinary(out_o, DOUBLE_WITH_UNDERSCORE), $bitstoreal(out_o));
@@ -281,13 +298,13 @@ module uni_divsqrt2_test;
                         $fdisplay(file, "RM  : %0b", rm_i);
                         $fdisplay(file, "dutF: %0b", flags_o);
                         $fdisplay(file, "refF: %0b", ref_flags);
-                        if (cov.ctrl inside {4, 5}) begin
+                        if (ctrl_i inside {4, 5}) begin
                             $fdisplay(file, " OpA: %s", score.ToReadableBinary(opa_i, SINGLE_WITH_UNDERSCORE));
                             $fdisplay(file, " OpB: %s", score.ToReadableBinary(opb_i, SINGLE_WITH_UNDERSCORE));
                             $fdisplay(file, "dutO: %s", score.ToReadableBinary(out_o, SINGLE_WITH_UNDERSCORE));
                             $fdisplay(file, "refO: %s\n", score.ToReadableBinary(ref_result, SINGLE_WITH_UNDERSCORE));
                         end
-                        else if (cov.ctrl inside {6, 7}) begin
+                        else if (ctrl_i inside {6, 7}) begin
                             $fdisplay(file, " OpA: %s %g", score.ToReadableBinary(opa_i, DOUBLE_WITH_UNDERSCORE), $bitstoreal(opa_i));
                             $fdisplay(file, " OpB: %s %g", score.ToReadableBinary(opb_i, DOUBLE_WITH_UNDERSCORE), $bitstoreal(opb_i));
                             $fdisplay(file, "dutO: %s %g", score.ToReadableBinary(out_o, DOUBLE_WITH_UNDERSCORE), $bitstoreal(out_o));
@@ -307,6 +324,11 @@ module uni_divsqrt2_test;
                         end
                     `endif
                 end
+
+                // p1_negrem += dut.div.iterator.remP1_quo;
+                // m1_negrem += dut.div.iterator.remM1_quo;
+                // p0_negrem += dut.div.iterator.rem_quo;
+                specialerror_count++;
                 @(negedge clk);
             end     : REPEAT_LOOP
 
@@ -330,6 +352,11 @@ module uni_divsqrt2_test;
         $fclose(file);
         @(posedge clk);
         @(posedge clk);
+
+        // $display("P1 = %d", p1_negrem);
+        // $display("M1 = %d", m1_negrem);
+        // $display("P0 = %d", p0_negrem);
+        
         score.print_summary();
         cov.print_cover(MIN_COVER, 0);
         $finish();
@@ -381,5 +408,135 @@ module uni_divsqrt2_test;
         endcase
         
     endfunction
+
+    task automatic SpecialErrors (  input  int       count,
+                                    output bit [4:0] ctrl, 
+                                    output bit [2:0] rm,
+                                    output longint opa,
+                                    output longint opb
+                                    );
+        case (count)
+            0: begin
+                opa   = 64'b0_00000000000_1111001001000101010110000111110110111001011011010011;
+                opb   = 64'b1_00001111010_1111110110000001111000000001001101110101100000110110;
+                ctrl  = 6;
+                rm    = (3'b000);
+            end 
+            1: begin
+                opa   = 64'b0_01000011010_1001111010110001100100100010000111100110001110001111;
+                opb   = 64'b0_00001000101_1110010001010111011110100011000111000101011100101010;
+                ctrl  = 6;
+                rm    = (3'b011);
+            end
+            2: begin
+                opa   = 64'b1_11111111110_1111111111111111111111111111111111111111111111111111;
+                opb   = 64'b0_11010111001_1100110010000111111011001111010011100001001010110111;
+                ctrl  = 6;
+                rm    = (3'b010);
+            end
+            3: begin
+                opa   = 64'b1_10011111010_1111000001101111011001110101000001011110110110011111;
+                opb   = 64'b0_11101010010_0001000111001010001010110110000010110000010011100010;
+                ctrl  = 6;
+                rm    = (3'b011);
+            end
+            4: begin
+                opa   = 64'b0_11101110111_0000000000000000011101111001111001101011101000101101;
+                opb   = 64'b1_11111111110_1111111111111111111111111111111111111111111111111111;
+                ctrl  = 3'b110;
+                rm    = (3'b100);
+            end
+            5: begin
+                opa   = 64'b0_10001110110_1011010111010111000101000000011111000101110010010010;
+                opb   = 64'b1_00110011010_1111101110100000010111110011011111100011001000001100;
+                ctrl  = 3'b110;
+                rm    = (3'b100);
+            end
+            6: begin
+                opa   = 64'b0_10001100011_0000010001110111100011011100010100111100010110110011;
+                opb   = 64'b1_10110111111_1111110101001011101001011110001000010000010111100111;
+                ctrl  = 3'b110;
+                rm    = (3'b100);
+            end
+            7: begin
+                opa   = 64'b0_11100001001_0000000000000000000111100110100100001001100110010111;
+                opb   = 64'b0_11111111110_1111111111111111111111111111111111111111111111111111;
+                ctrl  = 3'b110;
+                rm    = (3'b000);
+            end
+            8: begin
+                opa   = 64'b1_10110011010_0110101010011011101011000101100010010110010110010110;
+                opb   = 64'b1_00110011010_1111101110100000010111110011011111100011001000001100;
+                ctrl  = 3'b110;
+                rm    = (3'b100);
+            end
+            9: begin
+                opa   = 64'b0_01011111101_0011010001111100110000101000110000011011001101110001;
+                opb   = 64'b1_10001001011_0000000000101001001110110001110100111011111110001001;
+                ctrl  = 3'b110;
+                rm    = (3'b010);
+            end
+            10: begin
+                opa   = 64'b1_00110110111_0011001101000011101001011000100011010111101011010100;
+                opb   = 64'b1_10110110110_1101001000011000011111001011010011111101001110111001;
+                ctrl  = 3'b110;
+                rm    = (3'b010);
+            end
+            11: begin
+                opa   = 64'b1_000_11111110_11111111111111111111111_00000000000000000000000000000;
+                opb   = 64'b1_000_11110111_00100010110001010001000_00000000000000000000000000000;
+                ctrl  = 3'b100;
+                rm    = (3'b011);
+            end
+            12: begin
+                opa   = 64'b0_000_00000000_00110111001011111111100_00000000000000000000000000000;
+                opb   = 64'b0_000_00000000_00011011100101111111110_00000000000000000000000000000;
+                ctrl  = 3'b100;
+                rm    = (3'b001);
+            end
+            13: begin
+                opa   = 64'b0_000_00101111_00101111101011101110110_00000000000000000000000000000;
+                opb   = 64'b0_000_11001000_01010101001000111010011_00000000000000000000000000000;
+                ctrl  = 3'b100;
+                rm    = (3'b100);
+            end
+            14: begin
+                opa   = 64'b0_000_00010111_11000000111110011010010_00000000000000000000000000000;
+                opb   = 64'b0_000_10100011_10011110001001001110011_00000000000000000000000000000;
+                ctrl  = 3'b100;
+                rm    = (3'b010);
+            end
+            15: begin
+                opa   = 64'b0_000_01010111_01011111111010111001000_00000000000000000000000000000;
+                opb   = 64'b0_000_11011001_11000001110010111101001_00000000000000000000000000000;
+                ctrl  = 3'b100;
+                rm    = (3'b000);
+            end
+            16: begin
+                opa   = 64'b0_000_00000000_00100000111101010111101_00000000000000000000000000000;
+                opb   = 64'b1_000_00000000_01110000010100000000000_00000000000000000000000000000;
+                ctrl  = 3'b100;
+                rm    = (3'b010);
+            end
+            17: begin
+                opa   = 64'b0_000_11111110_11111111111111111111111_00000000000000000000000000000;
+                opb   = 64'b0_000_10001000_01001011100000000000000_00000000000000000000000000000;
+                ctrl  = 3'b100;
+                rm    = (3'b001);
+            end
+            18: begin
+                opa   = 64'b0_000_00000000_00111010111001000110111_00000000000000000000000000000;
+                opb   = 64'b0_000_00000000_00000000000000000000100_00000000000000000000000000000;
+                ctrl  = 3'b100;
+                rm    = (3'b000);
+            end
+            default: begin
+                opa   = 64'b0_00010100111_1110110010100111101111001000011111000111111011101110;
+                opb   = 64'b0_10010011100_0100111000110110001111001010010001100111000100110001;
+                ctrl  = 6;
+                rm    = (3'b100);
+            end
+        endcase
+    endtask //automatic
 
 endmodule

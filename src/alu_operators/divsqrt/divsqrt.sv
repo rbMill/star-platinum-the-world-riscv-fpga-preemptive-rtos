@@ -5,35 +5,44 @@ module divsqrt #(
     parameter GRS_WIDTH = 6,
     parameter MAX_ITER   = $clog2(MWIDTH+GRS_WIDTH) + 1
 )(
-    input  logic                    clk,
-    input  logic                    rst_n,
-    input  logic                    valid_i,
-    input  logic [         2 :  0]  ctrl_i,
-    input  logic [MWIDTH - 1 :  0]  opa_i,
-    input  logic [MWIDTH - 1 :  0]  opb_i,
-    input  logic [        12 :  0]  expa_i,
-    input  logic [        12 :  0]  expb_i,
-    input  logic                    int_sign_i,
-    output logic [MWIDTH - 1 :  0]  quo_o,
-    output logic [        31 :  0]  rem_o,
-    output logic [        10 :  0]  exp_o,
-    output logic [        -1 : -3]  grs_o,
-    output logic                    valid_o
+    input  logic             clk,
+    input  logic             rst_n,
+    input  logic             valid_i,
+    input  logic [  2 :   0] ctrl_i,
+    input  logic [ -1 : -53] opa_i,
+    input  logic [ -1 : -53] opb_i,
+    input  logic [ 12 :   0] expa_i,
+    input  logic [ 12 :   0] expb_i,
+    input  logic             isDouble_i,
+    input  logic             int_sign_i,
+    output logic [  0 : -52] quo_o,
+    output logic [ 31 :   0] rem_o,
+    output logic [ 10 :   0] exp_o,
+    output logic [ -1 :  -3] grs_o,
+    output logic             valid_o
 );
 
     localparam SWIDTH   = $clog2(MWIDTH+GRS_WIDTH);
     localparam FSMWIDTH = $clog2(MAX_ITER+3);
 
-    logic [MWIDTH - 1   : -GRS_WIDTH] num_reg;
-    logic [MWIDTH - 1   : -GRS_WIDTH] den_reg;
-    logic [SWIDTH       :          0] num_lzc;
-    logic [SWIDTH       :          0] den_lzc;  
-    logic [FSMWIDTH - 1 :          0] state;
-    logic                             iter_done;
+    logic [SWIDTH       :                   0] num_lzc;
+    logic [SWIDTH       :                   0] den_lzc;  
+    logic [FSMWIDTH - 1 :                   0] state;
+    logic [0            : -(MWIDTH+GRS_WIDTH)] quo_iter_net;
+    logic [0            : -(MWIDTH+GRS_WIDTH)] quo_iter_reg;
+    logic                                      iter_done_net;
+    logic                                      iter_done_reg;
+    logic                                      int_iter_done_net;
+    logic                                      int_iter_done_reg;
 
     logic isDiv;
     always_comb begin   : IS_DIV
         isDiv = ~(ctrl_i[2] && ctrl_i[0]);
+    end
+
+    logic isInt;
+    always_comb begin   : IS_INT
+        isInt = ~ctrl_i[2];
     end
 
     /********************************************************************
@@ -44,7 +53,7 @@ module divsqrt #(
         .clk(clk),
         .rst_n(rst_n),
         .valid_i(valid_i),
-        .iter_done_i(iter_done),
+        .iter_done_i(iter_done_reg),
         .ctrl_i(ctrl_i),
         .state_o(state),
         .valid_o(valid_o)
@@ -67,7 +76,7 @@ module divsqrt #(
         .clk(clk),
         .rst_n(rst_n),
         .valid_i(valid_i),
-        .iter_done_i(iter_done),
+        .iter_done_i(iter_done_reg),
         .ctrl_i(ctrl_i),
         .state_i(state),
         .expa_i(expa_i),
@@ -91,23 +100,27 @@ module divsqrt #(
                             START OF NORMALIZER
     ********************************************************************/ 
     
-    logic [MWIDTH - 1 :   -GRS_WIDTH] numshifted;
-    logic [MWIDTH - 1 :   -GRS_WIDTH] denshifted;
+    logic [0 : -(MWIDTH+GRS_WIDTH)] numshifted;
+    logic [0 : -(MWIDTH+GRS_WIDTH)] denshifted;
+    logic [-1:                  -3] norm_grs;
+    logic                           denorm_done;
     divsqrt_norm #(.MWIDTH(MWIDTH), .GRS_WIDTH(GRS_WIDTH), .SWIDTH(SWIDTH)) normalizer (
-        .iter_done_i(iter_done),
+        .iter_done_i(iter_done_reg || int_iter_done_reg),
+        .isInt_i(isInt),
         .ctrl_i(ctrl_i),
         .state_i(state),
         .opa_i(opa_i),
         .opb_i(opb_i),
-        .num_i(num_reg),
-        .den_i(den_reg),
+        .num_i(quo_iter_reg),
         .interm_exp_i(interm_exp),
         .new_exp_i(new_exp),
         .IsNewExpNeg_i(IsNewExpNeg),
         .num_lzc_o(num_lzc),
         .den_lzc_o(den_lzc),
         .numshift_o(numshifted),
-        .denshift_o(denshifted)
+        .denshift_o(denshifted),
+        .grs_o(norm_grs),
+        .denorm_done_o(denorm_done)
     );
 
     /********************************************************************
@@ -118,13 +131,12 @@ module divsqrt #(
     /********************************************************************
                         START OF GOLDSCHMIDT ITERATOR
     ********************************************************************/ 
-    logic [MWIDTH     :   -GRS_WIDTH] coeff;
-    logic [2*MWIDTH-1 : -2*GRS_WIDTH] num_prod;
-    logic [2*MWIDTH-1 : -2*GRS_WIDTH] den_prod;
+    logic [31:0] intrem;
     iterator #(.MWIDTH(MWIDTH), .GRS_WIDTH(GRS_WIDTH)) iterator (
         .clk(clk),
         .rst_n(rst_n),
         .valid_i(valid_i),
+        .denorm_done_i(denorm_done),
         .ctrl_i(ctrl_i),
         .state_i(state),
         .opa_i(opa_i),
@@ -132,42 +144,44 @@ module divsqrt #(
         .numshift_i(numshifted),
         .denshift_i(denshifted),
         .int_sign_i(int_sign_i),
+        .isInt_i(isInt),
         .isDiv_i(isDiv),
-        .num_prod_o(num_prod),
-        .den_prod_o(den_prod),
-        .num_reg_o(num_reg),
-        .den_reg_o(den_reg),
-        .coeff_o(coeff),
-        .iter_done_o(iter_done)
+        .isDouble_i(isDouble_i),
+        .quo_o(quo_iter_net),
+        .intrem_o(intrem),
+        .int_iter_done_o(int_iter_done_net),
+        .done_o(iter_done_net)
     );
     
-    /********************************************************************
-                         END OF GOLDSCHMIDT ITERATOR
-    ********************************************************************/ 
-
-
-    /********************************************************************
-                          START OF STICKY BIT LOGIC
-    ********************************************************************/ 
-
-    logic sticky;
-    always_ff @( posedge clk or negedge rst_n ) begin    : STICKY_BIT
+    always_ff @( posedge clk or negedge rst_n ) begin : UNNORMALIZED_QUOTIENT
         if (!rst_n) begin
-            sticky <= 0;
+            quo_iter_reg <= 0;
         end
         else if (!valid_i) begin
-            sticky <= 0;
+            quo_iter_reg <= 0;
         end
-        else if (~iter_done && isDiv && ctrl_i[2:1] == 2'b11) begin
-            sticky <= sticky || |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH) : -2*GRS_WIDTH];
+        else if (iter_done_net || int_iter_done_net) begin
+            quo_iter_reg <= quo_iter_net;
         end
-        else if (~iter_done && isDiv && ctrl_i[2:1] == 2'b10) begin
-            sticky <= sticky || |num_prod[2*MWIDTH-2-(MWIDTH+GRS_WIDTH) : -2*GRS_WIDTH];
+    end
+
+    always_ff @( posedge clk or negedge rst_n ) begin : ITERATION_AND_CORRECTION_DONE
+        if (!rst_n) begin
+            iter_done_reg       <= 0;
+            int_iter_done_reg   <= 0;
+        end
+        else if (!valid_i) begin
+            iter_done_reg       <= 0;
+            int_iter_done_reg   <= 0;
+        end
+        else begin
+            iter_done_reg       <= iter_done_net;
+            int_iter_done_reg   <= int_iter_done_net;
         end
     end
 
     /********************************************************************
-                           END OF STICKY BIT LOGIC
+                         END OF GOLDSCHMIDT ITERATOR
     ********************************************************************/ 
 
 
@@ -189,44 +203,23 @@ module divsqrt #(
             ((exp_calc_o >=  255) && ctrl_i == 4)) begin
             quo_o = 0;        
         end
-        // else if (ctrl_i[2] && opa_i == opb_i) begin
-        //     quo_o = {1'b1, (MWIDTH-1)'(0)};
-        // end
         else if (ctrl_i == 4) begin
-            quo_o = {numshifted[52 -: 24], 29'd0};
+            quo_o = {numshifted[0:-23], 29'd0};
         end
         else if (ctrl_i == 6) begin
-            quo_o = numshifted[52  :  0];
-        end
-        else if (interm_exp[12]) begin
-            quo_o = 0;
+            quo_o = numshifted[0:-52];
         end
         else begin
-            quo_o = coeff;
+            quo_o = quo_iter_net;
         end
     end
 
     always_comb begin   : OUTPUT_REMAINDER
-        if (opb_i == 1 || opa_i == 0 || (opa_i == opb_i)) begin
-            rem_o = 0;
-        end
-        else begin
-            rem_o = coeff;
-        end
+        rem_o = intrem;
     end
 
     always_comb begin   : OUTPUT_GRS
-        if (numshifted == denshifted) begin
-            grs_o        = 0;
-        end 
-        else if (&ctrl_i[2:1]) begin
-            grs_o[-1:-2] =  numshifted[-1 :         -2];
-            grs_o[   -3] = |numshifted[-3 : -GRS_WIDTH] || (IsNewExpNeg && |opa_i) || sticky;
-        end
-        else begin
-            grs_o[-1:-2] =  numshifted[28 : 27];
-            grs_o[   -3] = |numshifted[26 : 10] || (IsNewExpNeg && |opa_i) || sticky;
-        end
+        grs_o = norm_grs;
     end
 
     /********************************************************************

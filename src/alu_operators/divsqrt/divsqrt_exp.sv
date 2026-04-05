@@ -4,22 +4,22 @@ module divsqrt_exp #(
     parameter SWIDTH = $clog2(MWIDTH+GRS_WIDTH),
     parameter FSMWIDTH = 4
 )(
-    input   logic                     clk,
-    input   logic                     rst_n,
-    input   logic                     valid_i,
-    input   logic                     iter_done_i,
-    input   logic [           2 :  0] ctrl_i,
-    input   logic [FSMWIDTH - 1 :  0] state_i,
-    input   logic [          12 :  0] expa_i,
-    input   logic [          12 :  0] expb_i,
-    input   logic [MWIDTH   - 1 :  0] opa_i,
-    input   logic [MWIDTH   - 1 :  0] opb_i,
-    input   logic [SWIDTH       :  0] num_lzc_i,
-    input   logic [SWIDTH       :  0] den_lzc_i,
-    output  logic [          12 :  0] interm_exp_o,
-    output  logic [          12 :  0] new_exp_o,
-    output  logic [          12 :  0] exp_calc_o,
-    output  logic                     IsNewExpNeg_o
+    input   logic                      clk,
+    input   logic                      rst_n,
+    input   logic                      valid_i,
+    input   logic                      iter_done_i,
+    input   logic [           2 :   0] ctrl_i,
+    input   logic [FSMWIDTH - 1 :   0] state_i,
+    input   logic [          12 :   0] expa_i,
+    input   logic [          12 :   0] expb_i,
+    input   logic [          -1 : -53] opa_i,
+    input   logic [          -1 : -53] opb_i,
+    input   logic [SWIDTH       :   0] num_lzc_i,
+    input   logic [SWIDTH       :   0] den_lzc_i,
+    output  logic [          12 :   0] interm_exp_o,
+    output  logic [          12 :   0] new_exp_o,
+    output  logic [          12 :   0] exp_calc_o,
+    output  logic                      IsNewExpNeg_o
 );
     
     /********************************************************************
@@ -84,7 +84,7 @@ module divsqrt_exp #(
         if (iter_done_i) begin
             if (!IsNewExpNeg_reg && |new_exp_reg && !num_lzc_i[SWIDTH] && (new_exp_reg > num_lzc_i)) begin
                 exp_calc_ai     = new_exp_reg;              // Gets the Normalized Exponent
-                exp_calc_bi     = num_lzc_i;                // Subtracts leading zero if quotient mantissa has no HBit of 1
+                exp_calc_bi     = num_lzc_i;                // Subtracts leading zero if quotient mantissa has Hbit of 0
                 exp_calc_mode   = 1;
             end
             else begin
@@ -107,8 +107,8 @@ module divsqrt_exp #(
                         exp_calc_mode   = 1;     
                     end
                     else begin
-                        exp_calc_ai     = MWIDTH+GRS_WIDTH-1;       // Gets the Shift to Get the Quotient of Int Div
-                        exp_calc_bi     = interm_exp_reg[12] ? (MWIDTH+GRS_WIDTH-1 - (2**SWIDTH-1)) : interm_exp_reg[11:0];    
+                        exp_calc_ai     = MWIDTH+GRS_WIDTH;         // Gets the Shift to Get the Quotient of Int Div
+                        exp_calc_bi     = interm_exp_reg[12] ? (MWIDTH+GRS_WIDTH - (2**SWIDTH-1)) : interm_exp_reg[11:0];    
                         exp_calc_mode   = 1;                        //Stored in interm_exp_reg
                     end
                 end
