@@ -21,7 +21,7 @@ module uni_fma #(
     output  logic        nv_o
 );
 
-    
+    /* verilator hier_block */
 
     /*********************************************************
     
