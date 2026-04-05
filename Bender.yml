@@ -5,6 +5,7 @@ package:
 sources:
   - include/*
   - src/alu_operators/**/*.sv   # all .sv files inside alu_operators and subfolders    
+  - src/datapath/**/*.sv
   - test/base_class/randomizer_pkg.sv       # Needed to Prioritize this since cover_pkg depends on this
   - test/base_class/new_randomizer_pkg.sv   # Needed to Prioritize this since new_cover_pkg depends on this
   - test/base_class/*.sv
@@ -12,6 +13,7 @@ sources:
   - test/scoreboard/*.sv
   - test/*uni_*_test.sv
   - test/*uni_*_test2.sv
+  - test/uni_divsqrt_tb/*.sv
   - test/sep_addsub_test.sv
   - test/fp_comp_test.sv
   - test/conv_test.sv
