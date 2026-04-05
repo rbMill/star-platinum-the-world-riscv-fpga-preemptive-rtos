@@ -1,4 +1,4 @@
-module write_top (
+module write_top /* verilator hier_block */ (
     input   logic   [ 1:0]  wb_result_src,
     input   logic   [63:0]  wb_alu_result,
     input   logic   [63:0]  wb_data,

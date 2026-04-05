@@ -1,4 +1,4 @@
-module memory_top (
+module memory_top /* verilator hier_block */ (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           wb_stall,

@@ -1,4 +1,4 @@
-module execute_top (
+module execute_top /* verilator hier_block */ (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           mm_stall,

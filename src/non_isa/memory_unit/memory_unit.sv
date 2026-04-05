@@ -1,4 +1,4 @@
-module memory_unit #(
+module memory_unit /* verilator hier_block */ #(
     parameter logic [7:0] AXI_ID = 0
 ) (
 

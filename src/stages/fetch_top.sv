@@ -1,4 +1,4 @@
-module fetch_top #(
+module fetch_top /* verilator hier_block */ #(
     parameter logic [7:0]   AXI_ID = 8'b0
 ) (
     axi_if  bus,

@@ -1,4 +1,4 @@
-module decode_top (
+module decode_top /* verilator hier_block */ (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           ex_stall,
