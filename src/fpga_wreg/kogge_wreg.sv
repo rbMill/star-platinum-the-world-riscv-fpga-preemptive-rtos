@@ -11,7 +11,7 @@
     Does not work on 1-4,9-16, that is why I used DWIDTH = 17 for DWITDH = 9 to 16
 */
 
-module kogge_wreg #(parameter DWIDTH = 55) (
+module kogge_wreg #(parameter DWIDTH = 116) (
     input   logic               clk,
     input   logic               cin,
     input   logic [DWIDTH-1:0]  op_a,
@@ -31,9 +31,9 @@ module kogge_wreg #(parameter DWIDTH = 55) (
         sum         <= sum_net;
     end
 
-    kogge #(DWIDTH) ks (.cin(cin_reg),
-                        .op_a(op_a_reg),
-                        .op_b(op_b_reg),
-                        .sum(sum_net));
+    kogge #(DWIDTH) ks (.cin_i(cin_reg),
+                        .opa_i(op_a_reg),
+                        .opb_i(op_b_reg),
+                        .sum_o(sum_net));
 
 endmodule
