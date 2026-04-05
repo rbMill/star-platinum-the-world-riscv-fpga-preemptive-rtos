@@ -24,7 +24,7 @@ module decode_top (
     output  logic           ex_branch,
     output  logic           ex_jump,
     output  logic           ex_fence,
-    output  logic           ex_alu_imm,
+    output  logic   [ 1:0]  ex_alu_imm,
     output  logic   [ 1:0]  ex_alu_group,
     output  logic   [ 4:0]  ex_alu_ctrl,
     output  logic   [ 1:0]  ex_result_src,
@@ -48,7 +48,9 @@ module decode_top (
 
     logic [6:0] opcode;
     logic [1:0] fmt;
+    logic [4:0] rs2;
 
+    logic [1:0] funct2;
     logic [2:0] funct3;
     logic [4:0] funct5;
     logic [6:0] funct7;
@@ -70,7 +72,7 @@ module decode_top (
     logic       id_branch;
     logic       id_jump;
     logic       id_fence;
-    logic       id_alu_imm;
+    logic [1:0] id_alu_imm;
     logic [1:0] id_alu_group;
     logic [4:0] id_alu_ctrl;
     logic [1:0] id_result_src;

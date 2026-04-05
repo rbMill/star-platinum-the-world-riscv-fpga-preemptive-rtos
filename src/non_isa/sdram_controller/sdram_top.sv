@@ -1,0 +1,100 @@
+import sdram_typedefs::*;
+
+module sdram_top #(
+    parameter ROW_WIDTH     = 13,
+    parameter COL_WIDTH     = 9,
+    parameter DATA_WIDTH    = 32,
+    parameter BANK_WIDTH    = 2,
+    parameter MASK_WIDTH    = 4,
+
+    parameter CAS_LENGTH    = 3,
+    parameter tINIT_US      = 100,
+    parameter tWR_NS        = 15,
+    parameter tRP_NS        = 18,
+    parameter tRC_NS        = 60,
+    parameter tRCD_NS       = 18,
+    parameter tRFC_NS       = 80,
+    parameter tXSR_NS       = 80,
+    parameter tRAS_NS       = 42,
+    parameter tREF_MS       = 64,
+    parameter tMRD_CLK      = 2,
+
+    parameter [63:0] CLK_FREQ   = 100_000_000
+) (
+    // AXI side
+    input   logic                       clock,
+    input   logic                       reset_n,
+    input   logic   [ ROW_WIDTH-1:0]    address_row,
+    input   logic   [ COL_WIDTH-1:0]    address_col,
+    input   logic   [BANK_WIDTH-1:0]    address_bank,
+    input   logic   [DATA_WIDTH-1:0]    write_data,
+    input   logic   [MASK_WIDTH-1:0]    write_mask,
+    input   logic                       write_en,
+    input   logic                       read_en,
+    output  logic   [DATA_WIDTH-1:0]    read_data,
+    output  logic                       r_valid,
+    input   logic                       r_ack,
+    output  logic                       w_done,
+
+    // SDRAM side
+    output  logic                       SDRAM_CLK,
+    output  logic                       SDRAM_CKE,
+    inout   logic   [DATA_WIDTH-1:0]    SDRAM_DQ,
+    output  logic   [MASK_WIDTH-1:0]    SDRAM_DQM,
+    output  logic   [ ROW_WIDTH-1:0]    SDRAM_ADDR,
+    output  logic   [BANK_WIDTH-1:0]    SDRAM_BA,
+    output  logic                       SDRAM_CS_N,
+    output  logic                       SDRAM_WE_N,
+    output  logic                       SDRAM_CAS_N,
+    output  logic                       SDRAM_RAS_N
+);
+
+    localparam ROW_COUNT = 2**ROW_WIDTH;
+
+    localparam tWR_CLK  = (tWR_NS  * CLK_FREQ + 1_000_000_000 - 1) / 1_000_000_000;
+    localparam tRP_CLK  = (tRP_NS  * CLK_FREQ + 1_000_000_000 - 1) / 1_000_000_000;
+    localparam tRC_CLK  = (tRC_NS  * CLK_FREQ + 1_000_000_000 - 1) / 1_000_000_000;
+    localparam tRCD_CLK = (tRCD_NS * CLK_FREQ + 1_000_000_000 - 1) / 1_000_000_000;
+    localparam tRFC_CLK = (tRFC_NS * CLK_FREQ + 1_000_000_000 - 1) / 1_000_000_000;
+    localparam tXSR_CLK = (tXSR_NS * CLK_FREQ + 1_000_000_000 - 1) / 1_000_000_000;
+    localparam tRAS_CLK = (tRAS_NS * CLK_FREQ + 1_000_000_000 - 1) / 1_000_000_000;
+
+
+    sdram_state_t   state;
+    sdram_state_t   next_state;
+
+    logic   reset_refresh_counter;
+    logic   refresh_required;
+
+    logic   count_zero;
+
+    sdram_state state_block (.*);
+
+    sdram_refresh_counter #(
+        .ROW_COUNT  (ROW_COUNT),
+        .tREF_MS    (tREF_MS),
+        .CLK_FREQ   (CLK_FREQ)
+    ) refresh_counter (.*);
+
+    sdram_counter #(
+        .ROW_COUNT  (ROW_COUNT),
+        .CAS_LENGTH (CAS_LENGTH),
+        .tINIT_US   (tINIT_US),
+        .tWR_CLK    (tWR_CLK),
+        .tRP_CLK    (tRP_CLK),
+        .tRCD_CLK   (tRCD_CLK),
+        .tRFC_CLK   (tRFC_CLK),
+        .tRAS_CLK   (tRAS_CLK),
+        .tMRD_CLK   (tMRD_CLK),
+        .CLK_FREQ   (CLK_FREQ)
+    ) counter (.*);
+
+    sdram_command command (.*);
+
+
+    always_comb begin : reset_refresh_counter_set
+        reset_refresh_counter = (next_state == REFRESH) | ((next_state == INIT_AUTO) & refresh_required);
+    end
+
+    
+endmodule

@@ -19,7 +19,7 @@ module execute_top (
     input   logic   [ 2:0]  ex_memsize,
     input   logic           ex_jump,
     input   logic           ex_branch,
-    input   logic           ex_alu_imm,
+    input   logic   [ 1:0]  ex_alu_imm,
     input   logic   [ 2:0]  ex_rm,
     input   logic   [31:0]  ex_pc,
     input   logic   [31:0]  ex_pc_next,
@@ -112,17 +112,19 @@ module execute_top (
         .src0   (ex_fwd_rs1),
         .src1   ({32'b0, ex_pc}),
         .src2   (64'b0),
-        .src3   (ex_alu_imm),
+        .src3   (ex_imm_ext),
         .mux_out(ex_fwd_op1)
     );
 
 
-    mux2 #(
+    mux4 #(
         .DATA_WIDTH (64)
     ) fwd_op2 (
         .sel    (ex_alu_imm),
         .src0   (ex_fwd_rs2),
         .src1   (ex_imm_ext),
+        .src2   (64'b0),
+        .src3   (),
         .mux_out(ex_fwd_op2)
     );
 

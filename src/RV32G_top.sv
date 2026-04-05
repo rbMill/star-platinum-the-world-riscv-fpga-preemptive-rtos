@@ -2,26 +2,26 @@
 
 
 module RV32G_top(
-	output             SDRAM_CLK,
-	output             SDRAM_CKE,
-	output   [12: 0]   SDRAM_ADDR,
-	output   [ 1: 0]   SDRAM_BA,
-	inout    [31: 0]   SDRAM_DQ,
-	output             SDRAM_CS_N,
-	output             SDRAM_WE_N,
-	output             SDRAM_CAS_N,
-	output             SDRAM_RAS_N,
-	output   [ 3: 0]   SDRAM_DQM,
-
 	input	logic			CLOCK0_50,
-
-	input	logic			UART_RX,
-	output	logic			UART_TX,
-
-	output	logic			SD_CLK,
-	inout	logic			SD_CMD,
-	inout	logic	[3:0]	SD_DATA
 	
+	// output             SDRAM_CLK,
+	// output             SDRAM_CKE,
+	// output   [12: 0]   SDRAM_ADDR,
+	// output   [ 1: 0]   SDRAM_BA,
+	// inout    [31: 0]   SDRAM_DQ,
+	// output             SDRAM_CS_N,
+	// output             SDRAM_WE_N,
+	// output             SDRAM_CAS_N,
+	// output             SDRAM_RAS_N,
+	// output   [ 3: 0]   SDRAM_DQM,
+
+
+	// output	logic			SD_CLK,
+	// inout	logic			SD_CMD,
+	// inout	logic	[3:0]	SD_DATA,
+	
+	input	logic			UART_RX,
+	output	logic			UART_TX
 );
 
 	logic	ninit_done;

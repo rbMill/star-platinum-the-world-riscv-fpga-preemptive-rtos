@@ -120,6 +120,8 @@ module trap_handler (
             trap_value = ex_alu_result;
         else if (misalign_store)
             trap_value = ex_alu_result;
+        else if (ebreak_trig)
+            trap_value = ex_pc;
         else
             trap_value = 32'b0;
     end

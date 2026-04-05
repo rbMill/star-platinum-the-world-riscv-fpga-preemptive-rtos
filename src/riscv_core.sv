@@ -43,7 +43,7 @@ module riscv_core #(
     logic           ex_branch;
     logic           ex_jump;
     logic           ex_fence;
-    logic           ex_alu_imm;
+    logic   [ 1:0]  ex_alu_imm;
     logic   [ 1:0]  ex_alu_group;
     logic   [ 4:0]  ex_alu_ctrl;
     logic   [ 1:0]  ex_result_src;
