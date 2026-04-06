@@ -1,4 +1,4 @@
-module write_top /* verilator hier_block */ (
+module write_top(
     input   logic   [ 1:0]  wb_result_src,
     input   logic   [63:0]  wb_alu_result,
     input   logic   [63:0]  wb_data,
@@ -7,6 +7,7 @@ module write_top /* verilator hier_block */ (
     output  logic   [63:0]  wb_result
 );
 
+    /* verilator hier_block */
 
     mux4    #(
         .DATA_WIDTH (64)

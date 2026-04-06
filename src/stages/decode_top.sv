@@ -1,4 +1,4 @@
-module decode_top /* verilator hier_block */ (
+module decode_top (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           ex_stall,
@@ -45,6 +45,8 @@ module decode_top /* verilator hier_block */ (
     output  logic   [63:0]  ex_read_data2,
     output  logic   [63:0]  ex_read_data3
 );
+
+    /* verilator hier_block */ 
 
     logic [6:0] opcode;
     logic [1:0] fmt;

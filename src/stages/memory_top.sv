@@ -1,4 +1,4 @@
-module memory_top /* verilator hier_block */ (
+module memory_top (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           wb_stall,
@@ -23,6 +23,7 @@ module memory_top /* verilator hier_block */ (
     output  logic   [63:0]  wb_data
 );
 
+    /* verilator hier_block */ 
 
     memory_obuffer  buffer (.*);
 

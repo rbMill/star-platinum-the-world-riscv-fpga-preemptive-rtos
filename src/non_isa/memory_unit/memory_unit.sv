@@ -1,4 +1,4 @@
-module memory_unit /* verilator hier_block */ #(
+module memory_unit #(
     parameter logic [7:0] AXI_ID = 0
 ) (
 
@@ -8,14 +8,8 @@ module memory_unit /* verilator hier_block */ #(
     // Core-facing I/O
     input   logic           clock,
     input   logic           reset_n,
-    // input   logic           if_stall,
-    // input   logic           id_stall,
-    // input   logic           id_flush,
     input   logic           mm_stall,
     input   logic           mm_flush,
-    // input   logic   [31:0]  fetch_addr,
-    // output  logic   [31:0]  fetch_data,
-    // output  logic           fetch_valid,
     input   logic           load_enable,
     input   logic           store_enable,
     input   logic           fence_enable,
@@ -33,8 +27,6 @@ module memory_unit /* verilator hier_block */ #(
     logic           store_enable_buffer;
     logic           fence_enable_buffer0;
     logic           fence_enable_buffer1;
-
-    // logic store_buffer_empty;
 
     logic store_ready;
     logic load_ready;

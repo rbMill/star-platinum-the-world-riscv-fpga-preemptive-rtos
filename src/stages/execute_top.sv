@@ -1,4 +1,4 @@
-module execute_top /* verilator hier_block */ (
+module execute_top (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           mm_stall,
@@ -50,6 +50,7 @@ module execute_top /* verilator hier_block */ (
     output  logic   [63:0]  mm_alu_result
 );
 
+    /* verilator hier_block */ 
 
     logic [63:0]    ex_fwd_rs1;
 
