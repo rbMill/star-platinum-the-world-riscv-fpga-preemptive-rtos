@@ -171,8 +171,8 @@ def verilator_runner(bin_path: str):
 
     runner = get_runner("verilator")
 
-    sources_dir = os.getenv("SOURCE_DIR")
-    include_dir = os.getenv("INCLUDE_DIR")
+    sources_dir = os.getenv("SOURCE_DIR", "../src")
+    include_dir = os.getenv("INCLUDE_DIR", "..")
 
     nm_result = subprocess.run(["riscv64-unknown-elf-nm", "-g", bin_path], capture_output=True, text=True)
 
@@ -299,14 +299,14 @@ def verilator_runner(bin_path: str):
             "--trace",
             "--trace-vcd",
             "--hierarchical",
-            # "--binary",
-            # "--build-jobs", "4",
+            "-j", "4",
             "--x-assign", "unique",
             "--x-initial", "unique",
             "--Wno-timescalemod",
             "--Wno-widthtrunc",
             "--Wno-widthexpand",
-            "--Wno-pinmissing"
+            "--Wno-pinmissing",
+            "--Wno-lint"
         ],
         clean=True,
         waves=True,
@@ -338,7 +338,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if args.file is None:
-        print("Missing file")
+        print("Missing file argument")
         exit(1)
 
     verilator_runner(args.file)

@@ -47,8 +47,6 @@ def cocotb_run_test(runner: Runner, dutname: str, test_item):
 
     start_signature = re.search(r"[A-Fa-f0-9]+(?=.*begin_signature)", nm_result.stdout).group()
     end_signature = re.search(r"[A-Fa-f0-9]+(?=.*end_signature)", nm_result.stdout).group()
-    # logger.info("Signature start address: %s", f"{start_signature: 09x}")
-    # logger.info("Signature end address: %s", f"{end_signature: 09x}")
     
     start_time = datetime.now()
 
@@ -56,12 +54,12 @@ def cocotb_run_test(runner: Runner, dutname: str, test_item):
         hdl_toplevel="core_wrapper",
         test_module="core_test",
         waves=True,
-        test_args=[
-            "-l", work_dir + "/sim.log",
-            "-wlf", f"../wave/{test_ext}/{test_case}/{test_case}.wlf",
-            "-suppress", "14408",
-            "-suppress", "16154"
-            ],
+        # test_args=[
+        #     "-l", work_dir + "/sim.log",
+        #     "-wlf", f"../wave/{test_ext}/{test_case}/{test_case}.wlf",
+        #     "-suppress", "14408",
+        #     "-suppress", "16154"
+        #     ],
         extra_env={
             "COCOTB_LOG_LEVEL": cocotb_log_level,
             "MEMFILE": bin_path,
@@ -144,7 +142,7 @@ class dut(pluginTemplate):
         if "C" in ispec["ISA"]:
             self.isa += 'c'
 
-        sources_dir = os.getenv("SOURCE_DIR", "..")
+        sources_dir = os.getenv("SOURCE_DIR", "../src")
         include_dir = os.getenv("INCLUDE_DIR", "..")
 
         sources = [
@@ -247,6 +245,8 @@ class dut(pluginTemplate):
                 "/core_wrapper.sv"
             )
         ]
+
+        subprocess.run(["mkdir", "-p", sources_dir + "/sim_build"])
 
         self.dut_exe.build(
             sources=sources,
