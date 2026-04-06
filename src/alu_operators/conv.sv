@@ -14,6 +14,59 @@ module conv (
     logic [5:0]   shift_count;
     logic         lr;
 
+    logic mode;
+    logic [12:0] addsub_a, addsub_b;
+    logic [12:0] addsub_out;
+
+    // INT to FP --------------------------------------------------------------------------------------------------------
+    logic [31:0] abs_value;
+    logic [5:0] zero_count;
+    logic [51:0] mantissa_buf;
+    logic [10:0] bias_ifp;
+    logic overflow_buf, underflow_buf, inexact_buf;
+
+    logic [63:0] i2f_round_out;
+
+    logic [63:0] i2f_o;
+    logic [3:0] i2f_sf_o;
+
+    // FP to INT ----------------------------------------------------------------------------------------------------------
+    logic sign;
+    logic [10:0] exp_in;
+    logic [10:0] bias_fpi;
+    logic [51:0] mantissa;
+    logic        hidden_bit;
+    logic [31:0] int_buf;
+    logic [63:0] int_out;
+    logic        nx_o;
+
+    logic [52:0] grs_i;
+    logic [31:0] f2i_round_i;
+
+    logic [63:0] f2i_o;
+    logic [3:0] f2i_sf_o;
+
+    // FP64 to FP32 ----------------------------------------------------------------------------------------------------------
+
+    logic of_buf, uf_buf, nx_buf;
+    logic [3:0] status_flags_buf;
+    logic [2:0] grs_ff;
+    logic [63:0] round_out;
+    logic [10:0] old_exp_i;
+    logic [51:0] unrounded_i;
+    logic [10:0] exp_abs;
+
+    logic [63:0] dpsp_o;
+    logic [3:0] dpsp_sf_o;
+
+    //FP32 TO FP64 ----------------------------------------------------------------------------------------------------------
+    logic [51:0] normalized;
+    logic [10:0] final_exp;
+    logic [2:0] grs_bits;
+    
+    logic [63:0] spdp_o;
+    logic [3:0] spdp_sf_o;
+
     b_shift #(106) shifter (   .in(shifter_in),
                                .lr(lr),
                                .s(shift_count),
@@ -38,9 +91,6 @@ module conv (
         end            
     end
 
-    logic mode;
-    logic [12:0] addsub_a, addsub_b;
-    logic [12:0] addsub_out;
     addsub #(13) exp_addsub (.mode_i(mode),
                       .opa_i(addsub_a),
                       .opb_i(addsub_b),
@@ -66,12 +116,6 @@ module conv (
         end    
     end
 
-    // INT to FP --------------------------------------------------------------------------------------------------------
-    logic [31:0] abs_value;
-    logic [5:0] zero_count;
-    logic [51:0] mantissa_buf;
-    logic [10:0] bias_ifp;
-    logic overflow_buf, underflow_buf, inexact_buf;
 
 
     always_comb begin : PREPROCESS_INT
@@ -82,7 +126,6 @@ module conv (
     leadzero lz (.in(abs_value), 
                  .out(zero_count));
 
-    logic [63:0] i2f_round_out;
     rounder i2f_round ( .sign_i((op_a_i[31] & !ctrl_i[2])),
                         .isDouble_i(0),
                         .rm_i(rm_t'(rm_i)),
@@ -94,8 +137,6 @@ module conv (
                         .uf_o(underflow_buf),
                         .nx_o(inexact_buf));
 
-    logic [63:0] i2f_o;
-    logic [3:0] i2f_sf_o;
     always_comb begin : I2F_OUT
         if (ctrl_i[0]) begin
             if (ctrl_i[2]) begin
@@ -114,15 +155,6 @@ module conv (
         end
     end
 
-    // FP to INT ----------------------------------------------------------------------------------------------------------
-    logic sign;
-    logic [10:0] exp_in;
-    logic [10:0] bias_fpi;
-    logic [51:0] mantissa;
-    logic        hidden_bit;
-    logic [31:0] int_buf;
-    logic [63:0] int_out;
-    logic        nx_o;
 
     always_comb begin : PREPROCESS_IN
         sign = op_a_i[63];
@@ -132,8 +164,6 @@ module conv (
         hidden_bit = |exp_in ? 1 : 0;
     end
 
-    logic [52:0] grs_i;
-    logic [31:0] f2i_round_i;
     always_comb begin : F2I_ROUNDER_IN
         if (~|exp_in && |op_a_i[51:0])  begin
             f2i_round_i = 0;
@@ -162,8 +192,6 @@ module conv (
                          );
 
 
-    logic [63:0] f2i_o;
-    logic [3:0] f2i_sf_o;
     always_comb begin : F2I_OUT
             f2i_sf_o[2:1] = 0;
 
@@ -194,15 +222,6 @@ module conv (
             end
     end    
 
-    // FP64 to FP32 ----------------------------------------------------------------------------------------------------------
-
-    logic of_buf, uf_buf, nx_buf;
-    logic [3:0] status_flags_buf;
-    logic [2:0] grs_ff;
-    logic [63:0] round_out;
-    logic [10:0] old_exp_i;
-    logic [51:0] unrounded_i;
-    logic [10:0] exp_abs;
     always_comb begin : EXP_ABS
         exp_abs = ~addsub_out + 1;
         status_flags_buf[3] = 1'b0;
@@ -245,9 +264,7 @@ module conv (
                     .uf_o(status_flags_buf[1]),
                     .nx_o(status_flags_buf[0]));
 
-    logic [63:0] dpsp_o;
-    logic [3:0] dpsp_sf_o;
-        always_comb begin : FP64_TO_FP32_OUT
+    always_comb begin : FP64_TO_FP32_OUT
         if (~|op_a_i[62:0]) begin
             dpsp_o = {sign, 63'd0};
             dpsp_sf_o = 4'd0;
@@ -267,10 +284,6 @@ module conv (
         end
     end
 
-//FP32 TO FP64 ----------------------------------------------------------------------------------------------------------
-    logic [51:0] normalized;
-    logic [10:0] final_exp;
-    logic [2:0] grs_bits;
     normalizer norm ( .isDouble_i(~ctrl_i[0]),
                       .isInt_n('0),  
                       .unnormalized_i({3'b000, op_a_i[51:28], 32'd0}),
@@ -279,8 +292,6 @@ module conv (
                       .new_exp_o(final_exp),
                       .grs_o(grs_bits));      
 
-    logic [63:0] spdp_o;
-    logic [3:0] spdp_sf_o;
     always_comb begin : FP32_TO_FP64_OUT
         if (|op_a_i[62:0]) begin
             spdp_sf_o[2:0] = 0;
