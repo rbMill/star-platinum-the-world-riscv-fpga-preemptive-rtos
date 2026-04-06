@@ -14,7 +14,8 @@ module decode_top (
     output  logic           ecall_trig,
     output  logic           ebreak_trig,
     output  logic           mret_trig,
-    output  logic           ex_fp_mode,
+    output  logic           ex_fp_mode_rs1,
+    output  logic           ex_fp_mode_rs2,
     output  logic           ex_jalr,
     output  logic           ex_int_store,
     output  logic           ex_fp_store,
@@ -64,7 +65,8 @@ module decode_top (
 
     logic [2:0] imm_src;
     logic       id_invalid_instr;
-    logic       id_fp_mode;
+    logic       id_fp_mode_rs1;
+    logic       id_fp_mode_rs2;
     logic       id_jalr;
     logic       id_int_store;
     logic       id_fp_store;
@@ -149,7 +151,7 @@ module decode_top (
     mux2 #(
         .DATA_WIDTH (64)
     ) rd1 (
-        .sel    (id_fp_mode),
+        .sel    (id_fp_mode_rs1),
         .src0   (int_read_data1),
         .src1   (fp_read_data1),
         .mux_out(id_read_data1)
@@ -158,7 +160,7 @@ module decode_top (
     mux2 #(
         .DATA_WIDTH (64)
     ) rd2 (
-        .sel    (id_fp_mode),
+        .sel    (id_fp_mode_rs2),
         .src0   (int_read_data2),
         .src1   (fp_read_data2),
         .mux_out(id_read_data2)

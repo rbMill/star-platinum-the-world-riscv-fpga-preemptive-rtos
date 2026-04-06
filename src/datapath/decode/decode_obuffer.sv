@@ -7,7 +7,8 @@ module decode_obuffer (
     input   logic           id_ecall_trig,
     input   logic           id_ebreak_trig,
     input   logic           id_mret_trig,
-    input   logic           id_fp_mode,
+    input   logic           id_fp_mode_rs1,
+    input   logic           id_fp_mode_rs2,
     input   logic           id_jalr,
     input   logic           id_int_store,
     input   logic           id_fp_store,
@@ -41,7 +42,8 @@ module decode_obuffer (
     output  logic           ecall_trig,
     output  logic           ebreak_trig,
     output  logic           mret_trig,
-    output  logic           ex_fp_mode,
+    output  logic           ex_fp_mode_rs1,
+    output  logic           ex_fp_mode_rs2,
     output  logic           ex_jalr,
     output  logic           ex_int_store,
     output  logic           ex_fp_store,
@@ -121,15 +123,27 @@ module decode_obuffer (
     end
 
 
-    always_ff @( posedge clock ) begin : fp_mode_update
+    always_ff @( posedge clock ) begin : fp_mode_rs1_update
         if (~reset_n)
-            ex_fp_mode <= 1'b0;
+            ex_fp_mode_rs1 <= 1'b0;
         else if (ex_stall)
-            ex_fp_mode <= ex_fp_mode;
+            ex_fp_mode_rs1 <= ex_fp_mode_rs1;
         else if (ex_flush)
-            ex_fp_mode <= 1'b0;
+            ex_fp_mode_rs1 <= 1'b0;
         else
-            ex_fp_mode <= id_fp_mode;
+            ex_fp_mode_rs1 <= id_fp_mode_rs1;
+    end
+
+
+    always_ff @( posedge clock ) begin : fp_mode_rs2_update
+        if (~reset_n)
+            ex_fp_mode_rs2 <= 1'b0;
+        else if (ex_stall)
+            ex_fp_mode_rs2 <= ex_fp_mode_rs2;
+        else if (ex_flush)
+            ex_fp_mode_rs2 <= 1'b0;
+        else
+            ex_fp_mode_rs2 <= id_fp_mode_rs2;
     end
 
 

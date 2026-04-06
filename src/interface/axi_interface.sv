@@ -64,72 +64,7 @@ interface axi_if(
         end
 
 
-        modport m_write (
-
-            // Global signals
-            input   .m_axi_clock    (axi_clock),
-            input   .m_axi_reset_n  (axi_reset_n),
-
-            // Write address channel
-            output  .m_axi_awid     (axi_awid),
-            output  .m_axi_awaddr   (axi_awaddr),
-            output  .m_axi_awlen    (axi_awlen),
-            output  .m_axi_awsize   (axi_awsize),
-            output  .m_axi_awburst  (axi_awburst),
-            output  .m_axi_awlock   (axi_awlock),
-            output  .m_axi_awprot   (axi_awprot),
-            output  .m_axi_awuser   (axi_awuser),   // For consideration
-            output  .m_axi_awvalid  (axi_awvalid),
-            input   .m_axi_awready  (axi_awready),
-
-            // Write data channel
-            output  .m_axi_wdata    (axi_wdata),
-            output  .m_axi_wstrb    (axi_wstrb),
-            output  .m_axi_wlast    (axi_wlast),
-            output  .m_axi_wuser    (axi_wuser),
-            output  .m_axi_wvalid   (axi_wvalid),
-            input   .m_axi_wready   (axi_wready),
-
-            // Write response channel
-            input   .m_axi_bid      (axi_bid),
-            input   .m_axi_bresp    (axi_bresp),
-            input   .m_axi_buser    (axi_buser),
-            input   .m_axi_bvalid   (axi_bvalid),
-            output  .m_axi_bready   (axi_bready)
-
-        );
-
-
-        modport m_read (
-
-            // Global signals
-            input   .m_axi_clock    (axi_clock),
-            input   .m_axi_reset_n  (axi_reset_n),
-
-            // Read address channel
-            output  .m_axi_arid     (axi_arid),
-            output  .m_axi_araddr   (axi_araddr),
-            output  .m_axi_arlen    (axi_arlen),
-            output  .m_axi_arsize   (axi_arsize),
-            output  .m_axi_arburst  (axi_arburst),
-            output  .m_axi_arlock   (axi_arlock),
-            output  .m_axi_arprot   (axi_arprot),
-            output  .m_axi_aruser   (axi_aruser),
-            output  .m_axi_arvalid  (axi_arvalid),
-            input   .m_axi_arready  (axi_arready),
-
-            // Read data channel
-            input   .m_axi_rid      (axi_rid),
-            input   .m_axi_rdata    (axi_rdata),
-            input   .m_axi_rresp    (axi_rresp),
-            input   .m_axi_rlast    (axi_rlast),
-            input   .m_axi_ruser    (axi_ruser),
-            input   .m_axi_rvalid   (axi_rvalid),
-            output  .m_axi_rready   (axi_rready)
-            
-        );
-
-
+        `ifndef VERILATOR
         modport s_outbound (
 
             // Global signals
@@ -160,7 +95,6 @@ interface axi_if(
             output  .s_axi_rvalid   (axi_rvalid)
 
         );
-
 
         modport s_inbound (
 
@@ -204,6 +138,6 @@ interface axi_if(
             input   .s_axi_rready   (axi_rready)
 
         );
-
+        `endif
 
 endinterface //axi_if

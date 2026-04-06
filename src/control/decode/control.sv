@@ -10,7 +10,8 @@ module control (
     input   logic   [11:0]  system_imm,
     output  logic   [ 2:0]  imm_src,
     output  logic           id_invalid_instr,
-    output  logic           id_fp_mode,
+    output  logic           id_fp_mode_rs1,
+    output  logic           id_fp_mode_rs2,
     output  logic   [ 1:0]  id_csr_op,
     output  logic           id_jalr,
     output  logic           id_int_store,
@@ -138,8 +139,13 @@ module control (
     end
 
 
-    always_comb begin : fp_mode_update
-        id_fp_mode = fp_sign_inj | fp_minmax | fp_cmpr | f2i_conv | f2f_conv | fp_classify | fp_add_sub_mul | fp_fused_mul | fp_div_sqrt | f2i_move;
+    always_comb begin : fp_mode_rs1_update
+        id_fp_mode_rs1 = fp_sign_inj | fp_minmax | fp_cmpr | f2i_conv | f2f_conv | fp_classify | fp_add_sub_mul | fp_fused_mul | fp_div_sqrt | f2i_move;
+    end
+
+
+    always_comb begin : fp_mode_rs2_update
+        id_fp_mode_rs2 = fp_store | fp_sign_inj | fp_minmax | fp_cmpr | f2i_conv | f2f_conv | fp_classify | fp_add_sub_mul | fp_fused_mul | fp_div_sqrt | f2i_move;
     end
 
 
@@ -157,7 +163,7 @@ module control (
 
 
     always_comb begin : int_store_update
-        id_int_store = (opcode ==? 7'b0z10011) || ((opcode == 7'b0000011) && (funct3 inside {3'h0, 3'h1, 3'h2, 3'h4, 3'h5})) || (opcode == 7'b1101111) || ((opcode == 7'b1100111) && (funct3 == 3'b000)) || (opcode ==? 7'b0z10111) || ((opcode == 7'b1110011) & |funct3[1:0]) || f2i_conv || f2i_move;
+        id_int_store = (opcode ==? 7'b0z10011) || int_load || (opcode == 7'b1101111) || ((opcode == 7'b1100111) && (funct3 == 3'b000)) || (opcode ==? 7'b0z10111) || id_csr_active || f2i_conv || f2i_move;
     end
 
     // TO-DO: Store FP to reg signal

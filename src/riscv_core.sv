@@ -33,7 +33,8 @@ module riscv_core #(
     logic   [31:0]  id_instr;
 
     // Execute signals
-    logic           ex_fp_mode;
+    logic           ex_fp_mode_rs1;
+    logic           ex_fp_mode_rs2;
     logic           ex_jalr;
     logic           ex_int_store;
     logic           ex_fp_store;
@@ -160,6 +161,7 @@ module riscv_core #(
 
     csr rvcsr (
         .*,
+        .ex_fp_mode (ex_fp_mode_rs2),
         .flags_in   (fpu_flags),
         .csr_active (ex_csr_active),
         .csr_op     (ex_csr_op),
