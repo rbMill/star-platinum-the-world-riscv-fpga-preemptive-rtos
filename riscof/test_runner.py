@@ -58,6 +58,7 @@ def questa_runner():
             "/control/csr/csr_mstatush.sv",
             "/control/csr/csr_mcause.sv",
             "/control/csr/csr_mtvec.sv",
+            "/control/csr/csr_mtval.sv",
             "/control/csr/csr_mepc.sv",
             "/control/csr/csr_mie.sv",
             "/control/csr/csr_mip.sv",
@@ -250,16 +251,27 @@ def verilator_runner(bin_path: str):
             "/alu_operators/fma_pipe/fma_valid_op.sv",
             "/alu_operators/rounder.sv",
 
-            "/alu_operators/multiplier/dadda78.sv",
-            "/alu_operators/divsqrt/iterator.sv",
-
+            "/alu_operators/divsqrt/coeff.sv",
+            "/alu_operators/divsqrt/compensator.sv",
+            "/alu_operators/divsqrt/corr_ctrl.sv",
+            "/alu_operators/divsqrt/corr_state.sv",
+            "/alu_operators/divsqrt/corrector.sv",
+            "/alu_operators/divsqrt/csa.sv",
+            "/alu_operators/divsqrt/dadda58.sv",
+            "/alu_operators/divsqrt/den_mul.sv",
             "/alu_operators/divsqrt/divsqrt_exp.sv",
             "/alu_operators/divsqrt/divsqrt_lut.sv",
             "/alu_operators/divsqrt/divsqrt_norm.sv",
-            "/alu_operators/divsqrt/divsqrt_state.sv",
             "/alu_operators/divsqrt/divsqrt_special_op.sv",
+            "/alu_operators/divsqrt/divsqrt_state.sv",
             "/alu_operators/divsqrt/divsqrt.sv",
+            "/alu_operators/divsqrt/grs_encode.sv",
+            "/alu_operators/divsqrt/iterator.sv",
+            "/alu_operators/divsqrt/mod_rounder.sv",
+            "/alu_operators/divsqrt/nonmul_comp.sv",
+            "/alu_operators/divsqrt/num_mul.sv",
             "/alu_operators/divsqrt/uni_divsqrt.sv",
+            "/alu_operators/divsqrt/wallace58.sv",
 
             "/alu_operators/uni_fma.sv",
             "/alu_operators/logic_op.sv",
@@ -276,7 +288,7 @@ def verilator_runner(bin_path: str):
             "/alu_operators/op_grp3.sv",
 
             "/datapath/forwarding_unit.sv",
-            "/datapath/fetch/fetch_obuffer.sv",
+            "/datapath/fetch/fetch_obuffer.sv", 
             "/datapath/fetch/program_counter.sv",
             "/datapath/fetch/fetch_block.sv",
             "/stages/fetch_top.sv",
@@ -284,7 +296,7 @@ def verilator_runner(bin_path: str):
             "/datapath/decode/extend.sv", 
             "/datapath/decode/regfile.sv", 
             "/datapath/decode/decode_obuffer.sv", 
-            "/stages/decode_top.sv",
+            "/stages/decode_top.sv",  
             "/datapath/execute/alu_top.sv", 
             "/datapath/execute/execute_obuffer.sv", 
             "/stages/execute_top.sv",
@@ -295,7 +307,7 @@ def verilator_runner(bin_path: str):
             "/core_wrapper.sv"
         )
     ]
-
+    
 
     runner.build(
         sources=sources,
@@ -306,15 +318,18 @@ def verilator_runner(bin_path: str):
             "--timing",
             "--trace",
             "--trace-vcd",
-            "--hierarchical",
-            "-j", "4",
+            "-sv",
+            "--build",
+            "-j", "8",
+            "--flatten",
+            "-O2",
             "--x-assign", "unique",
             "--x-initial", "unique",
             "--Wno-timescalemod",
             "--Wno-widthtrunc",
             "--Wno-widthexpand",
             "--Wno-pinmissing",
-            "--Wno-lint"
+            "--Wno-unoptflat"
         ],
         clean=True,
         waves=True,
