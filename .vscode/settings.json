@@ -1,6 +1,7 @@
 {
-    "terminal.integrated.env.windows": {
-        "PATH": "${env:PATH};C:\\iverilog\\bin"
+    "terminal.integrated.env.linux": {
+        "SOURCE_DIR": "${workspaceFolder}/src",
+        "INCLUDE_DIR": "${workspaceFolder}"
     },
     "verilog.linting.linter": "iverilog",
     "verilog.linting.path": "C:\\iverilog\\bin",
