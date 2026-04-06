@@ -13,11 +13,17 @@ module corrector #(
     output  logic [ 0:-MWIDTH] quo_o            // Contains Int Rem
 );
     
+    // CSA SIGNALS
     logic [ 0:-MWIDTH] csa_opa;
     logic [ 0:-MWIDTH] csa_opb;
     logic [ 0:-MWIDTH] csa_opc;
     logic [ 0:-MWIDTH] csa_sum;
     logic [ 0:-MWIDTH] csa_carry;
+
+    // KOGGE SIGNALS
+    logic [ 0:-MWIDTH] kogge_opa;
+    logic [ 0:-MWIDTH] kogge_opb;
+    logic [ 0:-MWIDTH] kogge_sum;
 
     always_comb begin : CSA_OPA                             // Quotient (Int or FP) or Rem (Int)
         if (isRem_i) begin
@@ -53,9 +59,6 @@ module corrector #(
         else if ((isInt_i && !whichQuo_i[-1])) begin
             csa_opc = (isRem_i && whichQuo_i[1]) || (whichQuo_i[1] ^ int_sign_i) ;
         end
-        // else if ((!isRem_i && !whichQuo_i[-1]) || (isRem_i && (whichQuo_i[0] || whichQuo_i[1]))) begin
-        //     csa_opc = (int_sign_i ^ (!isRem_i && whichQuo_i[1])) || (isRem_i && whichQuo_i[1]);
-        // end
         else if (isRem_i && whichQuo_i[-1]) begin
             csa_opc = int_sign_i << 1;
         end
@@ -71,10 +74,6 @@ module corrector #(
         .sum_o(csa_sum),
         .carry_o(csa_carry)
     );
-
-    logic [ 0:-MWIDTH] kogge_opa;
-    logic [ 0:-MWIDTH] kogge_opb;
-    logic [ 0:-MWIDTH] kogge_sum;
 
     always_comb begin : KOGGE_OPA
         kogge_opa = csa_sum;

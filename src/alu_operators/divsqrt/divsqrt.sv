@@ -24,27 +24,41 @@ module divsqrt #(
     localparam SWIDTH   = $clog2(MWIDTH+GRS_WIDTH);
     localparam FSMWIDTH = $clog2(MAX_ITER+3);
 
-    logic [SWIDTH       :                   0] num_lzc;
-    logic [SWIDTH       :                   0] den_lzc;  
-    logic [FSMWIDTH - 1 :                   0] state;
-    logic [0            : -(MWIDTH+GRS_WIDTH)] quo_iter_net;
-    logic [0            : -(MWIDTH+GRS_WIDTH)] quo_iter;
-    logic                                      correction_done_net;
-    logic                                      correction_done;
-    logic                                      int_iter_done_net;
-    logic                                      int_iter_done;
+    // DIVSQRT STATE SIGNAL
+    logic [FSMWIDTH - 1 : 0] state;
 
+    // ITERATOR SIGNALS
+    logic [0 : -(MWIDTH+GRS_WIDTH)] quo_iter;
+    logic                           correction_done;
+    logic                           int_iter_done;
+
+    // EXPONENT CALCULATOR SIGNALS
+    logic [12 : 0] interm_exp;
+    logic [12 : 0] new_exp;
+    logic [12 : 0] exp_calc_o;
+    logic          IsNewExpNeg;
+
+    // NORMALIZER SIGNALS
+    logic [SWIDTH :                   0] num_lzc;
+    logic [SWIDTH :                   0] den_lzc;  
+    logic [     0 : -(MWIDTH+GRS_WIDTH)] numshifted;
+    logic [     0 : -(MWIDTH+GRS_WIDTH)] denshifted;
+    logic [    -1 :                  -3] norm_grs;
+    logic                                denorm_done;
+
+    // CONTROL CATEGORY SIGNALS
     logic isDiv;
+    logic isRem;
+    logic isInt;
+
     always_comb begin   : IS_DIV
         isDiv = ~(ctrl_i[2] && ctrl_i[0]);
     end
 
-    logic isRem;
     always_comb begin   : IS_REM
         isRem = !ctrl_i[2] && ctrl_i[0];
     end
 
-    logic isInt;
     always_comb begin   : IS_INT
         isInt = ~ctrl_i[2];
     end
@@ -71,10 +85,7 @@ module divsqrt #(
     /********************************************************************
                         START OF EXPONENT CALCULATOR
     ********************************************************************/ 
-    logic [12 : 0] interm_exp;
-    logic [12 : 0] new_exp;
-    logic [12 : 0] exp_calc_o;
-    logic          IsNewExpNeg;
+
     divsqrt_exp #(.MWIDTH(MWIDTH), .GRS_WIDTH(GRS_WIDTH), 
                   .SWIDTH(SWIDTH), .FSMWIDTH(FSMWIDTH)) exp_calc (
         .clk(clk),
@@ -103,11 +114,7 @@ module divsqrt #(
     /********************************************************************
                             START OF NORMALIZER
     ********************************************************************/ 
-    
-    logic [0 : -(MWIDTH+GRS_WIDTH)] numshifted;
-    logic [0 : -(MWIDTH+GRS_WIDTH)] denshifted;
-    logic [-1:                  -3] norm_grs;
-    logic                           denorm_done;
+
     divsqrt_norm #(.MWIDTH(MWIDTH), .GRS_WIDTH(GRS_WIDTH), .SWIDTH(SWIDTH)) normalizer (
         .iter_done_i(correction_done || int_iter_done),
         .isInt_i(isInt),
@@ -135,6 +142,7 @@ module divsqrt #(
     /********************************************************************
                         START OF GOLDSCHMIDT ITERATOR
     ********************************************************************/ 
+
     iterator #(.MWIDTH(MWIDTH), .GRS_WIDTH(GRS_WIDTH)) iterator (
         .clk(clk),
         .rst_n(rst_n),
@@ -156,33 +164,6 @@ module divsqrt #(
         .done_o(correction_done)
     );
     
-    // always_ff @( posedge clk or negedge rst_n ) begin : UNNORMALIZED_QUOTIENT
-    //     if (!rst_n) begin
-    //         quo_iter_reg <= 0;
-    //     end
-    //     else if (!valid_i) begin
-    //         quo_iter_reg <= 0;
-    //     end
-    //     else if (correction_done_net || int_iter_done_net) begin
-    //         quo_iter_reg <= quo_iter_net;
-    //     end
-    // end
-
-    // always_ff @( posedge clk or negedge rst_n ) begin : ITERATION_AND_CORRECTION_DONE
-    //     if (!rst_n) begin
-    //         correction_done_reg <= 0;
-    //         int_iter_done_reg   <= 0;
-    //     end
-    //     else if (!valid_i) begin
-    //         correction_done_reg <= 0;
-    //         int_iter_done_reg   <= 0;
-    //     end
-    //     else begin
-    //         correction_done_reg <= correction_done_net;
-    //         int_iter_done_reg   <= int_iter_done_net;
-    //     end
-    // end
-
     /********************************************************************
                          END OF GOLDSCHMIDT ITERATOR
     ********************************************************************/ 
@@ -191,6 +172,7 @@ module divsqrt #(
     /********************************************************************
                             START OF OUTPUT LOGIC
     ********************************************************************/
+    
     always_comb begin   : OUTPUT_EXPONENT
         if (((exp_calc_o >= 2047) && ctrl_i == 6) ||
             ((exp_calc_o >=  255) && ctrl_i == 4)) begin

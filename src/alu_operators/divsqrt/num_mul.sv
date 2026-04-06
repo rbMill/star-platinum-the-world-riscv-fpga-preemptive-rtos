@@ -22,8 +22,19 @@ module num_mul #(
         3    - Quotient Corrector / Sign Corrector (DONE)
     **************************************************************************/
 
+    // MULTIPLIER SIGNALS
     logic [ 3: -2*(MWIDTH+GRS_WIDTH)] dadda_sum;
     logic [ 3: -2*(MWIDTH+GRS_WIDTH)] dadda_carry;
+
+    // CSA SIGNALS
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_a;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_b;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_c;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_sum;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_carry;
+
+    // CARRY SIGNAL
+    logic [1:0] carry;
 
     wallace58 mul (
         .x(mul_ai),
@@ -46,7 +57,6 @@ module num_mul #(
         onescomp_dadda_carry = {(4 + 2*(MWIDTH+GRS_WIDTH)){(mode_i == 2)}} ^ dadda_carry;
     end
 
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_a;
     always_comb begin : CSA1_INPUT_A
         case (mode_i)
             3       : csa1_a = rem_i;
@@ -54,7 +64,6 @@ module num_mul #(
         endcase
     end
 
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_b;
     always_comb begin : CSA1_INPUT_B
         case (mode_i)
             3       : csa1_b = add_bi;
@@ -62,21 +71,18 @@ module num_mul #(
         endcase
     end
 
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_c;
     always_comb begin : CSA1_INPUT_C
         case (mode_i)
             default : csa1_c = add_ai;
         endcase
     end
 
-    logic [1:0] carry;
+
     always_comb begin : CARRY
         carry[1] = ((mode_i == 2) || (mode_i == 3 && whichQuo_i[1]));
         carry[0] =  (mode_i == 2) || (mode_i == 3);
     end
 
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_sum;
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_carry;
     csa #(4 + 2*(MWIDTH+GRS_WIDTH)) csa1 (
         .opa_i(csa1_a),
         .opb_i(csa1_b),

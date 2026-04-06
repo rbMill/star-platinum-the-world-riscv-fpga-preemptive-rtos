@@ -18,16 +18,58 @@ module uni_divsqrt #(
 
     /* verilator hier_block */
 
-    /*********************************************************************************
-                            START OF SPECIAL OPERATION CHECKER
-    *********************************************************************************/
-
+    // SPECIAL OPERATION SIGNALS
     logic [63:0] op_checker_result;
     logic        op_checker_isSpecial;
     logic        op_checker_isInvalidOp;
     logic        op_checker_intComp;
     logic        op_checker_nv;
     logic        op_checker_dz;
+    logic        fsm_SpecialOrInvalidOp;
+
+    // STATE SIGNALS
+    logic [1:0] state;
+    logic [1:0] next_state;
+
+    // SIGNED TO UNSIGNED CONVERTER SIGNALS
+    logic        get2scomp_a;
+    logic        get2scomp_b;
+    logic [31:0] opb_1s;
+    logic [31:0] opa_1s;
+    logic        int_sign;
+    logic [31:0] opa2s_o;
+    logic [31:0] opb2s_o;
+
+    // SIGNED TO UNSIGNED CONVERTER / DIVSQRT INTERMEDIATE REGISTERS
+    logic [52:0] u_opa;
+    logic [52:0] u_opb;
+    logic [2:0]  ctrl_2D;
+    rm_t         rm_2D;
+    logic        sign_2D;
+    logic        isDouble_2D;
+
+    // DIVSQRT OUTPUTS
+    logic [ 0:-52] quo_D;
+    logic [10:  0] exp_D;
+    logic [ 2:  0] grs_D;
+    logic          quo_valid;
+
+    // DIVSQRT / ROUNDER INTERMEDIATE REGISTERS
+    logic [ 0: -52] norm_mant_DR;
+    logic [12:  0]  norm_exp_DR;
+    logic [ 2:  0]  norm_grs_DR;
+    logic           isDouble_DR;
+    rm_t            rm_DR;
+    logic           sign_DR;
+
+    // ROUNDER OUTPUTS
+    logic [63:0] fp_o;
+    logic [ 2:0] rounder_flags;
+
+    /*********************************************************************************
+                            START OF SPECIAL OPERATION CHECKER
+    *********************************************************************************/
+
     divsqrt_special_op op_checker ( .valid_i(valid_i),
                                     .opa_i(opa_i),
                                     .opb_i(opb_i),
@@ -39,7 +81,6 @@ module uni_divsqrt #(
                                     .nv_o(op_checker_nv),
                                     .dz_o(op_checker_dz));
 
-    logic fsm_SpecialOrInvalidOp;
     always_comb begin : IS_SPECIAL_OR_INVALID_OP
         fsm_SpecialOrInvalidOp = op_checker_isSpecial || op_checker_isInvalidOp;
     end
@@ -48,9 +89,7 @@ module uni_divsqrt #(
                              END OF SPECIAL OPERATION CHECKER
     *********************************************************************************/
 
-    logic       quo_valid;
-    logic [1:0] state;
-    logic [1:0] next_state;
+
     always_ff @( posedge clk or negedge rst_n ) begin    : UNI_DIVSQRT_STATE
         if (!rst_n) begin
             state <= 0;
@@ -107,39 +146,32 @@ module uni_divsqrt #(
                     START OF SIGNED TO UNSIGNED CONVERSION
     **********************************************************************/
 
-    logic get2scomp_a;
     always_comb begin   : COMPLEMENT_OPA_SIGNAL
         get2scomp_a = ~|ctrl_i[2:1] && opa_i[31];
     end
 
-    logic get2scomp_b;
     always_comb begin   : COMPLEMENT_OPB_SIGNAL
         get2scomp_b = ~|ctrl_i[2:1] && opb_i[31];
     end
 
-    logic [31:0] opa_1s;
     always_comb begin   : ONES_COMPLEMENT_OPA_INPUT
         opa_1s = {32{ get2scomp_a }} ^ opa_i;
     end
 
-    logic [31:0] opb_1s;
     always_comb begin   : ONES_COMPLEMENT_OPB_INPUT
         opb_1s = {32{ get2scomp_b }} ^ opb_i;
     end
 
-    logic int_sign;
     always_comb begin   : INTEGER_SIGN
         int_sign = ((opa_i[31] ^ opb_i[31]) && (ctrl_i == 0)) || (opa_i[31] && ctrl_i == 1);
     end
 
-    logic [31:0] opa2s_o;
     kogge #(32) opa_twos (
         .opa_i(opa_1s),
         .opb_i(0),
         .cin_i(get2scomp_a),
         .sum_o(opa2s_o));
 
-    logic [31:0] opb2s_o;
     kogge #(32) opb_twos (
         .opa_i(opb_1s),
         .opb_i(0),
@@ -151,8 +183,6 @@ module uni_divsqrt #(
     **********************************************************************/
 
     // TWO'S COMPLEMENT / DIVIDER: Pipeline Registers 1
-    logic [52:0] u_opa;
-    logic [52:0] u_opb;
     always_ff @( posedge clk or negedge rst_n ) begin    : UNSIGNED_OPA_OPB_REGISTERS
         if (!rst_n) begin
             u_opa <= 0;
@@ -174,9 +204,7 @@ module uni_divsqrt #(
         end
     end
 
-    logic [2:0] ctrl_2D;
-    rm_t        rm_2D;
-    logic       sign_2D;
+
     always_ff @( posedge clk or negedge rst_n ) begin    : CTRL_RM_SIGN_REGISTERS
         if (!rst_n) begin  
             ctrl_2D <= 0;
@@ -195,7 +223,6 @@ module uni_divsqrt #(
         end
     end
 
-    logic isDouble_2D;
     always_ff @( posedge clk or negedge rst_n ) begin    : ISDOUBLE_REGISTERS
         if (!rst_n) begin  
             isDouble_2D <= 0;
@@ -212,10 +239,6 @@ module uni_divsqrt #(
                               START OF DIVISION
     **********************************************************************/
 
-    logic [ 0:-52] quo_D;
-    // logic [31:  0] rem_D;
-    logic [10:  0] exp_D;
-    logic [ 2:  0] grs_D;
     divsqrt #(.GRS_WIDTH(GRS_WIDTH), .MAX_ITER(MAX_ITER))
         div (
         .clk(clk),
@@ -229,7 +252,6 @@ module uni_divsqrt #(
         .int_sign_i(int_sign),
         .isDouble_i(isDouble_2D),
         .quo_o(quo_D),
-        // .rem_o(rem_D),
         .exp_o(exp_D),
         .grs_o(grs_D),
         .valid_o(quo_valid));
@@ -239,7 +261,6 @@ module uni_divsqrt #(
     **********************************************************************/
 
     // DIVIDER / ROUNDER: Pipeline Registers
-    logic [0:-52] norm_mant_DR;
     always_ff @( posedge clk or negedge rst_n ) begin    : NORMALIZED_MANTISSA_REGISTER
         if (!rst_n) begin
             norm_mant_DR <= 0;
@@ -252,7 +273,6 @@ module uni_divsqrt #(
         end
     end
 
-    logic [12:0] norm_exp_DR;
     always_ff @( posedge clk or negedge rst_n ) begin    : NORMALIZED_EXPONENT_REGISTER
         if (!rst_n) begin
             norm_exp_DR <= 0;
@@ -265,7 +285,6 @@ module uni_divsqrt #(
         end
     end
 
-    logic [2:0] norm_grs_DR;
     always_ff @( posedge clk or negedge rst_n ) begin    : NORMALIZED_GRS_REGISTER
         if (!rst_n) begin
             norm_grs_DR <= 0;
@@ -278,9 +297,7 @@ module uni_divsqrt #(
         end
     end
 
-    logic isDouble_DR;
-    rm_t  rm_DR;
-    logic sign_DR;
+
     always_ff @( posedge clk or negedge rst_n ) begin    : ISDOUBLE_RM_SIGN_REGISTER
         if (!rst_n) begin
             isDouble_DR <= 0;
@@ -302,9 +319,6 @@ module uni_divsqrt #(
     /**********************************************************************
                                 START OF ROUNDER
     **********************************************************************/
-
-    logic [63:0] fp_o;
-    logic [ 2:0] rounder_flags;
     mod_rounder round (
         .sign_i(sign_DR),
         .isDouble_i(isDouble_DR),

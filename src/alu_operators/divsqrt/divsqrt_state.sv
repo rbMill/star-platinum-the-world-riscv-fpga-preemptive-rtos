@@ -30,11 +30,6 @@ module divsqrt_state #(parameter FSMWIDTH = 4) (
         if ( iter_done_i ) begin
             next_state = 0;
         end
-        // if ( (({ctrl_i[2], ctrl_i[0]} == 0 && state == 5)  ||
-        //       ({ctrl_i[2], ctrl_i[0]} == 1 && state == 6)  ||
-        //       ( ctrl_i[2] && iter_done_i) )) begin
-        //     next_state = 0;
-        // end
         else begin
             next_state = state + 1;
         end

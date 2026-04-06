@@ -20,12 +20,23 @@ module divsqrt_special_op (
         NORM
     } fp_opcat_t;
 
+    // IS DOUBLE SIGNAL
     logic isDouble;
+
+    // FP CATEGORY SIGNAL
+    fp_opcat_t fpa_cat;
+    fp_opcat_t fpb_cat;
+
+    // OTHER SIGNALS
+    logic fpa_isZero;
+    logic fpb_isZero;
+    logic isInvalidOp;
+    logic isSpecial;
+
     always_comb begin   : ISDOUBLE
         isDouble = &ctrl_i[2:1];
     end
 
-    fp_opcat_t fpa_cat;
     always_comb begin   : FPA_CATEGORY
         if ((isDouble && &opa_i[62:51]) || (~isDouble && &opa_i[59:51])) begin
             fpa_cat = QNAN;
@@ -41,7 +52,6 @@ module divsqrt_special_op (
         end
     end
 
-    fp_opcat_t fpb_cat;
     always_comb begin   : FPB_CATEGORY
         if ((isDouble && &opb_i[62:51]) || (~isDouble && &opb_i[59:51])) begin
             fpb_cat = QNAN;
@@ -57,15 +67,12 @@ module divsqrt_special_op (
         end
     end
     
-    logic fpa_isZero;
-    logic fpb_isZero;
+
     always_comb begin   : FPAB_ZERO
         fpa_isZero = (opa_i == 64'h0000_0000_0000_0000 || opa_i == 64'h8000_0000_0000_0000);
         fpb_isZero = (opb_i == 64'h0000_0000_0000_0000 || opb_i == 64'h8000_0000_0000_0000);
     end
 
-    logic isInvalidOp;
-    logic isSpecial;
     always_comb begin   : RESULT_ISSPECIAL_OUTPUT
         case (div_sqrt_opmode_t'(ctrl_i))
             INT_DIV: begin

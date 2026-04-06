@@ -73,7 +73,6 @@ module mod_rounder #(
     output  logic                nx_o
 );
     
-    logic                   hbit;               // Hidden Bit
     logic                   s_rbit;             // Bit to Add to Round
     logic                   d_rbit;             // Bit to Add to Round
     logic [  MWIDTH+1:0]    unnorm_rounded;     // Unnormalized Rounded Result (Carry, Hidden Bit, Mantissa)
@@ -81,6 +80,7 @@ module mod_rounder #(
     logic [  EWIDTH  :0]    new_exp_buf;        
     logic [  MWIDTH-1:0]    rounded;
     logic [  EWIDTH-1:0]    new_exp;
+    logic                   isOF;
 
     // Adds 1 to round up, if needed
     kogge #(MWIDTH+2) rounder ( .opa_i(unrounded_i),
@@ -100,10 +100,6 @@ module mod_rounder #(
                                 .lr(1),
                                 .m(0),
                                 .out(norm_rounded)); 
-
-    always_comb begin : HIDDEN_BIT
-        hbit = |old_exp_i;
-    end
 
     always_comb begin : SINGLE_DOUBLE_ROUNDBITS
 
@@ -168,7 +164,6 @@ module mod_rounder #(
         endcase
     end
 
-    logic isOF;
     always_comb begin : ROUNDED_AND_NEW_EXP
 
         isOF = (isDouble_i && (new_exp_buf[EWIDTH] || &new_exp_buf[10:0])) ||

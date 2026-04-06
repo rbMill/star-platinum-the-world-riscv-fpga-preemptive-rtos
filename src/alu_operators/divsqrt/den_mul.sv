@@ -22,8 +22,28 @@ module den_mul #(
         3    - Quotient Corrector / Sign Corrector (DONE)
     **************************************************************************/
 
+    // MULTIPLIER SIGNALS
     logic [ 3: -2*(MWIDTH+GRS_WIDTH)] dadda_sum;
     logic [ 3: -2*(MWIDTH+GRS_WIDTH)] dadda_carry;
+
+    // 1'S COMPLEMENTED MULTIPLIER SIGNALS
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] onescomp_dadda_sum;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] onescomp_dadda_carry;
+
+    // CSA INPUTS
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa_a;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa_b;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa_c;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa_d;
+
+    // CARRY 
+    logic [2:0] carry;
+
+    // CSA1 AND CSA2 OUTPUTS
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_sum;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_carry;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa2_sum;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa2_carry;
 
     wallace58 mul (
         .x(mul_ai),
@@ -39,14 +59,12 @@ module den_mul #(
     //     .z1(dadda_carry)
     // );
     
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] onescomp_dadda_sum;
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] onescomp_dadda_carry;
+
     always_comb begin : ONES_COMPLEMENTER_DADDA
         onescomp_dadda_sum   = {(4 + 2*(MWIDTH+GRS_WIDTH)){(mode_i == 2)}} ^ dadda_sum;
         onescomp_dadda_carry = {(4 + 2*(MWIDTH+GRS_WIDTH)){(mode_i == 2)}} ^ dadda_carry;
     end
 
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa_a;
     always_comb begin : CSA1_INPUT_A
         case (mode_i)
             3       : csa_a = rem_i;
@@ -54,7 +72,6 @@ module den_mul #(
         endcase
     end
 
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa_b;
     always_comb begin : CSA1_INPUT_B
         case (mode_i)
             3       : csa_b = add_bi;
@@ -62,27 +79,22 @@ module den_mul #(
         endcase
     end
 
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa_c;
     always_comb begin : CSA1_INPUT_C
         case (mode_i)
             default : csa_c = add_ai;
         endcase
     end
 
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa_d;
     always_comb begin : CSA1_INPUT_D
         csa_d = add_bi;
     end
 
-    logic [2:0] carry;
     always_comb begin : CARRY
         carry[2] = ((mode_i == 2) || (mode_i == 3 && whichQuo_i[1]));
         carry[1] =  (mode_i == 2) || (mode_i == 3);
         carry[0] =  (mode_i == 2);
     end
 
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_sum;
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa1_carry;
     csa #(2 + 2*(MWIDTH+GRS_WIDTH)) csa1 (
         .opa_i(csa_a),
         .opb_i(csa_b),
@@ -91,8 +103,6 @@ module den_mul #(
         .carry_o(csa1_carry)
     );
 
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa2_sum;
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] csa2_carry;
     csa #(2 + 2*(MWIDTH+GRS_WIDTH)) csa2 (
         .opa_i(csa1_sum),
         .opb_i({csa1_carry, carry[2]}),

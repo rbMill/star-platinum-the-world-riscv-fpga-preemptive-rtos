@@ -21,6 +21,20 @@ module divsqrt_norm #(
     output  logic                                denorm_done_o       // FOR INTEGER
 );
 
+    // LEADING ZERO COUNTER SIGNALS
+    logic [ 0: -(MWIDTH+GRS_WIDTH) ] num_lzc_i;
+    logic [ 0: -(MWIDTH+GRS_WIDTH) ] den_lzc_i;
+
+    // NUMERATOR SHIFTER SIGNALS
+    logic [         0 : -(MWIDTH+GRS_WIDTH) ] numshift_i;
+    logic [SWIDTH - 1 :                   0 ] numshift_count;
+    logic                                     numshift_dir;
+
+    // DENOMINATOR SHIFTER SIGNALS
+    logic  [         0 : -(MWIDTH+GRS_WIDTH) ]  denshift_i;
+    logic  [SWIDTH - 1 :                   0 ]  denshift_count;
+    logic                                       denshift_dir;
+
     always_comb begin : INT_DENORMALIZE_DONE
         denorm_done_o = iter_done_i && isInt_i;
     end
@@ -28,7 +42,6 @@ module divsqrt_norm #(
     /********************************************************************
                         START OF LEADING ZERO COUNTER
     ********************************************************************/
-    logic [ 0: -(MWIDTH+GRS_WIDTH) ] num_lzc_i;
     leadzero #(1+MWIDTH+GRS_WIDTH) num_lzc (
         .in(num_lzc_i),
         .out(num_lzc_o)
@@ -43,7 +56,6 @@ module divsqrt_norm #(
         end
     end
 
-    logic [ 0: -(MWIDTH+GRS_WIDTH) ] den_lzc_i;
     leadzero #(1+MWIDTH+GRS_WIDTH) den_lzc (
         .in(den_lzc_i),
         .out(den_lzc_o)
@@ -60,10 +72,6 @@ module divsqrt_norm #(
     /********************************************************************
                           START OF BARREL SHIFTING
     ********************************************************************/
-
-    logic [         0 : -(MWIDTH+GRS_WIDTH) ] numshift_i;
-    logic [SWIDTH - 1 :                   0 ] numshift_count;
-    logic                                     numshift_dir;
 
     always_comb begin   : NUMERATOR_SHIFTER_INPUTS
         // INT OPS: Denormalize Quotient to remove the Fractional Part
@@ -129,10 +137,6 @@ module divsqrt_norm #(
         .m(0),
         .out(numshift_o)
     );
-
-    logic  [         0 : -(MWIDTH+GRS_WIDTH) ]  denshift_i;
-    logic  [SWIDTH - 1 :                   0 ]  denshift_count;
-    logic                                       denshift_dir;
 
     always_comb begin   : DENOMINATOR_SHIFTER_INPUTS
         if ( iter_done_i && isInt_i ) begin                                     

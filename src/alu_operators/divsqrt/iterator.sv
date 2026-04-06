@@ -23,44 +23,55 @@ module iterator #(
 );
 
     // CORRECTOR SIGNALS
-    logic                               correction_busy;
-    logic                               correction_done;
-    logic [  0 :   -(MWIDTH+GRS_WIDTH)] corrector_quo;
-    logic [  1 : -2*(MWIDTH+GRS_WIDTH)] rem;
+    logic                              correction_busy;
+    logic                              correction_done;
+    logic [ 0 :   -(MWIDTH+GRS_WIDTH)] corrector_quo;
+    logic [ 1 : -2*(MWIDTH+GRS_WIDTH)] rem;
 
     // MULTIPLIER SIGNALS
-    logic [  1 : -2*(MWIDTH+GRS_WIDTH)] num_prod;
-    logic [  1 : -2*(MWIDTH+GRS_WIDTH)] den_prod;
-    logic [  0 :   -(MWIDTH+GRS_WIDTH)] num_reg;
-    logic [  0 :   -(MWIDTH+GRS_WIDTH)] den_reg;
+    logic [ 1 : -2*(MWIDTH+GRS_WIDTH)] num_prod;
+    logic [ 1 : -2*(MWIDTH+GRS_WIDTH)] den_prod;
+    logic [ 0 :   -(MWIDTH+GRS_WIDTH)] num_reg;
+    logic [ 0 :   -(MWIDTH+GRS_WIDTH)] den_reg;
 
+    // NORMALIZED (FP) / UNNORMALIZED (INT) NUMERATOR & DENOMINATOR REGISTERS 
+    logic [ 0 : -(MWIDTH+GRS_WIDTH)] norm_num;
+    logic [ 0 : -(MWIDTH+GRS_WIDTH)] norm_den;
+
+    // DONE SIGNALS
     logic div_iter_done;
     logic int_iter_done_net;
 
-    assign done_o            = correction_done;
+    // INITIAL APPROXIMATION SIGNALS
+    logic [11:0] approx;        // NET
+    logic [11:0] lut_approx;    // REG
+
+    // COEFFICIENT SIGNALS
+    logic [ 1 : -(MWIDTH+GRS_WIDTH) ] num_coeff;
+    logic [ 1 : -(MWIDTH+GRS_WIDTH) ] den_coeff;
+
+    // COMPENSATOR SIGNALS
+    logic [ 2:                     0] mul_mode;
+    logic [ 2:                     0] whichQuo;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] nummul53_24;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] nummul54_25;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] denmul53_24;
+    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] denmul55_26;
+
+    // REMAINDER COMPARISON SIGNALS
+    logic num_lt;
+    logic num_eq;
+    logic den_lt;
+    logic den_eq;
+    logic comp3_lt;
+    logic comp3_eq;
+
+    // ITERATION DONE LOGIC
     assign int_iter_done_net = ~ctrl_i[2] && (state_i == 3);
     assign div_iter_done     = ( (ctrl_i == 6) && (state_i == 4)) || 
                                ( (ctrl_i == 4) && (state_i == 3)) || 
                                   int_iter_done_net;
 
-    always_ff @( posedge clk or negedge rst_n ) begin : INT_ITER_DONE_REG_OUTPUT
-        if (!rst_n) begin
-            int_iter_done_o <= 0;
-        end
-        else if (!valid_i) begin
-            int_iter_done_o <= 0;
-        end
-        else begin
-            int_iter_done_o <= int_iter_done_net;
-        end
-    end
-
-    // QUOTIENT OUTPUT (To Normalizer)
-    // assign quo_o = (isInt_i && (state_i == 3)) ? num_prod[0 : -(MWIDTH+GRS_WIDTH)] : corrector_quo; 
-    assign quo_o = corrector_quo; 
-
-    logic [ 0 : -(MWIDTH+GRS_WIDTH)] norm_num;
-    logic [ 0 : -(MWIDTH+GRS_WIDTH)] norm_den;
     always_ff @( posedge clk or negedge rst_n ) begin : NORMALIZED_NUM_DEN
         if (!rst_n) begin
             norm_num <= 0;
@@ -84,12 +95,10 @@ module iterator #(
                        START OF INITIAL APPROXIMATION
     ********************************************************************/
 
-    logic [11:0] approx;
     divsqrt_lut lut (   .index_i(denshift_i[-2 -: 8]),
                         .isDiv_i(isDiv_i),
                         .approx_o(approx));
 
-    logic [11:0] lut_approx;
     always_ff @( posedge clk or negedge rst_n ) begin    : LUT_APPROX_REG
         if (!rst_n) begin
             lut_approx <= 0;
@@ -110,8 +119,7 @@ module iterator #(
     /********************************************************************
                        START OF GOLDSCHMIDT ITERATOR
     ********************************************************************/
-    logic [ 1 : -(MWIDTH+GRS_WIDTH) ] num_coeff;
-    logic [ 1 : -(MWIDTH+GRS_WIDTH) ] den_coeff;
+
     coeff #(.MWIDTH(MWIDTH), .GRS_WIDTH(GRS_WIDTH)) coeff (
         .isDiv_i(isDiv_i),
         .mode_i(mul_mode),
@@ -123,12 +131,6 @@ module iterator #(
         .den_coeff_o(den_coeff)
     );
 
-    logic [ 2:                     0] mul_mode;
-    logic [ 2:                     0] whichQuo;
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] nummul53_24;
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] nummul54_25;
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] denmul53_24;
-    logic [ 3: -2*(MWIDTH+GRS_WIDTH)] denmul55_26;
     compensator #(.MWIDTH(MWIDTH), .GRS_WIDTH(GRS_WIDTH)) compensator (
         .clk(clk),
         .rst_n(rst_n),
@@ -148,9 +150,7 @@ module iterator #(
         .denmul55_26_o(denmul55_26)
     );
 
-    // NUMERATOR MULTIPLIER
-    logic num_lt;
-    logic num_eq;
+    // NUMERATOR MULTIPLIER / 1ST COMPARATOR
     num_mul #(
         .MWIDTH(MWIDTH),
         .GRS_WIDTH(GRS_WIDTH)
@@ -167,9 +167,7 @@ module iterator #(
         .eq_o(num_eq)
     );
 
-    // DENOMINATOR MULTIPLIER
-    logic den_lt;
-    logic den_eq;
+    // DENOMINATOR MULTIPLIER / 2ND COMPARATOR
     den_mul #(
         .MWIDTH(MWIDTH),
         .GRS_WIDTH(GRS_WIDTH)
@@ -187,8 +185,7 @@ module iterator #(
     );
 
     // THIRD COMPARATOR
-    logic comp3_lt;
-    logic comp3_eq;
+
     nonmul_comp #(
         .MWIDTH(MWIDTH),
         .GRS_WIDTH(GRS_WIDTH)
@@ -287,5 +284,31 @@ module iterator #(
                         END OF NUM AND DEN REGISTERS
     ********************************************************************/
     
+    /********************************************************************
+                            START OF OUTPUT LOGIC
+    ********************************************************************/
+
+    // INTEGER ITERATION DONE SIGNAL TO DENORMALIZE INTEGERS BEFORE CORRECTION
+    always_ff @( posedge clk or negedge rst_n ) begin : INT_ITER_DONE_REG_OUTPUT
+        if (!rst_n) begin
+            int_iter_done_o <= 0;
+        end
+        else if (!valid_i) begin
+            int_iter_done_o <= 0;
+        end
+        else begin
+            int_iter_done_o <= int_iter_done_net;
+        end
+    end
+
+    // QUOTIENT / REMAINDER OUTPUT (To Normalizer or Outside Uni DivSqrt)
+    assign quo_o  = corrector_quo; 
+
+    // DONE SIGNAL
+    assign done_o = correction_done;
+
+    /********************************************************************
+                             END OF OUTPUT LOGIC
+    ********************************************************************/
 
 endmodule

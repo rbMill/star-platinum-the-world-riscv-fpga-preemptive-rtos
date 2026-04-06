@@ -25,10 +25,18 @@ module divsqrt_exp #(
     /********************************************************************
                         START OF EXPONENT CALCULATOR
     ********************************************************************/
-
+    
+    // EXP CALCULATOR SIGNALS
     logic [12:0] exp_calc_ai;
     logic [12:0] exp_calc_bi;
     logic        exp_calc_mode;
+
+    // EXPONENT REGISTERS
+    logic [12:0] interm_exp_reg;
+    logic [12:0] new_exp_reg;
+    logic        IsNewExpNeg_reg;
+
+    
     addsub #(13) exp_calc (
         .opa_i(exp_calc_ai),
         .opb_i(exp_calc_bi),
@@ -36,7 +44,6 @@ module divsqrt_exp #(
         .out(exp_calc_o)
     );
 
-    logic [12:0] interm_exp_reg;
     always_ff @( posedge clk or negedge rst_n ) begin    : EXP_BUFFER
         if (!rst_n) begin
             interm_exp_reg <= 0;
@@ -53,7 +60,6 @@ module divsqrt_exp #(
     end
 
     // Only used by FP Operations
-    logic [12:0] new_exp_reg;
     always_ff @( posedge clk or negedge rst_n ) begin    : NEW_EXP_BUFFER
         if (!rst_n) begin
             new_exp_reg <= 0;
@@ -66,7 +72,6 @@ module divsqrt_exp #(
         end
     end
 
-    logic IsNewExpNeg_reg;
     always_ff @( posedge clk or negedge rst_n ) begin    : IS_NEWEXP_NEG
         if (!rst_n) begin
             IsNewExpNeg_reg <= 0;
@@ -80,7 +85,6 @@ module divsqrt_exp #(
     end
 
     always_comb begin   : EXP_ADDSUB_INPUTS
-    
         if (iter_done_i) begin
             if (!IsNewExpNeg_reg && |new_exp_reg && !num_lzc_i[SWIDTH] && (new_exp_reg > num_lzc_i)) begin
                 exp_calc_ai     = new_exp_reg;              // Gets the Normalized Exponent
