@@ -15,7 +15,7 @@ module  corr_ctrl #(
     input   logic [2 :                     0] remEQ_i,
     input   logic [31:                     0] intquo_i,            
     input   logic [31:                     0] unnorm_den_i,                
-    input   logic [0 :             -(MWIDTH)] quo_i,            // Contains num_prod[0:-MWIDTH] of the last iteration
+    input   logic [0 :   -(MWIDTH+GRS_WIDTH)] quo_i,            // Contains num_prod[0:-MWIDTH] of the last iteration
     input   logic [1 : -2*(MWIDTH+GRS_WIDTH)] rem_i,            
     output  logic [1 : -2*(MWIDTH+GRS_WIDTH)] rem_o,            
     output  logic [0 :   -(MWIDTH+GRS_WIDTH)] quo_o,
@@ -28,6 +28,7 @@ module  corr_ctrl #(
     logic [2:0] grs;
 
     logic [2:0] corr_state;
+    logic       fsm_done;
     corr_state correction_fsm (
         .clk(clk),
         .rst_n(rst_n),
@@ -38,7 +39,7 @@ module  corr_ctrl #(
         .state_o(corr_state),
         .mode_o(mode_o),
         .busy_o(busy_o),
-        .done_o(done_o)
+        .done_o(fsm_done)
     );
 
     logic [0 : -(MWIDTH)] quo_reg;
@@ -50,7 +51,7 @@ module  corr_ctrl #(
             quo_reg <= 0;
         end
         else if (iter_done_i) begin
-            quo_reg <= quo_i;           // Truncate when single ONLY during increment, decrement, and shit
+            quo_reg <= quo_i[0: -MWIDTH];           // Truncate when single ONLY during increment, decrement
         end
         else if (denorm_done_i) begin
             quo_reg <= intquo_i;
@@ -72,27 +73,44 @@ module  corr_ctrl #(
 
     assign rem_o = rem_reg;
 
-    logic [2 : 0] remLT_reg;
-    logic [2 : 0] remEQ_reg;
+    logic [2 : 0] remLT2_reg;
+    logic [2 : 0] remEQ2_reg;
     always_ff @( posedge clk or negedge rst_n ) begin : MODE2_COMPARISON_REG
         if (!rst_n) begin
-            remLT_reg <= 0;
-            remEQ_reg <= 0;
+            remLT2_reg <= 0;
+            remEQ2_reg <= 0;
         end
         else if (!valid_i) begin
-            remLT_reg <= 0;
-            remEQ_reg <= 0;
+            remLT2_reg <= 0;
+            remEQ2_reg <= 0;
         end
         else if (mode_o == 2) begin
-            remLT_reg <= remLT_i;
-            remEQ_reg <= remEQ_i;
+            remLT2_reg <= remLT_i;
+            remEQ2_reg <= remEQ_i;
+        end
+    end
+
+    logic [2 : 0] remLT3_reg;
+    logic [2 : 0] remEQ3_reg;
+    always_ff @( posedge clk or negedge rst_n ) begin : MODE3_COMPARISON_REG
+        if (!rst_n) begin
+            remLT3_reg <= 0;
+            remEQ3_reg <= 0;
+        end
+        else if (!valid_i) begin
+            remLT3_reg <= 0;
+            remEQ3_reg <= 0;
+        end
+        else if (mode_o == 3) begin
+            remLT3_reg <= remLT_i;
+            remEQ3_reg <= remEQ_i;
         end
     end
  
     always_comb begin : WHICH_QUOTIENT_LOGIC
-        whichQuo_o[ 1] = !remLT_reg[1];
-        whichQuo_o[ 0] = !remLT_reg[0] && remLT_reg[1];
-        whichQuo_o[-1] =  remLT_reg[0];
+        whichQuo_o[ 1] = !remLT2_reg[1];
+        whichQuo_o[ 0] = !remLT2_reg[0] && remLT2_reg[1];
+        whichQuo_o[-1] =  remLT2_reg[0];
     end
 
     logic [0 : -(MWIDTH)] correct_quo;
@@ -110,19 +128,19 @@ module  corr_ctrl #(
 
     logic [1 : 0] remLT_grs_encode;     // 0 : remLTden54_25   ;  1 : remLTden55_26
     always_comb begin : REM_LT
-        remLT_grs_encode[0] = remLT_i[0];
-        remLT_grs_encode[1] = remLT_reg[0] ? remLT_i[1] : remLT_i[2];
+        remLT_grs_encode[0] = remLT3_reg[0];
+        remLT_grs_encode[1] = remLT2_reg[0] ? remLT3_reg[1] : remLT3_reg[2];
     end
 
     logic [1 : 0] remEQ_grs_encode;     // 0 : remEQden54_25   ;  1 : remEQden55_26
     always_comb begin : REM_EQ
-        remEQ_grs_encode[0] = remEQ_i[0];
-        remEQ_grs_encode[1] = remLT_reg[0] ? remEQ_i[1] : remEQ_i[2];
+        remEQ_grs_encode[0] = remEQ3_reg[0];
+        remEQ_grs_encode[1] = remLT2_reg[0] ? remEQ3_reg[1] : remEQ3_reg[2];
     end
 
     logic isExactQuo;
     always_comb begin : IS_EXACTQUO
-        isExactQuo = |remEQ_reg[1:0];
+        isExactQuo = |remEQ2_reg[1:0];
     end
 
     grs_encode encoder (
@@ -132,15 +150,49 @@ module  corr_ctrl #(
         .grs_o(grs)
     );
 
-    always_comb begin : QUOTIENT_OUTPUT
-        if (isInt_i) begin
-            quo_o = correct_quo;
+    always_ff @( posedge clk or negedge rst_n ) begin : CORRECTION_DONE
+        if (!rst_n) begin
+            done_o <= 0;
+        end
+        else if (!valid_i) begin
+            done_o <= 0;
+        end 
+        else begin
+            done_o <= fsm_done;
+        end
+    end
+
+    logic [0 : -(MWIDTH+GRS_WIDTH)] quo_buf;
+    always_ff @( posedge clk or negedge rst_n ) begin : QUOTIENT_BUFFER_BEFORE_OUTPUT
+        if (!rst_n) begin
+            quo_buf <= 0;
+        end
+        else if (!valid_i) begin
+            quo_buf <= 0;
+        end 
+        else if (isInt_i && fsm_done) begin
+            quo_buf <= correct_quo;
+        end
+        else if (isInt_i && iter_done_i) begin
+            quo_buf <= quo_i;
         end
         else if (isDouble_i) begin
-            quo_o = {correct_quo, grs};
+            quo_buf <= {correct_quo, 3'd0};
         end
         else begin
-            quo_o = {correct_quo[0:-24], grs, 29'd0};
+            quo_buf <= {correct_quo[0:-24], 3'd0, 29'd0};
+        end
+    end
+
+    always_comb begin : QUOTIENT_OUTPUT
+        if (isInt_i) begin
+            quo_o = quo_buf;
+        end
+        else if (isDouble_i) begin
+            quo_o = {quo_buf[0:-MWIDTH], grs};
+        end
+        else begin
+            quo_o = {quo_buf[0:-24], grs, 29'd0};
         end
     end
 

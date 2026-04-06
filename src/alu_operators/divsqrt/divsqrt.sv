@@ -28,11 +28,11 @@ module divsqrt #(
     logic [SWIDTH       :                   0] den_lzc;  
     logic [FSMWIDTH - 1 :                   0] state;
     logic [0            : -(MWIDTH+GRS_WIDTH)] quo_iter_net;
-    logic [0            : -(MWIDTH+GRS_WIDTH)] quo_iter_reg;
+    logic [0            : -(MWIDTH+GRS_WIDTH)] quo_iter;
     logic                                      correction_done_net;
-    logic                                      correction_done_reg;
+    logic                                      correction_done;
     logic                                      int_iter_done_net;
-    logic                                      int_iter_done_reg;
+    logic                                      int_iter_done;
 
     logic isDiv;
     always_comb begin   : IS_DIV
@@ -57,7 +57,7 @@ module divsqrt #(
         .clk(clk),
         .rst_n(rst_n),
         .valid_i(valid_i),
-        .iter_done_i(correction_done_reg),
+        .iter_done_i(correction_done),
         .ctrl_i(ctrl_i),
         .state_o(state),
         .valid_o(valid_o)
@@ -80,7 +80,7 @@ module divsqrt #(
         .clk(clk),
         .rst_n(rst_n),
         .valid_i(valid_i),
-        .iter_done_i(correction_done_reg),
+        .iter_done_i(correction_done),
         .ctrl_i(ctrl_i),
         .state_i(state),
         .expa_i(expa_i),
@@ -109,13 +109,13 @@ module divsqrt #(
     logic [-1:                  -3] norm_grs;
     logic                           denorm_done;
     divsqrt_norm #(.MWIDTH(MWIDTH), .GRS_WIDTH(GRS_WIDTH), .SWIDTH(SWIDTH)) normalizer (
-        .iter_done_i(correction_done_reg || int_iter_done_reg),
+        .iter_done_i(correction_done || int_iter_done),
         .isInt_i(isInt),
         .ctrl_i(ctrl_i),
         .state_i(state),
         .opa_i(opa_i),
         .opb_i(opb_i),
-        .num_i(quo_iter_reg),
+        .num_i(quo_iter),
         .interm_exp_i(interm_exp),
         .new_exp_i(new_exp),
         .IsNewExpNeg_i(IsNewExpNeg),
@@ -151,37 +151,37 @@ module divsqrt #(
         .isDiv_i(isDiv),
         .isRem_i(isRem),
         .isDouble_i(isDouble_i),
-        .quo_o(quo_iter_net),
-        .int_iter_done_o(int_iter_done_net),
-        .done_o(correction_done_net)
+        .quo_o(quo_iter),
+        .int_iter_done_o(int_iter_done),
+        .done_o(correction_done)
     );
     
-    always_ff @( posedge clk or negedge rst_n ) begin : UNNORMALIZED_QUOTIENT
-        if (!rst_n) begin
-            quo_iter_reg <= 0;
-        end
-        else if (!valid_i) begin
-            quo_iter_reg <= 0;
-        end
-        else if (correction_done_net || int_iter_done_net) begin
-            quo_iter_reg <= quo_iter_net;
-        end
-    end
+    // always_ff @( posedge clk or negedge rst_n ) begin : UNNORMALIZED_QUOTIENT
+    //     if (!rst_n) begin
+    //         quo_iter_reg <= 0;
+    //     end
+    //     else if (!valid_i) begin
+    //         quo_iter_reg <= 0;
+    //     end
+    //     else if (correction_done_net || int_iter_done_net) begin
+    //         quo_iter_reg <= quo_iter_net;
+    //     end
+    // end
 
-    always_ff @( posedge clk or negedge rst_n ) begin : ITERATION_AND_CORRECTION_DONE
-        if (!rst_n) begin
-            correction_done_reg <= 0;
-            int_iter_done_reg   <= 0;
-        end
-        else if (!valid_i) begin
-            correction_done_reg <= 0;
-            int_iter_done_reg   <= 0;
-        end
-        else begin
-            correction_done_reg <= correction_done_net;
-            int_iter_done_reg   <= int_iter_done_net;
-        end
-    end
+    // always_ff @( posedge clk or negedge rst_n ) begin : ITERATION_AND_CORRECTION_DONE
+    //     if (!rst_n) begin
+    //         correction_done_reg <= 0;
+    //         int_iter_done_reg   <= 0;
+    //     end
+    //     else if (!valid_i) begin
+    //         correction_done_reg <= 0;
+    //         int_iter_done_reg   <= 0;
+    //     end
+    //     else begin
+    //         correction_done_reg <= correction_done_net;
+    //         int_iter_done_reg   <= int_iter_done_net;
+    //     end
+    // end
 
     /********************************************************************
                          END OF GOLDSCHMIDT ITERATOR
@@ -213,7 +213,7 @@ module divsqrt #(
             quo_o = numshifted[0:-52];
         end
         else begin
-            quo_o = quo_iter_net;
+            quo_o = quo_iter;
         end
     end
 

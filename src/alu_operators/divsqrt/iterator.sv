@@ -35,13 +35,29 @@ module iterator #(
     logic [  0 :   -(MWIDTH+GRS_WIDTH)] den_reg;
 
     logic div_iter_done;
+    logic int_iter_done_net;
 
-    assign done_o               = correction_done;
-    assign int_iter_done_o      = ~ctrl_i[2] && (state_i == 3);
-    assign div_iter_done        = ( (ctrl_i == 6) && (state_i == 4)) || ( ( ctrl_i == 4 ) && ( state_i == 3 )) || int_iter_done_o;
+    assign done_o            = correction_done;
+    assign int_iter_done_net = ~ctrl_i[2] && (state_i == 3);
+    assign div_iter_done     = ( (ctrl_i == 6) && (state_i == 4)) || 
+                               ( (ctrl_i == 4) && (state_i == 3)) || 
+                                  int_iter_done_net;
+
+    always_ff @( posedge clk or negedge rst_n ) begin : INT_ITER_DONE_REG_OUTPUT
+        if (!rst_n) begin
+            int_iter_done_o <= 0;
+        end
+        else if (!valid_i) begin
+            int_iter_done_o <= 0;
+        end
+        else begin
+            int_iter_done_o <= int_iter_done_net;
+        end
+    end
 
     // QUOTIENT OUTPUT (To Normalizer)
-    assign quo_o = (isInt_i && (state_i == 3)) ? num_prod[0 : -(MWIDTH+GRS_WIDTH)] : corrector_quo; 
+    // assign quo_o = (isInt_i && (state_i == 3)) ? num_prod[0 : -(MWIDTH+GRS_WIDTH)] : corrector_quo; 
+    assign quo_o = corrector_quo; 
 
     logic [ 0 : -(MWIDTH+GRS_WIDTH)] norm_num;
     logic [ 0 : -(MWIDTH+GRS_WIDTH)] norm_den;
@@ -58,7 +74,7 @@ module iterator #(
             norm_num <= numshift_i;
             norm_den <= denshift_i;
         end
-        else if (int_iter_done_o) begin
+        else if (int_iter_done_net) begin
             norm_num <= opa_i;
             norm_den <= opb_i;
         end
@@ -200,7 +216,7 @@ module iterator #(
         .remEQ_i({comp3_eq, den_eq, num_eq}),
         .intquo_i(numshift_i),
         .unnorm_den_i(norm_den),
-        .quo_i(num_prod[0 : -(MWIDTH)]),
+        .quo_i(num_prod[0 : -(MWIDTH+GRS_WIDTH)]),
         .rem_i(num_prod),
         .rem_o(rem),                                
         .quo_o(corrector_quo),
