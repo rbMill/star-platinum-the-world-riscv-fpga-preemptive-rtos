@@ -75,8 +75,8 @@ package param;
     `endif
 
     // INT32 Corner Cases
-    localparam int INT32_MAX = 2**31 - 1;
-    localparam int INT32_MIN = -2**31;
+    localparam int SV_INT32_MAX = 2**31 - 1;
+    localparam int SV_INT32_MIN = -2**31;
 
     // 64-BIT SINGLE Constants
     localparam S_MOSTPOS = 'h7F7F_FFFF;

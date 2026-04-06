@@ -156,11 +156,11 @@ package cover_pkg;
         endfunction //new()
 
         function automatic bit IsIntNormal(int in);
-            return !(in inside {0, INT32_MAX, INT32_MIN});
+            return !(in inside {0, SV_INT32_MAX, SV_INT32_MIN});
         endfunction
 
         function automatic bit IsIntCornerCase(int in);
-            return (in inside {INT32_MAX, INT32_MIN});
+            return (in inside {SV_INT32_MAX, SV_INT32_MIN});
         endfunction
 
         function automatic bit IsSingleNormal(bit [63:0] in);

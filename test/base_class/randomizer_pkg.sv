@@ -403,28 +403,28 @@ package randomizer_pkg;
             case (whichCoverpoint)
                 INT_NORMxNORM: begin
                     intA = $random;
-                    intA = (intA inside {0, INT32_MAX, INT32_MIN}) ? 1 : intA;  
+                    intA = (intA inside {0, SV_INT32_MAX, SV_INT32_MIN}) ? 1 : intA;  
 
                     intB = $random;
-                    intB = (intB inside {0, INT32_MAX, INT32_MIN}) ? 1 : intB;  
+                    intB = (intB inside {0, SV_INT32_MAX, SV_INT32_MIN}) ? 1 : intB;  
                 end 
                 INT_NORMxZERO: begin
                     intA = $random;
-                    intA = (intA inside {0, INT32_MAX, INT32_MIN}) ? 1 : intA;  
+                    intA = (intA inside {0, SV_INT32_MAX, SV_INT32_MIN}) ? 1 : intA;  
 
                     intB = 0;
                 end
                 INT_NORMxCORNER: begin
                     intA = $random;
-                    intA = (intA inside {0, INT32_MAX, INT32_MIN}) ? 1 : intA;  
+                    intA = (intA inside {0, SV_INT32_MAX, SV_INT32_MIN}) ? 1 : intA;  
                 
-                    intB = signB ? INT32_MIN : INT32_MAX;
+                    intB = signB ? SV_INT32_MIN : SV_INT32_MAX;
                 end
                 INT_ZEROxNORM: begin
                     intA = 0;
 
                     intB = $random;
-                    intB = (intB inside {0, INT32_MAX, INT32_MIN}) ? 1 : intB;  
+                    intB = (intB inside {0, SV_INT32_MAX, SV_INT32_MIN}) ? 1 : intB;  
                 end
                 INT_ZEROxZERO: begin
                     intA = 0;
@@ -432,21 +432,21 @@ package randomizer_pkg;
                 end
                 INT_ZEROxCORNER: begin  
                     intA = 0;
-                    intB = signB ? INT32_MIN : INT32_MAX;
+                    intB = signB ? SV_INT32_MIN : SV_INT32_MAX;
                 end
                 INT_CORNERxNORM: begin
-                    intA = signA ? INT32_MIN : INT32_MAX;
+                    intA = signA ? SV_INT32_MIN : SV_INT32_MAX;
 
                     intB = $random;
-                    intB = (intB inside {0, INT32_MAX, INT32_MIN}) ? 1 : intB;  
+                    intB = (intB inside {0, SV_INT32_MAX, SV_INT32_MIN}) ? 1 : intB;  
                 end
                 INT_CORNERxZERO: begin
-                    intA = signA ? INT32_MIN : INT32_MAX;
+                    intA = signA ? SV_INT32_MIN : SV_INT32_MAX;
                     intB = 0;
                 end
                 INT_CORNERxCORNER: begin
-                    intA = signA ? INT32_MIN : INT32_MAX;
-                    intB = signB ? INT32_MIN : INT32_MAX;
+                    intA = signA ? SV_INT32_MIN : SV_INT32_MAX;
+                    intB = signB ? SV_INT32_MIN : SV_INT32_MAX;
                 end
             endcase
             

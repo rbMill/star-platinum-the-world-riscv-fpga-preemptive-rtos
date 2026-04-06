@@ -158,11 +158,11 @@ package new_cover_pkg;
         endfunction //new()
 
         function automatic bit IsIntNormal(int in);
-            return !(in inside {0, INT32_MAX, INT32_MIN});
+            return !(in inside {0, SV_INT32_MAX, SV_INT32_MIN});
         endfunction
 
         function automatic bit IsIntCornerCase(int in, bit isSigned = 1);
-            return ((in inside {INT32_MAX, INT32_MIN}  &&  isSigned) || 
+            return ((in inside {SV_INT32_MAX, SV_INT32_MIN}  &&  isSigned) || 
                     (in inside {0        , {32{1'b1}}} && !isSigned));
         endfunction
 

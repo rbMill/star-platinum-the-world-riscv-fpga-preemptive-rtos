@@ -346,28 +346,28 @@ package uni_divsqrt_cov_pkg;
             case (whichCoverpoint)
                 INTDIV_NORMxNORM: begin
                     intA = $random;
-                    intA = (intA inside {0, INT32_MAX, INT32_MIN}) ? 1 : intA;  
+                    intA = (intA inside {0, SV_INT32_MAX, SV_INT32_MIN}) ? 1 : intA;  
 
                     intB = $random;
-                    intB = (intB inside {0, INT32_MAX, INT32_MIN}) ? 1 : intB;  
+                    intB = (intB inside {0, SV_INT32_MAX, SV_INT32_MIN}) ? 1 : intB;  
                 end 
                 INTDIV_NORMxZERO: begin
                     intA = $random;
-                    intA = (intA inside {0, INT32_MAX, INT32_MIN}) ? 1 : intA;  
+                    intA = (intA inside {0, SV_INT32_MAX, SV_INT32_MIN}) ? 1 : intA;  
 
                     intB = 0;
                 end
                 INTDIV_NORMxCORNER: begin
                     intA = $random;
-                    intA = (intA inside {0, INT32_MAX, INT32_MIN}) ? 1 : intA;  
+                    intA = (intA inside {0, SV_INT32_MAX, SV_INT32_MIN}) ? 1 : intA;  
                 
-                    intB = signB ? INT32_MIN : INT32_MAX;
+                    intB = signB ? SV_INT32_MIN : SV_INT32_MAX;
                 end
                 INTDIV_ZEROxNORM: begin
                     intA = 0;
 
                     intB = $random;
-                    intB = (intB inside {0, INT32_MAX, INT32_MIN}) ? 1 : intB;  
+                    intB = (intB inside {0, SV_INT32_MAX, SV_INT32_MIN}) ? 1 : intB;  
                 end
                 INTDIV_ZEROxZERO: begin
                     intA = 0;
@@ -375,21 +375,21 @@ package uni_divsqrt_cov_pkg;
                 end
                 INTDIV_ZEROxCORNER: begin  
                     intA = 0;
-                    intB = signB ? INT32_MIN : INT32_MAX;
+                    intB = signB ? SV_INT32_MIN : SV_INT32_MAX;
                 end
                 INTDIV_CORNERxNORM: begin
-                    intA = signA ? INT32_MIN : INT32_MAX;
+                    intA = signA ? SV_INT32_MIN : SV_INT32_MAX;
 
                     intB = $random;
-                    intB = (intB inside {0, INT32_MAX, INT32_MIN}) ? 1 : intB;  
+                    intB = (intB inside {0, SV_INT32_MAX, SV_INT32_MIN}) ? 1 : intB;  
                 end
                 INTDIV_CORNERxZERO: begin
-                    intA = signA ? INT32_MIN : INT32_MAX;
+                    intA = signA ? SV_INT32_MIN : SV_INT32_MAX;
                     intB = 0;
                 end
                 INTDIV_CORNERxCORNER: begin
-                    intA = signA ? INT32_MIN : INT32_MAX;
-                    intB = signB ? INT32_MIN : INT32_MAX;
+                    intA = signA ? SV_INT32_MIN : SV_INT32_MAX;
+                    intB = signB ? SV_INT32_MIN : SV_INT32_MAX;
                 end
                 INTDIV_EQUAL: begin
                     intA = $random;
