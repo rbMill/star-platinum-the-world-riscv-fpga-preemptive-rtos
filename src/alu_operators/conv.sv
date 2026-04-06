@@ -1,3 +1,5 @@
+import typedefs::*;
+
 module conv (
     input logic     [63:0]  op_a_i,
     input logic     [4:0]   ctrl_i,
@@ -83,7 +85,7 @@ module conv (
     logic [63:0] i2f_round_out;
     rounder i2f_round ( .sign_i((op_a_i[31] & !ctrl_i[2])),
                         .isDouble_i(0),
-                        .rm_i(rm_i),
+                        .rm_i(rm_t'(rm_i)),
                         .grs_i({shift_out[7:6], |shift_out[5:0]}),
                         .unrounded_i({shift_out[30:8],29'd0}),
                         .old_exp_i(addsub_out[10:0]),
@@ -233,7 +235,7 @@ module conv (
 
     rounder round ( .sign_i(sign),
                     .isDouble_i(~ctrl_i[0]),
-                    .rm_i(rm_i),
+                    .rm_i(rm_t'(rm_i)),
                     .grs_i (ctrl_i[0] ? grs_ff : 3'b0),
                     .unrounded_i(unrounded_i),
                     .old_exp_i(old_exp_i),
@@ -269,7 +271,7 @@ module conv (
     logic [10:0] final_exp;
     logic [2:0] grs_bits;
     normalizer norm ( .isDouble_i(~ctrl_i[0]),
-                      .isInt_n(0),  
+                      .isInt_n('0),  
                       .unnormalized_i({3'b000, op_a_i[51:28], 32'd0}),
                       .old_exp_i(addsub_out),
                       .normalized_o(normalized),
