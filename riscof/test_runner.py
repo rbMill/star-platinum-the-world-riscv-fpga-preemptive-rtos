@@ -117,6 +117,7 @@ def questa_runner():
             "/alu_operators/classify.sv",
             "/alu_operators/uni_fpcomp.sv",
             "/alu_operators/fp_comp.sv",
+            "/alu_operators/op_grp3.sv",
 
             "/datapath/forwarding_unit.sv",
             "/datapath/fetch/fetch_obuffer.sv", 
@@ -127,8 +128,7 @@ def questa_runner():
             "/datapath/decode/extend.sv", 
             "/datapath/decode/regfile.sv", 
             "/datapath/decode/decode_obuffer.sv", 
-            "/stages/decode_top.sv",
-            "/datapath/execute/op_grp3.sv",     
+            "/stages/decode_top.sv",  
             "/datapath/execute/alu_top.sv", 
             "/datapath/execute/execute_obuffer.sv", 
             "/stages/execute_top.sv",
@@ -265,6 +265,7 @@ def verilator_runner(bin_path: str):
             "/alu_operators/classify.sv",
             "/alu_operators/uni_fpcomp.sv",
             "/alu_operators/fp_comp.sv",
+            "/alu_operators/op_grp3.sv",
 
             "/datapath/forwarding_unit.sv",
             "/datapath/fetch/fetch_obuffer.sv",
@@ -276,7 +277,6 @@ def verilator_runner(bin_path: str):
             "/datapath/decode/regfile.sv", 
             "/datapath/decode/decode_obuffer.sv", 
             "/stages/decode_top.sv",
-            "/datapath/execute/op_grp3.sv", 
             "/datapath/execute/alu_top.sv", 
             "/datapath/execute/execute_obuffer.sv", 
             "/stages/execute_top.sv",
