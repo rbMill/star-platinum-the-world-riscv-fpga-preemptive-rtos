@@ -15,6 +15,8 @@ module sign_inj (
     end
 
     always_comb begin : OUTPUT
+        nv_o = 1'b0;
+
         case (ctrl_i)
             3'd1: out = {(sign_a ^ sign_b), exp_mantissa_a}; 
             3'd2: out = {(~sign_b), exp_mantissa_a};

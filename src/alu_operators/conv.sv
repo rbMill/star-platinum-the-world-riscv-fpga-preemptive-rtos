@@ -205,6 +205,7 @@ module conv (
     logic [10:0] exp_abs;
     always_comb begin : EXP_ABS
         exp_abs = ~addsub_out + 1;
+        status_flags_buf[3] = 1'b0;
     end
 
     always_comb begin : ROUNDER_IN
@@ -232,7 +233,7 @@ module conv (
             grs_ff[0] = |op_a_i[26:0];
        end
     end
-
+    
     rounder round ( .sign_i(sign),
                     .isDouble_i(~ctrl_i[0]),
                     .rm_i(rm_t'(rm_i)),
