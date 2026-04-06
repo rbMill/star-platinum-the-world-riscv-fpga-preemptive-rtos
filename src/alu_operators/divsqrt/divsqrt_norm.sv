@@ -22,7 +22,7 @@ module divsqrt_norm #(
 );
 
     always_comb begin : INT_DENORMALIZE_DONE
-        denorm_done_o = iter_done_i && !ctrl_i[2];
+        denorm_done_o = iter_done_i && isInt_i;
     end
 
     /********************************************************************
@@ -50,7 +50,7 @@ module divsqrt_norm #(
     );
 
     always_comb begin   : DENOMINATOR_LZC_INPUT
-        den_lzc_i = {opb_i, (GRS_WIDTH+1)'(0)};  
+        den_lzc_i = {opb_i, (GRS_WIDTH+1)'(0)};          
     end
     /********************************************************************
                          END OF LEADING ZERO COUNTER
@@ -75,11 +75,6 @@ module divsqrt_norm #(
 
         // Normalize the Mantissa Before Rounding
         else if ( iter_done_i && !isInt_i) begin                                 
-            // if (IsNewExpNeg_i) begin                                              
-            //     numshift_i      = num_i;              
-            //     numshift_count  = new_exp_i >= (MWIDTH + GRS_WIDTH + 1) ? (MWIDTH + GRS_WIDTH + 1) : new_exp_i + 1;
-            //     numshift_dir    = 1;                    // If NewExp is negative and its magnitude is GT mantissa width, answer underflows to 0
-            // end
             if (IsNewExpNeg_i && ctrl_i == 6) begin                                              
                 numshift_i      = num_i;              
                 numshift_count  = new_exp_i >= (MWIDTH + GRS_WIDTH + 1) ? (MWIDTH + GRS_WIDTH + 1) : new_exp_i + 1;
@@ -140,10 +135,10 @@ module divsqrt_norm #(
     logic                                       denshift_dir;
 
     always_comb begin   : DENOMINATOR_SHIFTER_INPUTS
-        if (iter_done_i) begin
-            denshift_i      = num_i;
-            denshift_count  = (MWIDTH+GRS_WIDTH+1) - numshift_count;
-            denshift_dir    = 0;
+        if ( iter_done_i && isInt_i ) begin                                     
+            denshift_i      = num_i;                                          
+            denshift_count  = interm_exp_i[11:0];           // Shifts the Quotient until only the integer part is left 
+            denshift_dir    = 1;
         end
         else begin
             denshift_i      = {1'b0, opb_i, (GRS_WIDTH)'(0)};

@@ -213,7 +213,7 @@ module uni_divsqrt #(
     **********************************************************************/
 
     logic [ 0:-52] quo_D;
-    logic [31:  0] rem_D;
+    // logic [31:  0] rem_D;
     logic [10:  0] exp_D;
     logic [ 2:  0] grs_D;
     divsqrt #(.GRS_WIDTH(GRS_WIDTH), .MAX_ITER(MAX_ITER))
@@ -229,7 +229,7 @@ module uni_divsqrt #(
         .int_sign_i(int_sign),
         .isDouble_i(isDouble_2D),
         .quo_o(quo_D),
-        .rem_o(rem_D),
+        // .rem_o(rem_D),
         .exp_o(exp_D),
         .grs_o(grs_D),
         .valid_o(quo_valid));
@@ -334,11 +334,8 @@ module uni_divsqrt #(
         if (fsm_SpecialOrInvalidOp) begin
             out_o = op_checker_result;
         end
-        else if (state == 1 && quo_valid && !ctrl_i[2] && !ctrl_i[0]) begin
+        else if (state == 1 && quo_valid && !ctrl_i[2]) begin
             out_o = quo_D[-52 +: 32];
-        end
-        else if (state == 1 && quo_valid && !ctrl_i[2] && ctrl_i[0]) begin
-            out_o = rem_D;
         end
         else if (state == 2 && ctrl_i[2])begin
             out_o = fp_o;

@@ -16,7 +16,6 @@ module divsqrt #(
     input  logic             isDouble_i,
     input  logic             int_sign_i,
     output logic [  0 : -52] quo_o,
-    output logic [ 31 :   0] rem_o,
     output logic [ 10 :   0] exp_o,
     output logic [ -1 :  -3] grs_o,
     output logic             valid_o
@@ -30,14 +29,19 @@ module divsqrt #(
     logic [FSMWIDTH - 1 :                   0] state;
     logic [0            : -(MWIDTH+GRS_WIDTH)] quo_iter_net;
     logic [0            : -(MWIDTH+GRS_WIDTH)] quo_iter_reg;
-    logic                                      iter_done_net;
-    logic                                      iter_done_reg;
+    logic                                      correction_done_net;
+    logic                                      correction_done_reg;
     logic                                      int_iter_done_net;
     logic                                      int_iter_done_reg;
 
     logic isDiv;
     always_comb begin   : IS_DIV
         isDiv = ~(ctrl_i[2] && ctrl_i[0]);
+    end
+
+    logic isRem;
+    always_comb begin   : IS_REM
+        isRem = !ctrl_i[2] && ctrl_i[0];
     end
 
     logic isInt;
@@ -53,7 +57,7 @@ module divsqrt #(
         .clk(clk),
         .rst_n(rst_n),
         .valid_i(valid_i),
-        .iter_done_i(iter_done_reg),
+        .iter_done_i(correction_done_reg),
         .ctrl_i(ctrl_i),
         .state_o(state),
         .valid_o(valid_o)
@@ -76,7 +80,7 @@ module divsqrt #(
         .clk(clk),
         .rst_n(rst_n),
         .valid_i(valid_i),
-        .iter_done_i(iter_done_reg),
+        .iter_done_i(correction_done_reg),
         .ctrl_i(ctrl_i),
         .state_i(state),
         .expa_i(expa_i),
@@ -105,7 +109,7 @@ module divsqrt #(
     logic [-1:                  -3] norm_grs;
     logic                           denorm_done;
     divsqrt_norm #(.MWIDTH(MWIDTH), .GRS_WIDTH(GRS_WIDTH), .SWIDTH(SWIDTH)) normalizer (
-        .iter_done_i(iter_done_reg || int_iter_done_reg),
+        .iter_done_i(correction_done_reg || int_iter_done_reg),
         .isInt_i(isInt),
         .ctrl_i(ctrl_i),
         .state_i(state),
@@ -131,7 +135,6 @@ module divsqrt #(
     /********************************************************************
                         START OF GOLDSCHMIDT ITERATOR
     ********************************************************************/ 
-    logic [31:0] intrem;
     iterator #(.MWIDTH(MWIDTH), .GRS_WIDTH(GRS_WIDTH)) iterator (
         .clk(clk),
         .rst_n(rst_n),
@@ -146,11 +149,11 @@ module divsqrt #(
         .int_sign_i(int_sign_i),
         .isInt_i(isInt),
         .isDiv_i(isDiv),
+        .isRem_i(isRem),
         .isDouble_i(isDouble_i),
         .quo_o(quo_iter_net),
-        .intrem_o(intrem),
         .int_iter_done_o(int_iter_done_net),
-        .done_o(iter_done_net)
+        .done_o(correction_done_net)
     );
     
     always_ff @( posedge clk or negedge rst_n ) begin : UNNORMALIZED_QUOTIENT
@@ -160,22 +163,22 @@ module divsqrt #(
         else if (!valid_i) begin
             quo_iter_reg <= 0;
         end
-        else if (iter_done_net || int_iter_done_net) begin
+        else if (correction_done_net || int_iter_done_net) begin
             quo_iter_reg <= quo_iter_net;
         end
     end
 
     always_ff @( posedge clk or negedge rst_n ) begin : ITERATION_AND_CORRECTION_DONE
         if (!rst_n) begin
-            iter_done_reg       <= 0;
+            correction_done_reg <= 0;
             int_iter_done_reg   <= 0;
         end
         else if (!valid_i) begin
-            iter_done_reg       <= 0;
+            correction_done_reg <= 0;
             int_iter_done_reg   <= 0;
         end
         else begin
-            iter_done_reg       <= iter_done_net;
+            correction_done_reg <= correction_done_net;
             int_iter_done_reg   <= int_iter_done_net;
         end
     end
@@ -212,10 +215,6 @@ module divsqrt #(
         else begin
             quo_o = quo_iter_net;
         end
-    end
-
-    always_comb begin   : OUTPUT_REMAINDER
-        rem_o = intrem;
     end
 
     always_comb begin   : OUTPUT_GRS

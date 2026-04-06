@@ -4,21 +4,19 @@ module corr_state (
     input   logic       valid_i,
     input   logic       denorm_done_i,
     input   logic       iter_done_i,
-    input   logic       isCorrectQuo_i,
     input   logic       isInt_i,
     output  logic [2:0] state_o,
+    output  logic [2:0] mode_o,
     output  logic       busy_o,
     output  logic       done_o
 );
     
     /*****************************************************************************
                                         STATE
-                0 - IDLE
+                0 - IDLE / ITERATION STAGE
                 1 - Normalize Integer (For int div/rem only)
-                2 - Get Rem & RemP1
-                3 - Get RemM1   OR   Get Int Result
-                4 - Compare Correct Rem to Den << 54 or 25 AND 
-                    Den << 55 or 26
+                2 - Quotient Decider (Mode 1)
+                3 - Quotient Corrector / Sign Corrector (DONE)
     *****************************************************************************/
 
     logic [2:0] next_state;
@@ -38,31 +36,26 @@ module corr_state (
         if (iter_done_i && state_o == 0 && isInt_i) begin
             next_state = 1;
         end
-        if (state_o == 1 &&  denorm_done_i) begin
-            next_state = 2;
-        end
-        if (state_o == 1 && !denorm_done_i) begin
-            next_state = 1;
-        end
         else if (iter_done_i && state_o == 0 && !isInt_i) begin
             next_state = 2;
         end
-        else if ((~iter_done_i && state_o == 0) ||                      
-                 (isInt_i && (state_o == 3))    || 
-                 (state_o > 5)
-                ) begin
-            next_state = 0;
+        else if (state_o == 1) begin
+            next_state = state_o + denorm_done_i;
         end
-        else if (state_o == 2 && isCorrectQuo_i && !isInt_i) begin
-            next_state = 4;
+        else if (state_o == 2) begin
+            next_state = 3;
         end
         else begin
-            next_state = state_o + 1;
+            next_state = 0;
         end
     end
 
+    always_comb begin : MODE_OUTPUT
+        mode_o = state_o;
+    end
+
     always_comb begin : CORRECTION_DONE_SIGNAL
-        done_o = ( (!isInt_i) && (state_o == 5)) || (state_o == 3 && isInt_i);
+        done_o = state_o == 3;
     end
 
     always_comb begin : CORRECTION_BUSY_SIGNAL
