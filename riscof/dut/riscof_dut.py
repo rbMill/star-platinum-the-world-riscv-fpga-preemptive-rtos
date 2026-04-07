@@ -262,7 +262,8 @@ class dut(pluginTemplate):
                 "/stages/memory_top.sv",
                 "/stages/writeback_top.sv",
                 "/riscv_core.sv", 
-                "/core_wrapper.sv"
+                "/core_wrapper.sv",
+                "/verilator_wrapper.sv"
             )
         ]
         
