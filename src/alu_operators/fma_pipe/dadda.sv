@@ -1,24 +1,15 @@
 module dadda
 (
-    input  logic [ 52:0] opa_i,
-    input  logic [ 52:0] opb_i,
-    output logic [105:0] prod_o
+  input  logic [52 : 0] x,
+  input  logic [52 : 0] y,
+  output logic [105 : 0] z0,
+  output logic [105 : 0] z1
 );
-
-  logic [52 : 0] x;
-  logic [52 : 0] y;
-  logic [105 : 0] z0;
-  logic [105 : 0] z1;
 
   logic [52 : 0] P [0 : 52];
 
   logic [2651 : 0] S;
   logic [2651 : 0] C;
-
-  kogge #(106) ks (.opa_i(z0), .opb_i(z1), .cin_i(0), .sum_o(prod_o));
-
-  assign x = opa_i;
-  assign y = opb_i;
 
   assign P[0][0] = x[0] & y[0];
   assign P[0][1] = x[0] & y[1];

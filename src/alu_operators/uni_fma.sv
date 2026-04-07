@@ -35,9 +35,9 @@ module uni_fma #(
                 00_110     FP64  ADD           6
                 00_111     FP64  SUB           6
 
-                01_000     INT32 MUL           3
-                01_001     INT32 MULH          3
-                01_010     INT32 MULSU         3
+                01_000     INT32 MUL           2
+                01_001     INT32 MULH          2
+                01_010     INT32 MULSU         2
                 01_011     INT32 MULU          2
                 01_100     FP32  MUL           6
                 01_110     FP64  MUL           6
@@ -119,16 +119,6 @@ module uni_fma #(
         end
         else if (!valid_i) begin
             signa_P1 <= 0;
-            signb_P1 <= 0;
-            signc_P1 <= 0;
-        end
-        // else if (align_stall) begin
-        //     signa_P1 <= signa_P1;
-        //     signb_P1 <= signb_P1;
-        //     signc_P1 <= signc_P1;
-        // end
-        else if (ctrl_i[4:2] == 3'b010) begin   // For Int Mul Ops
-            signa_P1 <= int_mulsign;
             signb_P1 <= 0;
             signc_P1 <= 0;
         end
@@ -269,6 +259,19 @@ module uni_fma #(
         end
     end 
 
+    logic int_mulsign_reg;
+    always_ff @( posedge clk or negedge rst_n ) begin : INT_MULSIGN_REGISTER
+        if (!rst_n) begin
+            int_mulsign_reg <= 0;
+        end
+        else if (!valid_i || ctrl_i[4:2] != 3'b010) begin
+            int_mulsign_reg <= 0;
+        end
+        else if (ctrl_i[4:2] == 3'b010) begin
+            int_mulsign_reg <= int_mulsign;
+        end
+    end
+
     //////////////////////////////////////////////////////////
     /*              END OF PIPELINE 1 REGISTERS             */
     //////////////////////////////////////////////////////////
@@ -278,15 +281,20 @@ module uni_fma #(
     *********************************************************/
 
     logic signab_o;
-    fma_mulsign signab (.signa_i(signa_P1),
-                        .signb_i(signb_P1),
-                        .ctrl_i (ctrl_P1),
-                        .sign_o (signab_o));
+    fma_mulsign signab (
+        .signa_i(signa_P1),
+        .signb_i(signb_P1),
+        .ctrl_i (ctrl_P1),
+        .sign_o (signab_o)
+    );
 
     logic [1:-104] mul_o;
-    dadda mul ( .opa_i(manta_P1),
-                .opb_i(mantb_P1),
-                .prod_o(mul_o));
+    mod_mul mul ( 
+        .int_sign_i(int_mulsign_reg),
+        .opa_i(manta_P1),
+        .opb_i(mantb_P1),
+        .prod_o(mul_o)
+    );
 
     /*********************************************************
         END OF MULTIPLACTION SIGN & MANTISSA MULTIPLICATION
@@ -319,7 +327,7 @@ module uni_fma #(
             signab_P2 <= signa_P1;               // For AddSub, just copy the sign from opa
         end
         else if (ctrl_i[4] ^ ctrl_i[3]) begin
-            signab_P2 <= signab_o;             // For Mul, store the signab_o
+            signab_P2 <= signab_o;              // For Mul, store the signab_o
         end
     end
 
@@ -399,7 +407,9 @@ module uni_fma #(
         else begin
             ctrl_P2  <= ctrl_P1;
             rm_P2    <= rm_P1;
-            valid_P2 <= valid_P1 && ((~(valid_P3 || valid_P4 || valid_P5) && ((~valid_P2 && (ctrl_P1[4:2] == 3'b010)) || (ctrl_P1[4:2] != 3'b010))) || (~valid_P2 && ctrl_P1 == 5'b01011));
+            valid_P2 <= valid_P1 && ((~(valid_P3 || valid_P4 || valid_P5) && (ctrl_P1[4:2] != 3'b010)) || 
+                                     (~ valid_P2 && (ctrl_P1[4:2] == 3'b010)));
+            // valid_P2 <= valid_P1 && ((~(valid_P3 || valid_P4 || valid_P5) && ((~valid_P2 && (ctrl_P1[4:2] == 3'b010)) || (ctrl_P1[4:2] != 3'b010))) || (~valid_P2 && ctrl_P1 == 5'b01011));
         end
     end 
 
@@ -414,11 +424,6 @@ module uni_fma #(
     logic isDouble;
     always_comb begin
         isDouble = (ctrl_P2[4] && ctrl_P2[2]) || (!ctrl_P2[4] && &ctrl_P2[2:1]);
-    end
-
-    logic isInt;
-    always_comb begin
-        isInt    = ~(ctrl_P2[4] || ctrl_P2[2]);
     end
 
     logic isFPAddSub;
@@ -436,7 +441,7 @@ module uni_fma #(
                         .rst_n(rst_n),
                         .valid_i(valid_P2),
                         .isDouble_i(isDouble),
-                        .isInt_i(isInt),
+                        // .isInt_i(isInt),
                         .isFPAddSub_i(isFPAddSub),
                         .manta_i(mantab_P2),
                         .mantb_i(mantc_P2),
@@ -841,14 +846,11 @@ module uni_fma #(
         If Op == Int AddSub or Int Comp
             -> out_o = prep_opa
 
-        Else if Op == Int Mulh U
+        Else if Op == Int MulU, MulH, MulSU
             -> out_o = mul_o[63:32]
 
         Else if Op == Int Mul
-            -> out_o = format_addsub_o[31: 0]
-
-        Else if Op == Int Mulh Signed
-            -> out_o = format_addsub_o[63:32]
+            -> out_o = mul_o[31: 0]
 
         Else 
             -> out_o = round_fp_o
@@ -874,21 +876,17 @@ module uni_fma #(
             out_o   = op_checker_out;
             valid_o = valid_i;
         end
-        else if (ctrl_i[4:1] == 4'd0 || ctrl_i[4:3] == 2'b11) begin
+        else if (ctrl_i[4:1] == 4'd0 || ctrl_i[4:3] == 2'b11) begin     // Int AddSub / Int Compare
             out_o   = prep_opa;
             valid_o = valid_i;
         end
-        else if (ctrl_i == 5'b01011) begin
-            out_o   = mul_o[-72 +:32];
+        else if (ctrl_i == 5'b01000) begin                              // Int Mul
+            out_o   = mul_o[-104 +:32];
             valid_o = valid_P2;
         end
-        else if (ctrl_i == 5'b01000) begin
-            out_o   = format_addsub_o[-107 +: 32];
-            valid_o = valid_P3;
-        end
-        else if (ctrl_i == 5'b01001 || ctrl_i == 5'b01010) begin
-            out_o   = format_addsub_o[-75 +: 32];
-            valid_o = valid_P3;
+        else if ((ctrl_i[4:2] == 3'b010) && |ctrl_i[1:0]) begin         // Int MulH, MulSU, IntMulU
+            out_o   = mul_o[-72 +:32];
+            valid_o = valid_P2;
         end
         else begin
             out_o   = round_fp_o;
