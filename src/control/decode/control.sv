@@ -343,7 +343,7 @@ module control (
             id_jump         : id_result_src = 2'b10;
             int_upper_imm   : id_result_src = 2'b00;
             id_csr_active   : id_result_src = 2'b11;
-            fp_load         : id_result_src = 2'b10;
+            fp_load         : id_result_src = 2'b01;
             fp_sign_inj     : id_result_src = 2'b00;
             fp_minmax       : id_result_src = 2'b00;
             fp_cmpr         : id_result_src = 2'b00;
