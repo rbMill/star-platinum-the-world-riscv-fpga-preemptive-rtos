@@ -82,6 +82,7 @@ def questa_runner():
             "/alu_operators/leadzero.sv",
 
             "/alu_operators/fma_pipe/dadda.sv",
+            "/alu_operators/fma_pipe/mod_mul.sv",
             "/alu_operators/fma_pipe/fma_addsign.sv",
             "/alu_operators/fma_pipe/fma_align.sv",
             "/alu_operators/fma_pipe/fma_format_addsub.sv",
@@ -243,6 +244,7 @@ def verilator_runner(bin_path: str):
             "/alu_operators/leadzero.sv",
 
             "/alu_operators/fma_pipe/dadda.sv",
+            "/alu_operators/fma_pipe/mod_mul.sv",
             "/alu_operators/fma_pipe/fma_addsign.sv",
             "/alu_operators/fma_pipe/fma_align.sv",
             "/alu_operators/fma_pipe/fma_format_addsub.sv",
