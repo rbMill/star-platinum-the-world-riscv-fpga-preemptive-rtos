@@ -314,7 +314,7 @@ def verilator_runner(bin_path: str):
     runner.build(
         sources=sources,
         includes=[include_dir],
-        hdl_toplevel="core_wrapper",
+        hdl_toplevel="verilator_wrapper",
         build_dir=include_dir + "/test_run",
         build_args=[
             "--timing",
@@ -344,7 +344,7 @@ def verilator_runner(bin_path: str):
 
     runner.test(
         test_module="dut.core_test",
-        hdl_toplevel="core_wrapper",
+        hdl_toplevel="verilator_wrapper",
         extra_env={
             "COCOTB_LOG_LEVEL": "INFO",
             "MEMFILE": include_dir + "/test_run/main.bin",

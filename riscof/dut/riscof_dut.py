@@ -54,7 +54,7 @@ def cocotb_run_test(runner: Runner, dutname: str, test_item):
 
     runner.test(
         test_module="core_test",
-        hdl_toplevel="core_wrapper",
+        hdl_toplevel="verilator_wrapper",
         waves=True,
         # test_args=[
         #     "-l", work_dir + "/sim.log",
@@ -271,7 +271,7 @@ class dut(pluginTemplate):
         self.dut_exe.build(
         sources=sources,
         includes=[include_dir],
-        hdl_toplevel="core_wrapper",
+        hdl_toplevel="verilator_wrapper",
         build_dir=include_dir + "/sim_build",
         build_args=[
             "--timing",
