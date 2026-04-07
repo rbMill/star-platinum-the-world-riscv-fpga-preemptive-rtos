@@ -19,7 +19,7 @@ module fma_align (
     input   logic            rst_n,
     input   logic            valid_i,
     input   logic            isDouble_i,
-    input   logic            isInt_i,
+    // input   logic            isInt_i,
     input   logic            isFPAddSub_i,
     input   logic [ 1: -104] manta_i,
     input   logic [ 0: -52 ] mantb_i,
@@ -41,10 +41,7 @@ module fma_align (
         else if (!valid_i) begin
             state <= 0;
         end
-        else if (isInt_i) begin
-            state <= 0;
-        end
-        else if (!isInt_i) begin
+        else begin
             state <= ~state;
         end
     end
@@ -90,11 +87,6 @@ module fma_align (
     always_comb begin
         eff_expa = ((adjusted_expa == 0) && |manta_i) ? 1 : adjusted_expa;
     end
-
-    // logic [12:0] abs_expa;
-    // always_comb begin
-    //     abs_expa = {13{adjusted_expa[12]}} ^ {adjusted_expa} + adjusted_expa[12];
-    // end
 
     logic [10:0] eff_expb;
     always_comb begin
@@ -229,11 +221,7 @@ module fma_align (
 
     always_comb begin
 
-        if (isInt_i) begin
-            manta_o              = manta_i;
-            mantb_o              = mantb_i;
-        end
-        else if (isDouble_i && final_altb) begin
+        if (isDouble_i && final_altb) begin
             manta_o[  0  : -106] = aligned_mant_buf[0:-106];
             manta_o[       -107] = |bshift_o;
             mantb_o[  0  : -106] = prep_mantb[0:-106];
@@ -272,11 +260,11 @@ module fma_align (
     end
 
     always_comb begin
-        valid_o = valid_i && (isInt_i ? state == 0 : state == 1);
+        valid_o = valid_i && (state == 1);
     end
 
     always_comb begin
-        stall_o = valid_i && !isInt_i && state == 0;
+        stall_o = valid_i && state == 0;
     end
 
     logic [12:0] eff_expa_plus_exp_diff;
