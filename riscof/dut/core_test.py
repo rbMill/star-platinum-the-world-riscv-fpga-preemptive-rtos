@@ -41,7 +41,7 @@ async def core_testbench(dut):
 
     try:
         MEMFILE = os.getenv("MEMFILE")
-        SIM_TIME = int(os.getenv("SIM_TIME", "500"))
+        SIM_TIME = int(os.getenv("SIM_TIME", "3000"))
         START_SIGNATURE = int(os.getenv("START_SIGNATURE"), base=16)
         END_SIGNATURE = int(os.getenv("END_SIGNATURE"), base=16)
         signature_length = (END_SIGNATURE - START_SIGNATURE) // 4
@@ -88,6 +88,10 @@ async def core_testbench(dut):
     
     except ValueError:
         cocotb.log.error("wdata: %s", dut.s1_axi_wdata.value)
+        assert False
+
+    except KeyboardInterrupt:
+        cocotb.log.warning("Received interrupt signal. Stopping simulation.")
         assert False
 
     finally:

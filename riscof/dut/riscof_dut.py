@@ -47,12 +47,14 @@ def cocotb_run_test(runner: Runner, dutname: str, test_item):
 
     start_signature = re.search(r"[A-Fa-f0-9]+(?=.*begin_signature)", nm_result.stdout).group()
     end_signature = re.search(r"[A-Fa-f0-9]+(?=.*end_signature)", nm_result.stdout).group()
+    # logger.info("Signature start address: %s", f"{start_signature: 09x}")
+    # logger.info("Signature end address: %s", f"{end_signature: 09x}")
     
     start_time = datetime.now()
 
     runner.test(
-        hdl_toplevel="core_wrapper",
         test_module="core_test",
+        hdl_toplevel="core_wrapper",
         waves=True,
         # test_args=[
         #     "-l", work_dir + "/sim.log",
@@ -60,6 +62,9 @@ def cocotb_run_test(runner: Runner, dutname: str, test_item):
         #     "-suppress", "14408",
         #     "-suppress", "16154"
         #     ],
+        test_args=[
+            f"+dumpfile={work_dir}/sim.vcd"
+        ],
         extra_env={
             "COCOTB_LOG_LEVEL": cocotb_log_level,
             "MEMFILE": bin_path,
@@ -87,7 +92,7 @@ class dut(pluginTemplate):
             logger.error("Config not available")
             raise SystemExit(1)
         
-        self.dut_exe = get_runner("questa")
+        self.dut_exe = get_runner("verilator")
         self.num_jobs = str(config['jobs'] if 'jobs' in config else 1)
         self.pluginpath = os.path.abspath(config['pluginpath'])
 
@@ -204,29 +209,44 @@ class dut(pluginTemplate):
                 "/alu_operators/fma_pipe/fma_valid_op.sv",
                 "/alu_operators/rounder.sv",
 
-                # "/alu_operators/divsqrt/dadda61_60.sv",
-                "/alu_operators/multiplier/dadda78.sv",
-                # "/alu_operators/divsqrt/incrementer.sv",
-                "/alu_operators/divsqrt/iterator.sv",
-
+                "/alu_operators/divsqrt/coeff.sv",
+                "/alu_operators/divsqrt/compensator.sv",
+                "/alu_operators/divsqrt/corr_ctrl.sv",
+                "/alu_operators/divsqrt/corr_state.sv",
+                "/alu_operators/divsqrt/corrector.sv",
+                "/alu_operators/divsqrt/csa.sv",
+                "/alu_operators/divsqrt/dadda58.sv",
+                "/alu_operators/divsqrt/den_mul.sv",
                 "/alu_operators/divsqrt/divsqrt_exp.sv",
                 "/alu_operators/divsqrt/divsqrt_lut.sv",
                 "/alu_operators/divsqrt/divsqrt_norm.sv",
-                # "/alu_operators/divsqrt/divsqrt_complement.sv",
-                "/alu_operators/divsqrt/divsqrt_state.sv",
                 "/alu_operators/divsqrt/divsqrt_special_op.sv",
+                "/alu_operators/divsqrt/divsqrt_state.sv",
                 "/alu_operators/divsqrt/divsqrt.sv",
+                "/alu_operators/divsqrt/grs_encode.sv",
+                "/alu_operators/divsqrt/iterator.sv",
+                "/alu_operators/divsqrt/mod_rounder.sv",
+                "/alu_operators/divsqrt/nonmul_comp.sv",
+                "/alu_operators/divsqrt/num_mul.sv",
                 "/alu_operators/divsqrt/uni_divsqrt.sv",
-
-                # "/alu_operators/divsqrt2/divsqrt2.sv",
-                # "/alu_operators/divsqrt2/uni_divsqrt2.sv",
+                "/alu_operators/divsqrt/wallace58.sv",
 
                 "/alu_operators/uni_fma.sv",
                 "/alu_operators/logic_op.sv",
                 "/alu_operators/output_store.sv",
 
+                "/alu_operators/conv.sv",
+                "/alu_operators/conv_rounder.sv",
+                "/alu_operators/past_designs/normalizer.sv",
+                "/alu_operators/sign_inj.sv",
+                "/alu_operators/fp_classify.sv",
+                "/alu_operators/classify.sv",
+                "/alu_operators/uni_fpcomp.sv",
+                "/alu_operators/fp_comp.sv",
+                "/alu_operators/op_grp3.sv",
+
                 "/datapath/forwarding_unit.sv",
-                "/datapath/fetch/fetch_obuffer.sv",
+                "/datapath/fetch/fetch_obuffer.sv", 
                 "/datapath/fetch/program_counter.sv",
                 "/datapath/fetch/fetch_block.sv",
                 "/stages/fetch_top.sv",
@@ -234,7 +254,7 @@ class dut(pluginTemplate):
                 "/datapath/decode/extend.sv", 
                 "/datapath/decode/regfile.sv", 
                 "/datapath/decode/decode_obuffer.sv", 
-                "/stages/decode_top.sv",
+                "/stages/decode_top.sv",  
                 "/datapath/execute/alu_top.sv", 
                 "/datapath/execute/execute_obuffer.sv", 
                 "/stages/execute_top.sv",
@@ -245,17 +265,34 @@ class dut(pluginTemplate):
                 "/core_wrapper.sv"
             )
         ]
-
-        subprocess.run(["mkdir", "-p", sources_dir + "/sim_build"])
+        
 
         self.dut_exe.build(
-            sources=sources,
-            includes=[include_dir],
-            hdl_toplevel="core_wrapper",
-            build_dir=include_dir+"/sim_build",
-            clean=True,
-            always=True
-            )
+        sources=sources,
+        includes=[include_dir],
+        hdl_toplevel="core_wrapper",
+        build_dir=include_dir + "/sim_build",
+        build_args=[
+            "--timing",
+            "--trace",
+            "--trace-vcd",
+            "-sv",
+            "--build",
+            "-j", "10",
+            "--flatten",
+            "-O2",
+            "--x-assign", "unique",
+            "--x-initial", "unique",
+            "--Wno-timescalemod",
+            "--Wno-widthtrunc",
+            "--Wno-widthexpand",
+            "--Wno-pinmissing",
+            "--Wno-unoptflat"
+        ],
+        clean=True,
+        waves=True,
+        always=True
+    )
 
         self.compile_args = self.compile_args + ['-mabi='+('lp64' if 64 in ispec['supported_xlen'] else 'ilp32')]
 

@@ -161,7 +161,7 @@ module riscv_core #(
 
     csr rvcsr (
         .*,
-        .ex_fp_mode (ex_fp_mode_rs2),
+        .ex_fp_mode (ex_fp_mode_rs2 | ex_fp_store),
         .flags_in   (fpu_flags),
         .csr_active (ex_csr_active),
         .csr_op     (ex_csr_op),

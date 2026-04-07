@@ -331,9 +331,9 @@ def verilator_runner(bin_path: str):
             "--Wno-pinmissing",
             "--Wno-unoptflat"
         ],
-        clean=True,
+        clean=False,
         waves=True,
-        always=True
+        always=False
     )
 
     subprocess.run([
@@ -345,10 +345,10 @@ def verilator_runner(bin_path: str):
         hdl_toplevel="core_wrapper",
         extra_env={
             "COCOTB_LOG_LEVEL": "INFO",
-            "MEMFILE": include_dir + "/test_runner/main.bin",
+            "MEMFILE": include_dir + "/test_run/main.bin",
             "START_SIGNATURE": start_signature,
             "END_SIGNATURE": end_signature,
-            "SIG_FILE": include_dir + "/test_runner/main.signature"
+            "SIG_FILE": include_dir + "/test_run/main.signature"
             }
     )
 
