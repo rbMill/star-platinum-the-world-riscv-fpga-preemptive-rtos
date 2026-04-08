@@ -21,3 +21,4 @@ args
 test_run
 sim_build
 **.fst
+.gitmodules
