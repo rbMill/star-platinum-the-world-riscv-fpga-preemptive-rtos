@@ -307,7 +307,7 @@ module control (
 
         else if (fp_div_sqrt) begin
             id_alu_group = 2'h1;
-            id_alu_ctrl  = {3'bxx1, (~funct7[5] && funct7[0]), (funct7[5] ^ funct7[0])};
+            id_alu_ctrl  = {3'bxx1, funct7[0], funct7[5]};
         end
 
         else begin
