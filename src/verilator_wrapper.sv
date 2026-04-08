@@ -18,7 +18,7 @@ module verilator_wrapper (
 
     core_wrapper core (.*);
 
-    string dump_file = "sim.vcd";
+    string dump_file = "sim.fst";
     initial begin
 
         if ($value$plusargs("dumpfile=%s", dump_file)) begin

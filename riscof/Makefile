@@ -52,27 +52,27 @@ copy-sim-files:
 	cp -rfL /home/patrick/Development/Digital/rv32g/include .
 
 
-I: copy-sim-files
+I: 
 	CORES=$(N) COCOTB_LOG_LEVEL=$(LEVEL) time riscof run --suite=./riscv-arch-test/riscv-test-suite/rv32i_m/I --env=./riscv-arch-test/riscv-test-suite/env || true
 	cp riscof_work/report.html reports/I_report.html
 
 
-M: copy-sim-files
+M: 
 	CORES=$(N) COCOTB_LOG_LEVEL=$(LEVEL) time riscof run --suite=./riscv-arch-test/riscv-test-suite/rv32i_m/M --env=./riscv-arch-test/riscv-test-suite/env || true
 	cp riscof_work/report.html reports/M_report.html
 
 
-F: copy-sim-files
+F: 
 	CORES=$(N) COCOTB_LOG_LEVEL=$(LEVEL) time riscof run --suite=./riscv-arch-test/riscv-test-suite/rv32i_m/F --env=./riscv-arch-test/riscv-test-suite/env || true
 	cp riscof_work/report.html reports/F_report.html
 
 
-D: copy-sim-files
+D: 
 	CORES=$(N) COCOTB_LOG_LEVEL=$(LEVEL) time riscof run --suite=./riscv-arch-test/riscv-test-suite/rv32i_m/D --env=./riscv-arch-test/riscv-test-suite/env || true
 	cp riscof_work/report.html reports/D_report.html
 
 
-privilege: copy-sim-files
+privilege: 
 	CORES=$(N) COCOTB_LOG_LEVEL=$(LEVEL) time riscof run --suite=./riscv-arch-test/riscv-test-suite/rv32i_m/privilege --env=./riscv-arch-test/riscv-test-suite/env || true
 	cp riscof_work/report.html reports/privilege_report.html
 
@@ -80,7 +80,7 @@ privilege: copy-sim-files
 relevant: I M privilege
 
 
-all: copy-sim-files
+all: 
 	CORES=$(N) COCOTB_LOG_LEVEL=$(LEVEL) time riscof run --suite=./riscv-arch-test/riscv-test-suite/rv32i_m --env=./riscv-arch-test/riscv-test-suite/env || true
 	cp riscof_work/report.html reports/all_report.html
 

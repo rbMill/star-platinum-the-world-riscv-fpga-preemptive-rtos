@@ -156,7 +156,7 @@ def questa_runner():
         includes=[include_dir],
         hdl_toplevel="core_wrapper",
         build_dir=include_dir+"/test_run",
-        waves=True,
+        waves=False,
         clean=True,
         always=True
         )
@@ -336,7 +336,7 @@ def verilator_runner(bin_path: str):
             "--Wno-unoptflat"
         ],
         clean=False,
-        waves=True,
+        waves=False,
         always=False
     )
 

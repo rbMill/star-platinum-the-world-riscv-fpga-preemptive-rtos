@@ -55,7 +55,7 @@ def cocotb_run_test(runner: Runner, dutname: str, test_item):
     runner.test(
         test_module="core_test",
         hdl_toplevel="verilator_wrapper",
-        waves=True,
+        waves=False,
         # test_args=[
         #     "-l", work_dir + "/sim.log",
         #     "-wlf", f"../wave/{test_ext}/{test_case}/{test_case}.wlf",
@@ -63,7 +63,7 @@ def cocotb_run_test(runner: Runner, dutname: str, test_item):
         #     "-suppress", "16154"
         #     ],
         test_args=[
-            f"+dumpfile={work_dir}/sim.vcd"
+            f"+dumpfile={work_dir}/sim.fst"
         ],
         extra_env={
             "COCOTB_LOG_LEVEL": cocotb_log_level,
@@ -276,11 +276,10 @@ class dut(pluginTemplate):
         build_dir=include_dir + "/sim_build",
         build_args=[
             "--timing",
-            "--trace",
-            "--trace-vcd",
+            "--trace-fst",
             "-sv",
             "--build",
-            "-j", "10",
+            "-j", "4",
             "--flatten",
             "-O2",
             "--x-assign", "unique",
@@ -292,7 +291,7 @@ class dut(pluginTemplate):
             "--Wno-unoptflat"
         ],
         clean=True,
-        waves=True,
+        waves=False,
         always=True
     )
 
