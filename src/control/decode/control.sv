@@ -302,7 +302,7 @@ module control (
 
         else if (fp_fused_mul) begin
             id_alu_group = 2'h0;
-            id_alu_ctrl  = {2'b10, funct2[0], funct7[3], ^funct7[3:2]};
+            id_alu_ctrl  = {2'b10, funct2[0], opcode[3], ^opcode[3:2]};
         end
 
         else if (fp_div_sqrt) begin
