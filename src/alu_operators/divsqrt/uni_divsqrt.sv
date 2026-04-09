@@ -182,6 +182,9 @@ module uni_divsqrt #(
                      END OF SIGNED TO UNSIGNED CONVERSION
     **********************************************************************/
 
+    logic isSqrt;
+    assign isSqrt = ctrl_i[2] && ctrl_i[0];
+
     // TWO'S COMPLEMENT / DIVIDER: Pipeline Registers 1
     always_ff @( posedge clk or negedge rst_n ) begin    : UNSIGNED_OPA_OPB_REGISTERS
         if (!rst_n) begin
@@ -193,7 +196,11 @@ module uni_divsqrt #(
             u_opb <= 0;
         end
         else if (state == 0) begin
-            if (ctrl_i[2]) begin
+            if (isSqrt) begin                              
+                u_opa <= {|opa_i[62:52], opa_i[51:32], opa2s_o[31:0]};
+                u_opb <= {|opa_i[62:52], opa_i[51:32], opa2s_o[31:0]};
+            end
+            else if (ctrl_i[2]) begin
                 u_opa <= {|opa_i[62:52], opa_i[51:32], opa2s_o[31:0]};
                 u_opb <= {|opb_i[62:52], opb_i[51:32], opb2s_o[31:0]};
             end
@@ -219,7 +226,7 @@ module uni_divsqrt #(
         else if (state == 0) begin
             ctrl_2D <= ctrl_i;
             rm_2D   <= rm_i;
-            sign_2D <= opa_i[63] ^ opb_i[63];
+            sign_2D <= opa_i[63] ^ (opb_i[63] && !isSqrt);
         end
     end
 
@@ -341,7 +348,7 @@ module uni_divsqrt #(
     **********************************************************************/   
 
     always_comb begin   : OUTPUT_FINAL_VALID
-        valid_o = fsm_SpecialOrInvalidOp || (state == 1 && quo_valid && !ctrl_i[2]) || (state == 2 && ctrl_i[2]);
+        valid_o = fsm_SpecialOrInvalidOp || (state == 1 && quo_valid && !ctrl_i[2]) || (state == 2 && ctrl_i[2]) || isSqrt;     // IsSqrt Temporary
     end
 
     always_comb begin   : OUTPUT_FINAL
