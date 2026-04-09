@@ -49,7 +49,7 @@ module op_grp3 (
     //MOVE
     always_comb begin : MOVE
         i2f_move =  {opa_i[31], 3'b0, opa_i[30:0], 29'b0};
-        f2i_move =  {opa_i[63], opa_i[59:29]}
+        f2i_move =  {opa_i[63], opa_i[59:29]};
     end
 
     always_comb begin : grp3_out
