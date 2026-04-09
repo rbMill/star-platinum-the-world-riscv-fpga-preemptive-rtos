@@ -96,9 +96,9 @@ module control (
         fp_sign_inj = (opcode == 7'b1010011) && (funct7 ==? 7'b001000x) && (funct3 inside {3'h0, 3'h1, 3'h2});
         fp_minmax = (opcode == 7'b1010011) && (funct7 ==? 7'b001010x) && (funct3 inside {3'h0, 3'h1});
         fp_cmpr = (opcode == 7'b1010011) && (funct7 ==? 7'b101000x) && (funct3 inside {3'h0, 3'h1, 3'h2});
-        f2i_conv = ((opcode == 7'b1010011) && (funct7 ==? 7'b1101000) && (rs2 inside {5'h0, 5'h1})) || ((opcode == 7'b1010011) && (funct7 ==? 7'b1100001) && (rs2 inside {5'h0, 5'h1})) ;
-        i2f_conv = ((opcode == 7'b1010011) && (funct7 ==? 7'b1101001) && (rs2 inside {5'h0, 5'h1})) || ((opcode == 7'b1010011) && (funct7 ==? 7'b1100000) && (rs2 inside {5'h0, 5'h1})) ;
-        f2f_conv = ((opcode == 7'b1010011) && (funct7 ==? 7'b0100001) && (rs2 == 5'h0)) || ((opcode == 7'b1010011) && (funct7 ==? 7'b0100000) && (rs2 == 5'h1)); //F2F
+        i2f_conv = (opcode == 7'b1010011) && (funct7 ==? 7'b110000x) && (rs2 inside {5'h0, 5'h1}) ;
+        f2i_conv = (opcode == 7'b1010011) && (funct7 ==? 7'b110100x) && (rs2 inside {5'h0, 5'h1}) ;
+        f2f_conv = ((opcode == 7'b1010011) && (funct7 == 7'b0100001) && (rs2 == 5'h0)) || ((opcode == 7'b1010011) && (funct7 == 7'b0100000) && (rs2 == 5'h1)); //F2F
         fp_classify = (opcode == 7'b1010011) && (funct7 ==? 7'b111000x) && (funct3 == 3'h1);
         fp_add_sub_mul = ((opcode == 7'b1010011) && (funct7 ==? 7'b0000x0x)) || ((opcode ==? 7'b1010011) && (funct7 ==? 7'b000100x));
         fp_fused_mul = (opcode ==? 7'b100xx11) && (funct2 ==? 2'b0x);
@@ -282,7 +282,7 @@ module control (
 
         else if (f2i_conv | i2f_conv) begin
             id_alu_group = 2'h3;
-            id_alu_ctrl  = {2'b11, rs2[0], funct7[3], funct7[0]};
+            id_alu_ctrl  = {2'b11, rs2[0], (funct7[0] ^ ~funct7[3]), funct7[0]};
         end
 
         else if (f2f_conv) begin
