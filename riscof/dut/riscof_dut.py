@@ -34,6 +34,7 @@ def cocotb_run_test(runner: Runner, dutname: str, test_item):
 
     sig_file = os.path.join(work_dir, dutname + ".signature")
 
+    include_dir = os.getenv("INCLUDE_DIR", "..")
     elf_path = work_dir + '/my.elf'
     bin_path = work_dir + "/dut.bin"
 
@@ -63,7 +64,7 @@ def cocotb_run_test(runner: Runner, dutname: str, test_item):
         #     "-suppress", "16154"
         #     ],
         test_args=[
-            f"+dumpfile=wave/{test_ext}/{test_case}.fst"
+            f"+dumpfile={include_dir}/riscof/wave/{test_ext}/{test_case}.fst"
         ],
         extra_env={
             "COCOTB_LOG_LEVEL": cocotb_log_level,
