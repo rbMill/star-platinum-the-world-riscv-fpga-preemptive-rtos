@@ -14,6 +14,7 @@ module op_grp3 (
     logic sign_inj_nv_o;
     logic comp_nv_o;
     logic [9:0] classify_o;
+    logic [63:0] i2f_move, f2i_move;
 
     conv converter (
         .op_a_i(opa_i),
