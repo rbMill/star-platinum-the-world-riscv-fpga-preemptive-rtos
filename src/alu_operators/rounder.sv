@@ -91,7 +91,7 @@ module rounder #(
     // When unnorm_rounded[53](carry), new_exp = old_exp_i + 1;    
     kogge #(EWIDTH+1) exp_add ( .opa_i(isDouble_i ? {1'b0, old_exp_i} : {4'd0, old_exp_i[7:0]}),
                                 .opb_i(12'd0),
-                                .cin_i(unnorm_rounded[53]),
+                                .cin_i(unnorm_rounded[53] || ( unnorm_rounded[52] && old_exp_i == 0 )),
                                 .sum_o(new_exp_buf));
 
     // When unnorm_rounded[53](carry), norm_rounded = unnorm_rounded >> 1;
