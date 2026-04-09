@@ -163,12 +163,12 @@ module control (
 
 
     always_comb begin : int_store_update
-        id_int_store = (opcode ==? 7'b0z10011) || int_load || (opcode == 7'b1101111) || ((opcode == 7'b1100111) && (funct3 == 3'b000)) || (opcode ==? 7'b0z10111) || id_csr_active || f2i_conv || f2i_move;
+        id_int_store = (opcode ==? 7'b0z10011) || int_load || (opcode == 7'b1101111) || ((opcode == 7'b1100111) && (funct3 == 3'b000)) || (opcode ==? 7'b0z10111) || id_csr_active || fp_cmpr || f2i_conv || fp_classify || f2i_move;
     end
 
     // TO-DO: Store FP to reg signal
     always_comb begin : fp_store_update
-        id_fp_store = fp_load | fp_sign_inj | fp_minmax | i2f_conv | f2f_conv | fp_classify | fp_add_sub_mul | fp_fused_mul | fp_div_sqrt | i2f_move ;
+        id_fp_store = fp_load | fp_sign_inj | fp_minmax | i2f_conv | f2f_conv | fp_add_sub_mul | fp_fused_mul | fp_div_sqrt | i2f_move ;
     end
 
     always_comb begin : memstore_update
