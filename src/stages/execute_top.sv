@@ -10,6 +10,7 @@ module execute_top (
     input   logic   [ 2:0]  rm_csr,
     input   logic   [ 1:0]  ex_fwd_sel1,
     input   logic   [ 1:0]  ex_fwd_sel2,
+    input   logic   [ 1:0]  ex_fwd_sel3,
     // input   logic           ex_fp_mode_rs1,
     // input   logic           ex_fp_mode_rs2,
     input   logic           ex_jalr,
@@ -54,6 +55,7 @@ module execute_top (
     /* verilator hier_block */ 
 
     logic [63:0]    ex_fwd_rs1;
+    logic [63:0]    ex_fwd_rs3;
 
     logic [63:0]    ex_fwd_op1;
     logic [63:0]    ex_fwd_op2;
@@ -69,7 +71,7 @@ module execute_top (
         .ack_i      (~mm_stall),
         .opa_i      (ex_fwd_op1),
         .opb_i      (ex_fwd_op2),
-        .opc_i      (ex_read_data3),
+        .opc_i      (ex_fwd_rs3),
         .opgroup_i  (ex_alu_group),
         .ctrl_i     (ex_alu_ctrl),
         .rm_i       (ex_rm),
@@ -104,6 +106,18 @@ module execute_top (
         .src2       (wb_result),
         .src3       (),
         .mux_out    (ex_fwd_rs2)
+    );
+
+
+    mux4 #(
+        .DATA_WIDTH (64)
+    ) fwd_rs3 (
+        .sel        (ex_fwd_sel3),
+        .src0       (ex_read_data3),
+        .src1       (mm_result),
+        .src2       (wb_result),
+        .src3       (),
+        .mux_out    (ex_fwd_rs3)
     );
 
 

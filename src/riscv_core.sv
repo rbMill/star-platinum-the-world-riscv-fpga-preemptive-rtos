@@ -71,6 +71,7 @@ module riscv_core #(
 
     logic   [ 1:0]  ex_fwd_sel1;
     logic   [ 1:0]  ex_fwd_sel2;
+    logic   [ 1:0]  ex_fwd_sel3;
 
     logic   [63:0]  ex_alu_result;
     logic   [63:0]  ex_fwd_rs2;

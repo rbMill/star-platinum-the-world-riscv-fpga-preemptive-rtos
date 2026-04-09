@@ -11,7 +11,8 @@ module forwarding_unit (
     input   logic           wb_fp_store,
     input   logic   [4:0]   wb_return_addr,
     output  logic   [1:0]   ex_fwd_sel1,
-    output  logic   [1:0]   ex_fwd_sel2
+    output  logic   [1:0]   ex_fwd_sel2,
+    output  logic   [1:0]   ex_fwd_sel3
 );
 
 
@@ -36,6 +37,16 @@ module forwarding_unit (
             ex_fwd_sel2 = 2'b10;
         else
             ex_fwd_sel2 = 2'b00;
+    end
+
+
+    always_comb begin : fwd_sel3_update
+        if (mm_fp_store && (mm_return_addr == ex_read_addr3))
+            ex_fwd_sel3 = 2'b01;
+        else if (wb_fp_store && (wb_return_addr == ex_read_addr3))
+            ex_fwd_sel3 = 2'b10;
+        else
+            ex_fwd_sel3 = 2'b00;
     end
 
     
