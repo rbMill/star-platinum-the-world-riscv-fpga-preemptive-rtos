@@ -47,8 +47,10 @@ module op_grp3 (
     );
 
     //MOVE
-    i2f_move =  {opa_i[31], 3'b0, opa_i[30:0], 29'b0};
-    f2i_move =  {opa_i[63], opa_i[59:29]}
+    always_comb begin : MOVE
+        i2f_move =  {opa_i[31], 3'b0, opa_i[30:0], 29'b0};
+        f2i_move =  {opa_i[63], opa_i[59:29]}
+    end
 
     always_comb begin : grp3_out
         if ((ctrl_i[4:3] == 2'b11) || ((ctrl_i[4:3] == 2'b10) && (~&ctrl_i[2:1]))) begin

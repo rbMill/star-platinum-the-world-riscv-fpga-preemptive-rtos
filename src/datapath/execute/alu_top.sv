@@ -177,12 +177,12 @@ module alu_top (
                 store_flags     = divsqrt_flags;    
             end
             2: begin
-                store_valid     = 1;
+                store_valid     = prep_valid_i;
                 store_result    = {32'b0, logicOp_out};
                 store_flags     = 0;    
             end
             3: begin
-                store_valid     = 1;
+                store_valid     = prep_valid_i;
                 store_result    = grp3_out;
                 store_flags     = grp3_flags;    
             end
