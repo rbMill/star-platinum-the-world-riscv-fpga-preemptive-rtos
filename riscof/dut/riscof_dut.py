@@ -28,7 +28,7 @@ def cocotb_run_test(runner: Runner, dutname: str, test_item):
     test_ext = re.search(r"[^/]*(?=/src)", test_name).group()
     test_case = re.search(r"[^/]*$", test_name).group()
 
-    subprocess.run(["mkdir", "-p" , f"wave/{test_ext}/{test_case}"])
+    subprocess.run(["mkdir", "-p" , f"wave/{test_ext}"])
 
     work_dir = testentry['work_dir']
 
