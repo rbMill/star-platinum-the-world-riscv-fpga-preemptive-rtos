@@ -63,7 +63,7 @@ def cocotb_run_test(runner: Runner, dutname: str, test_item):
         #     "-suppress", "16154"
         #     ],
         test_args=[
-            f"+dumpfile=wave/{test_ext}/{test_name}.fst"
+            f"+dumpfile=wave/{test_ext}/{test_case}.fst"
         ],
         extra_env={
             "COCOTB_LOG_LEVEL": cocotb_log_level,
