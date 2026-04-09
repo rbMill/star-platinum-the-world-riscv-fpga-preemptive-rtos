@@ -185,7 +185,13 @@ module fp_comp_test;
 
                 // PRE-ASSERTION DATA FORMATTING
                 case (cov.ctrl) inside
-                    [0:4]: begin
+                    [0:2]: begin
+                        ref_result  = ref_result32[0];
+                        ref_nv      = ref_flags32.NV;
+                        dut_out32   = dut_out64[0];
+                        datatype    = SINGLE_WITH_UNDERSCORE;
+                    end
+                    [3:4]: begin
                         ref_result  = {ref_result32[31], 3'd0, ref_result32[30 -: 8], ref_result32[22:0], 29'd0};
                         ref_nv      = ref_flags32.NV;
                         dut_out32   = {dut_out64[63], dut_out64[59 -: 8], dut_out64[51 -: 23]};
