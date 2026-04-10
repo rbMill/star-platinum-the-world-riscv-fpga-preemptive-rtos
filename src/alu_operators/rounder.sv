@@ -207,7 +207,12 @@ module rounder #(
     end             : ROUNDED_AND_NEW_EXP
 
     always_comb begin : FLOATING_POINT_OUTPUT
-        fp_o = {sign_i, new_exp, rounded};
+        if (isDouble_i) begin
+            fp_o = {sign_i, new_exp, rounded};
+        end
+        else begin
+            fp_o = {sign_i, new_exp, rounded[51 -: 23], 29'd0};
+        end
     end
 
     always_comb begin : STATUS_FLAGS
