@@ -32,6 +32,20 @@ module alu_top (
         divsqrt_fpOps = ctrl_i[2];
     end
 
+    logic inputSingle;
+    always_comb begin : SINGLE_INPUT_INSTRUCTIONS
+        inputSingle = ((opgroup_i == 0) && ( (ctrl_i ==? 5'b0010x) || (ctrl_i ==? 5'b100xx))) ||
+                      ((opgroup_i == 1) && (  ctrl_i ==? 5'bxx10x)) ||
+                      ((opgroup_i == 3) && ( (ctrl_i ==? 5'b001xx) || (ctrl_i ==? 5'b00x0x) || (ctrl_i ==? 5'b01011) || (ctrl_i ==? 5'b1xx00) || (ctrl_i ==? 5'bx0xx0)));
+    end
+
+    logic outputSingle;
+    always_comb begin : SINGLE_OUTPUT_INSTRUCTIONS
+        outputSingle = ((opgroup_i == 0) && ( (ctrl_i ==? 5'b0010x) || (ctrl_i ==? 5'b100xx))) ||
+                       ((opgroup_i == 1) && (  ctrl_i ==? 5'bxx10x )) ||
+                       ((opgroup_i == 3) && ( (ctrl_i ==? 5'b00xxx) || (ctrl_i ==? 5'b11x10) || (ctrl_i ==? 5'bx01x0) ));
+    end
+
     /****************************************************************************
                        END OF FLOATING POINT OPERATION DETECTION
     ****************************************************************************/
@@ -46,6 +60,12 @@ module alu_top (
             prep_opb        = 0;
             prep_opc        = 0;
             prep_valid_i    = 0;
+        end
+        else if (inputSingle) begin
+            prep_opa        = {opa_i[31], 3'd0, opa_i[30:23], opa_i[22:0], 29'd0};
+            prep_opb        = {opb_i[31], 3'd0, opb_i[30:23], opb_i[22:0], 29'd0};
+            prep_opc        = {opc_i[31], 3'd0, opc_i[30:23], opc_i[22:0], 29'd0};;
+            prep_valid_i    = valid_i && ~ack_i;
         end
         else begin
             prep_opa        = opa_i;
@@ -198,6 +218,7 @@ module alu_top (
                         .rst_n(rst_n),
                         .ack_i(ack_i),
                         .valid_i(store_valid),
+                        .isOutputSingle_i(outputSingle),
                         .result_i(store_result),
                         .flags_i(store_flags),
                         .result_o(out_o),
