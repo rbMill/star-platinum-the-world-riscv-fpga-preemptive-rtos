@@ -58,16 +58,16 @@ module store_buffer #(
                 default : next_data = 32'bX;
             endcase
 
-            3'b010  : case (address[1:0])
+            3'bz10  : case (address[1:0])
                 2'b00   : next_data = data[31:0];
                 default : next_data = 32'bX;
             endcase
 
-            3'b110  :
-                if (address[1:0] == 2'b00)
-                    next_data = {data[63], data[59:29]};
-                else
-                    next_data = 32'bX;
+            // 3'b110  :
+            //     if (address[1:0] == 2'b00)
+            //         next_data = {data[63], data[59:29]};
+            //     else
+            //         next_data = 32'bX;
 
             3'b111  :
                 if (address[2:0] == 3'b000)

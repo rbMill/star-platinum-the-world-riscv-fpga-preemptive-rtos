@@ -83,7 +83,7 @@ module load_buffer #(
                 default: data_format = 64'bX;
             endcase
 
-            3'b110 : data_format = {axi_rd_out[0][31], 3'b0, axi_rd_out[0][30:0], 29'b0};
+            3'b110 : data_format = {{32{1'b1}},axi_rd_out[0]};
             3'b111 : data_format = {axi_rd_out[1], axi_rd_out[0]};
 
             default: data_format = 64'bX;
