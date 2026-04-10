@@ -38,10 +38,10 @@ module output_store (
     end
 
     always_comb begin
-        if (valid_reg || isOutputSingle_i) begin
+        if (valid_reg && isOutputSingle_i) begin
             result_o = {{32{1'b1}}, result_reg[63], result_reg[59:52], result_reg[51 -: 23]};
         end
-        else if (valid_reg || ~isOutputSingle_i) begin
+        else if (valid_reg && ~isOutputSingle_i) begin
             result_o = result_reg;
         end
         else begin
