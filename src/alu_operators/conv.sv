@@ -200,7 +200,12 @@ module conv (
                 f2i_sf_o[3] = 0;
                 f2i_sf_o[0] = 0;
             end
-            else if (((&op_a_i[59:52] & ~ctrl_i[1]) || (&op_a_i[62:52] & ctrl_i[1]) ) && |op_a_i[51:0]) begin // NaN
+            else if ( ~ctrl_i[1] && (&exp_in && ~|mantissa)) begin //inf di pa sure
+                f2i_sf_o[3] = 0;
+                f2i_sf_o[0] = 0;
+                f2i_o = ctrl_i[2] ? {64{1'b1}} : (sign ? {{33{1'b1}}, 31'd0} : {31{1'b1}}); 
+            end
+            else if ((&op_a_i[62:52] && ctrl_i[1] && |op_a_i[51:0]) || (&op_a_i[59:52] && ~ctrl_i[1] && |op_a_i[51:0]) ) begin // NaN
                 f2i_o = ctrl_i[2] ? {64{1'b1}} : {31{1'b1}}; 
                 f2i_sf_o[3] = 1;
                 f2i_sf_o[0] = 0;  
@@ -209,11 +214,6 @@ module conv (
                 f2i_o = 0;
                 f2i_sf_o[3] = (~addsub_out[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1]));
                 f2i_sf_o[0] = ~(~addsub_out[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1]));
-            end
-            else if ( ~ctrl_i[1] && (&exp_in && ~|mantissa)) begin //inf di pa sure
-                f2i_sf_o[3] = 0;
-                f2i_sf_o[0] = 0;
-                f2i_o = ctrl_i[2] ? {64{1'b1}} : (sign ? {{33{1'b1}}, 31'd0} : {31{1'b1}}); 
             end
             else if ((addsub_out > (ctrl_i[2] ? 31 : 30)) & ~addsub_out[12]) begin //overflow
                 f2i_sf_o[3] = 1;

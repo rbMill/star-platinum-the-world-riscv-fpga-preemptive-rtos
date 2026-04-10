@@ -88,31 +88,15 @@ module uni_fpcomp #(
     always_comb begin
         unique case (ctrl_i[2:0])
             3'b010: begin // EQ
-                if (isDouble) begin
-                    out_o = eq ? 64'd1 : 64'd0;
-                end else begin
-                    out_o = 64'd0;
-                    out_o[29] = eq;
-                end
+                    out_o = eq;
                     nv_o  = nv_comp;
             end
             3'b001: begin // LT
-                if (isDouble) begin
-                    out_o = lt ? 64'd1 : 64'd0;
-                end else begin
-                    out_o = 64'd0;
-                    out_o[29] = lt;
-                end
+                    out_o = lt;
                     nv_o  = (isNaN_A | isNaN_B);
             end
             3'b000: begin // LE
-                if (isDouble) begin
-                    out_o = (lt || eq) ? 64'd1 : 64'd0;
-                    nv_o  = (isNaN_A | isNaN_B);
-                end else begin
-                    out_o = 64'd0;
-                    out_o[29] = (lt || eq);
-                end
+                    out_o = (lt || eq);
                     nv_o  = (isNaN_A | isNaN_B);
             end
             3'b100: begin // SP MIN 

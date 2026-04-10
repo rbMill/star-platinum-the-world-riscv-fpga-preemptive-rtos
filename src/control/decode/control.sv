@@ -272,7 +272,7 @@ module control (
 
         else if (fp_minmax) begin
             id_alu_group = 2'h3;
-            id_alu_ctrl  = {3'b101, funct7[0], funct3[0]};
+            id_alu_ctrl  = {3'b101, funct3[0], funct7[0]};
         end
 
         else if (fp_cmpr) begin
