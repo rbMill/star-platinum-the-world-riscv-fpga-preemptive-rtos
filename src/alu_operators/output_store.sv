@@ -3,6 +3,7 @@ module output_store (
     input   logic        rst_n,
     input   logic        ack_i,
     input   logic        valid_i,
+    input   logic        isOutputSingle_i,
     input   logic [63:0] result_i,
     input   logic [ 4:0] flags_i,
     output  logic [63:0] result_o,
@@ -37,16 +38,26 @@ module output_store (
     end
 
     always_comb begin
-        if (valid_reg) begin
+        if (valid_reg || isOutputSingle_i) begin
+            result_o = {{32{1'b1}}, result_reg[63], result_reg[59:52], result_reg[51 -: 23]};
+        end
+        else if (valid_reg || ~isOutputSingle_i) begin
             result_o = result_reg;
-            flags_o  = flags_reg;
         end
         else begin
             result_o = 0;
+        end
+    end
+
+    always_comb begin
+        if (valid_reg ) begin
+            flags_o  = flags_reg;
+        end
+        else begin
             flags_o  = 0;
         end
     end
-    
+
     always_comb begin
         valid_o = valid_reg;
     end
