@@ -74,6 +74,17 @@ package scoreboard_pkg;
             endcase
         endfunction
 
+        function real ToReal (input bit isDouble = 1, input bit [63:0] in);
+            bit [63:0] formatted_fp;
+            if (isDouble) begin
+                formatted_fp = in;
+                return $bitstoreal(formatted_fp);
+            end
+            else begin
+                formatted_fp = {in[63], 11'(in[59:52] - 127 + 1023), in[51 -: 23], 29'd0};
+                return $bitstoreal(formatted_fp);
+            end
+        endfunction
 
     endclass //scoreboard
     
