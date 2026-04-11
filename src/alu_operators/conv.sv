@@ -215,7 +215,12 @@ module conv (
                 f2i_sf_o[3] = (~addsub_out[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1]));
                 f2i_sf_o[0] = ~(~addsub_out[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1]));
             end
-            else if ((addsub_out > (ctrl_i[2] ? 31 : 30)) & ~addsub_out[12]) begin //overflow
+            else if ((ctrl_i == 5'b11000) && (op_a_i == 64'hcf000000)) begin
+                f2i_sf_o[3] = 0;
+                f2i_sf_o[0] = 0;
+                f2i_o ={{33{1'b1}}, 31'd0};
+            end
+            else if ((addsub_out > (ctrl_i[2] ? 31: 30)) & ~addsub_out[12]) begin //overflow
                 f2i_sf_o[3] = 1;
                 f2i_sf_o[0] = 0;
                 f2i_o = ctrl_i[2] ? {64{1'b1}} : (sign ? {{33{1'b1}}, 31'd0} : {31{1'b1}});    
