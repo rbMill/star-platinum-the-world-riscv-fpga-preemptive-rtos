@@ -292,7 +292,7 @@ module control (
 
         else if (fp_classify) begin
             id_alu_group = 2'h3;
-            id_alu_ctrl  = {3'b100, ~funct7[1:0]};
+            id_alu_ctrl  = {4'b1001, funct7[0]};
         end
 
         else if (fp_add_sub_mul) begin
@@ -312,7 +312,7 @@ module control (
 
         else if (i2f_move | f2i_move) begin
             id_alu_group = 2'h3;
-            id_alu_ctrl  = {1'b0, funct7[3], 3'b011};
+            id_alu_ctrl  = {1'b0, ~funct7[3], 3'b011};
         end
 
         else begin
