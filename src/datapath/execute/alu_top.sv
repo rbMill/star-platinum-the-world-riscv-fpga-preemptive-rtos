@@ -36,14 +36,14 @@ module alu_top (
     always_comb begin : SINGLE_INPUT_INSTRUCTIONS
         inputSingle = ((opgroup_i == 0) && ( (ctrl_i ==? 5'b0x10x) || (ctrl_i ==? 5'b100xx))) ||
                       ((opgroup_i == 1) && (  ctrl_i ==? 5'bxx10x)) ||
-                      ((opgroup_i == 3) && ( (ctrl_i ==? 5'b001xx) || (ctrl_i ==? 5'b00x0x) || (ctrl_i ==? 5'b01011) || (ctrl_i ==? 5'b1xx00) || (ctrl_i ==? 5'bx0xx0)));
+                      ((opgroup_i == 3) && ( (ctrl_i ==? 5'b001xx) || (ctrl_i ==? 5'b00x0x) || (ctrl_i ==? 5'b1xx00) || (ctrl_i ==? 5'bx0xx0) ));
     end
 
     logic outputSingle;
     always_comb begin : SINGLE_OUTPUT_INSTRUCTIONS
         outputSingle = ((opgroup_i == 0) && ( (ctrl_i ==? 5'b0x10x) || (ctrl_i ==? 5'b100xx))) ||
                        ((opgroup_i == 1) && (  ctrl_i ==? 5'bxx10x )) ||
-                       ((opgroup_i == 3) && ( (ctrl_i ==? 5'b001xx) || (ctrl_i ==? 5'b00x11) || (ctrl_i ==? 5'b10001) || (ctrl_i ==? 5'b11x10) || (ctrl_i ==? 5'bx01x0)));
+                       ((opgroup_i == 3) && ( (ctrl_i ==? 5'b001xx) || (ctrl_i ==? 5'b10001) || (ctrl_i ==? 5'b11x10) || (ctrl_i ==? 5'bx01x0)));
     end
 
     /****************************************************************************
