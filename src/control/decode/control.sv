@@ -103,8 +103,8 @@ module control (
         fp_add_sub_mul = ((opcode == 7'b1010011) && (funct7 ==? 7'b0000x0x)) || ((opcode ==? 7'b1010011) && (funct7 ==? 7'b000100x));
         fp_fused_mul = (opcode ==? 7'b100xx11) && (funct2 ==? 2'b0x);
         fp_div_sqrt = (opcode ==? 7'b1010011) && (funct7 ==? 7'b0x0110x);
-        i2f_move = (opcode == 7'b1010011) && (funct7 == 7'b1110000) && (rs2 == 5'h0) && (funct3 == 3'h0);
-        f2i_move = (opcode == 7'b1010011) && (funct7 == 7'b1111000) && (rs2 == 5'h0) && (funct3 == 3'h0);
+        f2i_move = (opcode == 7'b1010011) && (funct7 == 7'b1110000) && (rs2 == 5'h0) && (funct3 == 3'h0);
+        i2f_move = (opcode == 7'b1010011) && (funct7 == 7'b1111000) && (rs2 == 5'h0) && (funct3 == 3'h0);
 
         id_invalid_instr = ~(int_add_sub | int_logical | int_logical_imm | id_jump | id_fence | int_cmpr | int_mul | int_div | int_load | int_store | fp_load | fp_store | id_branch | int_upper_imm | id_csr_active | id_ecall_trig | id_ebreak_trig | id_mret_trig | fp_sign_inj | fp_minmax | fp_cmpr | f2i_conv | i2f_conv | f2f_conv | fp_classify | fp_add_sub_mul | fp_fused_mul | fp_div_sqrt | f2i_move | i2f_move);
 
