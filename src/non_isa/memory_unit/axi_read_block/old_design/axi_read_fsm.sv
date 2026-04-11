@@ -26,7 +26,7 @@ module axi_read_fsm import axi_read_pkg::*; #(
 
     always_ff @( posedge bus.axi_clock ) begin : state_update
         if (~bus.axi_reset_n)
-            state <= IDLE;
+            state <= READ_IDLE;
         else
             state <= next_state;
     end

@@ -10,7 +10,7 @@ module axi_write_data_ch #(
     input   axi_write_master_state_t        next_state,
 
     input   logic                    [7:0]  next_count,
-    input   logic                    [7:0]  next_count_match,
+    input   logic                           next_count_match,
 
     input   logic   [  AXI_DATA_WIDTH-1:0]  store_data  [0:MAX_BURST_LENGTH-1],
     input   logic   [AXI_DATA_WIDTH/8-1:0]  store_mask,
@@ -26,7 +26,7 @@ module axi_write_data_ch #(
         if (~axi_reset_n)
             axi_wdata <= (AXI_DATA_WIDTH)'(0);
         else if (next_state == WRITE_DATA)
-            axi_wdata <= store_data[next_count];
+            axi_wdata <= store_data[next_count[0]];
     end
 
 

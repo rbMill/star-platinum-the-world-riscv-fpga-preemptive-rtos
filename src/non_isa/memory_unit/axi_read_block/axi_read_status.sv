@@ -20,7 +20,7 @@ module axi_read_status #(
         if (~axi_reset_n)
             read_ready <= 1'b1;
         else
-            read_ready <= (next_state == IDLE);
+            read_ready <= (next_state == READ_IDLE);
     end
 
 

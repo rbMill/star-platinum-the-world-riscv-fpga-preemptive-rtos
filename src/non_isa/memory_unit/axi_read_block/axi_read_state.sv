@@ -18,18 +18,18 @@ module axi_read_state (
 
     always_comb begin : next_state_set
         case (state)
-            IDLE        : next_state = read_enable ? READ_ADDR : IDLE;
+            READ_IDLE   : next_state = read_enable ? READ_ADDR : READ_IDLE;
             READ_ADDR   : next_state = axi_arready ? READ_DATA : READ_ADDR;
             READ_DATA   : next_state = (axi_rvalid & count_match) ? READ_DONE : READ_DATA;
-            READ_DONE   : next_state = read_ack ? IDLE : READ_DONE;
-            default     : next_state = IDLE;
+            READ_DONE   : next_state = read_ack ? READ_IDLE : READ_DONE;
+            default     : next_state = READ_IDLE;
         endcase
     end
 
 
     always_ff @( posedge axi_clock ) begin : state_update
         if (~axi_reset_n)
-            state <= IDLE;
+            state <= READ_IDLE;
         else
             state <= next_state;
     end

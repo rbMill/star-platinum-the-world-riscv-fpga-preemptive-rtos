@@ -19,19 +19,19 @@ module axi_write_state (
 
     always_comb begin : next_state_set
         case (state)
-            IDLE        : next_state = store_enable ? WRITE_ADDR : IDLE;
+            WRITE_IDLE  : next_state = store_enable ? WRITE_ADDR : WRITE_IDLE;
             WRITE_ADDR  : next_state = axi_awready ? WRITE_DATA : WRITE_ADDR;
             WRITE_DATA  : next_state = (axi_wready & count_match) ? WRITE_RESP : WRITE_DATA;
             WRITE_RESP  : next_state = axi_bvalid ? WRITE_DONE : WRITE_RESP;
-            WRITE_DONE  : next_state = store_ack ? IDLE : WRITE_DONE;
-            default     : next_state = IDLE;
+            WRITE_DONE  : next_state = store_ack ? WRITE_IDLE : WRITE_DONE;
+            default     : next_state = WRITE_IDLE;
         endcase
     end
 
 
     always_ff @( posedge axi_clock ) begin : state_update
         if (~axi_reset_n)
-            state <= IDLE;
+            state <= WRITE_IDLE;
         else
             state <= next_state;
     end

@@ -28,11 +28,11 @@ module axi_read_comb import axi_read_pkg::*; #(
 
     always_comb begin : state_update
         case (state)
-            IDLE        :   next_state = axi_rd_valid ? READ_ADDR : IDLE;
+            READ_IDLE   :   next_state = axi_rd_valid ? READ_ADDR : READ_IDLE;
             READ_ADDR   :   next_state = axi_arready ? READ_DATA : READ_ADDR;
             READ_DATA   :   next_state = ((count == 0) & axi_rvalid & (axi_rid == AXI_ID)) ? READ_DONE : READ_DATA;
-            READ_DONE   :   next_state = IDLE;
-            default : next_state = IDLE;
+            READ_DONE   :   next_state = READ_IDLE;
+            default : next_state = READ_IDLE;
         endcase
     end
 
@@ -49,7 +49,7 @@ module axi_read_comb import axi_read_pkg::*; #(
     always_comb begin : rd_done_update
         if ((state == READ_DATA) & (count == 0) & (axi_rid == AXI_ID) & axi_rvalid)
             next_rd_done = 1'b1;
-        else if ((state == IDLE) & axi_rd_valid)
+        else if ((state == READ_IDLE) & axi_rd_valid)
             next_rd_done = 1'b0;
         else
             next_rd_done = axi_rd_done;
@@ -67,12 +67,12 @@ module axi_read_comb import axi_read_pkg::*; #(
 
 
     always_comb begin : arvalid_update
-        next_arvalid = ((state == IDLE) & axi_rd_valid) | ((state == READ_ADDR) & ~axi_arready);
+        next_arvalid = ((state == READ_IDLE) & axi_rd_valid) | ((state == READ_ADDR) & ~axi_arready);
     end
 
 
     always_comb begin : addr_val_update
-        next_addr_val = ((state == IDLE) & axi_rd_valid) ? axi_rd_addr : axi_addr_val;
+        next_addr_val = ((state == READ_IDLE) & axi_rd_valid) ? axi_rd_addr : axi_addr_val;
     end
 
 
