@@ -143,8 +143,8 @@ module fma_valid_op (
         SNAN_fromInf_MAdd = (fpa_cat == INF || fpb_cat == INF) && fpc_cat == INF && allMAdd &&
                             (((opMode == MADD ) && ((opa_i[63]  ^ opb_i[63])  ^ opc_i[63])) || 
                              ((opMode == MSUB ) && ((opa_i[63]  ^ opb_i[63]) ~^ opc_i[63])) ||
-                             ((opMode == NMADD) && ((opa_i[63] ~^ opb_i[63])  ^ opc_i[63])) ||
-                             ((opMode == NMSUB) && ((opa_i[63] ~^ opb_i[63]) ~^ opc_i[63]))
+                             ((opMode == NMSUB) && ((opa_i[63] ~^ opb_i[63])  ^ opc_i[63])) ||
+                             ((opMode == NMADD) && ((opa_i[63] ~^ opb_i[63]) ~^ opc_i[63]))
                              );
     end
 
@@ -171,15 +171,15 @@ module fma_valid_op (
     logic PosInf_fromAllInf_MAdd;
     always_comb begin
         PosInf_fromAllInf_MAdd = (opa_i[63] ^ opb_i[63]) && 
-                                 ( (~opc_i[63] && (opMode == NMADD || opMode == MSUB)) || 
-                                   ( opc_i[63] && (opMode == NMSUB || opMode == MADD)) ); 
+                                 ( (~opc_i[63] && (opMode == NMSUB || opMode == MSUB)) || 
+                                   ( opc_i[63] && (opMode == NMADD || opMode == MADD)) ); 
     end
 
     logic NegInf_fromAllInf_MAdd;
     always_comb begin
         NegInf_fromAllInf_MAdd = (opa_i[63] ~^ opb_i[63]) && 
-                                 ( ( opc_i[63] && (opMode == NMADD || opMode == MSUB)) || 
-                                   (~opc_i[63] && (opMode == NMSUB || opMode == MADD)) ); 
+                                 ( ( opc_i[63] && (opMode == NMSUB || opMode == MSUB)) || 
+                                   (~opc_i[63] && (opMode == NMADD || opMode == MADD)) ); 
     end
 
     logic Inf_fromInfC;
@@ -235,7 +235,7 @@ module fma_valid_op (
             sign = (opMode == NMADD || opMode == NMSUB) ^ (opa_i[63] ^ opb_i[63]);
         end
         else if (Inf_fromInfC) begin
-            sign = (opMode == MSUB || opMode == NMSUB) ^ opc_i[63];
+            sign = (opMode == MSUB || opMode == NMADD) ^ opc_i[63];
         end
         else begin
             sign = 0;

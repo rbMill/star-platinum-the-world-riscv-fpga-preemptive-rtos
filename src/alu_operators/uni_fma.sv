@@ -263,7 +263,7 @@ module uni_fma #(
             signc_P2 <= opb_i[63];             // For AddSub, just copy the sign from opb
         end
         else begin
-            signc_P2 <= opc_i[63];               
+            signc_P2 <= opc_i[63] ^ (ctrl_i ==? 5'b10x1x);               
         end
     end
 
