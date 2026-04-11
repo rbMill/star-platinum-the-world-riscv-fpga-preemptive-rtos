@@ -145,9 +145,9 @@ module uni_fma_test;
         end
     `endif
 
-    `ifdef VCD
+    `ifdef FST
         initial begin
-            $dumpfile("uni_fma.vcd");
+            $dumpfile("uni_fma.fst");
             $dumpvars(0, dut);
         end
     `endif
@@ -156,7 +156,7 @@ module uni_fma_test;
     longint signed signed_prod;
     int unsigned signed_a;
     longint unsigned unsigned_prod;
-    int i;
+    int i, j, k;
     int file;
 
     event rand_done;
@@ -223,82 +223,103 @@ module uni_fma_test;
                 9 : cov.d_all.constraint_mode(1);
                 10: cov.all.constraint_mode(1);       
             endcase
+            
+            if (i inside {[3 : 6]}) j = 0;
+            else                    j = 1;
 
-            repeat (TESTNUM) begin           : REPEAT_LOOP
-                in_valid_i = 0;
-                @(posedge clk);
+            for (k = j; k < 2; k++) begin : FOR_LOOP2
                 
-                void'(cov.randomize()); 
-                -> rand_done;
-                `ifdef EVENT_DISP $display("RandDone"); `endif
-
-                @(ctrl_decode);
-
-                if ( cov.ctrl inside {14, 21} ) begin
-                    // Double Operands
-                    if (cov.rm == 010) begin
-                        bin64_ops_i = '{$realtobits(+0.0), cov.op_b, cov.op_a };    
-                    end
-                    else begin
-                        bin64_ops_i = '{$realtobits(-0.0), cov.op_b, cov.op_a };    
-                    end
-                    // Single Operands
-                    singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
-                    singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
-                    bin32_ops_i = '{32'h00000000,singleB_bin, singleA_bin};
-                end
-                else if ( cov.ctrl inside {12, 13, 19, 20} ) begin
-                    // Double Operands
-                    bin64_ops_i = '{cov.op_b, cov.op_a, $realtobits(1.0)};
-
-                    // Single Operands
-                    singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
-                    singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
-                    bin32_ops_i = '{singleB_bin, singleA_bin, 32'h3F800000};
+                if (i == 10) begin
+                    cov.constraint_isDoubleOnly = 2;
                 end
                 else begin
-                    // Double Operands
-                    bin64_ops_i = '{cov.op_c, cov.op_b, cov.op_a};
-
-                    // Single Operands
-                    singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
-                    singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
-                    singleC_bin = {cov.op_c[63], cov.op_c[52 +: 8], cov.op_c[51 -: 23]};
-                    bin32_ops_i = '{singleC_bin, singleB_bin, singleA_bin};
+                    cov.constraint_isDoubleOnly = k;
                 end
 
-                // Some Reference Model Input Signal
-                rnd_mode_i = fpnew_pkg::roundmode_e'(cov.rm);
-                case (cov.ctrl)
-                    12, 13, 19, 20: op_i = fpnew_pkg::ADD;
-                    14, 21        : op_i = fpnew_pkg::MUL;
-                    15, 16, 22, 23: op_i = fpnew_pkg::FMADD;
-                    17, 18, 24, 25: op_i = fpnew_pkg::FNMSUB;
-                    default: op_i = fpnew_pkg::ADD;
-                endcase
+                repeat (TESTNUM) begin           : REPEAT_LOOP
+                    in_valid_i = 0;
+                    @(posedge clk);
+                    
+                    `ifdef SAMPLE
+                        cov.ctrl = 14;
+                        cov.rm   = 3'b011;
+                        cov.op_a = 64'h07d2377660000000;
+                        cov.op_b = 64'h002c1b2d00000000;
+                    `else
+                        void'(cov.randomize()); 
+                    `endif
 
-                case (cov.ctrl)
-                    12, 15, 17, 19, 22, 24:  op_mod_i = 0;
-                    default: op_mod_i = 1;
-                endcase
+                    -> rand_done;
+                    `ifdef EVENT_DISP $display("RandDone"); `endif
 
-                in_valid_i = 1;
+                    @(ctrl_decode);
 
-                // wait_FPevent();
+                    if ( cov.ctrl inside {14, 21} ) begin
+                        // Double Operands
+                        if (cov.rm == 3'b010) begin
+                            bin64_ops_i = '{$realtobits(+0.0), cov.op_b, cov.op_a };    
+                        end
+                        else begin
+                            bin64_ops_i = '{$realtobits(-0.0), cov.op_b, cov.op_a };    
+                        end
+                        // Single Operands
+                        singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
+                        singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
+                        bin32_ops_i = '{32'h00000000,singleB_bin, singleA_bin};
+                    end
+                    else if ( cov.ctrl inside {12, 13, 19, 20} ) begin
+                        // Double Operands
+                        bin64_ops_i = '{cov.op_b, cov.op_a, $realtobits(1.0)};
 
-                // // Delay to allow the reference model to process the inputs
-                case (cov.ctrl) inside
-                    [ 0: 1], [6:11] : wait(valid_int.triggered);                // For 1-Cycle Operations
-                    [ 2: 5]         : @(posedge valid_o_dut);
-                    [12:18]         : wait( valid_o_32 && valid_o_dut );
-                    [19:25]         : wait( valid_o_64 && valid_o_dut );
-                endcase
-                -> valid_actout;
-                `ifdef EVENT_DISP $display("ValidActOut"); `endif
+                        // Single Operands
+                        singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
+                        singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
+                        bin32_ops_i = '{singleB_bin, singleA_bin, 32'h3F800000};
+                    end
+                    else begin
+                        // Double Operands
+                        bin64_ops_i = '{cov.op_c, cov.op_b, cov.op_a};
 
-                @(assert_done);
+                        // Single Operands
+                        singleA_bin = {cov.op_a[63], cov.op_a[52 +: 8], cov.op_a[51 -: 23]};
+                        singleB_bin = {cov.op_b[63], cov.op_b[52 +: 8], cov.op_b[51 -: 23]};
+                        singleC_bin = {cov.op_c[63], cov.op_c[52 +: 8], cov.op_c[51 -: 23]};
+                        bin32_ops_i = '{singleC_bin, singleB_bin, singleA_bin};
+                    end
 
-            end                         : REPEAT_LOOP
+                    // Some Reference Model Input Signal
+                    rnd_mode_i = fpnew_pkg::roundmode_e'(cov.rm);
+                    case (cov.ctrl)
+                        12, 13, 19, 20: op_i = fpnew_pkg::ADD;
+                        14, 21        : op_i = fpnew_pkg::MUL;
+                        15, 16, 22, 23: op_i = fpnew_pkg::FMADD;
+                        17, 18, 24, 25: op_i = fpnew_pkg::FNMSUB;
+                        default: op_i = fpnew_pkg::ADD;
+                    endcase
+
+                    case (cov.ctrl)
+                        12, 15, 18, 19, 22, 25:  op_mod_i = 0;
+                        default: op_mod_i = 1;
+                    endcase
+
+                    in_valid_i = 1;
+
+                    // wait_FPevent();
+
+                    // // Delay to allow the reference model to process the inputs
+                    case (cov.ctrl) inside
+                        [ 0:11] : wait(valid_int.triggered);                // For 1-Cycle Operations
+                        [12:18] : wait( valid_o_32 && valid_o_dut );
+                        [19:25] : wait( valid_o_64 && valid_o_dut );
+                    endcase
+                    -> valid_actout;
+                    `ifdef EVENT_DISP $display("ValidActOut"); `endif
+
+                    @(assert_done);
+
+                end                         : REPEAT_LOOP
+
+            end     : FOR_LOOP2
 
             case (i)
                 0 : $display("INTEGER COMPARISON DONE");
@@ -416,6 +437,7 @@ module uni_fma_test;
                                                                     ASSERTION
     ********************************************************************************************************************************************/
     bit assert_signal;
+    bit isDouble;
     initial begin
 
         file = $fopen("test/tb_results/uni_fma.txt");
@@ -424,6 +446,8 @@ module uni_fma_test;
         forever begin
             @(valid_expout);
             assert_signal = 1;
+
+            isDouble = cov_ctrl inside {[19:25]};
 
             assert( isCorrect ) begin
             end
@@ -437,13 +461,13 @@ module uni_fma_test;
                     $display("  Out Ref_Model == Out DUT : %s", (dut_out64 == ref_result) ? "YES" : "NO");
                     $display("Flag Ref_Model == Flag DUT : %s", (dut_flags == ref_flags) ? "YES" : "NO");
                     $display("\nCTRL: %-s %b RM: %3s OpA: %g OpB: %g", 
-                    ctrl_str[cov.ctrl], dut.ctrl_i, rm_str[cov.rm], $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
-                    $display("                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
-                    $display("            DUT_OpA: %s  %g", score.ToReadableBinary(dut.opa_i, datatype), $bitstoreal(dut.opa_i));
-                    $display("                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), $bitstoreal(cov.op_b));
-                    $display("            DUT_OpB: %s  %g", score.ToReadableBinary(dut.opb_i, datatype), $bitstoreal(dut.opb_i));
-                    $display("                OpC: %s  %g", score.ToReadableBinary(cov.op_c, datatype), $bitstoreal(cov.op_c));
-                    $display("            DUT_OpC: %s  %g", score.ToReadableBinary(dut.opc_i, datatype), $bitstoreal(dut.opc_i));
+                    ctrl_str[cov.ctrl], dut.ctrl_i, rm_str[cov.rm], score.ToReal(isDouble, cov.op_a), score.ToReal(isDouble, cov.op_b));
+                    $display("                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), score.ToReal(isDouble, cov.op_a));
+                    $display("            DUT_OpA: %s  %g", score.ToReadableBinary(dut.opa_i, datatype), score.ToReal(isDouble, dut.opa_i));
+                    $display("                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), score.ToReal(isDouble, cov.op_b));
+                    $display("            DUT_OpB: %s  %g", score.ToReadableBinary(dut.opb_i, datatype), score.ToReal(isDouble, dut.opb_i));
+                    $display("                OpC: %s  %g", score.ToReadableBinary(cov.op_c, datatype), score.ToReal(isDouble, cov.op_c));
+                    $display("            DUT_OpC: %s  %g", score.ToReadableBinary(dut.opc_i, datatype), score.ToReal(isDouble, dut.opc_i));
                     $display("           MulMantA: %b"    , dut.mul.opa_i);
                     $display("           MulMantB: %b"    , dut.mul.opb_i);
                     $display("           MulMantO: %b"    , dut.mul.prod_o);
@@ -472,12 +496,12 @@ module uni_fma_test;
                     $display("         NormMant_o: %b"    , dut.mant_P5);
                     $display("          NormExp_o: %d"    , dut.expab_P5);
                     $display("          NormGRS_o: %b"    , dut.grs_P5);
-                    $display("            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
-                    $display("       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
+                    $display("            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), score.ToReal(isDouble, dut_out64));
+                    $display("       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), score.ToReal(isDouble, ref_result));
                     $display("          DUT Flags: %b", dut_flags);
                     $display("     RefModel Flags: %b", ref_flags);
                                         
-                    $display("         Error Diff: %g", $bitstoreal(ref_result) - $bitstoreal(dut_out64));
+                    $display("         Error Diff: %g", score.ToReal(isDouble, ref_result) - score.ToReal(isDouble, dut_out64));
                     $display("  Binary Error Diff: %d", ref_result - dut_out64);
 
                 `else
@@ -488,13 +512,13 @@ module uni_fma_test;
                     $fdisplay(file, "Flag Ref_Model == Flag DUT : %s", (dut_flags == ref_flags) ? "YES" : "NO");
 
                     $fdisplay(file, "\nCTRL: %-s %b RM: %3s OpA: %g OpB: %g", 
-                    ctrl_str[cov.ctrl], dut.ctrl_i, rm_str[cov.rm], $bitstoreal(cov.op_a), $bitstoreal(cov.op_b));
-                    $fdisplay(file, "                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), $bitstoreal(cov.op_a));
-                    $fdisplay(file, "            DUT_OpA: %s  %g", score.ToReadableBinary(dut.opa_i, datatype), $bitstoreal(dut.opa_i));
-                    $fdisplay(file, "                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), $bitstoreal(cov.op_b));
-                    $fdisplay(file, "            DUT_OpB: %s  %g", score.ToReadableBinary(dut.opb_i, datatype), $bitstoreal(dut.opb_i));
-                    $fdisplay(file, "                OpC: %s  %g", score.ToReadableBinary(cov.op_c, datatype), $bitstoreal(cov.op_c));
-                    $fdisplay(file, "            DUT_OpC: %s  %g", score.ToReadableBinary(dut.opc_i, datatype), $bitstoreal(dut.opc_i));
+                    ctrl_str[cov.ctrl], dut.ctrl_i, rm_str[cov.rm], score.ToReal(isDouble, cov.op_a), score.ToReal(isDouble, cov.op_b));
+                    $fdisplay(file, "                OpA: %s  %g", score.ToReadableBinary(cov.op_a, datatype), score.ToReal(isDouble, cov.op_a));
+                    $fdisplay(file, "            DUT_OpA: %s  %g", score.ToReadableBinary(dut.opa_i, datatype), score.ToReal(isDouble, dut.opa_i));
+                    $fdisplay(file, "                OpB: %s  %g", score.ToReadableBinary(cov.op_b, datatype), score.ToReal(isDouble, cov.op_b));
+                    $fdisplay(file, "            DUT_OpB: %s  %g", score.ToReadableBinary(dut.opb_i, datatype), score.ToReal(isDouble, dut.opb_i));
+                    $fdisplay(file, "                OpC: %s  %g", score.ToReadableBinary(cov.op_c, datatype), score.ToReal(isDouble, cov.op_c));
+                    $fdisplay(file, "            DUT_OpC: %s  %g", score.ToReadableBinary(dut.opc_i, datatype), score.ToReal(isDouble, dut.opc_i));
                     $fdisplay(file, "      Special Cases: %b"    , dut.op_checker_isSpecial);
                     $fdisplay(file, "             FPCatA: %b"    , dut.op_checker.fpa_cat);
                     $fdisplay(file, "             FPCatB: %b"    , dut.op_checker.fpb_cat);
@@ -526,12 +550,12 @@ module uni_fma_test;
                     $fdisplay(file, "         NormMant_o: %b"    , dut.mant_P5);
                     $fdisplay(file, "          NormExp_o: %d"    , dut.expab_P5);
                     $fdisplay(file, "          NormGRS_o: %b"    , dut.grs_P5);
-                    $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), $bitstoreal(dut_out64));
-                    $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), $bitstoreal(ref_result));
+                    $fdisplay(file, "            DUT Out: %s  %g", score.ToReadableBinary(dut_out64, datatype), score.ToReal(isDouble, dut_out64));
+                    $fdisplay(file, "       RefModel_Out: %s  %g", score.ToReadableBinary(ref_result, datatype), score.ToReal(isDouble, ref_result));
                     $fdisplay(file, "          DUT Flags: %b", dut_flags);
                     $fdisplay(file, "     RefModel Flags: %b", ref_flags);
                                                                 
-                    $fdisplay(file, "         Error Diff: %g", $bitstoreal(ref_result) - $bitstoreal(dut_out64));
+                    $fdisplay(file, "         Error Diff: %g", score.ToReal(isDouble, ref_result) - score.ToReal(isDouble, dut_out64));
                     $fdisplay(file, "  Binary Error Diff: %d", ref_result - dut_out64);
                 `endif
 

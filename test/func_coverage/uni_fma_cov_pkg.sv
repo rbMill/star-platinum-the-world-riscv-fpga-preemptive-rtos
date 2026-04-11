@@ -59,13 +59,15 @@ import param::MIN_COVER;
         bit fp_s_cnan_o;
         bit fp_d_cnan_o;
 
-        `ifdef DOUBLE
-             int        constraint_isDoubleOnly = 1;
-        `elsif SINGLE
-             int        constraint_isDoubleOnly = 0;
-        `else
-             int        constraint_isDoubleOnly = 2;
-        `endif
+        int constraint_isDoubleOnly = 0;
+        
+        // `ifdef DOUBLE
+        //      int        constraint_isDoubleOnly = 1;
+        // `elsif SINGLE
+        //      int        constraint_isDoubleOnly = 0;
+        // `else
+        //      int        constraint_isDoubleOnly = 2;
+        // `endif
         
         typedef enum int { 
             FPC_NORM,  
