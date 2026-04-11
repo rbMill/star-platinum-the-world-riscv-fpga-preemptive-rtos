@@ -1,17 +1,16 @@
 module load_buffer #(
-    parameter logic [7:0]   AXI_ID = 8'b0
+    parameter AXI_ID_WIDTH     = 8,
+    parameter AXI_ADDR_WIDTH   = 32,
+    parameter AXI_DATA_WIDTH   = 32,
+    parameter AXI_USER_WIDTH   = 32,
+
+    parameter AXI_ID = 0
 ) (
     axi_if  bus,
 
     input   logic           clock,
     input   logic           reset_n,
     input   logic           mm_stall,
-    // input   logic           if_stall,
-    // input   logic           id_stall,
-    // input   logic           id_flush,
-    // input   logic   [31:0]  fetch_addr,
-    // output  logic   [31:0]  fetch_data,
-    // output  logic           fetch_valid,
     input   logic   [31:0]  load_addr,
     input   logic   [ 2:0]  load_size,
     input   logic           load_enable,
@@ -19,164 +18,103 @@ module load_buffer #(
     output  logic           load_ready
 );
 
-    // logic   [31:0]  fetch_buffer    [0:7];
-    logic   [31:0]  mem_buffer      [0:7];
+    localparam MAX_BURST_LENGTH = 2;
 
-    logic   [31:0]  axi_rd_out      [0:7];
+    logic   [AXI_DATA_WIDTH-1:0]    read_data   [0:MAX_BURST_LENGTH-1];
 
-    logic   [31:0]  axi_rd_addr;
-    logic           axi_rd_valid;
-    logic   [ 2:0]  axi_rd_length;
-    logic   [ 2:0]  axi_rd_size;
-    logic   [31:0]  axi_addr_val;
-    logic           axi_rd_done;
-
-    // logic   [31:0]  loaded_addr;
-    // logic   [31:0]  base_addr;
-    // logic   [ 2:0]  offset;
-
-
-    logic   [63:0]  data_format;
+    logic   [AXI_ADDR_WIDTH-1:0]    start_address;
+    logic                  [7:0]    length;
+    logic                  [2:0]    size;
 
 
     axi_read_top #(
-        .AXI_ID (AXI_ID)
-    ) axi_rd (.*);
+        .AXI_ID_WIDTH   (AXI_ID_WIDTH),
+        .AXI_ADDR_WIDTH (AXI_ADDR_WIDTH),
+        .AXI_DATA_WIDTH (AXI_DATA_WIDTH),
+        .AXI_USER_WIDTH (AXI_USER_WIDTH),
+        .MAX_BURST_LENGTH(MAX_BURST_LENGTH),
+        .AXI_ID         (AXI_ID)
+    ) axi_read (
+        .*,
+        .start_address  (load_addr),
+        .read_enable    (load_enable),
+        .read_ready     (),
+        .read_error     (),
+        .read_addr      (),
+        .read_valid     (load_ready),
+        .read_ack       (~mm_stall),
+        .axi_clock      (bus.axi_clock),
+        .axi_reset_n    (bus.axi_reset_n),
+        .axi_arid       (bus.axi_arid),
+        .axi_araddr     (bus.axi_araddr),
+        .axi_arlen      (bus.axi_arlen),
+        .axi_arsize     (bus.axi_arsize),
+        .axi_arburst    (bus.axi_arburst),
+        .axi_arlock     (bus.axi_arlock),
+        .axi_arprot     (bus.axi_arprot),
+        .axi_aruser     (bus.axi_aruser),
+        .axi_arvalid    (bus.axi_arvalid),
+        .axi_arready    (bus.axi_arready),
+        .axi_rid        (bus.axi_rid),
+        .axi_rdata      (bus.axi_rdata),
+        .axi_rresp      (bus.axi_rresp),
+        .axi_rlast      (bus.axi_rlast),
+        .axi_rvalid     (bus.axi_rvalid),
+        .axi_rready     (bus.axi_rready)
+    );
 
 
-    // always_comb begin : control_signals_update
-    //     base_addr = {fetch_addr[31:5], 5'b0};
-    //     offset = fetch_addr[4:2];
-    //     fetch_valid = (loaded_addr == base_addr);
-    // end
+    always_comb begin : length_update
+        length = 8'(&load_size);
+    end
 
 
-    always_comb begin : data_format_update
+    always_comb begin : size_update
+        if (&load_size)
+            size = 3'b10;
+        else
+            size = {1'b0, load_size[1:0]};
+    end
+
+
+    always_comb begin : load_data_update
         casez (load_size)
             3'b000 : case (load_addr[1:0])
-                2'b00  : data_format = {32'b0, {24{axi_rd_out[0][ 7]}}, axi_rd_out[0][ 7: 0]};
-                2'b01  : data_format = {32'b0, {24{axi_rd_out[0][15]}}, axi_rd_out[0][15: 8]};
-                2'b10  : data_format = {32'b0, {24{axi_rd_out[0][23]}}, axi_rd_out[0][23:16]};
-                2'b11  : data_format = {32'b0, {24{axi_rd_out[0][31]}}, axi_rd_out[0][31:24]};
-                default: data_format = 64'bX;
+                2'b00  : load_data = {32'b0, {24{read_data[0][ 7]}}, read_data[0][ 7: 0]};
+                2'b01  : load_data = {32'b0, {24{read_data[0][15]}}, read_data[0][15: 8]};
+                2'b10  : load_data = {32'b0, {24{read_data[0][23]}}, read_data[0][23:16]};
+                2'b11  : load_data = {32'b0, {24{read_data[0][31]}}, read_data[0][31:24]};
+                default: load_data = 64'bX;
             endcase
 
             3'b001 : case (load_addr[1:0])
-                2'b00  : data_format = {32'b0, {16{axi_rd_out[0][15]}}, axi_rd_out[0][15: 0]};
-                2'b10  : data_format = {32'b0, {16{axi_rd_out[0][31]}}, axi_rd_out[0][31:16]};
-                default: data_format = 64'bX;
+                2'b00  : load_data = {32'b0, {16{read_data[0][15]}}, read_data[0][15: 0]};
+                2'b10  : load_data = {32'b0, {16{read_data[0][31]}}, read_data[0][31:16]};
+                default: load_data = 64'bX;
             endcase
 
-            3'b01z : data_format = {32'b0, axi_rd_out[0]};
+            3'b01z : load_data = {32'b0, read_data[0]};
 
             3'b100 : case (load_addr[1:0])
-                2'b00  : data_format = {56'b0, axi_rd_out[0][ 7: 0]};
-                2'b01  : data_format = {56'b0, axi_rd_out[0][15: 8]};
-                2'b10  : data_format = {56'b0, axi_rd_out[0][23:16]};
-                2'b11  : data_format = {56'b0, axi_rd_out[0][31:24]};
-                default: data_format = 64'bX;
+                2'b00  : load_data = {56'b0, read_data[0][ 7: 0]};
+                2'b01  : load_data = {56'b0, read_data[0][15: 8]};
+                2'b10  : load_data = {56'b0, read_data[0][23:16]};
+                2'b11  : load_data = {56'b0, read_data[0][31:24]};
+                default: load_data = 64'bX;
             endcase
 
             3'b101 : case (load_addr[1:0])
-                2'b00  : data_format = {56'b0, axi_rd_out[0][15: 0]};
-                2'b10  : data_format = {56'b0, axi_rd_out[0][31:16]};
-                default: data_format = 64'bX;
+                2'b00  : load_data = {56'b0, read_data[0][15: 0]};
+                2'b10  : load_data = {56'b0, read_data[0][31:16]};
+                default: load_data = 64'bX;
             endcase
 
-            3'b110 : data_format = {{32{1'b1}},axi_rd_out[0]};
-            3'b111 : data_format = {axi_rd_out[1], axi_rd_out[0]};
+            3'b110 : load_data = {{32{1'b1}}, read_data[0]};
+            3'b111 : load_data = {read_data[1], read_data[0]};
 
-            default: data_format = 64'bX;
+            default: load_data = 64'bX;
         endcase
     end
-
-
-    // always_ff @( posedge clock ) begin : fetch_data_update
-    //     if (~reset_n)
-    //         fetch_data <= 32'h0000_0013;
-    //     else if (id_stall)
-    //         fetch_data <= fetch_data;
-    //     else if (id_flush)
-    //         fetch_data <= 32'h0000_0013;
-    //     else if (loaded_addr == base_addr)
-    //         fetch_data <= fetch_buffer[offset];
-    // end
-
-
-    // always_ff @( posedge clock ) begin : fetch_buffer_update
-    //     if ((base_addr == axi_rd_addr) & axi_rd_done)
-    //         fetch_buffer <= axi_rd_out;
-    // end
-
-
-    always_ff @( posedge clock ) begin : load_data_update
-        if (~reset_n)
-            load_data <= 64'b0;
-        else if (axi_rd_done & (load_addr == axi_rd_addr))
-            load_data <= data_format;
-    end
-
-
-    always_ff @( posedge clock ) begin : load_ready_update
-        if (~reset_n)
-            load_ready <= 1'b0;
-        else if (~mm_stall)
-            load_ready <= 1'b0;
-        else if (axi_rd_done & (load_addr == axi_addr_val))
-            load_ready <= 1'b1;
-    end
-
-
-    always_ff @(  posedge clock ) begin : axi_rd_addr_update
-        if (~reset_n)
-            axi_rd_addr <= 32'b0;
-        // else if (base_addr != loaded_addr)
-        //     axi_rd_addr <= axi_rd_done ? load_addr : base_addr;
-        else if (load_enable)
-            axi_rd_addr <= load_addr;
-    end
-
-
-    always_ff @( posedge clock ) begin : axi_rd_valid_update
-        if (~reset_n)
-            axi_rd_valid <= 1'b0;
-        // else if (axi_rd_done)
-        //     axi_rd_valid <= 1'b0;
-        // else if (base_addr != loaded_addr)
-        //     axi_rd_valid <= 1'b1;
-        else if (load_ready)
-            axi_rd_valid <= 1'b0;
-        else if (load_enable)
-            axi_rd_valid <= 1'b1;
-    end
-
-
-    always_ff @( posedge clock ) begin : axi_rd_length_update
-        if (~reset_n)
-            axi_rd_length <= 3'b0;
-        // else if (axi_rd_done & load_enable)
-        //     axi_rd_length <= 3'h0;
-        else if (load_enable /*& (load_addr != axi_rd_addr)*/)
-            axi_rd_length <= (load_size == 3'b111) ? 3'h1 : 3'h0;
-    end
-
-
-    always_ff @( posedge clock ) begin : axi_rd_size_update
-        if (~reset_n)
-            axi_rd_size <= 3'b0;
-        // else if (base_addr != loaded_addr)
-        //     axi_rd_size <= 3'h2;
-        else if (load_enable)
-            axi_rd_size <= (load_size ==? 3'b11z) ? 3'b010 : {1'b0, load_size[1:0]};
-    end
-
-
-    // always_ff @( posedge clock ) begin : loaded_addr_update
-    //     if (~reset_n)
-    //         loaded_addr <= 32'hFF_FF_FF_FF;
-    //     else if ((base_addr == axi_rd_addr) & (base_addr != loaded_addr) & axi_rd_done)
-    //         loaded_addr <= base_addr;
-    // end
 
     
 endmodule

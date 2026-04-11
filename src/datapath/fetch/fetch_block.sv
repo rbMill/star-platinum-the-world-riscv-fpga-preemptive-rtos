@@ -1,5 +1,10 @@
 module fetch_block #(
-    parameter logic [7:0]   AXI_ID = 8'b0
+    parameter AXI_ID_WIDTH     = 8,
+    parameter AXI_ADDR_WIDTH   = 32,
+    parameter AXI_DATA_WIDTH   = 32,
+    parameter AXI_USER_WIDTH   = 32,
+
+    parameter AXI_ID = 0
 ) (
     axi_if  bus,
 
@@ -12,16 +17,18 @@ module fetch_block #(
     output  logic           fetch_valid
 );
 
-    logic   [31:0]  fetch_buffer_h    [0:7];
-    logic   [31:0]  fetch_buffer_l    [0:7];
-    logic   [31:0]  axi_rd_out      [0:7];
+    localparam MAX_BURST_LENGTH = 8;
 
-    logic   [31:0]  axi_rd_addr;
-    logic           axi_rd_valid;
-    logic   [ 2:0]  axi_rd_length;
-    logic   [ 2:0]  axi_rd_size;
-    logic   [31:0]  axi_addr_val;
-    logic           axi_rd_done;
+    logic   [31:0]  fetch_buffer_h  [0:MAX_BURST_LENGTH-1];
+    logic   [31:0]  fetch_buffer_l  [0:MAX_BURST_LENGTH-1];
+    logic   [31:0]  read_data       [0:MAX_BURST_LENGTH-1];
+
+    logic   [31:0]  start_address;
+    logic           read_enable;
+    // logic   [ 2:0]  axi_rd_length;
+    // logic   [ 2:0]  axi_rd_size;
+    logic   [31:0]  read_addr;
+    logic           read_valid;
 
     logic   [31:0]  loaded_addr_l;
     logic   [31:0]  loaded_addr_h;
@@ -30,8 +37,38 @@ module fetch_block #(
 
 
     axi_read_top #(
-        .AXI_ID (AXI_ID)
-    ) axi_read (.*);
+        .AXI_ID_WIDTH   (AXI_ID_WIDTH),
+        .AXI_ADDR_WIDTH (AXI_ADDR_WIDTH),
+        .AXI_DATA_WIDTH (AXI_DATA_WIDTH),
+        .AXI_USER_WIDTH (AXI_USER_WIDTH),
+        .MAX_BURST_LENGTH(MAX_BURST_LENGTH),
+        .AXI_ID         (AXI_ID)
+    ) axi_read (
+        .*,
+        .length (8'h7),
+        .size   (3'h2),
+        .read_ready (),
+        .read_error (),
+        .read_ack   (1'b1),
+        .axi_clock  (bus.axi_clock),
+        .axi_reset_n(bus.axi_reset_n),
+        .axi_arid   (bus.axi_arid),
+        .axi_araddr (bus.axi_araddr),
+        .axi_arlen  (bus.axi_arlen),
+        .axi_arsize (bus.axi_arsize),
+        .axi_arburst(bus.axi_arburst),
+        .axi_arlock (bus.axi_arlock),
+        .axi_arprot (bus.axi_arprot),
+        .axi_aruser (bus.axi_aruser),
+        .axi_arvalid(bus.axi_arvalid),
+        .axi_arready(bus.axi_arready),
+        .axi_rid    (bus.axi_rid),
+        .axi_rdata  (bus.axi_rdata),
+        .axi_rresp  (bus.axi_rresp),
+        .axi_rlast  (bus.axi_rlast),
+        .axi_rvalid (bus.axi_rvalid),
+        .axi_rready (bus.axi_rready)
+    );
 
 
     always_comb begin : control_signals_update
@@ -46,7 +83,7 @@ module fetch_block #(
             loaded_addr_l <= 32'hFF_FF_FF_FF;
         else if (base_addr == loaded_addr_h)
             loaded_addr_l <= loaded_addr_h;
-        else if (axi_rd_done & (base_addr == axi_addr_val))
+        else if (read_valid & (base_addr == read_addr))
             loaded_addr_l <= base_addr;
     end
 
@@ -56,7 +93,7 @@ module fetch_block #(
             loaded_addr_h <= 32'hFF_FF_FF_FF;
         else if (loaded_addr_l == (base_addr + 32'h20))
             loaded_addr_h <= loaded_addr_l;
-        else if (axi_rd_done & ((base_addr + 32'h20) == axi_addr_val))
+        else if (read_valid & ((base_addr + 32'h20) == read_addr))
             loaded_addr_h <= base_addr + 32'h20;
     end
 
@@ -76,53 +113,53 @@ module fetch_block #(
     always_ff @( posedge clock ) begin : fetch_buffer_l_update
         if (base_addr == loaded_addr_h)
             fetch_buffer_l <= fetch_buffer_h;
-        else if ((base_addr == axi_addr_val) & axi_rd_done)
-            fetch_buffer_l <= axi_rd_out;
+        else if ((base_addr == read_addr) & read_valid)
+            fetch_buffer_l <= read_data;
     end
 
 
     always_ff @( posedge clock ) begin : fetch_buffer_h_update
         if (((base_addr + 32'h20) == loaded_addr_l))
             fetch_buffer_h <= fetch_buffer_l;
-        if (((base_addr + 32'h20) == axi_addr_val) & axi_rd_done)
-            fetch_buffer_h <= axi_rd_out;
+        if (((base_addr + 32'h20) == read_addr) & read_valid)
+            fetch_buffer_h <= read_data;
     end
 
 
     always_ff @( posedge clock ) begin : axi_rd_addr_update
         if (~reset_n)
-            axi_rd_addr <= 32'b0;
-        else if (axi_rd_done)
-            axi_rd_addr <= (base_addr == axi_addr_val) ? base_addr + 32'h20 : base_addr;
+            start_address <= 32'b0;
+        else if (read_valid)
+            start_address <= (base_addr == read_addr) ? base_addr + 32'h20 : base_addr;
         else if (base_addr != loaded_addr_l)
-            axi_rd_addr <= base_addr;
+            start_address <= base_addr;
         else if ((base_addr + 32'h20) != loaded_addr_h)
-            axi_rd_addr <= base_addr + 32'h20;
+            start_address <= base_addr + 32'h20;
     end
 
 
     always_ff @( posedge clock ) begin : axi_rd_valid_update
         if (~reset_n)
-            axi_rd_valid <= 1'b0;
+            read_enable <= 1'b0;
         else if (base_addr != loaded_addr_l)
-            axi_rd_valid <= 1'b1;
+            read_enable <= 1'b1;
         else if ((base_addr + 32'h20) != loaded_addr_h)
-            axi_rd_valid <= 1'b1;
+            read_enable <= 1'b1;
         else
-            axi_rd_valid <= 1'b0;
+            read_enable <= 1'b0;
     end
 
 
-    always_ff @( posedge clock ) begin : axi_rd_length_update
-        if (~reset_n)
-            axi_rd_length <= 3'h7;
-    end
+    // always_ff @( posedge clock ) begin : axi_rd_length_update
+    //     if (~reset_n)
+    //         axi_rd_length <= 3'h7;
+    // end
 
 
-    always_ff @( posedge clock ) begin : axi_rd_size_update
-        if (~reset_n)
-            axi_rd_size <= 3'h2;
-    end
+    // always_ff @( posedge clock ) begin : axi_rd_size_update
+    //     if (~reset_n)
+    //         axi_rd_size <= 3'h2;
+    // end
 
 
     always_comb begin : axi_bus_write_set
