@@ -1,3 +1,5 @@
+import axi_write_pkg::*;
+
 module axi_write_addr_ch #(
     parameter AXI_ID_WIDTH = 8,
     parameter AXI_ADDR_WIDTH = 32,
