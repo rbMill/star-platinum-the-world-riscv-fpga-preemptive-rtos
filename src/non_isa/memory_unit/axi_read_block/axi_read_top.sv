@@ -60,7 +60,7 @@ module axi_read_top #(
         .AXI_ADDR_WIDTH (AXI_ADDR_WIDTH)
     ) status_block (.*);
 
-    axi_burst_cntr  burst_cntr      (.*, .next_count_match ());
+    axi_burst_cntr  burst_cntr      (.*, .next_count(), .next_count_match ());
 
     axi_read_addr_ch #(
         .AXI_ID_WIDTH   (AXI_ID_WIDTH),

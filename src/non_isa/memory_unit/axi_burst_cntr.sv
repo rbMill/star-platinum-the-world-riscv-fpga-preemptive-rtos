@@ -8,13 +8,10 @@ module axi_burst_cntr (
     input   logic               count_increment,
     
     output  logic   [7:0]       count,
+    output  logic   [7:0]       next_count,
     output  logic               count_match,
     output  logic               next_count_match
 );
-
-
-    logic [7:0] next_count;
-
 
     always_comb begin : next_count_set
         if (count_reset)
