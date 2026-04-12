@@ -12,7 +12,7 @@ module output_store (
 );
 
     logic valid_reg;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk ) begin
         if (!rst_n) begin
             valid_reg <= 0;
         end
@@ -26,7 +26,7 @@ module output_store (
 
     logic [63:0] result_reg;
     logic [ 4:0] flags_reg;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk ) begin
         if (!rst_n) begin
             result_reg  <= 0;
             flags_reg   <= 0;

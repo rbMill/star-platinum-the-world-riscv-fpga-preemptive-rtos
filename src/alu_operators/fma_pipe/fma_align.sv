@@ -34,7 +34,7 @@ module fma_align (
 );
 
     logic state;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if(!rst_n) begin
             state <= 0;
         end
@@ -144,7 +144,7 @@ module fma_align (
                          .mode_i(1),
                          .out(addsub_o));
 
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             exp_diff <= 0;
         end
@@ -198,7 +198,7 @@ module fma_align (
                             .out(bshift_o));
 
     logic [ 0: -107] aligned_mant_buf;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             aligned_mant_buf <= 0;
         end
