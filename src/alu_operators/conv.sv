@@ -303,28 +303,27 @@ module conv (
                       .grs_o(grs_bits));      
 
     always_comb begin : FP32_TO_FP64_OUT
-        if (|op_a_i[62:0]) begin
-            spdp_sf_o[2:0] = 0;
-            if (~|op_a_i[59:52]) begin
-                spdp_o = {sign, final_exp, normalized};
-                spdp_sf_o[3] = 0; 
-            end
-            else if (&op_a_i[59:52] & |op_a_i[51:28]) begin
-                spdp_o = {1'b0, {12{1'b1}}, 51'd0};
-                spdp_sf_o[3] = op_a_i[51] ? 0 : 1;
-            end
-            else if (&op_a_i[59:52]) begin
-                spdp_o = {sign, 11'b11111111111, 52'd0};
-                spdp_sf_o[3] = 0;
-            end
-            else begin
-                spdp_o = {sign, addsub_out[10:0], op_a_i[51-:23], 29'd0};
-                spdp_sf_o[3] = 0;
-            end
+        spdp_sf_o[2:0] = 3'd0;
+
+        if (~|op_a_i[62:0]) begin 
+            spdp_o = {sign, 63'd0}; 
+            spdp_sf_o[3] = 1'd0;
+        end
+        else if (~|op_a_i[59:52] && |op_a_i[51:29]) begin
+            spdp_o = {sign, final_exp, normalized};
+            spdp_sf_o[3] = 0; 
+        end
+        else if (&op_a_i[59:52] && ~|op_a_i[51:28]) begin
+            spdp_o = {sign, 11'b11111111111, 52'd0};
+            spdp_sf_o[3] = 0;
+        end
+        else if (&op_a_i[59:52] && |op_a_i[51:28]) begin
+            spdp_o = {1'b0, {12{1'b1}}, 51'd0};
+            spdp_sf_o[3] = op_a_i[51] ? 0 : 1;
         end
         else begin
-            spdp_o = {sign, 63'd0}; 
-            spdp_sf_o = 4'd0;
+            spdp_o = {sign, addsub_out[10:0], op_a_i[51-:23], 29'd0};
+            spdp_sf_o[3] = 0;
         end
     end
 
