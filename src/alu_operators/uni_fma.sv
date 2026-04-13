@@ -231,7 +231,7 @@ module uni_fma #(
     rm_t             rm_P2;
     logic            isDouble_P2;
 
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             signab_P2 <= 0;
         end
@@ -249,7 +249,7 @@ module uni_fma #(
         end
     end
 
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             signc_P2 <= 0;
         end
@@ -268,7 +268,7 @@ module uni_fma #(
     end
 
 
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             expab_P2  <= 0;
         end
@@ -289,7 +289,7 @@ module uni_fma #(
         end
     end
 
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             expc_P2  <= 0;
         end
@@ -312,7 +312,7 @@ module uni_fma #(
 
     
 
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             mantab_P2  <= 0;
         end
@@ -330,7 +330,7 @@ module uni_fma #(
         end
     end
 
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             mantc_P2 <= 0;
         end
@@ -351,7 +351,7 @@ module uni_fma #(
         end
     end
 
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             ctrl_P2  <= 0;
             rm_P2    <= RNE;
@@ -374,7 +374,7 @@ module uni_fma #(
         end
     end 
 
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             isDouble_P2  <= 0;
         end
@@ -430,7 +430,7 @@ module uni_fma #(
 
     logic signab_P3;
     logic signc_P3;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             signab_P3 <= 0;
             signc_P3 <= 0;
@@ -453,7 +453,7 @@ module uni_fma #(
     logic [ 0:-107] mantb_P3;
     logic [11:   0] expab_P3;
     logic [10:   0] expc_P3;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             mantab_P3   <= 0;
             mantb_P3    <= 0;
@@ -482,7 +482,7 @@ module uni_fma #(
 
     logic [4:0] ctrl_P3;
     rm_t        rm_P3;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             ctrl_P3  <= 0;
             rm_P3    <= RNE;
@@ -538,7 +538,7 @@ module uni_fma #(
 
     logic signab_P4;
     logic signc_P4;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             signab_P4 <= 0;
             signc_P4  <= 0;
@@ -559,7 +559,7 @@ module uni_fma #(
 
     logic [11:0] expab_P4;
     logic [10:0] expc_P4;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             expab_P4   <= 0;
             expc_P4    <= 0;
@@ -579,7 +579,7 @@ module uni_fma #(
     end
 
     logic [1:-107] mant_P4;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             mant_P4 <= 0;
         end
@@ -596,7 +596,7 @@ module uni_fma #(
 
     logic manta_lt_mantb_P4;
     logic manta_eq_mantb_P4;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             manta_lt_mantb_P4 <= 0;
             manta_eq_mantb_P4 <= 0;
@@ -619,7 +619,7 @@ module uni_fma #(
 
     logic [4:0] ctrl_P4;
     rm_t        rm_P4;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             ctrl_P4  <= 0;
             rm_P4    <= RNE;
@@ -638,7 +638,7 @@ module uni_fma #(
         end
     end 
 
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             valid_P4 <= 0;
         end
@@ -710,7 +710,7 @@ module uni_fma #(
     logic [10: 0] expab_P5;
     logic [51: 0] mant_P5;
     logic [-1:-3] grs_P5;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             sign_P5 <= 0;
             expab_P5  <= 0;
@@ -738,7 +738,7 @@ module uni_fma #(
     end
 
     logic isDouble_P5;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             isDouble_P5 <= 0;
         end
@@ -755,7 +755,7 @@ module uni_fma #(
 
     logic [4:0] ctrl_P5;
     rm_t        rm_P5;
-    always_ff @( posedge clk or negedge rst_n ) begin
+    always_ff @( posedge clk   ) begin
         if (!rst_n) begin
             ctrl_P5  <= 0;
             rm_P5    <= RNE;
