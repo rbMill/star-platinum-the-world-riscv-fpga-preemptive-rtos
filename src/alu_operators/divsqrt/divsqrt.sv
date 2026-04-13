@@ -52,7 +52,7 @@ module divsqrt #(
     logic isInt;
 
     always_comb begin   : IS_DIV
-        isDiv = ~(ctrl_i[2] && ctrl_i[0]);
+        isDiv = ~(ctrl_i[2] && ctrl_i[0]);          // FP Division and Int Div/Rem
     end
 
     always_comb begin   : IS_REM
@@ -92,6 +92,10 @@ module divsqrt #(
         .rst_n(rst_n),
         .valid_i(valid_i),
         .iter_done_i(correction_done),
+        .hbita_i(opa_i[-1]),
+        .isInt_i(isInt),
+        .isDiv_i(isDiv),
+        .isDouble_i(isDouble_i),
         .ctrl_i(ctrl_i),
         .state_i(state),
         .expa_i(expa_i),
@@ -115,10 +119,16 @@ module divsqrt #(
                             START OF NORMALIZER
     ********************************************************************/ 
 
+    logic even_biased_exp;
+    assign even_biased_exp = !expa_i[0];
+
     divsqrt_norm #(.MWIDTH(MWIDTH), .GRS_WIDTH(GRS_WIDTH), .SWIDTH(SWIDTH)) normalizer (
         .iter_done_i(correction_done || int_iter_done),
-        .isInt_i(isInt),
         .ctrl_i(ctrl_i),
+        .isInt_i(isInt),
+        .isDiv_i(isDiv),
+        .isDouble_i(isDouble_i),
+        .even_biased_exp_i(even_biased_exp),
         .state_i(state),
         .opa_i(opa_i),
         .opb_i(opb_i),
@@ -174,26 +184,40 @@ module divsqrt #(
     ********************************************************************/
     
     always_comb begin   : OUTPUT_EXPONENT
-        if (((exp_calc_o >= 2047) && ctrl_i == 6) ||
-            ((exp_calc_o >=  255) && ctrl_i == 4)) begin
+        if (((exp_calc_o >= 2047) && ctrl_i[2:1] == 2'b11) ||
+            ((exp_calc_o >=  255) && ctrl_i[2:1] == 2'b10)) begin
             exp_o = {11{1'b1}};
         end
+        // if (((exp_calc_o >= 2047) && ctrl_i == 6) ||
+        //     ((exp_calc_o >=  255) && ctrl_i == 4)) begin
+        //     exp_o = {11{1'b1}};
+        // end
         else begin
             exp_o = exp_calc_o;
         end
     end
     
     always_comb begin   : OUTPUT_QUOTIENT_MANTISSA
-        if (((exp_calc_o >= 2047) && ctrl_i == 6) ||
-            ((exp_calc_o >=  255) && ctrl_i == 4)) begin
+        if (((exp_calc_o >= 2047) && ctrl_i[2:1] == 2'b11) ||
+            ((exp_calc_o >=  255) && ctrl_i[2:1] == 2'b10)) begin
             quo_o = 0;        
         end
-        else if (ctrl_i == 4) begin
+        // if (((exp_calc_o >= 2047) && ctrl_i == 6) ||
+        //     ((exp_calc_o >=  255) && ctrl_i == 4)) begin
+        //     quo_o = 0;        
+        // end
+        else if (ctrl_i[2:1] == 2'b10) begin
             quo_o = {numshifted[0:-23], 29'd0};
         end
-        else if (ctrl_i == 6) begin
+        else if (ctrl_i[2:1] == 2'b11) begin
             quo_o = numshifted[0:-52];
         end
+        // else if (ctrl_i == 4) begin
+        //     quo_o = {numshifted[0:-23], 29'd0};
+        // end
+        // else if (ctrl_i == 6) begin
+        //     quo_o = numshifted[0:-52];
+        // end
         else begin
             quo_o = quo_iter;
         end

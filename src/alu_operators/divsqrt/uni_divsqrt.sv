@@ -43,10 +43,12 @@ module uni_divsqrt #(
     // SIGNED TO UNSIGNED CONVERTER / DIVSQRT INTERMEDIATE REGISTERS
     logic [52:0] u_opa;
     logic [52:0] u_opb;
-    logic [2:0]  ctrl_2D;
+    logic [ 2:0] ctrl_2D;
     rm_t         rm_2D;
     logic        sign_2D;
     logic        isDouble_2D;
+    logic [10:0] expa;
+    logic [10:0] expb;
 
     // DIVSQRT OUTPUTS
     logic [ 0:-52] quo_D;
@@ -90,11 +92,8 @@ module uni_divsqrt #(
     *********************************************************************************/
 
 
-    always_ff @( posedge clk or negedge rst_n ) begin    : UNI_DIVSQRT_STATE
-        if (!rst_n) begin
-            state <= 0;
-        end
-        else if (!valid_i) begin
+    always_ff @( posedge clk ) begin    : UNI_DIVSQRT_STATE
+        if (!rst_n || !valid_i) begin
             state <= 0;
         end
         else begin
@@ -186,12 +185,8 @@ module uni_divsqrt #(
     assign isSqrt = ctrl_i[2] && ctrl_i[0];
 
     // TWO'S COMPLEMENT / DIVIDER: Pipeline Registers 1
-    always_ff @( posedge clk or negedge rst_n ) begin    : UNSIGNED_OPA_OPB_REGISTERS
-        if (!rst_n) begin
-            u_opa <= 0;
-            u_opb <= 0;
-        end
-        else if (!valid_i) begin
+    always_ff @( posedge clk ) begin    : UNSIGNED_OPA_OPB_REGISTERS
+        if (!rst_n || !valid_i) begin
             u_opa <= 0;
             u_opb <= 0;
         end
@@ -212,13 +207,8 @@ module uni_divsqrt #(
     end
 
 
-    always_ff @( posedge clk or negedge rst_n ) begin    : CTRL_RM_SIGN_REGISTERS
-        if (!rst_n) begin  
-            ctrl_2D <= 0;
-            rm_2D   <= RNE;
-            sign_2D <= 0;
-        end
-        else if (!valid_i) begin  
+    always_ff @( posedge clk ) begin    : CTRL_RM_SIGN_REGISTERS
+        if (!rst_n || !valid_i) begin  
             ctrl_2D <= 0;
             rm_2D   <= RNE;
             sign_2D <= 0;
@@ -230,15 +220,23 @@ module uni_divsqrt #(
         end
     end
 
-    always_ff @( posedge clk or negedge rst_n ) begin    : ISDOUBLE_REGISTERS
-        if (!rst_n) begin  
-            isDouble_2D <= 0;
-        end
-        else if (!valid_i) begin  
+    always_ff @( posedge clk ) begin    : ISDOUBLE_REGISTERS
+        if (!rst_n || !valid_i) begin  
             isDouble_2D <= 0;
         end
         else if (state == 0) begin
             isDouble_2D <= &ctrl_i[2:1];
+        end
+    end
+
+    always_comb begin : FP_EXPONENT
+        if (isSqrt) begin
+            expa = opa_i[62:52];
+            expb = opa_i[62:52];
+        end
+        else begin
+            expa = opa_i[62:52];
+            expb = opb_i[62:52];
         end
     end
 
@@ -254,8 +252,8 @@ module uni_divsqrt #(
         .ctrl_i(ctrl_2D),
         .opa_i(u_opa),
         .opb_i(u_opb),
-        .expa_i(opa_i[62:52]),
-        .expb_i(opb_i[62:52]),
+        .expa_i(expa),
+        .expb_i(expb),
         .int_sign_i(int_sign),
         .isDouble_i(isDouble_2D),
         .quo_o(quo_D),
@@ -268,11 +266,8 @@ module uni_divsqrt #(
     **********************************************************************/
 
     // DIVIDER / ROUNDER: Pipeline Registers
-    always_ff @( posedge clk or negedge rst_n ) begin    : NORMALIZED_MANTISSA_REGISTER
-        if (!rst_n) begin
-            norm_mant_DR <= 0;
-        end
-        else if (!valid_i) begin
+    always_ff @( posedge clk ) begin    : NORMALIZED_MANTISSA_REGISTER
+        if (!rst_n || !valid_i) begin
             norm_mant_DR <= 0;
         end
         else if (state == 1) begin
@@ -280,11 +275,8 @@ module uni_divsqrt #(
         end
     end
 
-    always_ff @( posedge clk or negedge rst_n ) begin    : NORMALIZED_EXPONENT_REGISTER
-        if (!rst_n) begin
-            norm_exp_DR <= 0;
-        end
-        else if (!valid_i) begin
+    always_ff @( posedge clk ) begin    : NORMALIZED_EXPONENT_REGISTER
+        if (!rst_n || !valid_i) begin
             norm_exp_DR <= 0;
         end
         else if (state == 1) begin
@@ -292,11 +284,8 @@ module uni_divsqrt #(
         end
     end
 
-    always_ff @( posedge clk or negedge rst_n ) begin    : NORMALIZED_GRS_REGISTER
-        if (!rst_n) begin
-            norm_grs_DR <= 0;
-        end
-        else if (!valid_i) begin
+    always_ff @( posedge clk ) begin    : NORMALIZED_GRS_REGISTER
+        if (!rst_n || !valid_i) begin
             norm_grs_DR <= 0;
         end
         else if (state == 1) begin
@@ -305,13 +294,8 @@ module uni_divsqrt #(
     end
 
 
-    always_ff @( posedge clk or negedge rst_n ) begin    : ISDOUBLE_RM_SIGN_REGISTER
-        if (!rst_n) begin
-            isDouble_DR <= 0;
-            rm_DR       <= RNE;
-            sign_DR     <= 0;
-        end
-        else if (!valid_i) begin
+    always_ff @( posedge clk ) begin    : ISDOUBLE_RM_SIGN_REGISTER
+        if (!rst_n || !valid_i) begin
             isDouble_DR <= 0;
             rm_DR       <= RNE;
             sign_DR     <= 0;
@@ -348,7 +332,7 @@ module uni_divsqrt #(
     **********************************************************************/   
 
     always_comb begin   : OUTPUT_FINAL_VALID
-        valid_o = fsm_SpecialOrInvalidOp || (state == 1 && quo_valid && !ctrl_i[2]) || (state == 2 && ctrl_i[2]) || isSqrt;     // IsSqrt Temporary
+        valid_o = fsm_SpecialOrInvalidOp || (state == 1 && quo_valid && !ctrl_i[2]) || (state == 2 && ctrl_i[2]);
     end
 
     always_comb begin   : OUTPUT_FINAL

@@ -8,6 +8,10 @@ module divsqrt_exp #(
     input   logic                      rst_n,
     input   logic                      valid_i,
     input   logic                      iter_done_i,
+    input   logic                      isDiv_i,
+    input   logic                      isInt_i,
+    input   logic                      isDouble_i,
+    input   logic                      hbita_i,
     input   logic [           2 :   0] ctrl_i,
     input   logic [FSMWIDTH - 1 :   0] state_i,
     input   logic [          12 :   0] expa_i,
@@ -44,39 +48,33 @@ module divsqrt_exp #(
         .out(exp_calc_o)
     );
 
-    always_ff @( posedge clk or negedge rst_n ) begin    : EXP_BUFFER
-        if (!rst_n) begin
+    always_ff @( posedge clk ) begin    : EXP_BUFFER
+        if (!rst_n || !valid_i) begin
             interm_exp_reg <= 0;
         end
-        else if (!valid_i) begin
-            interm_exp_reg <= 0;
-        end
-        else if (state_i < 1 &&  ctrl_i[2]) begin
+        else if (state_i < 1 && !isInt_i) begin
             interm_exp_reg <= exp_calc_o;
         end
-        else if (state_i < 2 && !ctrl_i[2]) begin
+        else if (state_i < 2 &&  isInt_i) begin
             interm_exp_reg <= exp_calc_o;
         end
     end
 
     // Only used by FP Operations
-    always_ff @( posedge clk or negedge rst_n ) begin    : NEW_EXP_BUFFER
-        if (!rst_n) begin
+    always_ff @( posedge clk ) begin    : NEW_EXP_BUFFER
+        if (!rst_n || !valid_i) begin
             new_exp_reg <= 0;
         end
-        else if (!valid_i) begin
-            new_exp_reg <= 0;
+        else if (state_i == 1 && !isDiv_i) begin
+            new_exp_reg <= {exp_calc_o[12], exp_calc_o[12:1]};      // Arithmetic Right Shift
         end
         else if (state_i >= 1) begin
             new_exp_reg <= exp_calc_o;
         end
     end
 
-    always_ff @( posedge clk or negedge rst_n ) begin    : IS_NEWEXP_NEG
-        if (!rst_n) begin
-            IsNewExpNeg_reg <= 0;
-        end
-        else if (!valid_i) begin
+    always_ff @( posedge clk ) begin    : IS_NEWEXP_NEG
+        if (!rst_n || !valid_i) begin
             IsNewExpNeg_reg <= 0;
         end
         else if (state_i == 4) begin
@@ -97,7 +95,7 @@ module divsqrt_exp #(
                 exp_calc_mode   = 0;                        //  - Zero Quotient
             end
         end
-        else begin
+        else if (isDiv_i) begin                                     // DIVISION EXPONENT CALCULATION 
             case (state_i)
                 0: begin
                     exp_calc_ai     = den_lzc_i;                    // Initial Normalization to make num and den ...
@@ -105,7 +103,7 @@ module divsqrt_exp #(
                     exp_calc_mode   = 1;                            // Stored in interm_exp_reg
                 end
                 1: begin
-                    if (ctrl_i[2]) begin                                            // For FP Division
+                    if (!isInt_i) begin                                            // For FP Division
                         exp_calc_ai     = ((~|expa_i) && (|opa_i)) ? 1 : expa_i;    // Gets ExpDiff = ExpA - ExpB
                         exp_calc_bi     = ((~|expb_i) && (|opb_i)) ? 1 : expb_i;    // Stored in new_exp_reg
                         exp_calc_mode   = 1;     
@@ -123,7 +121,36 @@ module divsqrt_exp #(
                 end            
                 3: begin
                     exp_calc_ai     = new_exp_reg;                  // Gets the Unnormalized New Exp = Underbiased New Exp + Bias
-                    exp_calc_bi     = &ctrl_i[2:1] ? 1023 : 127;    // Stored in new_exp_reg
+                    exp_calc_bi     = isDouble_i ? 1023 : 127;    // Stored in new_exp_reg
+                    exp_calc_mode   = 0;
+                end
+                4: begin
+                    exp_calc_ai     = 0;                            // Gets the Magnitude of the Unnormalized New Exp
+                    exp_calc_bi     = new_exp_reg;                  // Stored in new_exp_reg
+                    exp_calc_mode   = new_exp_reg[12];
+                end
+                default: begin
+                    exp_calc_ai     = new_exp_reg;
+                    exp_calc_bi     = 0;    
+                    exp_calc_mode   = 0;
+                end
+            endcase
+        end
+        else begin                                                  // SQUARE ROOT EXPONENT CALCULATION 
+            case (state_i)
+                0: begin
+                    exp_calc_ai     = ((~|expa_i) && (|opa_i)) ? 1 : expa_i;                   
+                    exp_calc_bi     = {num_lzc_i[SWIDTH-1:1], (hbita_i && !expa_i[0])};                       
+                    exp_calc_mode   = ~(hbita_i && !expa_i[0]);                            // Stored in interm_exp_reg
+                end
+                1: begin
+                    exp_calc_ai     = interm_exp_reg;                 
+                    exp_calc_bi     = isDouble_i ? 1023 : 127;      // Stored in new_exp_reg
+                    exp_calc_mode   = 1;
+                end     
+                3: begin
+                    exp_calc_ai     = new_exp_reg;                 
+                    exp_calc_bi     = isDouble_i ? 1023 : 127;      // Stored in new_exp_reg
                     exp_calc_mode   = 0;
                 end
                 4: begin

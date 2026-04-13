@@ -192,29 +192,34 @@ module divsqrt_special_op (
                 else begin
                     result_o    = 0;
                     isInvalidOp = 0;
-                    isSpecial = 0;
+                    isSpecial   = 0;
                 end
             end
             FP32_SQRT, FP64_SQRT: begin
                 if (fpa_cat == SNAN || fpa_cat == QNAN) begin
                     result_o    = 64'h7FF8_0000_0000_0000;           // Canonical NaN
                     isInvalidOp = 1;
-                    isSpecial = 0;
+                    isSpecial   = 0;
+                end
+                else if (fpa_cat == INF && !opa_i[63]) begin
+                    result_o    = 64'h7FF0_0000_0000_0000;           // Positive Infinity
+                    isInvalidOp = 0;
+                    isSpecial   = 1;
                 end
                 else if ( fpa_isZero ) begin
                     result_o    = opa_i;  
-                    isInvalidOp = 1;
-                    isSpecial = 0;         
+                    isInvalidOp = 0;
+                    isSpecial   = 1;         
                 end
                 else if ( opa_i[63] ) begin
                     result_o    = 64'h7FF8_0000_0000_0000;           // Canonical NaN
                     isInvalidOp = 1;
-                    isSpecial = 0;
+                    isSpecial   = 0;
                 end
                 else begin
                     result_o    = 0;
                     isInvalidOp = 0;
-                    isSpecial = 0;
+                    isSpecial   = 0;
                 end
             end
         endcase
@@ -235,7 +240,7 @@ module divsqrt_special_op (
                 end
             end
             FP32_SQRT, FP64_SQRT: begin
-                if (fpa_cat == SNAN || (~fpa_isZero && opa_i[63])) begin
+                if (fpa_cat == SNAN || (~fpa_isZero && (fpa_cat != QNAN) && opa_i[63])) begin
                     nv_o = 1;
                 end
                 else begin

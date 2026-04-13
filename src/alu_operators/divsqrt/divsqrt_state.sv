@@ -14,11 +14,8 @@ module divsqrt_state #(parameter FSMWIDTH = 4) (
     logic [FSMWIDTH - 1 : 0] state;
     logic [FSMWIDTH - 1 : 0] next_state;
 
-    always_ff @( posedge clk or negedge rst_n ) begin : STATE
-        if (!rst_n) begin
-            state <= 0;
-        end
-        else if (!valid_i) begin
+    always_ff @( posedge clk ) begin : STATE
+        if (!rst_n || !valid_i) begin
             state <= 0;
         end
         else begin

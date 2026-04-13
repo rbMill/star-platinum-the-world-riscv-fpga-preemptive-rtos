@@ -65,7 +65,7 @@ module mod_rounder #(
     input   logic                isDouble_i,          // 0 - Single       1 - Double
     input   rm_t                 rm_i,
     input   logic [GRSWIDTH-1:0] grs_i,
-    input   logic [  MWIDTH-1:0] unrounded_i,
+    input   logic [  MWIDTH  :0] unrounded_i,
     input   logic [  EWIDTH-1:0] old_exp_i,
     output  logic [        63:0] fp_o,
     output  logic                of_o,
