@@ -9,6 +9,8 @@ module decode_obuffer (
     input   logic           id_mret_trig,
     input   logic           id_fp_mode_rs1,
     input   logic           id_fp_mode_rs2,
+    input   logic   [ 2:0]  id_atomic_op,
+    input   logic           id_atomic,
     input   logic           id_jalr,
     input   logic           id_int_store,
     input   logic           id_fp_store,
@@ -44,6 +46,8 @@ module decode_obuffer (
     output  logic           mret_trig,
     output  logic           ex_fp_mode_rs1,
     output  logic           ex_fp_mode_rs2,
+    output  logic   [ 2:0]  ex_atomic_op,
+    output  logic           ex_atomic,
     output  logic           ex_jalr,
     output  logic           ex_int_store,
     output  logic           ex_fp_store,
@@ -158,6 +162,27 @@ module decode_obuffer (
             ex_jalr <= id_jalr;
     end
 
+    always_ff @( posedge clock ) begin : atomic_op_update
+        if (~reset_n)
+            ex_atomic_op <= 3'd0;
+        else if (ex_stall)
+            ex_atomic_op <= ex_atomic_op;
+        else if (ex_flush)
+            ex_atomic_op <= 3'd0;
+        else
+            ex_atomic_op <= id_atomic_op;
+    end
+
+    always_ff @( posedge clock ) begin : atomic_update
+        if (~reset_n)
+            ex_atomic <= 1'b0;
+        else if (ex_stall)
+            ex_atomic <= ex_atomic;
+        else if (ex_flush)
+            ex_atomic <= 1'b0;
+        else
+            ex_atomic <= id_atomic;
+    end
 
     always_ff @( posedge clock ) begin : int_store_update
         if (~reset_n)

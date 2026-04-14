@@ -13,6 +13,8 @@ module control (
     output  logic           id_fp_mode_rs1,
     output  logic           id_fp_mode_rs2,
     output  logic   [ 1:0]  id_csr_op,
+    output  logic   [ 2:0]  id_atomic_op,
+    output  logic           id_atomic,
     output  logic           id_jalr,
     output  logic           id_int_store,
     output  logic           id_fp_store,
@@ -61,12 +63,12 @@ module control (
 
     always_comb begin : operations
         int_add_sub = (funct3 == 3'h0) && ((opcode == 7'b0010011) || ((opcode == 7'b0110011) && (funct7 inside {7'h00, 7'h20})));
-        int_cmpr = (((opcode == 7'b0110011) && (funct7 == 7'h00)) || (opcode == 7'b0010011)) && (funct3 inside {3'h2, 3'h3});
-        int_mul = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b0zz);
-        int_div = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b1zz);
+        int_cmpr    = (((opcode == 7'b0110011) && (funct7 == 7'h00)) || (opcode == 7'b0010011)) && (funct3 inside {3'h2, 3'h3});
+        int_mul     = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b0zz);
+        int_div     = (opcode == 7'b0110011) && (funct7 == 7'h01) && (funct3 ==? 3'b1zz);
 
-        int_load = (opcode == 7'b0000011) & (funct3 inside {3'h0, 3'h1, 3'h2, 3'h4, 3'h5});
-        int_store = (opcode == 7'b0100011) & (funct3 inside {3'h0, 3'h1, 3'h2});
+        int_load    = (opcode == 7'b0000011) & (funct3 inside {3'h0, 3'h1, 3'h2, 3'h4, 3'h5});
+        int_store   = (opcode == 7'b0100011) & (funct3 inside {3'h0, 3'h1, 3'h2});
 
         if ((opcode == 7'b0110011) && ~(funct3 inside {3'h0, 3'h2, 3'h3}))
             int_logical = (funct3 == 3'h5) ? (funct7 ==? 7'b0z0_0000) : (funct7 == 7'b0);
@@ -83,30 +85,54 @@ module control (
             int_logical_imm = 1'b0;
 
         // branch = (opcode == 7'b1100011);
-        int_upper_imm = (opcode ==? 7'b0z10111);
+        int_upper_imm   = (opcode ==? 7'b0z10111);
 
-        id_csr_active  = (opcode == 7'b1110011) & |funct3[1:0];
+        id_csr_active   = (opcode == 7'b1110011) & |funct3[1:0];
 
-        id_ecall_trig  = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h0);
-        id_ebreak_trig = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h1);
-        id_mret_trig   = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h302);
+        id_ecall_trig   = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h0);
+        id_ebreak_trig  = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h1);
+        id_mret_trig    = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h302);
         
-        fp_load = (opcode == 7'b0000111) & (funct3 inside {3'h2, 3'h3});
-        fp_store = (opcode == 7'b0100111) & (funct3 inside {3'h2, 3'h3});
-        fp_sign_inj = (opcode == 7'b1010011) && (funct7 ==? 7'b001000x) && (funct3 inside {3'h0, 3'h1, 3'h2});
-        fp_minmax = (opcode == 7'b1010011) && (funct7 ==? 7'b001010x) && (funct3 inside {3'h0, 3'h1});
-        fp_cmpr = (opcode == 7'b1010011) && (funct7 ==? 7'b101000x) && (funct3 inside {3'h0, 3'h1, 3'h2});
-        i2f_conv = (opcode == 7'b1010011) && (funct7 ==? 7'b110100x) && (rs2 inside {5'h0, 5'h1}) ;
-        f2i_conv = (opcode == 7'b1010011) && (funct7 ==? 7'b110000x) && (rs2 inside {5'h0, 5'h1}) ;
-        f2f_conv = ((opcode == 7'b1010011) && (funct7 == 7'b0100001) && (rs2 == 5'h0)) || ((opcode == 7'b1010011) && (funct7 == 7'b0100000) && (rs2 == 5'h1)); //F2F
-        fp_classify = (opcode == 7'b1010011) && (funct7 ==? 7'b111000x) && (funct3 == 3'h1);
-        fp_add_sub_mul = ((opcode == 7'b1010011) && (funct7 ==? 7'b0000x0x)) || ((opcode ==? 7'b1010011) && (funct7 ==? 7'b000100x));
-        fp_fused_mul = (opcode ==? 7'b100xx11) && (funct2 ==? 2'b0x);
-        fp_div_sqrt = (opcode ==? 7'b1010011) && (funct7 ==? 7'b0x0110x);
-        f2i_move = (opcode == 7'b1010011) && (funct7 == 7'b1110000) && (rs2 == 5'h0) && (funct3 == 3'h0);
-        i2f_move = (opcode == 7'b1010011) && (funct7 == 7'b1111000) && (rs2 == 5'h0) && (funct3 == 3'h0);
+        fp_load         = (opcode == 7'b0000111) & (funct3 inside {3'h2, 3'h3});
+        fp_store        = (opcode == 7'b0100111) & (funct3 inside {3'h2, 3'h3});
+        fp_sign_inj     = (opcode == 7'b1010011) && (funct7 ==? 7'b001000x) && (funct3 inside {3'h0, 3'h1, 3'h2});
+        fp_minmax       = (opcode == 7'b1010011) && (funct7 ==? 7'b001010x) && (funct3 inside {3'h0, 3'h1});
+        fp_cmpr         = (opcode == 7'b1010011) && (funct7 ==? 7'b101000x) && (funct3 inside {3'h0, 3'h1, 3'h2});
+        i2f_conv        = (opcode == 7'b1010011) && (funct7 ==? 7'b110100x) && (rs2 inside {5'h0, 5'h1}) ;
+        f2i_conv        = (opcode == 7'b1010011) && (funct7 ==? 7'b110000x) && (rs2 inside {5'h0, 5'h1}) ;
+        f2f_conv        = ((opcode == 7'b1010011) && (funct7 == 7'b0100001) && (rs2 == 5'h0)) || ((opcode == 7'b1010011) && (funct7 == 7'b0100000) && (rs2 == 5'h1)); //F2F
+        fp_classify     = (opcode == 7'b1010011) && (funct7 ==? 7'b111000x) && (funct3 == 3'h1);
+        fp_add_sub_mul  = ((opcode == 7'b1010011) && (funct7 ==? 7'b0000x0x)) || ((opcode ==? 7'b1010011) && (funct7 ==? 7'b000100x));
+        fp_fused_mul    = (opcode ==? 7'b100xx11) && (funct2 ==? 2'b0x);
+        fp_div_sqrt     = (opcode ==? 7'b1010011) && (funct7 ==? 7'b0x0110x);
+        f2i_move        = (opcode == 7'b1010011) && (funct7 == 7'b1110000) && (rs2 == 5'h0) && (funct3 == 3'h0);
+        i2f_move        = (opcode == 7'b1010011) && (funct7 == 7'b1111000) && (rs2 == 5'h0) && (funct3 == 3'h0);
 
-        id_invalid_instr = ~(int_add_sub | int_logical | int_logical_imm | id_jump | id_fence | int_cmpr | int_mul | int_div | int_load | int_store | fp_load | fp_store | id_branch | int_upper_imm | id_csr_active | id_ecall_trig | id_ebreak_trig | id_mret_trig | fp_sign_inj | fp_minmax | fp_cmpr | f2i_conv | i2f_conv | f2f_conv | fp_classify | fp_add_sub_mul | fp_fused_mul | fp_div_sqrt | f2i_move | i2f_move);
+        // Atomic
+        case (funct5)
+            5'h01: id_atomic_op = 1;    // Swap
+            5'h10: id_atomic_op = 2;    // Min
+            5'h14: id_atomic_op = 3;    // Max
+            5'h04: id_atomic_op = 4;    // Xor
+            5'h0A: id_atomic_op = 5;    // Or
+            5'h0C: id_atomic_op = 6;    // And
+            5'h00: id_atomic_op = 7;    // Add
+            default: id_atomic_op = 0;  // LR, SC, and invalid instructions
+        endcase
+
+        id_atomic = (opcode == 7'b0101111) & (|id_atomic_op | funct5 == 5'h02 | funct5 == 5'h03);
+
+        id_invalid_instr = ~(int_add_sub    | int_logical       | int_logical_imm   | 
+                             id_jump        | id_fence          | int_cmpr          | 
+                             int_mul        | int_div           | int_load          | 
+                             int_store      | fp_load           | fp_store          | 
+                             id_branch      | int_upper_imm     | id_csr_active     | 
+                             id_ecall_trig  | id_ebreak_trig    | id_mret_trig      | 
+                             fp_sign_inj    | fp_minmax         | fp_cmpr           | 
+                             f2i_conv       | i2f_conv          | f2f_conv          | 
+                             fp_classify    | fp_add_sub_mul    | fp_fused_mul      | 
+                             fp_div_sqrt    | f2i_move          | i2f_move          |
+                             id_atomic         );
 
     end
 
@@ -334,7 +360,6 @@ module control (
         else
             id_upper_imm = 2'b00;
     end
-
 
     always_comb begin : regsrc_update
         case (1'b1)
