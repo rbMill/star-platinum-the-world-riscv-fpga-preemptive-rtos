@@ -10,7 +10,7 @@ module sdram_refresh_counter #(
     output  logic           refresh_required
 );
 
-    localparam [9:0] REFRESH_COUNT = 10'(CLK_FREQ * (tREF_MS - 1) / 1000 / ROW_COUNT);
+    localparam [9:0] REFRESH_COUNT = 10'(CLK_FREQ * (tREF_MS - 4) / 1000 / ROW_COUNT);
 
     logic [9:0] refresh_cntr;
 

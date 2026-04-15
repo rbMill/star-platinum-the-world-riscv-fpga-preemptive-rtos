@@ -8,6 +8,7 @@ module sdram_top #(
     parameter MASK_WIDTH    = 4,
 
     parameter CAS_LENGTH    = 3,
+    parameter BURST_LENGTH  = 8,
     parameter tINIT_US      = 100,
     parameter tWR_NS        = 15,
     parameter tRP_NS        = 18,
@@ -27,19 +28,24 @@ module sdram_top #(
     input   logic   [ ROW_WIDTH-1:0]    address_row,
     input   logic   [ COL_WIDTH-1:0]    address_col,
     input   logic   [BANK_WIDTH-1:0]    address_bank,
-    input   logic   [DATA_WIDTH-1:0]    write_data,
+    input   logic   [DATA_WIDTH-1:0]    write_data  [0:1],
     input   logic   [MASK_WIDTH-1:0]    write_mask,
     input   logic                       write_en,
+    input   logic                       write_double,
+    output  logic   [DATA_WIDTH-1:0]    read_data   [0:BURST_LENGTH-1],
     input   logic                       read_en,
-    output  logic   [DATA_WIDTH-1:0]    read_data,
     output  logic                       r_valid,
     input   logic                       r_ack,
     output  logic                       w_done,
+    input   logic                       w_ack,
+
+    output  logic   [DATA_WIDTH-1:0]    data_out,
+    output  logic                       data_en,    
 
     // SDRAM side
     output  logic                       SDRAM_CLK,
     output  logic                       SDRAM_CKE,
-    inout   logic   [DATA_WIDTH-1:0]    SDRAM_DQ,
+    input   logic   [DATA_WIDTH-1:0]    SDRAM_DQ,
     output  logic   [MASK_WIDTH-1:0]    SDRAM_DQM,
     output  logic   [ ROW_WIDTH-1:0]    SDRAM_ADDR,
     output  logic   [BANK_WIDTH-1:0]    SDRAM_BA,
@@ -63,6 +69,9 @@ module sdram_top #(
     sdram_state_t   state;
     sdram_state_t   next_state;
 
+    logic   [23:0]  count;
+    logic   [23:0]  next_count;
+
     logic   reset_refresh_counter;
     logic   refresh_required;
 
@@ -79,6 +88,7 @@ module sdram_top #(
     sdram_counter #(
         .ROW_COUNT  (ROW_COUNT),
         .CAS_LENGTH (CAS_LENGTH),
+        .BURST_LENGTH(BURST_LENGTH),
         .tINIT_US   (tINIT_US),
         .tWR_CLK    (tWR_CLK),
         .tRP_CLK    (tRP_CLK),
@@ -90,6 +100,13 @@ module sdram_top #(
     ) counter (.*);
 
     sdram_command command (.*);
+
+    sdram_data_control data (.*);
+
+
+    always_comb begin : clock_passthrough
+        SDRAM_CLK = clock;
+    end
 
 
     always_comb begin : reset_refresh_counter_set

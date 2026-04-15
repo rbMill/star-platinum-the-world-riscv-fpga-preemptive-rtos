@@ -34,7 +34,8 @@ module sdram_command (
             case (next_state)
                 INIT_PRECHARGE  : SDRAM_WE_N <= 1'b0;
                 CONFIG_MODE     : SDRAM_WE_N <= 1'b0;
-                WRITE           : SDRAM_WE_N <= 1'b0;
+                WRITE_1         : SDRAM_WE_N <= 1'b0;
+                WRITE_2         : SDRAM_WE_N <= 1'b0;
                 PRECHARGE       : SDRAM_WE_N <= 1'b0;
 
                 default: SDRAM_WE_N <= 1'b1;
@@ -52,7 +53,8 @@ module sdram_command (
                 INIT_AUTO       : SDRAM_CAS_N <= ~refresh_required;
                 CONFIG_MODE     : SDRAM_CAS_N <= 1'b0;
                 READ_CMD        : SDRAM_CAS_N <= 1'b0;
-                WRITE           : SDRAM_CAS_N <= 1'b0;
+                WRITE_1         : SDRAM_CAS_N <= 1'b0;
+                WRITE_2         : SDRAM_CAS_N <= 1'b0;
                 REFRESH         : SDRAM_CAS_N <= 1'b0;
 
                 default: SDRAM_CAS_N <= 1'b1;

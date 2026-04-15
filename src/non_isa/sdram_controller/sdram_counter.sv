@@ -5,6 +5,7 @@ module sdram_counter #(
     parameter ROW_COUNT     = 8192,
 
     parameter CAS_LENGTH    = 3,
+    parameter BURST_LENGTH  = 8,
     parameter tINIT_US      = 100,
     parameter tWR_CLK       = 2,
     parameter tRP_CLK       = 2,
@@ -19,12 +20,13 @@ module sdram_counter #(
     input   logic           reset_n,
     input   sdram_state_t   next_state,
     input   logic           reset_refresh_counter,
+    output  logic   [23:0]  count,
     output  logic           count_zero
 );
 
     localparam [23:0] START_COUNT = 24'(CLK_FREQ / 1_000_000 * tINIT_US);
 
-    logic   [23:0]  count;
+    // logic   [23:0]  count;
     logic   [23:0]  next_count;
 
 
@@ -32,12 +34,14 @@ module sdram_counter #(
         if (~|count)
             case (next_state)
                 INIT_PRECHARGE  : next_count = 24'(tRP_CLK);
-                INIT_AUTO       : next_count = 24'(2 * ROW_COUNT - 1);
+                INIT_AUTO       : next_count = 24'(2 * ROW_COUNT);
                 INIT_WAIT       : next_count = 24'(tRFC_CLK);
                 CONFIG_MODE     : next_count = 24'(tMRD_CLK);
                 ACTIVE          : next_count = 24'(tRCD_CLK);
                 READ_CMD        : next_count = 24'(CAS_LENGTH);
-                WRITE           : next_count = 24'(tWR_CLK);
+                READ_DATA       : next_count = 24'(BURST_LENGTH-1);
+                WRITE_1         : next_count = 24'(tWR_CLK);
+                WRITE_2         : next_count = 24'(tWR_CLK);
                 ACTIVE_WAIT     : next_count = 24'(tRAS_CLK);
                 PRECHARGE       : next_count = 24'(tRP_CLK);
                 REFRESH         : next_count = 24'(tRFC_CLK);
