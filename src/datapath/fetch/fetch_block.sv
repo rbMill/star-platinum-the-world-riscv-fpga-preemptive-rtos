@@ -12,6 +12,7 @@ module fetch_block #(
     input   logic           reset_n,
     input   logic           id_stall,
     input   logic           id_flush,
+    input   logic           ex_fencei,
     input   logic   [31:0]  fetch_addr,
     output  logic   [31:0]  fetch_data,
     output  logic           fetch_valid
@@ -79,7 +80,7 @@ module fetch_block #(
 
 
     always_ff @( posedge clock ) begin : loaded_addr_lower_update
-        if (~reset_n)
+        if (~reset_n | (~id_stall & ex_fencei))
             loaded_addr_l <= 32'hFF_FF_FF_FF;
         else if (base_addr == loaded_addr_h)
             loaded_addr_l <= loaded_addr_h;
@@ -89,7 +90,7 @@ module fetch_block #(
 
 
     always_ff @( posedge clock ) begin : loaded_addr_upper_update
-        if (~reset_n)
+        if (~reset_n | (~id_stall & ex_fencei))
             loaded_addr_h <= 32'hFF_FF_FF_FF;
         else if (loaded_addr_l == (base_addr + 32'h20))
             loaded_addr_h <= loaded_addr_l;
@@ -148,18 +149,6 @@ module fetch_block #(
         else
             read_enable <= 1'b0;
     end
-
-
-    // always_ff @( posedge clock ) begin : axi_rd_length_update
-    //     if (~reset_n)
-    //         axi_rd_length <= 3'h7;
-    // end
-
-
-    // always_ff @( posedge clock ) begin : axi_rd_size_update
-    //     if (~reset_n)
-    //         axi_rd_size <= 3'h2;
-    // end
 
 
     always_comb begin : axi_bus_write_set
