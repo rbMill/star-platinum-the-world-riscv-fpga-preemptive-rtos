@@ -172,3 +172,102 @@ with open("src/alu_operators/divsqrt/lut_gen.txt", "w") as f:
     generate_rsqrt1_lookup_table()
     print("\nRSQRT2", file=f)
     generate_rsqrt2_lookup_table()
+
+# from decimal import Decimal, ROUND_HALF_EVEN, getcontext
+
+# # Set precision to handle the division accurately before rounding
+# getcontext().prec = 20
+
+# def generate_formatted_lookup_table():
+#     hex_outputs = []
+    
+#     # Iterate through all 8-bit inputs (0-255)
+#     for i in range(256):
+#         # Input: 1.X concatenated with 8-bit i
+#         # Binary: 1.00000000 + (i / 2^8)
+#         # Decimal value = 1.0 + (i / 256)
+#         input_val = Decimal('1.0') + (Decimal(i) / Decimal('256'))
+        
+#         # Calculate reciprocal
+#         reciprocal = Decimal('1') / input_val
+        
+#         # Scale to 12-bit fixed point (2 integer bits, 10 fractional bits)
+#         # We multiply by 2^11 to move the binary point
+#         scaled = reciprocal * (2**11)
+        
+#         # Round using Round-Half-To-Even (Banker's Rounding)
+#         rounded = scaled.to_integral_value(rounding=ROUND_HALF_EVEN)
+        
+#         # Format as 3-digit hex (12 bits)
+#         hex_outputs.append(f"12'h{int(rounded):03X}")
+        
+#     # Group into lines of 4
+#     for i in range(0, len(hex_outputs), 4):
+#         line = ", ".join(hex_outputs[i:i+4]) + ","
+#         print(line, file=f)
+
+# # FOR [ 0.5, 1.0 )
+# def generate_rsqrt1_lookup_table():
+#     hex_outputs = []
+    
+#     # Iterate through all 7-bit inputs (0-255)
+#     for i in range(128):
+#         # Input: Concatenation of 0.1 and 7-bit i
+#         # Binary: 0.1bbbbbbbb = 0.5 + (i / 256)
+#         input_val = Decimal('0.5') + (Decimal(i) / Decimal('256'))
+        
+#         # Calculate reciprocal square root
+#         # We use the decimal sqrt() method
+#         rsqrt = Decimal('1') / input_val.sqrt()
+        
+#         # Scale to 12-bit fixed point (2 integer bits, 10 fractional bits)
+#         # Multiply by 2^11 to move the binary point
+#         scaled = rsqrt * (2**11)
+        
+#         # Round using Round-Half-To-Even (Banker's Rounding)
+#         rounded = scaled.to_integral_value(rounding=ROUND_HALF_EVEN)
+        
+#         # Format as 3-digit hex (12 bits)
+#         hex_outputs.append(f"12'h{int(rounded):03X}")
+        
+#     # Print the table with 4 outputs per line
+#     for i in range(0, len(hex_outputs), 4):
+#         print(", ".join(hex_outputs[i:i+4]) + ",", file=f)
+
+# # FOR [ 1.0, 2.0 )
+# def generate_rsqrt2_lookup_table():
+#     hex_outputs = []
+    
+#     # Iterate through all 7-bit inputs (0-255)
+#     for i in range(128):
+#         # Input: Concatenation of 0.1 and 7-bit i
+#         # Binary: 1.bbbbbbbb = 1.0 + (i / 128)
+#         input_val = Decimal('1.0') + (Decimal(i) / Decimal('128'))
+        
+#         # Calculate reciprocal square root
+#         # We use the decimal sqrt() method
+#         rsqrt = Decimal('1') / input_val.sqrt()
+        
+#         # Scale to 12-bit fixed point (2 integer bits, 10 fractional bits)
+#         # Multiply by 2^11 to move the binary point
+#         scaled = rsqrt * (2**11)
+        
+#         # Round using Round-Half-To-Even (Banker's Rounding)
+#         rounded = scaled.to_integral_value(rounding=ROUND_HALF_EVEN)
+        
+#         # Format as 3-digit hex (12 bits)
+#         hex_outputs.append(f"12'h{int(rounded):03X}")
+        
+#     # Print the table with 4 outputs per line
+#     for i in range(0, len(hex_outputs), 4):
+#         print(", ".join(hex_outputs[i:i+4]) + ",", file=f)
+
+# # Generate the table
+
+# with open("src/alu_operators/divsqrt/lut_gen.txt", "w") as f:
+    print("RDIV", file=f)
+    generate_formatted_lookup_table()
+    print("\nRSQRT1", file=f)
+    generate_rsqrt1_lookup_table()
+    print("\nRSQRT2", file=f)
+    generate_rsqrt2_lookup_table()

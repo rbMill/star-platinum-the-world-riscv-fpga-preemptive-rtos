@@ -1,3 +1,4 @@
+import excpt_typedefs::*;
 module riscv_core #(
     parameter AXI_ID = 0
 ) (
@@ -35,6 +36,8 @@ module riscv_core #(
     // Execute signals
     logic           ex_fp_mode_rs1;
     logic           ex_fp_mode_rs2;
+    logic   [ 2:0]  ex_atomic_op;
+    logic           ex_atomic;    
     logic           ex_jalr;
     logic           ex_int_store;
     logic           ex_fp_store;
@@ -122,6 +125,9 @@ module riscv_core #(
     logic   [31:0]  trap_value;
     logic           mode_vector;
 
+    // PMA Signals
+    logic        pma_exception;
+    excpt_type_t pma_excpt_type;
 
     // CSR signals
     logic   [ 2:0]  rm_csr;
@@ -179,30 +185,48 @@ module riscv_core #(
             machine_state <= mpp_csr;
     end
 
+    pma_check pma_checker (
+        .store_i     (ex_memstore),
+        .load_i      (ex_memload),
+        .amo_i       (|ex_atomic_op & ex_atomic),
+        .pc_src_i    (ex_pc_src),
+        .memsize_i   (ex_memsize),
+        .mem_addr_i  (ex_alu_result[31:0]),
+        .pc_next_i   (ex_pc_next),
+        .pc_target_i (ex_pc_target),
+        .excpt_type_o(pma_excpt_type),
+        .exception_o (pma_exception)
+    );
 
-    always_comb begin : misalign_jump_update
-        misalign_jump = ex_pc_src && ex_pc_target[1:0];
+    always_comb begin : PMA_ASSIGN_TO_EXCEPTION_SIGNALS
+        misalign_jump = pma_excpt_type.misalign_jump;
+        misalign_load = pma_excpt_type.misalign_load;
+        misalign_store = pma_excpt_type.misalign_store;
     end
 
-
-    always_comb begin : misalign_load_update
-        casez (ex_memsize)
-            3'bz00 : misalign_load = 1'b0;
-            3'bz01 : misalign_load = ex_memload &  ex_alu_result[0];
-            3'bz1z : misalign_load = ex_memload & |ex_alu_result[1:0];
-            default: misalign_load = 1'bX;
-        endcase
-    end
+    // always_comb begin : misalign_jump_update
+    //     misalign_jump = ex_pc_src && ex_pc_target[1:0];
+    // end
 
 
-    always_comb begin : misalign_store_update
-        casez (ex_memsize)
-            3'bz00 : misalign_store = 1'b0;
-            3'bz01 : misalign_store = ex_memstore &  ex_alu_result[0];
-            3'bz1z : misalign_store = ex_memstore & |ex_alu_result[1:0];
-            default: misalign_store = 1'bX;
-        endcase
-    end
+    // always_comb begin : misalign_load_update
+    //     casez (ex_memsize)
+    //         3'bz00 : misalign_load = 1'b0;
+    //         3'bz01 : misalign_load = ex_memload &  ex_alu_result[0];
+    //         3'bz1z : misalign_load = ex_memload & |ex_alu_result[1:0];
+    //         default: misalign_load = 1'bX;
+    //     endcase
+    // end
+
+
+    // always_comb begin : misalign_store_update
+    //     casez (ex_memsize)
+    //         3'bz00 : misalign_store = 1'b0;
+    //         3'bz01 : misalign_store = ex_memstore &  ex_alu_result[0];
+    //         3'bz1z : misalign_store = ex_memstore & |ex_alu_result[1:0];
+    //         default: misalign_store = 1'bX;
+    //     endcase
+    // end
     
     
 endmodule

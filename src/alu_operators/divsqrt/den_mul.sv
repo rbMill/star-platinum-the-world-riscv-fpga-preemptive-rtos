@@ -95,7 +95,7 @@ module den_mul #(
         carry[0] =  (mode_i == 2);
     end
 
-    csa #(2 + 2*(MWIDTH+GRS_WIDTH)) csa1 (
+    csa #(4 + 2*(MWIDTH+GRS_WIDTH)) csa1 (
         .opa_i(csa_a),
         .opb_i(csa_b),
         .opc_i(csa_c),
@@ -103,7 +103,7 @@ module den_mul #(
         .carry_o(csa1_carry)
     );
 
-    csa #(2 + 2*(MWIDTH+GRS_WIDTH)) csa2 (
+    csa #(4 + 2*(MWIDTH+GRS_WIDTH)) csa2 (
         .opa_i(csa1_sum),
         .opb_i({csa1_carry, carry[2]}),
         .opc_i(csa_d),
@@ -111,7 +111,7 @@ module den_mul #(
         .carry_o(csa2_carry)
     );
 
-    kogge #(2 + 2*(MWIDTH+GRS_WIDTH)) adder (
+    kogge #(4 + 2*(MWIDTH+GRS_WIDTH)) adder (
         .opa_i(csa2_sum),
         .opb_i({csa2_carry, carry[1]}),
         .cin_i(carry[0]),

@@ -16,9 +16,12 @@ sim_logs
 **.gtkw
 flags.f
 Bender.lock
+Bender.local
 bash_*
 args
 test_run
 sim_build
 **.fst
 .gitmodules
+**.surf.ron
+src/fpga_wreg

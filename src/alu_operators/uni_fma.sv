@@ -232,10 +232,7 @@ module uni_fma #(
     logic            isDouble_P2;
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
-            signab_P2 <= 0;
-        end
-        else if (!valid_i) begin
+        if (!rst_n || !valid_i) begin
             signab_P2 <= 0;
         end
         // else if (align_stall) begin
@@ -250,10 +247,7 @@ module uni_fma #(
     end
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
-            signc_P2 <= 0;
-        end
-        else if (!valid_i) begin
+        if (!rst_n || !valid_i) begin
             signc_P2 <= 0;
         end
         // else if (align_stall) begin
@@ -269,10 +263,7 @@ module uni_fma #(
 
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
-            expab_P2  <= 0;
-        end
-        else if (!valid_i) begin
+        if (!rst_n || !valid_i) begin
             expab_P2  <= 0;
         end
         // else if (align_stall) begin
@@ -290,10 +281,7 @@ module uni_fma #(
     end
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
-            expc_P2  <= 0;
-        end
-        else if (!valid_i) begin
+        if (!rst_n || !valid_i) begin
             expc_P2  <= 0;
         end
         // else if (align_stall) begin
@@ -313,10 +301,7 @@ module uni_fma #(
     
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
-            mantab_P2  <= 0;
-        end
-        else if (!valid_i) begin
+        if (!rst_n || !valid_i) begin
             mantab_P2  <= 0;
         end
         // else if (align_stall) begin
@@ -331,10 +316,7 @@ module uni_fma #(
     end
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
-            mantc_P2 <= 0;
-        end
-        else if (!valid_i) begin
+        if (!rst_n || !valid_i) begin
             mantc_P2 <= 0;
         end
         // else if (align_stall) begin
@@ -352,12 +334,7 @@ module uni_fma #(
     end
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
-            ctrl_P2  <= 0;
-            rm_P2    <= RNE;
-            valid_P2 <= 0;
-        end
-        else if (!valid_i) begin
+        if (!rst_n || !valid_i) begin
             ctrl_P2  <= 0;
             rm_P2    <= RNE;
             valid_P2 <= 0;
@@ -375,10 +352,7 @@ module uni_fma #(
     end 
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
-            isDouble_P2  <= 0;
-        end
-        else if (!valid_i) begin
+        if (!rst_n || !valid_i) begin
             isDouble_P2  <= 0;
         end
         // else if (align_stall) begin
@@ -431,7 +405,7 @@ module uni_fma #(
     logic signab_P3;
     logic signc_P3;
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
+        if (!rst_n || !valid_i) begin
             signab_P3 <= 0;
             signc_P3 <= 0;
         end
@@ -454,7 +428,7 @@ module uni_fma #(
     logic [11:   0] expab_P3;
     logic [10:   0] expc_P3;
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
+        if (!rst_n || !valid_i) begin
             mantab_P3   <= 0;
             mantb_P3    <= 0;
             expab_P3    <= 0;
@@ -483,7 +457,7 @@ module uni_fma #(
     logic [4:0] ctrl_P3;
     rm_t        rm_P3;
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
+        if (!rst_n || !valid_i) begin
             ctrl_P3  <= 0;
             rm_P3    <= RNE;
             valid_P3 <= 0;
@@ -539,7 +513,7 @@ module uni_fma #(
     logic signab_P4;
     logic signc_P4;
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
+        if (!rst_n || !valid_i) begin
             signab_P4 <= 0;
             signc_P4  <= 0;
         end
@@ -560,7 +534,7 @@ module uni_fma #(
     logic [11:0] expab_P4;
     logic [10:0] expc_P4;
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
+        if (!rst_n || !valid_i) begin
             expab_P4   <= 0;
             expc_P4    <= 0;
         end
@@ -580,7 +554,7 @@ module uni_fma #(
 
     logic [1:-107] mant_P4;
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
+        if (!rst_n || !valid_i) begin
             mant_P4 <= 0;
         end
         else if (!valid_P3) begin
@@ -597,7 +571,7 @@ module uni_fma #(
     logic manta_lt_mantb_P4;
     logic manta_eq_mantb_P4;
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
+        if (!rst_n || !valid_i) begin
             manta_lt_mantb_P4 <= 0;
             manta_eq_mantb_P4 <= 0;
         end
@@ -620,7 +594,7 @@ module uni_fma #(
     logic [4:0] ctrl_P4;
     rm_t        rm_P4;
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
+        if (!rst_n || !valid_i) begin
             ctrl_P4  <= 0;
             rm_P4    <= RNE;
         end
@@ -639,7 +613,7 @@ module uni_fma #(
     end 
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
+        if (!rst_n || !valid_i) begin
             valid_P4 <= 0;
         end
         else if (!valid_P3 || ~valid_i) begin
@@ -711,7 +685,7 @@ module uni_fma #(
     logic [51: 0] mant_P5;
     logic [-1:-3] grs_P5;
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
+        if (!rst_n || !valid_i) begin
             sign_P5 <= 0;
             expab_P5  <= 0;
             mant_P5 <= 0;
@@ -739,7 +713,7 @@ module uni_fma #(
 
     logic isDouble_P5;
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
+        if (!rst_n || !valid_i) begin
             isDouble_P5 <= 0;
         end
         else if (!valid_P4) begin
@@ -756,7 +730,7 @@ module uni_fma #(
     logic [4:0] ctrl_P5;
     rm_t        rm_P5;
     always_ff @( posedge clk   ) begin
-        if (!rst_n) begin
+        if (!rst_n || !valid_i) begin
             ctrl_P5  <= 0;
             rm_P5    <= RNE;
             valid_P5 <= 0;

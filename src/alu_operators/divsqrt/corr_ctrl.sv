@@ -6,8 +6,11 @@ module  corr_ctrl #(
     input   logic                             rst_n,
     input   logic                             valid_i,
     input   logic                             isDouble_i,
+    input   logic                             compute_coeff_i,
     input   logic                             denorm_done_i,
-    input   logic                             iter_done_i,
+    input   logic                             iter_done_i,  
+    input   logic                             sqrt_iter_done_i,
+    input   logic                             isDiv_i,
     input   logic                             isInt_i,
     input   logic                             isRem_i,
     input   logic                             int_sign_i,
@@ -15,19 +18,21 @@ module  corr_ctrl #(
     input   logic [2 :                     0] remEQ_i,
     input   logic [31:                     0] intquo_i,            
     input   logic [31:                     0] unnorm_den_i,                
-    input   logic [0 :   -(MWIDTH+GRS_WIDTH)] quo_i,            // Contains num_prod[0:-MWIDTH] of the last iteration
+    // input   logic [0 :   -(MWIDTH+GRS_WIDTH)] num_reg_i,            
+    input   logic [0 :   -(MWIDTH+GRS_WIDTH)] norm_num_i,            
+    input   logic [0 :   -(MWIDTH+GRS_WIDTH)] quo_i,            // Contains num_prod[0:-(MWIDTH+GRS_WIDTH)] of the last iteration
     input   logic [1 : -2*(MWIDTH+GRS_WIDTH)] rem_i,            
     output  logic [1 : -2*(MWIDTH+GRS_WIDTH)] rem_o,            
     output  logic [0 :   -(MWIDTH+GRS_WIDTH)] quo_o,
     output  logic [2 :                     0] mode_o,
     output  logic [1 :                    -1] whichQuo_o,       // 1: Quo + 1 ;  0: Quo ;   -1: Quo - 1
+    output  logic [2 :                     0] corr_state_o,     
     output  logic                             busy_o,
     output  logic                             done_o            // Correction Done Signal
 );
 
 
     // CORRECTION FSM SIGNALS
-    logic [2:0] corr_state;
     logic       fsm_done;
 
     // QUOTIENT / REMAINDER REGISTERS
@@ -58,20 +63,20 @@ module  corr_ctrl #(
         .clk(clk),
         .rst_n(rst_n),
         .valid_i(valid_i),
-        .iter_done_i(iter_done_i),
+        .isDiv_i(isDiv_i),
         .denorm_done_i(denorm_done_i),
+        .iter_done_i(iter_done_i),
+        .sqrt_iter_done_i(sqrt_iter_done_i),
         .isInt_i(isInt_i),
-        .state_o(corr_state),
-        .mode_o(mode_o),
+        .sqrtLT_i(remLT_i[1:0]),
+        .sqrtEQ_i(remEQ_i[1:0]),
+        .state_o(corr_state_o),
         .busy_o(busy_o),
         .done_o(fsm_done)
     );
 
-    always_ff @( posedge clk or negedge rst_n ) begin : QUOTIENT_REGISTER
-        if (!rst_n) begin
-            quo_reg <= 0;
-        end
-        else if (!valid_i) begin
+    always_ff @( posedge clk ) begin : QUOTIENT_REGISTER
+        if (!rst_n || !valid_i) begin
             quo_reg <= 0;
         end
         else if (iter_done_i) begin
@@ -82,26 +87,17 @@ module  corr_ctrl #(
         end
     end
 
-    always_ff @( posedge clk or negedge rst_n ) begin : REMAINDER_REGISTER
-        if (!rst_n) begin
+    always_ff @( posedge clk ) begin : REMAINDER_REGISTER
+        if (!rst_n || !valid_i) begin
             rem_reg <= 0;
         end
-        else if (!valid_i) begin
-            rem_reg <= 0;
-        end
-        else if (mode_o == 2) begin
-            rem_reg <= rem_i;           // Contains int_rem on LSBs
+        else if ( mode_o == 2 ) begin
+            rem_reg <= rem_i;               // Contains int_rem on LSBs 
         end
     end
 
-    assign rem_o = rem_reg;
-
-    always_ff @( posedge clk or negedge rst_n ) begin : MODE2_COMPARISON_REG
-        if (!rst_n) begin
-            remLT2_reg <= 0;
-            remEQ2_reg <= 0;
-        end
-        else if (!valid_i) begin
+    always_ff @( posedge clk ) begin : MODE2_COMPARISON_REG
+        if (!rst_n || !valid_i) begin
             remLT2_reg <= 0;
             remEQ2_reg <= 0;
         end
@@ -112,12 +108,8 @@ module  corr_ctrl #(
     end
 
 
-    always_ff @( posedge clk or negedge rst_n ) begin : MODE3_COMPARISON_REG
-        if (!rst_n) begin
-            remLT3_reg <= 0;
-            remEQ3_reg <= 0;
-        end
-        else if (!valid_i) begin
+    always_ff @( posedge clk ) begin : MODE3_COMPARISON_REG
+        if (!rst_n || !valid_i) begin
             remLT3_reg <= 0;
             remEQ3_reg <= 0;
         end
@@ -167,25 +159,20 @@ module  corr_ctrl #(
         .grs_o(grs)
     );
 
-    always_ff @( posedge clk or negedge rst_n ) begin : CORRECTION_DONE
-        if (!rst_n) begin
+    always_ff @( posedge clk ) begin : CORRECTION_DONE
+        if (!rst_n || !valid_i) begin
             done_o <= 0;
         end
-        else if (!valid_i) begin
-            done_o <= 0;
-        end 
         else begin
             done_o <= fsm_done;
         end
     end
 
-    always_ff @( posedge clk or negedge rst_n ) begin : QUOTIENT_BUFFER_BEFORE_OUTPUT
-        if (!rst_n) begin
+
+    always_ff @( posedge clk ) begin : QUOTIENT_BUFFER_BEFORE_OUTPUT
+        if (!rst_n || !valid_i) begin
             quo_buf <= 0;
         end
-        else if (!valid_i) begin
-            quo_buf <= 0;
-        end 
         else if (isInt_i && fsm_done) begin
             quo_buf <= correct_quo;
         end
@@ -210,6 +197,19 @@ module  corr_ctrl #(
         else begin
             quo_o = {quo_buf[0:-24], grs, 29'd0};
         end
+    end
+
+    always_comb begin : MODE_OUTPUT
+        if (compute_coeff_i || (!isDiv_i && busy_o)) begin
+            mode_o = 2;
+        end
+        else begin
+            mode_o = corr_state_o;
+        end
+    end
+
+    always_comb begin : REM_OUTPUT
+        rem_o = rem_reg;
     end
 
 endmodule

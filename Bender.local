@@ -1,2 +1,0 @@
-overrides:
-  cvfpu: { path: "working_dir/cvfpu" } # Temporary override by Bender using `bender clone` command
