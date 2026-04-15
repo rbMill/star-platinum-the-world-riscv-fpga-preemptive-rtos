@@ -12,7 +12,6 @@ module fetch_top #(
     input   logic           ex_fencei,
     input   logic   [31:0]  ex_pc_next,
     input   logic   [31:0]  ex_pc_target,
-    input   logic           ex_fencei,
     output  logic           if_done,
     output  logic   [31:0]  id_pc,
     output  logic   [31:0]  id_pc_next,
