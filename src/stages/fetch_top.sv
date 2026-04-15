@@ -10,6 +10,7 @@ module fetch_top #(
     input   logic           id_flush,
     input   logic           ex_pc_src,
     input   logic   [31:0]  ex_pc_target,
+    input   logic           ex_fencei,
     output  logic           if_done,
     output  logic   [31:0]  id_pc,
     output  logic   [31:0]  id_pc_next,
