@@ -48,6 +48,10 @@ module trap_handler (
             trap_number = 32'hB;
         else if (ebreak_trig)
             trap_number = 32'h3;
+        else if (pma_excpt_type.load_accfault)
+            trap_number = 32'h5;
+        else if (pma_excpt_type.store_accfault)
+            trap_number = 32'h7;
         else if (global_enable && (mie_csr & mip_csr)) begin
             logic [31:0] intr_triggered;
 
@@ -90,10 +94,6 @@ module trap_handler (
             endcase
 
         end
-        else if (pma_excpt_type.load_accfault)
-            trap_number = 32'h5;
-        else if (pma_excpt_type.store_accfault)
-            trap_number = 32'h7;
         else
             trap_number = 32'b0;
     end
@@ -116,12 +116,12 @@ module trap_handler (
             trap_pc = ex_pc;
         else if (ebreak_trig)
             trap_pc = ex_pc;
-        else if (global_enable && (mie_csr & mip_csr))
-            trap_pc = ex_pc_next;
         else if (pma_excpt_type.load_accfault)
             trap_pc = ex_pc;
         else if (pma_excpt_type.store_accfault)
             trap_pc = ex_pc;
+        else if (global_enable && (mie_csr & mip_csr))
+            trap_pc = ex_pc_next;
         else
             trap_pc = 32'bX;
     end
