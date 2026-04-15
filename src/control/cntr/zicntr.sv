@@ -7,7 +7,7 @@ module zicntr (
     output  logic   [31:0]  rdinstret_h,
     output  logic   [31:0]  rdcycle,
     output  logic   [31:0]  rdtime,
-    output  logic   [31:0]  rdinstret,
+    output  logic   [31:0]  rdinstret
 );
     
     logic   [63:0]  cycle;
