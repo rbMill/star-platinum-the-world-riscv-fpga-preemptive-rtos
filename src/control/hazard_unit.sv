@@ -1,5 +1,6 @@
 module hazard_unit (
     input   logic           if_done,
+    input   logic           ex_fencei,
     input   logic           trap_trig,
     input   logic           mret_trig,
     input   logic           alu_done,
@@ -47,12 +48,12 @@ module hazard_unit (
 
 
     always_comb begin : id_flush_update
-        id_flush = ex_pc_src | trap_trig | mret_trig;
+        id_flush = ex_pc_src | trap_trig | mret_trig | ex_fencei;
     end
 
 
     always_comb begin : ex_flush_update
-        ex_flush = ex_pc_src | trap_trig | mret_trig;
+        ex_flush = ex_pc_src | trap_trig | mret_trig | ex_fencei;
     end
 
 

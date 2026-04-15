@@ -20,6 +20,7 @@ module decode_obuffer (
     input   logic           id_branch,
     input   logic           id_jump,
     input   logic           id_fence,
+    input   logic           id_fencei,
     input   logic   [ 1:0]  id_alu_imm,
     input   logic   [ 1:0]  id_alu_group,
     input   logic   [ 4:0]  id_alu_ctrl,
@@ -57,6 +58,7 @@ module decode_obuffer (
     output  logic           ex_branch,
     output  logic           ex_jump,
     output  logic           ex_fence,
+    output  logic           ex_fencei,
     output  logic   [ 1:0]  ex_alu_imm,
     output  logic   [ 1:0]  ex_alu_group,
     output  logic   [ 4:0]  ex_alu_ctrl,
@@ -277,6 +279,17 @@ module decode_obuffer (
             ex_fence <= 1'b0;
         else
             ex_fence <= id_fence;
+    end
+
+    always_ff @( posedge clock ) begin : fencei_update
+        if (~reset_n)
+            ex_fencei <= 1'b0;
+        else if (ex_stall)
+            ex_fencei <= ex_fencei;
+        else if (ex_flush)
+            ex_fencei <= 1'b0;
+        else
+            ex_fencei <= id_fencei;
     end
 
 

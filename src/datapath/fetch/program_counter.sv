@@ -2,6 +2,8 @@ module program_counter (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           if_stall,
+    input   logic           ex_fencei,
+    input   logic   [31:0]  ex_pc_next,
     input   logic   [31:0]  pc_addr,
     output  logic   [31:0]  if_pc,
 
@@ -27,6 +29,8 @@ module program_counter (
                 if_pc <= mtvec_csr + {trap_number[29:0], 2'b0};
             else
                 if_pc <= mtvec_csr;
+        else if (ex_fencei)
+            if_pc <= ex_pc_next;
         else
             if_pc <= pc_addr;
     end

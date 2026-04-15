@@ -24,6 +24,7 @@ module control (
     output  logic           id_branch,
     output  logic           id_jump,
     output  logic           id_fence,
+    output  logic           id_fencei,
     output  logic   [ 1:0]  id_alu_imm,
     output  logic   [ 1:0]  id_alu_group,
     output  logic   [ 4:0]  id_alu_ctrl,
@@ -132,7 +133,7 @@ module control (
                              f2i_conv       | i2f_conv          | f2f_conv          | 
                              fp_classify    | fp_add_sub_mul    | fp_fused_mul      | 
                              fp_div_sqrt    | f2i_move          | i2f_move          |
-                             id_atomic         );
+                             id_atomic      | id_fencei   );
 
     end
 
@@ -227,6 +228,10 @@ module control (
 
     always_comb begin
         id_fence = (opcode == 7'b0001111) & (funct3 == 3'b000) & (fence_pred != 4'b0) & (fence_succ != 4'b0);
+    end
+
+    always_comb begin
+        id_fencei = (opcode == 7'b0001111) & (funct3 == 3'b001);
     end
 
 

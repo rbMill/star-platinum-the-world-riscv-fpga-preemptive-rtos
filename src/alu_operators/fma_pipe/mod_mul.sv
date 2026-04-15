@@ -41,10 +41,7 @@ module mod_mul (
     input   logic         isComp_i,          
     input   logic [ 53:0] opa_i,
     input   logic [ 53:0] opb_i,
-    output  logic [105:0] prod_o,
-    output  logic         lt_o,
-    output  logic         eq_o,
-    output  logic         gt_o
+    output  logic [105:0] prod_o
 );
 
     logic [53:0] IN1;
