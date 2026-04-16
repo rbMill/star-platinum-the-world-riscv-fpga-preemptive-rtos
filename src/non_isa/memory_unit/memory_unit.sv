@@ -17,7 +17,6 @@ module memory_unit #(
     input   logic   [31:0]  address,
     input   logic           ex_atomic,
     input   logic   [ 2:0]  ex_atomic_op,
-    input   logic   [31:0]  ex_read_data2,
     input   logic   [63:0]  store_data,
     output  logic   [63:0]  load_data,
     output  logic           mmu_ready
@@ -25,6 +24,7 @@ module memory_unit #(
 
     logic   [31:0]  address_buffer;
     logic   [63:0]  store_data_buffer;
+    logic   [31:0]  atomic_data;
     logic   [ 2:0]  size_buffer;
     logic           load_enable_buffer;
     logic           store_enable_buffer;
@@ -64,6 +64,10 @@ module memory_unit #(
         mmu_ready = (~fence_enable_buffer0 | (fence_enable_buffer0 & fence_enable_buffer1)) & (~load_enable_buffer | load_ready) & (~store_enable_buffer | store_ready);
     end
 
+    
+    always_comb begin : atomic_data_assign
+        atomic_data = store_data_buffer[31:0];
+    end
     
     always_ff @( posedge clock ) begin : address_update
         if (~reset_n)
