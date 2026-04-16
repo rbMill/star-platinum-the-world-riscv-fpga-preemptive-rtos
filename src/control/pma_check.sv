@@ -41,11 +41,17 @@ module pma_check (
 );
     
     localparam START_ROM    = 32'h00_00_00_00;
-    localparam END_ROM      = 32'hBF_FF_FF_FF;
-    localparam START_SDRAM  = 32'hC0_00_00_00;
-    localparam END_SDRAM    = 32'hEF_FF_FF_FF;
-    localparam START_UART   = 32'hF0_00_00_00;
-    localparam END_UART     = 32'hF1_FF_FF_FF;
+    localparam END_ROM      = 32'h00_FF_FF_FF;
+    localparam START_SDRAM  = 32'h02_00_00_00;
+    localparam END_SDRAM    = 32'h02_0F_FF_FF;
+    localparam START_UART   = 32'h04_00_00_00;
+    localparam END_UART     = 32'h04_0F_FF_FF;
+    // localparam START_ROM    = 32'h00_00_00_00;
+    // localparam END_ROM      = 32'hBF_FF_FF_FF;
+    // localparam START_SDRAM  = 32'hC0_00_00_00;
+    // localparam END_SDRAM    = 32'hEF_FF_FF_FF;
+    // localparam START_UART   = 32'hF0_00_00_00;
+    // localparam END_UART     = 32'hF1_FF_FF_FF;
 
     // UART SIGNALS
     logic mem_addr_inside_uart;
@@ -149,13 +155,13 @@ module pma_check (
         excpt_type_o.misalign_load  = misalign_load;
         excpt_type_o.misalign_store = misalign_store;
 
-        // excpt_type_o.instr_accfault = uart_invalid_fetch;
-        // excpt_type_o.load_accfault  = uart_invalid_load | (load_i  & !legal_addr);
-        // excpt_type_o.store_accfault = uart_invalid_store | (store_i & !legal_addr) | rom_invalid_store;
+        excpt_type_o.instr_accfault = uart_invalid_fetch;
+        excpt_type_o.load_accfault  = uart_invalid_load | (load_i  & !legal_addr);
+        excpt_type_o.store_accfault = uart_invalid_store | (store_i & !legal_addr) | rom_invalid_store;
 
-        excpt_type_o.instr_accfault = 0;
-        excpt_type_o.load_accfault  = 0;
-        excpt_type_o.store_accfault = 0;
+        // excpt_type_o.instr_accfault = 0;
+        // excpt_type_o.load_accfault  = 0;
+        // excpt_type_o.store_accfault = 0;
     end
 
     always_comb begin : EXCEPTION_OUTPUT
