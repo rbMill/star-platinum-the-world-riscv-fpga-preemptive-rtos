@@ -39,13 +39,16 @@ module pma_check (
     output  excpt_type_t excpt_type_o,
     output  logic        exception_o
 );
-    
+    localparam ROM_RANGE    = 2**$clog2(16_000_000);
+    localparam SDRAM_RANGE  = 2**$clog2(1_000_000);
+    localparam UART_RANGE   = 2**$clog2(1_000_000);
+
     localparam START_ROM    = 32'h00_00_00_00;
-    localparam END_ROM      = 32'h00_FF_FF_FF;
+    localparam END_ROM      = START_ROM + ROM_RANGE;
     localparam START_SDRAM  = 32'h02_00_00_00;
-    localparam END_SDRAM    = 32'h02_0F_FF_FF;
+    localparam END_SDRAM    = START_SDRAM + SDRAM_RANGE;
     localparam START_UART   = 32'h04_00_00_00;
-    localparam END_UART     = 32'h04_0F_FF_FF;
+    localparam END_UART     = START_UART + UART_RANGE;
     // localparam START_ROM    = 32'h00_00_00_00;
     // localparam END_ROM      = 32'hBF_FF_FF_FF;
     // localparam START_SDRAM  = 32'hC0_00_00_00;
@@ -83,8 +86,8 @@ module pma_check (
     end
 
     always_comb begin : PC_ADDRESS_INSIDE_ROM
-        pc_inside_rom = pc_next_i   inside {[START_ROM : END_ROM]} | 
-                        pc_target_i inside {[START_ROM : END_ROM]};
+        pc_inside_rom =  pc_next_i   inside {[START_ROM : END_ROM]} | 
+                        (pc_target_i inside {[START_ROM : END_ROM]} & pc_src_i);
     end
 
     always_comb begin : ROM_INVALID_INSTRUCTION
@@ -97,8 +100,8 @@ module pma_check (
     end
 
     always_comb begin : PC_ADDRESS_INSIDE_UART
-        pc_inside_uart = pc_next_i   inside {[START_UART : END_UART]} | 
-                         pc_target_i inside {[START_UART : END_UART]};
+        pc_inside_uart =  pc_next_i   inside {[START_UART : END_UART]} | 
+                         (pc_target_i inside {[START_UART : END_UART]} & pc_src_i);
     end
 
     always_comb begin : UART_INVALID_LOAD
@@ -119,8 +122,8 @@ module pma_check (
     end
 
     always_comb begin : PC_ADDRESS_INSIDE_SDRAM
-        pc_inside_sdram = pc_next_i   inside {[START_SDRAM : END_SDRAM]} | 
-                          pc_target_i inside {[START_SDRAM : END_SDRAM]};
+        pc_inside_sdram =  pc_next_i   inside {[START_SDRAM : END_SDRAM]} | 
+                          (pc_target_i inside {[START_SDRAM : END_SDRAM]} & pc_src_i);
     end
 
     // MISALIGN CHECKING
