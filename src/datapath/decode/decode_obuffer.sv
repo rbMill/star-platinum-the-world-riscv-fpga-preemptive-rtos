@@ -514,7 +514,7 @@ module decode_obuffer (
             ex_read_data2 <= 64'b0;
         else if (ex_stall)
             ex_read_data2 <= ex_read_data2;
-        else if (ex_flush)
+        else if (ex_flush | id_atomic)
             ex_read_data2 <= 64'b0;
         else
             ex_read_data2 <= id_read_data2;
