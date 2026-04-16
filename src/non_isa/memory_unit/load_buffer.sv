@@ -13,7 +13,7 @@ module load_buffer #(
     input   logic           mm_stall,
     input   logic           ex_atomic,
     input   logic   [ 2:0]  ex_atomic_op,
-    input   logic   [31:0]  ex_read_data2,
+    input   logic   [31:0]  atomic_data,
     input   logic   [31:0]  load_addr,
     input   logic   [ 2:0]  load_size,
     input   logic           load_enable,
