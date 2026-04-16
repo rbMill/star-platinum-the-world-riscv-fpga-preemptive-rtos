@@ -199,12 +199,12 @@ module control (
     end
 
     always_comb begin : memstore_update
-        id_memstore = int_store | fp_store;
+        id_memstore = int_store | fp_store | (id_atomic & (funct5 == 5'h03));
     end
 
 
     always_comb begin : memload_update
-        id_memload = int_load || fp_load;
+        id_memload = int_load || fp_load | (id_atomic & (funct5 != 5'h03));
     end
 
 
