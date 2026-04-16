@@ -24,7 +24,6 @@ module memory_unit #(
 
     logic   [31:0]  address_buffer;
     logic   [63:0]  store_data_buffer;
-    logic   [31:0]  atomic_data;
     logic   [ 2:0]  size_buffer;
     logic           load_enable_buffer;
     logic           store_enable_buffer;
@@ -54,6 +53,7 @@ module memory_unit #(
         .AXI_ID (AXI_ID)
     ) load_block (
         .*,
+        .atomic_data    (store_data_buffer),
         .load_enable    (load_enable_buffer),
         .load_addr      (address_buffer),
         .load_size      (size_buffer)
@@ -62,11 +62,6 @@ module memory_unit #(
 
     always_comb begin : ready_update
         mmu_ready = (~fence_enable_buffer0 | (fence_enable_buffer0 & fence_enable_buffer1)) & (~load_enable_buffer | load_ready) & (~store_enable_buffer | store_ready);
-    end
-
-    
-    always_comb begin : atomic_data_assign
-        atomic_data = store_data_buffer[31:0];
     end
     
     always_ff @( posedge clock ) begin : address_update
