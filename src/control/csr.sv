@@ -4,6 +4,7 @@ module csr #(
     input   logic           clock,
     input   logic           reset_n,
     input   logic           mm_stall,
+    input   logic           wb_valid,
 
     input   logic   [ 1:0]  machine_state,
 
@@ -209,5 +210,20 @@ module csr #(
             csr_out <= 32'b0;
     end
 
+    logic  [31:0]  rdcycle_h, rdcycle;
+    logic  [31:0]  rdtime_h, rdtime;
+    logic  [31:0]  rdinstret_h, rdinstret;
+    
+    zicntr counter (
+        .clock      (clock),
+        .wb_valid   (wb_valid),
+        .reset_n    (reset_n),
+        .rdcycle_h  (rdcycle_h),
+        .rdtime_h   (rdtime_h),
+        .rdinstret_h(rdinstret_h),
+        .rdcycle    (rdcycle),
+        .rdtime     (rdtime),
+        .rdinstret  (rdinstret)
+    );
 
 endmodule
