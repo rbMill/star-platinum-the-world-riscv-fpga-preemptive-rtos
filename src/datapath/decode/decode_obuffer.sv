@@ -41,6 +41,8 @@ module decode_obuffer (
     input   logic   [63:0]  id_read_data1,
     input   logic   [63:0]  id_read_data2,
     input   logic   [63:0]  id_read_data3,
+    input   logic           id_valid,
+    output  logic           ex_valid,
     output  logic           invalid_instr,
     output  logic           ecall_trig,
     output  logic           ebreak_trig,
@@ -80,6 +82,20 @@ module decode_obuffer (
     output  logic   [63:0]  ex_read_data2,
     output  logic   [63:0]  ex_read_data3
 );
+
+    always_ff @( posedge clock ) begin : valid_signal
+        if (~reset_n)
+            ex_valid <= 1'b0;
+        else if (ex_stall) begin
+            ex_valid <= ex_valid;
+        end
+        else if (ex_flush) begin
+            ex_valid <= 1'b0;
+        end
+        else begin
+            ex_valid <= id_valid;
+        end
+    end
 
     always_ff @( posedge clock ) begin : invalid_instr_update
         if (~reset_n)

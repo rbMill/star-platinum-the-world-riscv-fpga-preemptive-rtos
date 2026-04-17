@@ -12,6 +12,8 @@ module execute_obuffer (
     input   logic   [31:0]  ex_pc_next,
     input   logic   [ 4:0]  ex_return_addr,
     input   logic   [63:0]  ex_alu_result,
+    input   logic           ex_valid,
+    output  logic           mm_valid,
     output  logic           mm_int_store,
     output  logic           mm_fp_store,
     output  logic           mm_memstore,
@@ -23,6 +25,19 @@ module execute_obuffer (
     output  logic   [63:0]  mm_alu_result
 );
 
+    always_ff @( posedge clock ) begin : valid_signal
+        if (~reset_n)
+            mm_valid <= 1'b0;
+        else if (mm_stall) begin
+            mm_valid <= mm_valid;
+        end
+        else if (mm_flush) begin
+            mm_valid <= 1'b0;
+        end
+        else begin
+            mm_valid <= ex_valid;
+        end
+    end
 
     always_ff @( posedge clock ) begin : int_store_update
         if (~reset_n)

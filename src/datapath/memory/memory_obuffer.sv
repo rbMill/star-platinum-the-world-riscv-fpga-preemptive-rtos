@@ -10,6 +10,8 @@ module memory_obuffer (
     input   logic   [ 1:0]  mm_result_src,
     input   logic   [63:0]  mm_alu_result,
     input   logic   [63:0]  mm_data,
+    input   logic           mm_valid,
+    output  logic           wb_valid,
     output  logic           wb_int_store,
     output  logic           wb_fp_store,
     output  logic   [31:0]  wb_pc_next,
@@ -20,6 +22,16 @@ module memory_obuffer (
     output  logic   [63:0]  wb_data
 );
 
+    always_ff @( posedge clock ) begin : valid_signal
+        if (~reset_n)
+            wb_valid <= 1'b0;
+        else if (wb_stall) begin
+            wb_valid <= wb_valid;
+        end
+        else begin
+            wb_valid <= mm_valid;
+        end
+    end
 
     always_ff @( posedge clock ) begin : int_store_update
         if (~reset_n)
