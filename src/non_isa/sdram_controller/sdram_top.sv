@@ -20,7 +20,7 @@ module sdram_top #(
     parameter tREF_MS       = 64,
     parameter tMRD_CLK      = 2,
 
-    parameter [63:0] CLK_FREQ   = 100_000_000
+    parameter [63:0] CLK_FREQ   = 80_000_000
 ) (
     // AXI side
     input   logic                       clock,

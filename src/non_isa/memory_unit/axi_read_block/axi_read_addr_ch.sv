@@ -3,7 +3,8 @@ import axi_read_pkg::*;
 module axi_read_addr_ch #(
     parameter AXI_ID_WIDTH = 8,
     parameter AXI_ADDR_WIDTH = 32,
-    parameter AXI_USER_WIDTH = 32,
+    parameter AXI_USER_WIDTH = 36,
+    parameter AXI_DATA_WIDTH = 32,
 
     parameter AXI_ID = 0
 ) (
@@ -15,6 +16,10 @@ module axi_read_addr_ch #(
     input   logic   [AXI_ADDR_WIDTH-1:0]    start_address,
     input   logic                  [7:0]    length,
     input   logic                  [2:0]    size,
+
+    input   logic                           atomic,
+    input   logic                  [2:0]    atomic_op,
+    input   logic   [AXI_DATA_WIDTH-1:0]    atomic_data,
 
     output  logic   [  AXI_ID_WIDTH-1:0]    axi_arid,
     output  logic   [AXI_ADDR_WIDTH-1:0]    axi_araddr,
@@ -63,13 +68,15 @@ module axi_read_addr_ch #(
             axi_arburst <= 2'b1;
     end
 
-
+    // Reserved for atomic release/acquire
     always_ff @( posedge axi_clock ) begin : axi_arlock_update
         if (~axi_reset_n)
             axi_arlock <= 1'b0;
+        else
+            axi_arlock <= atomic & ~|atomic_op;
     end
 
-    // Reserved for atomic release/acquire
+
     always_ff @( posedge axi_clock ) begin : axi_arprot_update
         if (~axi_reset_n)
             axi_arprot <= 3'b0;
@@ -78,6 +85,10 @@ module axi_read_addr_ch #(
     // Reserved for atomic instructions
     always_ff @( posedge axi_clock ) begin : axi_aruser_update
         if (~axi_reset_n)
+            axi_aruser <= (AXI_USER_WIDTH)'(0);
+        else if (next_state == READ_ADDR)
+            axi_aruser <= (AXI_USER_WIDTH)'({atomic, atomic_op, atomic_data});
+        else
             axi_aruser <= (AXI_USER_WIDTH)'(0);
     end
 

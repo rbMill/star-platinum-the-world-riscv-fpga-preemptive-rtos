@@ -2,7 +2,7 @@ module load_buffer #(
     parameter AXI_ID_WIDTH     = 8,
     parameter AXI_ADDR_WIDTH   = 32,
     parameter AXI_DATA_WIDTH   = 32,
-    parameter AXI_USER_WIDTH   = 32,
+    parameter AXI_USER_WIDTH   = 36,
 
     parameter AXI_ID = 0
 ) (
@@ -46,6 +46,8 @@ module load_buffer #(
         .read_addr      (),
         .read_valid     (load_ready),
         .read_ack       (~mm_stall),
+        .atomic         (ex_atomic),
+        .atomic_op      (ex_atomic_op),
         .axi_clock      (bus.axi_clock),
         .axi_reset_n    (bus.axi_reset_n),
         .axi_arid       (bus.axi_arid),

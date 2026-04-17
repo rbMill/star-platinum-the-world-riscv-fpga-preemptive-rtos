@@ -4,7 +4,7 @@ module axi_read_top #(
     parameter AXI_ID_WIDTH     = 8,
     parameter AXI_ADDR_WIDTH   = 32,
     parameter AXI_DATA_WIDTH   = 32,
-    parameter AXI_USER_WIDTH   = 32,
+    parameter AXI_USER_WIDTH   = 36,
     parameter MAX_BURST_LENGTH = 2,
 
     parameter AXI_ID = 0
@@ -18,6 +18,10 @@ module axi_read_top #(
 
     input   logic                           read_enable,
     output  logic                           read_ready,
+
+    input   logic                           atomic,
+    input   logic                  [2:0]    atomic_op,
+    input   logic   [AXI_DATA_WIDTH-1:0]    atomic_data,
 
     output  logic   [  AXI_ID_WIDTH-1:0]    axi_arid,
     output  logic   [AXI_ADDR_WIDTH-1:0]    axi_araddr,

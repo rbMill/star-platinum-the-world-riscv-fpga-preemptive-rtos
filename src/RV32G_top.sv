@@ -25,6 +25,12 @@ module RV32G_top(
 );
 
 	logic	ninit_done;
+	logic	ninit_buffer;
+	logic	rst;
+
+	logic	reset_async;
+	logic	reset_buffer1;
+	logic	reset_buffer2;
 	logic	reset_n;
 
 	logic	clock;
@@ -48,8 +54,8 @@ module RV32G_top(
 	// // PLL IP: clock generator
 	pll_ip clock_gen (
 		.refclk		(CLOCK0_50),
-		.rst		(ninit_done),
-		.locked		(reset_n),
+		.rst		(rst),
+		.locked		(reset_async),
 		.clock		(clock)
 	);
 	
@@ -59,10 +65,35 @@ module RV32G_top(
 		`ASSIGN_TOP_PORTS(0),
 		`ASSIGN_TOP_PORTS(1)
 	);
+
 	// riscv_core	core0		(.*);
 	
 	// Main Memory: 64 MB SDRAM
 	// sdram_ctrl	mem_ctrl	(.*);
+
+	always_ff @( posedge CLOCK0_50 ) begin : ninit_buffer_update
+		ninit_buffer <= ninit_done;
+	end
+
+
+	always_ff @( posedge CLOCK0_50 ) begin : rst_update
+		rst <= ninit_buffer;
+	end
+
+
+	always_ff @( posedge clock ) begin : reset_buffer1_update
+		reset_buffer1 <= reset_async;
+	end
+
+
+	always_ff @( posedge clock ) begin : reset_buffer2_update
+		reset_buffer2 <= reset_buffer1;
+	end
+
+
+	always_ff @( posedge clock ) begin : reset_n_update
+		reset_n <= reset_buffer2;
+	end
 	
 
 endmodule
