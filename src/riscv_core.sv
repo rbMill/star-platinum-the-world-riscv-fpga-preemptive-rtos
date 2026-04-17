@@ -28,6 +28,12 @@ module riscv_core #(
     logic           alu_done;
     // logic   [31:0]  if_pc;
 
+    // Valid indicator signals
+    logic           id_valid;
+    logic           ex_valid;
+    logic           mm_valid;
+    logic           wb_valid;
+
     // Instruction decode signals
     logic   [31:0]  id_pc;
     logic   [31:0]  id_pc_next;

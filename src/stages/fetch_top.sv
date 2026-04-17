@@ -13,6 +13,7 @@ module fetch_top #(
     input   logic   [31:0]  ex_pc_next,
     input   logic   [31:0]  ex_pc_target,
     output  logic           if_done,
+    output  logic           id_valid,
     output  logic   [31:0]  id_pc,
     output  logic   [31:0]  id_pc_next,
     output  logic   [31:0]  id_instr,
