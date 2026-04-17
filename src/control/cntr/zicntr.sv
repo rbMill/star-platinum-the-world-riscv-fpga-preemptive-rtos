@@ -1,6 +1,6 @@
 module zicntr (
     input   logic           clock,
-    input   logic           instret_in,
+    input   logic           wb_valid,
     input   logic           reset_n,
     output  logic   [31:0]  rdcycle_h,
     output  logic   [31:0]  rdtime_h,
@@ -24,7 +24,7 @@ module zicntr (
         end
     end
 
-    always_ff @( posedge instret_in ) begin : INSTRET
+    always_ff @( posedge wb_valid ) begin : INSTRET
         if (~reset_n) begin
             instret <= 64'd0;
         end
