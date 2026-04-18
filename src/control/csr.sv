@@ -210,6 +210,7 @@ module csr #(
             csr_out <= 32'b0;
     end
 
+    `ifdef ZICNTR_ENABLE
     logic  [31:0]  rdcycle_h, rdcycle;
     logic  [31:0]  rdtime_h, rdtime;
     logic  [31:0]  rdinstret_h, rdinstret;
@@ -225,5 +226,6 @@ module csr #(
         .rdtime     (rdtime),
         .rdinstret  (rdinstret)
     );
+    `endif
 
 endmodule
