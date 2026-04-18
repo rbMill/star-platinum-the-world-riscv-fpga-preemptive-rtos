@@ -36,12 +36,40 @@ module num_mul #(
     // CARRY SIGNAL
     logic [1:0] carry;
 
-    wallace58 mul (
-        .x(mul_ai),
-        .y(mul_bi),
-        .z0(dadda_sum),
-        .z1(dadda_carry)
+    dadda58 mul (
+        .opa_i(mul_ai),
+        .opb_i(mul_bi),
+        .sum_o(dadda_sum),
+        .carry_o(dadda_carry)
     );
+
+    // dadda58_csa8 mul (
+    //     .opa_i(mul_ai),
+    //     .opb_i(mul_bi),
+    //     .sum_o(dadda_sum),
+    //     .carry_o(dadda_carry)
+    // );
+
+    // dadda58_csa mul (
+    //     .opa_i(mul_ai),
+    //     .opb_i(mul_bi),
+    //     .sum_o(dadda_sum),
+    //     .carry_o(dadda_carry)
+    // );
+
+    // wallace58_csa mul (
+    //     .opa_i(mul_ai),
+    //     .opb_i(mul_bi),
+    //     .sum_o(dadda_sum),
+    //     .carry_o(dadda_carry)
+    // );
+
+    // wallace58 mul (
+    //     .x(mul_ai),
+    //     .y(mul_bi),
+    //     .z0(dadda_sum),
+    //     .z1(dadda_carry)
+    // );
 
     // dadda58 mul (
     //     .x(mul_ai),
