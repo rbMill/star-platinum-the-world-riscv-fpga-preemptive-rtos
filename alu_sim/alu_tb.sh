@@ -1,0 +1,340 @@
+#!/bin/bash
+
+################################################
+#               Default Values                 #
+################################################
+vtop="obj_dir/Valu_tb"
+
+test="I"
+targeted=0
+num_sims=10
+min_cover=20
+
+start_test=0
+end_test=26
+
+RED=$(tput setaf 1)
+GREEN=$(tput setaf 2)
+RESET=$(tput sgr0)
+
+################################################
+#                    Arrays                    #
+################################################
+testlist=("i" "s" "d" "all")
+timeout_arr=("1" "3" "7")
+# testnum_arr=("10" "11" "12")
+testnum_arr=("17" "20" "23")
+num_of_input=1
+instr_name=(
+    "int_add"       "int_sub"       "int_mul"
+    "int_mulh"      "int_mulsu"     "int_mulu"
+    "int_div"       "int_rem"       "int_divu"
+    "int_remu"      "int_lt"        "int_ltu"
+    "int_gteq"      "int_gtequ"     "int_eq"
+    "int_neq"       "int_xor"       "int_or"
+    "int_and"       "int_sll"       "int_srl"
+    "int_sra"       
+    
+    "movIntToS"     "convIntToS"    "convIntToD"    
+    "convUIntToS"   "convUIntToD"
+    
+    "s_madd"        "s_msub"        "s_nmadd"
+    "s_nmsub"       "s_add"         "s_sub"
+    "s_mul"         "s_div"         "s_sqrt"
+    "s_lteq"        "s_lt"          "s_eq"
+    "s_sgnjx"       "s_sgnjn"       "s_sgnj"
+    "s_min"         "s_max"
+
+    "movStoInt"     "convStoD"      "s_class"
+    "convStoInt"    "convStoUInt"
+
+    "d_madd"        "d_msub"        "d_nmadd"
+    "d_nmsub"       "d_add"         "d_sub"
+    "d_mul"         "d_div"         "d_sqrt"
+    "d_lteq"        "d_lt"          "d_eq"
+    "d_sgnjx"       "d_sgnjn"       "d_sgnj"
+    "d_min"         "d_max"
+
+    "convDtoS"      "d_class"       "convDtoInt"
+    "convDtoUInt"
+)
+
+################################################
+#                   Argument                   #
+################################################
+
+while [[ $# -gt 0 ]]; do
+
+    case "$1" in
+        --test)
+            test="$2"
+            shift 2
+            ;;
+        --sims)
+            num_sims="$2"
+            shift 2
+            ;;
+        --mincov)
+            min_cover="$2"
+            shift 2
+            ;;
+        --targ)
+            targeted=1
+            shift 1
+            ;;
+        *)  
+            echo "Unknown Argument: $1"
+            echo "--test I --sims M --mincov N --targ"
+            exit 1
+            ;;
+    esac
+
+done
+
+################################################
+#                  Validation                  #
+################################################
+
+if [[ ! $num_sims -gt 0 ]]; then
+    echo "--sims accepts positive integer only"
+    exit 1
+fi
+
+case "${test,,}" in
+    "i")
+        start_test=0
+        end_test=26
+        ;;
+    "s")
+        start_test=27
+        end_test=48
+        ;;
+    "d")
+        start_test=49
+        end_test=69
+        ;;
+    "all")
+        start_test=0
+        end_test=69
+        ;;
+    *)
+        echo "Invalid --test argument"
+        echo "Choose I for Integer"
+        echo "       S for Single-Precision"
+        echo "       D for Double-Precision"
+        exit 1
+        ;;
+esac
+
+################################################
+#                  Directories                 #
+################################################
+datatype_arr=("integer" "single" "double")
+log_dir="sim_logs"
+wave_dir="waves"
+datatype="int"
+mkdir -p "$log_dir"
+for dtype in "${datatype_arr[@]}"; do
+    mkdir -p "$log_dir/${dtype}"
+    mkdir -p "$wave_dir/${dtype}"
+done
+
+################################################
+#                   Functions                  #
+################################################
+compile_alu() {
+    echo "COMPILING ALU TESTBENCH"
+    echo
+    verilator -f alu_args
+    if [ $? -ne 0 ]; then
+        echo -e "\nVERILATOR COMPILE ERROR\n"
+        exit 1
+    fi
+}
+
+get_inputnum() {
+    case 1 in
+        $(( start_test <= 18 || (start_test <= 43 && start_test >= 31) || (start_test <= 65 && start_test >= 53) )))
+            num_of_input=2
+            ;;
+        $(( (start_test <= 26 && start_test >= 19) || (start_test <= 48 && start_test >= 44) || ( start_test <= 69 && start_test >= 66))))
+            num_of_input=1
+            ;;
+        *)
+            num_of_input=3
+            ;;
+    esac
+}
+
+get_datatype() {
+    case 1 in
+        $(( start_test <= 26 )))
+            datatype="${datatype_arr[0]}"
+            ;;
+        $(( start_test <= 48 && start_test >= 27 )))
+            datatype="${datatype_arr[1]}"
+            ;;
+        *)
+            datatype="${datatype_arr[2]}"
+            ;;
+    esac
+}
+
+run_sim() {
+    local sim_name="$1"
+    local test_code="$2"
+    local test_num="$3"
+    local timeout="$4"
+    local seed="$5"
+    local datatype="$6"
+    local log_file="$log_dir/${datatype}/${sim_name}.log"
+    local wave_file="$wave_dir/${datatype}/${sim_name}.fst"
+
+    local result="PASSED"
+    local cov_result="PASSED"
+    local status
+    
+    {
+        echo "===================================================="
+        echo "Instruction       : $sim_name"
+        echo "Seed              : $seed"
+        echo "Start Time        : $(date)"
+        echo "===================================================="
+        echo
+
+        stdbuf -oL -eL "$vtop" +wname="$wave_file" +tcode="$test_code" +tnum="$test_num" +timeout="$timeout" +mincov="$min_cover" +verilator+seed+"$seed"
+        status=$?
+
+    } &> "$log_file" 
+
+    if [[ $status -ne 0 ]]; then
+        result="TIMEOUT"
+    elif ! grep -q "Passing Percentage  = 100.0000%" "$log_file"; then
+        result="FAILED"
+    fi
+
+    if grep -q "NOT COVERED" "$log_file"; then
+        cov_result="FAILED"
+    fi
+
+    {
+        echo
+        echo "===================================================="
+        echo "Accuracy Result   : $result"
+        echo "Coverage Result   : $cov_result"
+        echo "Seed              : $seed"
+        echo "End Time          : $(date)"
+        echo "===================================================="
+    } >> "$log_file"
+
+    local message
+
+    case "$result" in
+        PASSED)
+            echo -n "[SIM $sim_name] Accuracy: ${GREEN}PASSED${RESET} "
+            ;;
+        FAILED)
+            echo -n "[SIM $sim_name] Accuracy: ${RED}FAILED${RESET}"
+            ;;
+        TIMEOUT)
+            echo "[SIM $sim_name] Accuracy: ${RED}TIMEOUT${RESET}"
+            exit 124
+            ;;
+    esac
+
+    case "$cov_result" in
+        PASSED)
+            echo " Coverage: ${GREEN}PASSED${RESET} "
+            ;;
+        FAILED)
+            echo " Coverage: ${RED}FAILED${RESET}"
+            ;;
+    esac
+
+    if [[ $result != "PASSED" ]]; then
+        exit 1
+    else
+        exit 0
+    fi
+
+}
+
+
+
+################################################
+#              SIMULATION PROPER               #
+################################################
+declare -A pid_arr
+running_test=0
+pass_count=0
+failed_count=0
+timeout_count=0
+
+compile_alu
+
+echo
+echo "===================================================="
+echo "Executable    : Valu_tb"
+echo "Simulations   : $num_sims"
+echo "Log directory : $log_dir"
+echo "Wave directory: $wave_dir"
+echo "===================================================="
+
+while [[ ( ! $start_test -gt $end_test ) || $running_test -gt 0 ]]; do
+    
+    while [[ ( ! $start_test -gt $end_test ) && $running_test -lt $num_sims ]]; do
+        
+        seed=$(($SRANDOM % 2147483648))
+        get_datatype
+        get_inputnum
+
+        run_sim "${instr_name[$start_test]}" "$start_test" "${testnum_arr[$num_of_input]}" "${timeout_arr[$num_of_input]}" "$seed" "$datatype" &
+        pid=$!
+
+        pid_arr[$pid]="${instr_name[$start_test]}"
+        
+        (( running_test++ ))
+
+        echo "[SIM ${instr_name[$start_test]}] STARTED (PID=$pid, seed=$seed)"
+
+        (( start_test++ ))
+
+    done
+
+    if [[ $running_test -gt 0 ]]; then
+        wait -n -p finished_pid
+        exit_code=$?
+
+        finished_sim="${pid_arr[$finished_pid]:-UNKNOWN}"
+        unset JOB_PIDS[$finished_pid]
+        ((running_test--))
+
+        case "$exit_code" in
+            0)   ((pass_count++)) ;;
+            124) ((timeout_count++)) ;;
+            *)   ((failed_count++)) ;;
+        esac
+    fi
+
+done
+
+################################################
+#                 FINAL STATUS                 #
+################################################
+total_considered=$((pass_count + failed_count))
+
+if [[ $total_considered -gt 0 ]]; then
+    pass_percent=$(awk "BEGIN { printf \"%.2f\", ($pass_count / $total_considered) * 100 }")
+else
+    pass_percent="N/A"
+fi
+
+echo "===================================================="
+echo "All simulations completed"
+echo "Passed            : $pass_count"
+echo "Failed            : $failed_count"
+echo "Timeouts          : $timeout_count (excluded from pass %)"
+echo "Pass rate         : ${pass_percent}%"
+echo "Logs available in : $log_dir"
+echo "Waves available in: $wave_dir"
+echo "===================================================="
