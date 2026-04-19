@@ -42,7 +42,9 @@ module dadda58(
         output logic [115:0] sum_o,
         output logic [115:0] carry_o
         );
-    
+
+   /*verilator tracing_off*/
+
    logic [57:0] IN1;
    logic [57:0] IN2;
    logic [115:0] result0;
