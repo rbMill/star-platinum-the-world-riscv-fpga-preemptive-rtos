@@ -23,8 +23,8 @@ RESET=$(tput sgr0)
 testlist=("i" "s" "d" "all")
 timeout_arr=("1" "3" "7")
 # testnum_arr=("10" "11" "12")
-testnum_arr=("17" "20" "23")
-num_of_input=1
+testnum_arr=("17" "20" "22")
+num_of_input=0                  
 instr_name=(
     "int_add"       "int_sub"       "int_mul"
     "int_mulh"      "int_mulsu"     "int_mulu"
@@ -152,16 +152,20 @@ compile_alu() {
     fi
 }
 
+
+# NOTE: 0 - Means 1 Input; 
+#     : 1 - Means 2 Inputs; 
+#     : 2 - Means 3 Inputs; 
 get_inputnum() {
     case 1 in
         $(( start_test <= 18 || (start_test <= 43 && start_test >= 31) || (start_test <= 65 && start_test >= 53) )))
-            num_of_input=2
-            ;;
-        $(( (start_test <= 26 && start_test >= 19) || (start_test <= 48 && start_test >= 44) || ( start_test <= 69 && start_test >= 66))))
             num_of_input=1
             ;;
+        $(( (start_test <= 26 && start_test >= 19) || (start_test <= 48 && start_test >= 44) || ( start_test <= 69 && start_test >= 66))))
+            num_of_input=0
+            ;;
         *)
-            num_of_input=3
+            num_of_input=2
             ;;
     esac
 }
