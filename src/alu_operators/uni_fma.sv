@@ -764,7 +764,7 @@ module uni_fma #(
     logic        round_nx;
     logic        round_of;
     logic        round_uf;
-    rounder rounder (.sign_i(sign_P5),
+    fma_round rounder (.sign_i(sign_P5),
                      .isDouble_i(isDouble_P5),
                      .rm_i(rm_P5),
                      .grs_i(grs_P5),
