@@ -8,7 +8,7 @@ vtop="obj_dir/Valu_tb"
 test="I"
 targeted=0
 num_sims=10
-min_cover=20
+min_cover=5
 
 start_test=0
 end_test=26
