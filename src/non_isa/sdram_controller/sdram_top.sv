@@ -20,24 +20,23 @@ module sdram_top #(
     parameter tREF_MS       = 64,
     parameter tMRD_CLK      = 2,
 
-    parameter [63:0] CLK_FREQ   = 80_000_000
+    parameter [63:0] CLK_FREQ   = 100_000_000
 ) (
     // AXI side
     input   logic                       clock,
     input   logic                       reset_n,
-    input   logic   [ ROW_WIDTH-1:0]    address_row,
-    input   logic   [ COL_WIDTH-1:0]    address_col,
-    input   logic   [BANK_WIDTH-1:0]    address_bank,
-    input   logic   [DATA_WIDTH-1:0]    write_data  [0:1],
+
+    input   logic   [ROW_WIDTH+COL_WIDTH+BANK_WIDTH+1:0] address,
+
+    input   logic   [DATA_WIDTH-1:0]    write_data,
     input   logic   [MASK_WIDTH-1:0]    write_mask,
     input   logic                       write_en,
-    input   logic                       write_double,
+    // input   logic                       write_double,
     output  logic   [DATA_WIDTH-1:0]    read_data   [0:BURST_LENGTH-1],
     input   logic                       read_en,
     output  logic                       r_valid,
     input   logic                       r_ack,
-    output  logic                       w_done,
-    input   logic                       w_ack,
+    output  logic                       write_ready,
 
     output  logic   [DATA_WIDTH-1:0]    data_out,
     output  logic                       data_en,    
@@ -56,6 +55,7 @@ module sdram_top #(
 );
 
     localparam ROW_COUNT = 2**ROW_WIDTH;
+    // localparam ADDRESS_WIDTH = ROW_WIDTH + COL_WIDTH + BANK_WIDTH + 2;
 
     localparam tWR_CLK  = (tWR_NS  * CLK_FREQ + 1_000_000_000 - 1) / 1_000_000_000;
     localparam tRP_CLK  = (tRP_NS  * CLK_FREQ + 1_000_000_000 - 1) / 1_000_000_000;
@@ -72,10 +72,15 @@ module sdram_top #(
     logic   [23:0]  count;
     logic   [23:0]  next_count;
 
+    logic   [ ROW_WIDTH-1:0]    address_row;
+    logic   [ COL_WIDTH-1:0]    address_col;
+    logic   [BANK_WIDTH-1:0]    address_bank;
+
     logic   reset_refresh_counter;
     logic   refresh_required;
 
     logic   count_zero;
+    logic   row_match;
 
     sdram_state state_block (.*);
 
@@ -103,9 +108,19 @@ module sdram_top #(
 
     sdram_data_control data (.*);
 
+    sdram_write_check check (.*);
 
-    always_comb begin : clock_passthrough
+
+    always_comb begin : clock_ready_passthrough
         SDRAM_CLK = clock;
+        write_ready = row_match & (next_state == WRITE);
+    end
+
+
+    always_comb begin : address_split
+        address_bank = address[BANK_WIDTH+ROW_WIDTH+COL_WIDTH+1:ROW_WIDTH+COL_WIDTH+2];
+        address_row  = address[ROW_WIDTH+COL_WIDTH+1:COL_WIDTH+2];
+        address_col  = address[COL_WIDTH+1:2];
     end
 
 

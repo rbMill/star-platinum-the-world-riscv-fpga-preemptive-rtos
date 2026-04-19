@@ -40,8 +40,8 @@ module sdram_counter #(
                 ACTIVE          : next_count = 24'(tRCD_CLK);
                 READ_CMD        : next_count = 24'(CAS_LENGTH);
                 READ_DATA       : next_count = 24'(BURST_LENGTH-1);
-                WRITE_1         : next_count = 24'(tWR_CLK);
-                WRITE_2         : next_count = 24'(tWR_CLK);
+                // WRITE           : next_count = 24'(tWR_CLK);
+                // WRITE_2         : next_count = 24'(tWR_CLK);
                 ACTIVE_WAIT     : next_count = 24'(tRAS_CLK);
                 PRECHARGE       : next_count = 24'(tRP_CLK);
                 REFRESH         : next_count = 24'(tRFC_CLK);
