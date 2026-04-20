@@ -175,10 +175,10 @@ compile_alu() {
 #     : 2 - Means 3 Inputs; 
 get_inputnum() {
     case 1 in
-        $(( start_test <= 18 || (start_test <= 43 && start_test >= 31) || (start_test <= 65 && start_test >= 53) )))
+        $(( start_test <= 21 || (start_test <= 43 && start_test >= 31) || (start_test <= 65 && start_test >= 53) )))
             num_of_input=1
             ;;
-        $(( (start_test <= 26 && start_test >= 19) || (start_test <= 48 && start_test >= 44) || ( start_test <= 69 && start_test >= 66))))
+        $(( (start_test <= 26 && start_test >= 22) || (start_test <= 48 && start_test >= 44) || ( start_test <= 69 && start_test >= 66))))
             num_of_input=0
             ;;
         *)

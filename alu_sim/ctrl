@@ -19,11 +19,11 @@
     16  - XOR
     17  - OR
     18  - AND
-
-    // 1-Input Integer
     19  - SLL
     20  - SRL
     21  - SRA
+
+    // 1-Input Integer
     22  - Move Int to F
     23  - Convert  Int to F
     24  - Convert  Int to D

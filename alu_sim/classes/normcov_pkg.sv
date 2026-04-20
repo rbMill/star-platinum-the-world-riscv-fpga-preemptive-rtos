@@ -273,20 +273,20 @@ package normcov_pkg;
             covered_rate    = 100.0 - uncovered_rate;
 
             $display("");
-            $display("**************************************************************************");
-            $display("******                 FUNCTIONAL COVERAGE SUMMARY                  ******");
-            $display("**************************************************************************");
+            $display("***********************************");
+            $display("*   FUNCTIONAL COVERAGE SUMMARY   *");
+            $display("***********************************");
             $display("");
-            $display("          Covered Coverpoints   = %0d", totalcov_counter - zerocov_counter);
-            $display("          Uncovered COVERPOINTS = %0d", zerocov_counter);
-            $display("          Total Coverpoints     = %0d", totalcov_counter);
+            $display("  Covered Coverpoints   = %0d", totalcov_counter - zerocov_counter);
+            $display("  Uncovered COVERPOINTS = %0d", zerocov_counter);
+            $display("  Total Coverpoints     = %0d", totalcov_counter);
             $display("");
-            $display("          Covered Percentage    = %7.4f%%", covered_rate);
-            $display("          Uncovered Percentage  = %7.4f%%", uncovered_rate);
+            $display("  Covered Percentage    = %7.4f%%", covered_rate);
+            $display("  Uncovered Percentage  = %7.4f%%", uncovered_rate);
             $display("");
-            $display("**************************************************************************");
-            $display("******              END OF FUNCTIONAL COVERAGE SUMMARY              ******");
-            $display("**************************************************************************");
+            $display("***********************************");
+            $display("*   FUNCTIONAL COVERAGE SUMMARY   *");
+            $display("***********************************");
             $display("");
         endfunction
 

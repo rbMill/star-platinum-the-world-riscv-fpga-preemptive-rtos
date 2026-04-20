@@ -12,13 +12,17 @@ package score_pkg;
         function bit Check (   input bit [6:0] ctrl        ,
                                 input int       int_opa     , input int         int_opb,
                                 input longint   dut_out     , input longint     ref_out,
-                                input bit [4:0] dut_flags   , input bit [4:0]   ref_flags
+                                input bit [4:0] dut_flags   , input bit [4:0]   ref_flags,
+                                output int      int_expected
                              );
             
             bit isCorrect;
 
             case (ctrl) inside
-                [0:21], 44  : isCorrect = GetIntExpected(int_opa, int_opb, ctrl) == dut_out[31:0];
+                [0:21], 44  : begin
+                                int_expected = GetIntExpected(int_opa, int_opb, ctrl);
+                                isCorrect    = int_expected == dut_out[31:0];
+                              end
                         22  : isCorrect = {{32{1'b1}}, int_opa} == dut_out;
                 default     : isCorrect = (dut_out == ref_out) & (dut_flags == ref_flags);
             endcase
@@ -38,20 +42,22 @@ package score_pkg;
             passing_perc  = (real'(correct_count) / real'(output_count))*100;
             error_perc    = 100.0 - passing_perc;
 
-            $display("**************************************************************************");
-            $display("******                        ACCURACY REPORT                       ******");
-            $display("**************************************************************************");
+            $display("***********************************");
+            $display("*         ACCURACY REPORT         *");
+            $display("***********************************");
             $display("");
-            $display("          Correct Outputs     = %0d", correct_count);
-            $display("          Incorrect Outputs   = %0d", output_count - correct_count);
-            $display("          Total Outputs       = %0d", output_count);
+            $display(" Correct Outputs     = %0d", correct_count);
+            $display(" Incorrect Outputs   = %0d", output_count - correct_count);
+            $display(" Total Outputs       = %0d", output_count);
             $display("");
-            $display("          Passing Percentage  = %7.4f%%", passing_perc);
-            $display("          Error   Percentage  = %7.4f%%", error_perc);
+            $display(" Passing Percentage  = %7.4f%%", passing_perc);
+            $display(" Error   Percentage  = %7.4f%%", error_perc);
             $display("");
-            $display("**************************************************************************");
-            $display("******                     END OF ACCURACY REPORT                   ******");
-            $display("**************************************************************************");
+            $display("***********************************");
+            $display("*         ACCURACY REPORT         *");
+            $display("***********************************");
+            $display("");
+
 
         endfunction
 
@@ -87,9 +93,9 @@ package score_pkg;
                 16  : return opa ^   opb;
                 17  : return opa |   opb;
                 18  : return opa &   opb;
-                19  : return opa <<  opb;
-                20  : return opa >>  opb;
-                21  : return opa >>> opb;
+                19  : return opa <<  opb[4:0];
+                20  : return opa >>  opb[4:0];
+                21  : return opa >>> opb[4:0];
                 44  : return opa[31:0];         // Move F to Int
                 default: return 0;
             endcase

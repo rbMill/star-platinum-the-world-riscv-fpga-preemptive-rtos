@@ -42,6 +42,9 @@ module alu_tb;
     bit                     ref_valid_o;
     bit [4:0]               ref_flags;
 
+    // INT EXPECTED SIGNAL
+    int int_expected;
+
     // CLASSES
     normcov     cov;
     randomizer  rndm;
@@ -257,7 +260,7 @@ module alu_tb;
             @(negedge dut_clk);
 
             if ( cov.Sample(dut_opa, dut_opb, dut_opc, rndm.rm, rndm.drm)) -> sampling;
-            if (!scr.Check(rndm.ctrl, dut_opa, dut_opb, dut_out, ref_out, dut_flags, ref_flags))        -> incorrect;
+            if (!scr.Check(rndm.ctrl, dut_opa, dut_opb, dut_out, ref_out, dut_flags, ref_flags, int_expected)) -> incorrect;
             
             @(negedge dut_clk);
 
@@ -279,8 +282,8 @@ module alu_tb;
     function int GetTestNum(input int ctrl);
         
         case (ctrl) inside
-            [ 0:18], [31:43], [53:65]   : return 2**19; 
-            [19:26], [44:48], [66:69]   : return 2**15; 
+            [ 0:21], [31:43], [53:65]   : return 2**19; 
+            [22:26], [44:48], [66:69]   : return 2**15; 
             [27:30], [49:52]            : return 2**23; 
             default                     : return 1000;
         endcase
