@@ -19,12 +19,13 @@ package score_pkg;
             bit isCorrect;
 
             case (ctrl) inside
-                [0:21], 44  : begin
-                                int_expected = GetIntExpected(int_opa, int_opb, ctrl);
-                                isCorrect    = int_expected == dut_out[31:0];
-                              end
-                        22  : isCorrect = {{32{1'b1}}, int_opa} == dut_out;
-                default     : isCorrect = (dut_out == ref_out) & (dut_flags == ref_flags);
+                [0:21], 44      : begin
+                                    int_expected = GetIntExpected(int_opa, int_opb, ctrl);
+                                    isCorrect    = int_expected == dut_out[31:0];
+                                  end
+                [47:48], [68:69]: isCorrect = (dut_out[31:0] == ref_out[31:0]) & (dut_flags == ref_flags);
+                        22      : isCorrect = {{32{1'b1}}, int_opa} == dut_out;
+                default         : isCorrect = (dut_out == ref_out) & (dut_flags == ref_flags);
             endcase
             
             correct_count += isCorrect;
