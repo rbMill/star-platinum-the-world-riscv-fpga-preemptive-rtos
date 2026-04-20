@@ -10,6 +10,8 @@ targeted=0
 num_sims=10
 min_cover=5
 
+custom_test=0
+endtest_arg=0
 start_test=0
 end_test=26
 
@@ -23,7 +25,7 @@ RESET=$(tput sgr0)
 testlist=("i" "s" "d" "all")
 timeout_arr=("1" "3" "7")
 # testnum_arr=("10" "11" "12")
-testnum_arr=("17" "20" "22")
+testnum_arr=("18" "20" "22")
 num_of_input=0                  
 instr_name=(
     "int_add"       "int_sub"       "int_mul"
@@ -82,6 +84,16 @@ while [[ $# -gt 0 ]]; do
             targeted=1
             shift 1
             ;;
+        --start)
+            start_test=$2
+            custom_test=1
+            shift 2
+            ;;
+        --end)
+            end_test=$2
+            endtest_arg=1
+            shift 2
+            ;;
         *)  
             echo "Unknown Argument: $1"
             echo "--test I --sims M --mincov N --targ"
@@ -100,40 +112,45 @@ if [[ ! $num_sims -gt 0 ]]; then
     exit 1
 fi
 
-case "${test,,}" in
-    "i")
-        start_test=0
-        end_test=26
-        ;;
-    "s")
-        start_test=27
-        end_test=48
-        ;;
-    "d")
-        start_test=49
-        end_test=69
-        ;;
-    "all")
-        start_test=0
-        end_test=69
-        ;;
-    *)
-        echo "Invalid --test argument"
-        echo "Choose I for Integer"
-        echo "       S for Single-Precision"
-        echo "       D for Double-Precision"
-        exit 1
-        ;;
-esac
+if [[ $custom_test -eq 0 ]]; then
+    case "${test,,}" in
+        "i")
+            start_test=0
+            end_test=26
+            ;;
+        "s")
+            start_test=27
+            end_test=48
+            ;;
+        "d")
+            start_test=49
+            end_test=69
+            ;;
+        "all")
+            start_test=0
+            end_test=69
+            ;;
+        *)
+            echo "Invalid --test argument"
+            echo "Choose I for Integer"
+            echo "       S for Single-Precision"
+            echo "       D for Double-Precision"
+            exit 1
+            ;;
+    esac
+fi
+
+if [[ $endtest_arg -eq 0 && $custom_test -ne 0 ]];then
+    end_test=$start_test
+fi
 
 ################################################
 #                  Directories                 #
 ################################################
-datatype_arr=("integer" "single" "double")
+datatype_arr=("integer" "single" "double" "custom")
 log_dir="sim_logs"
 wave_dir="waves"
 datatype="int"
-mkdir -p "$log_dir"
 for dtype in "${datatype_arr[@]}"; do
     mkdir -p "$log_dir/${dtype}"
     mkdir -p "$wave_dir/${dtype}"
@@ -171,17 +188,23 @@ get_inputnum() {
 }
 
 get_datatype() {
-    case 1 in
-        $(( start_test <= 26 )))
-            datatype="${datatype_arr[0]}"
-            ;;
-        $(( start_test <= 48 && start_test >= 27 )))
-            datatype="${datatype_arr[1]}"
-            ;;
-        *)
-            datatype="${datatype_arr[2]}"
-            ;;
-    esac
+
+    if [[ $custom_test -ne 0 ]]; then
+        datatype="${datatype_arr[3]}"
+    else
+        case 1 in
+            $(( start_test <= 26 )))
+                datatype="${datatype_arr[0]}"
+                ;;
+            $(( start_test <= 48 && start_test >= 27 )))
+                datatype="${datatype_arr[1]}"
+                ;;
+            *)
+                datatype="${datatype_arr[2]}"
+                ;;
+        esac
+    fi
+
 }
 
 run_sim() {

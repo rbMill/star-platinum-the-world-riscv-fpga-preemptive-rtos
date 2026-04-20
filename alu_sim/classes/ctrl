@@ -1,0 +1,86 @@
+
+    // 2-Input Integer
+    0   - IntAdd
+    1   - IntSub
+    2   - IntMul
+    3   - IntMulH
+    4   - IntMulSU
+    5   - IntMulU
+    6   - IntDiv
+    7   - IntRem
+    8   - IntDivU
+    9   - IntRemU
+    10  - LT
+    11  - LTU
+    12  - GTEQ
+    13  - GTEQU
+    14  - EQ
+    15  - NEQ
+    16  - XOR
+    17  - OR
+    18  - AND
+
+    // 1-Input Integer
+    19  - SLL
+    20  - SRL
+    21  - SRA
+    22  - Move Int to F
+    23  - Convert  Int to F
+    24  - Convert  Int to D
+    25  - Convert UInt to F
+    26  - Convert UInt to D
+
+    // 3 Input FP32
+    27  - FP32MAdd
+    28  - FP32MSub
+    29  - FP32NMAdd
+    30  - FP32NMSub
+
+    // 2 Input FP32
+    31  - FP32Add
+    32  - FP32Sub
+    33  - FP32Mul
+    34  - FP32Div
+    35  - FP32Sqrt
+    36  - FP32LTEQ
+    37  - FP32LT
+    38  - FP32EQ
+    39  - FP32SGNJX
+    40  - FP32SGNJN
+    41  - FP32SGNJ
+    42  - FP32Minimum
+    43  - FP32Maximum
+
+    // 1 Input FP32
+    44  - Move F to Int
+    45  - Convert F to D
+    46  - FP32Classify
+    47  - Convert F to  Int
+    48  - Convert F to UInt
+
+    // 3 Input FP64
+    49  - FP64MAdd
+    50  - FP64MSub
+    51  - FP64NMAdd
+    52  - FP64NMSub
+
+    // 2 Input FP64
+    53  - FP64Add
+    54  - FP64Sub
+    55  - FP64Mul
+    56  - FP64Div
+    57  - FP64Sqrt
+    58  - FP64LTEQ
+    59  - FP64LT
+    60  - FP64EQ
+    61  - FP64SGNJX
+    62  - FP64SGNJN
+    63  - FP64SGNJ
+    64  - FP64Minimum
+    65  - FP64Maximum
+
+    // 1 Input FP64
+    66  - Convert D to F
+    67  - FP64Classify
+    68  - Convert D to  Int
+    69  - Convert D to UInt
