@@ -76,7 +76,7 @@ module axi_slave_rdata_ch #(
         if (~axi_reset_n)
             axi_rvalid <= 1'b0;
         else if (state == READ_DATA)
-            axi_rvalid <= read_valid & axi_rready;
+            axi_rvalid <= read_valid & axi_rready & (next_state == READ_DATA);
         else
             axi_rvalid <= 1'b0;
     end

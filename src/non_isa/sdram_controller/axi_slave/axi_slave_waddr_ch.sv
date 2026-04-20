@@ -16,7 +16,7 @@ module axi_slave_waddr_ch (
         if (~axi_reset_n)
             axi_awready <= 1'b0;
         else
-            axi_awready <= (next_state == READ_ADDR);
+            axi_awready <= (next_state == WRITE_ADDR);
     end
 
     
