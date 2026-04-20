@@ -12,12 +12,12 @@ module axi_slave_state (
     input   logic                       axi_awlock,
     input   logic                       axi_awvalid,
     input   logic                       axi_awready,
-    input   logic                       axi_wvalid,
-    input   logic                       axi_wready,
+    input   logic                       write_enable,
+    input   logic                       write_ready,
     input   logic                       axi_bvalid,
     input   logic                       axi_bready,
 
-    input   logic                       count_match,
+    input   logic                       addr_match,
 
     output  axi_slave_state_t           state,
     output  axi_slave_state_t           next_state
@@ -25,7 +25,7 @@ module axi_slave_state (
 
 
     always_comb begin : next_state_set
-        if (count_match)
+        if (addr_match)
             case (state)
                 IDLE        : begin
                     if (axi_arvalid)
@@ -37,10 +37,10 @@ module axi_slave_state (
                 end
 
                 READ_ADDR   : next_state = (axi_arvalid & axi_arready) ? READ_DATA  : READ_ADDR;
-                READ_DATA   : next_state = ( axi_rvalid &  axi_rready & count_match) ? IDLE       : READ_DATA;
+                READ_DATA   : next_state = ( axi_rvalid &  axi_rready) ? IDLE       : READ_DATA;
 
                 WRITE_ADDR  : next_state = (axi_awvalid & axi_awready) ? WRITE_DATA : WRITE_ADDR;
-                WRITE_DATA  : next_state = ( axi_wvalid &  axi_wready & count_match) ? WRITE_RESP : WRITE_DATA;
+                WRITE_DATA  : next_state = (write_enable & write_ready) ? WRITE_RESP : WRITE_DATA;
                 WRITE_RESP  : next_state = ( axi_bvalid &  axi_bready) ? IDLE       : WRITE_RESP;
 
                 default     : next_state = state;

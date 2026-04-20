@@ -13,16 +13,17 @@ module axi_slave_raddr_ch #(
     input   axi_slave_state_t               next_state,
 
     input   logic   [  AXI_ID_WIDTH-1:0]    axi_arid,
-    input   logic   [AXI_ADDR_WIDTH-1:0]    axi_araddr,
-    input   logic                  [7:0]    axi_arlen,
+    // input   logic   [AXI_ADDR_WIDTH-1:0]    axi_araddr,
+    // input   logic                  [7:0]    axi_arlen,
     input   logic                  [2:0]    axi_arsize,
     input   logic   [AXI_USER_WIDTH-1:0]    axi_aruser,
     input   logic                           axi_arvalid,
     output  logic                           axi_arready,
 
-    output  logic   [AXI_ADDR_WIDTH-1:0]    read_start_addr,
+    // output  logic   [AXI_ADDR_WIDTH-1:0]    read_start_addr,
+    // input   logic                  [7:0]    read_length,
     output  logic                           read_enable,
-    output  logic                           atomic_en,
+    output  logic                           atomic,
     output  logic                  [2:0]    atomic_op,
     output  logic   [AXI_DATA_WIDTH-1:0]    atomic_data
 );
@@ -36,12 +37,12 @@ module axi_slave_raddr_ch #(
     end
 
 
-    always_ff @( posedge axi_clock ) begin : read_start_addr_update
-        if (~axi_reset_n)
-            read_start_addr <= (AXI_ADDR_WIDTH)'(0);
-        else if (state == READ_ADDR)
-            read_start_addr <= axi_araddr;
-    end
+    // always_ff @( posedge axi_clock ) begin : read_start_addr_update
+    //     if (~axi_reset_n)
+    //         read_start_addr <= (AXI_ADDR_WIDTH)'(0);
+    //     else if (state == READ_ADDR)
+    //         read_start_addr <= axi_araddr;
+    // end
 
 
     always_ff @( posedge axi_clock ) begin : read_enable_update
@@ -54,11 +55,13 @@ module axi_slave_raddr_ch #(
     end
 
 
-    always_ff @( posedge axi_clock ) begin : atomic_en_update
+    always_ff @( posedge axi_clock ) begin : atomic_update
         if (~axi_reset_n)
-            atomic_en <= 1'b0;
+            atomic <= 1'b0;
         else if (state == READ_ADDR)
-            atomic_en <= axi_aruser[AXI_USER_WIDTH-1];
+            atomic <= axi_aruser[AXI_USER_WIDTH-1] & |axi_aruser[AXI_USER_WIDTH-2:AXI_USER_WIDTH-4];
+        else if (state == IDLE)
+            atomic <= 1'b0;
     end
 
 

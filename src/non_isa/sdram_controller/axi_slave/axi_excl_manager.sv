@@ -17,7 +17,8 @@ module axi_excl_manager #(
     input   logic                  [7:0]    axi_awlen,
     input   logic                           axi_awlock,
 
-    output  logic                           excl_success
+    output  logic                           excl_success,
+    output  logic                           excl_fail
 );
 
     logic   id_mismatch;
@@ -88,6 +89,16 @@ module axi_excl_manager #(
             excl_success <= ~transactions.active & axi_arlock;
         else if ((state == IDLE) & (next_state == WRITE_ADDR))
             excl_success <=  transactions.active & axi_awlock & ~addr_mismatch & ~id_mismatch;
+    end
+
+
+    always_ff @( posedge axi_clock ) begin : excl_fail_update
+        if (~axi_reset_n)
+            excl_fail <= 1'b0;
+        else if ((state == IDLE) & (next_state == READ_ADDR))
+            excl_fail <= transactions.active & axi_arlock;
+        else if ((state == IDLE) & (next_state == WRITE_ADDR))
+            excl_fail <= axi_awlock & ~(addr_mismatch & id_mismatch & transactions.active);
     end
 
 

@@ -80,7 +80,7 @@ module sdram_data_control #(
             SDRAM_DQM <= '0;
         else if (count_zero & (next_state == WRITE))
             SDRAM_DQM <= ~write_mask;
-        else if (next_state == READ_DATA)
+        else if (next_state == SDRAM_READ_DATA)
             SDRAM_DQM <= '0;
         else
             SDRAM_DQM <= '0;
@@ -116,7 +116,7 @@ module sdram_data_control #(
     always_ff @( posedge clock ) begin : read_data_update
         if (~reset_n)
             read_data <= '{BURST_LENGTH{(DATA_WIDTH)'(0)}};
-        else if (state == READ_DATA)
+        else if (state == SDRAM_READ_DATA)
             read_data[index] <= DQ_buffer;
     end
 
@@ -124,7 +124,7 @@ module sdram_data_control #(
     always_ff @( posedge clock ) begin : r_valid_update
         if (~reset_n)
             r_valid <= 1'b0;
-        else if (count_zero & (state == READ_DATA))
+        else if (count_zero & (state == SDRAM_READ_DATA))
             r_valid <= 1'b1;
         else if (r_ack)
             r_valid <= 1'b0;

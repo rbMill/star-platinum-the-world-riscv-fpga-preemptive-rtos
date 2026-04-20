@@ -22,17 +22,17 @@ module sdram_state (
                 INIT_PRECHARGE  : next_state = INIT_AUTO;
                 INIT_AUTO       : next_state = INIT_WAIT;
                 INIT_WAIT       : next_state = CONFIG_MODE;
-                CONFIG_MODE     : next_state = IDLE;
+                CONFIG_MODE     : next_state = SDRAM_IDLE;
 
-                IDLE            : begin
+                SDRAM_IDLE      : begin
                     if (refresh_required)
                         next_state = REFRESH;
                     else if (r_valid)
-                        next_state = IDLE;
+                        next_state = SDRAM_IDLE;
                     else if (write_en | read_en)
                         next_state = ACTIVE;
                     else
-                        next_state = IDLE;
+                        next_state = SDRAM_IDLE;
                 end
 
                 ACTIVE          : begin
@@ -42,15 +42,15 @@ module sdram_state (
                         next_state = READ_CMD;
                 end
 
-                READ_CMD        : next_state = READ_DATA;
-                READ_DATA       : next_state = PRECHARGE;
+                READ_CMD        : next_state = SDRAM_READ_DATA;
+                SDRAM_READ_DATA : next_state = PRECHARGE;
                 WRITE           : next_state = (write_en & row_match) ? WRITE : ACTIVE_WAIT;
                 // WRITE_2         : next_state = PRECHARGE;
                 ACTIVE_WAIT     : next_state = PRECHARGE;
-                PRECHARGE       : next_state = IDLE;
-                REFRESH         : next_state = IDLE;
+                PRECHARGE       : next_state = SDRAM_IDLE;
+                REFRESH         : next_state = SDRAM_IDLE;
 
-                default         : next_state = IDLE;
+                default         : next_state = SDRAM_IDLE;
             endcase
         else
             next_state = state;
