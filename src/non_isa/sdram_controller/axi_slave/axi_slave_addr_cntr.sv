@@ -53,6 +53,8 @@ module axi_slave_addr_cntr #(
             addr_end <= '0;
         else if (state == READ_ADDR)
             addr_end <= axi_araddr + (AXI_ADDR_WIDTH)'({axi_arlen, 2'b0});
+        else if (state == WRITE_ADDR)
+            addr_end <= axi_awaddr + (AXI_ADDR_WIDTH)'({axi_awlen, 2'b0});
     end
 
 
