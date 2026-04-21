@@ -216,7 +216,8 @@ module divsqrt_norm #(
     always_comb begin : GRS_OUTPUT
         if (isDouble_i) begin
             grs_o[-1:-2] =  numshift_o[-53:-54];
-            grs_o[-3]    = |denshift_o || num_i[-56];
+            grs_o[-3]    = |denshift_o | |numshift_o[-55:-56];
+            // grs_o[-3]    = |denshift_o || num_i[-56];
         end
         else begin            
             grs_o[-1:-2] =  numshift_o[-24:-25];

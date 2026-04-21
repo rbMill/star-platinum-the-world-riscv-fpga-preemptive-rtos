@@ -310,7 +310,7 @@ module uni_divsqrt #(
     /**********************************************************************
                                 START OF ROUNDER
     **********************************************************************/
-    mod_rounder round (
+    fma_round round (
         .sign_i(sign_DR),
         .isDouble_i(isDouble_DR),
         .rm_i(rm_DR),
