@@ -36,7 +36,7 @@ module riscv_core #(
     // Execute signals
     logic           ex_fp_mode_rs1;
     logic           ex_fp_mode_rs2;
-    logic   [ 2:0]  ex_atomic_op;
+    logic   [ 3:0]  ex_atomic_op;
     logic           ex_atomic;    
     logic           ex_jalr;
     logic           ex_int_store;

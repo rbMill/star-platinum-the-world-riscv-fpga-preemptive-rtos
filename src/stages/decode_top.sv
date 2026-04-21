@@ -16,7 +16,7 @@ module decode_top (
     output  logic           mret_trig,
     output  logic           ex_fp_mode_rs1,
     output  logic           ex_fp_mode_rs2,
-    output  logic   [ 2:0]  ex_atomic_op,
+    output  logic   [ 3:0]  ex_atomic_op,
     output  logic           ex_atomic,
     output  logic           ex_jalr,
     output  logic           ex_int_store,
@@ -70,7 +70,7 @@ module decode_top (
     logic       id_invalid_instr;
     logic       id_fp_mode_rs1;
     logic       id_fp_mode_rs2;
-    logic [2:0] id_atomic_op;
+    logic [3:0] id_atomic_op;
     logic       id_atomic;
     logic       id_jalr;
     logic       id_int_store;
