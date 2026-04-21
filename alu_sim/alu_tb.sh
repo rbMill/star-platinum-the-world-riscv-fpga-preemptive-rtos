@@ -9,8 +9,10 @@ test="I"
 targeted=0
 num_sims=10
 min_cover=5
+seed=1
 
 custom_test=0
+custom_seed=0
 endtest_arg=0
 start_test=0
 end_test=26
@@ -25,7 +27,9 @@ RESET=$(tput sgr0)
 testlist=("i" "s" "d" "all")
 timeout_arr=("1" "3" "7")
 # testnum_arr=("10" "11" "12")
-testnum_arr=("18" "20" "22")
+# testnum_arr=("18" "20" "20")
+testnum_arr=("18" "20" "23")
+# testnum_arr=("20" "20" "23")
 num_of_input=0                  
 instr_name=(
     "int_add"       "int_sub"       "int_mul"
@@ -92,6 +96,11 @@ while [[ $# -gt 0 ]]; do
         --end)
             end_test=$2
             endtest_arg=1
+            shift 2
+            ;;
+        --seed)
+            seed=$2
+            custom_seed=1
             shift 2
             ;;
         *)  
@@ -311,7 +320,10 @@ while [[ ( ! $start_test -gt $end_test ) || $running_test -gt 0 ]]; do
     
     while [[ ( ! $start_test -gt $end_test ) && $running_test -lt $num_sims ]]; do
         
-        seed=$(($SRANDOM % 2147483648))
+        if [[ $custom_seed -eq 0 ]]; then
+            seed=$(($SRANDOM % 2147483648))
+        fi
+
         get_datatype
         get_inputnum
 
