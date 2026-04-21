@@ -76,7 +76,7 @@ while [[ $# -gt 0 ]]; do
             test="$2"
             shift 2
             ;;
-        --sims)
+        --maxsim)
             num_sims="$2"
             shift 2
             ;;
@@ -105,7 +105,7 @@ while [[ $# -gt 0 ]]; do
             ;;
         *)  
             echo "Unknown Argument: $1"
-            echo "--test I --sims M --mincov N --targ"
+            echo "--test I --maxsim M --mincov N --targ"
             exit 1
             ;;
     esac
@@ -334,7 +334,7 @@ while [[ ( ! $start_test -gt $end_test ) || $running_test -gt 0 ]]; do
         
         (( running_test++ ))
 
-        echo "[SIM ${instr_name[$start_test]}] STARTED (PID=$pid, seed=$seed)"
+        echo "[SIM ${instr_name[$start_test]}] STARTED (PID=$pid, InstrCode=$start_test, seed=$seed)"
 
         (( start_test++ ))
 
