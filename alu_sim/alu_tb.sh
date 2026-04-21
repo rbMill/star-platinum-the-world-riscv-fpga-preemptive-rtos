@@ -32,9 +32,9 @@ RESET=$(tput sgr0)
 ################################################
 testlist=("i" "s" "d" "fp" "all")
 timeout_arr=("1" "3" "7")
-testnum_arr=("10" "11" "12")
+# testnum_arr=("10" "11" "12")
 # testnum_arr=("18" "20" "20")
-# testnum_arr=("18" "21" "24")
+testnum_arr=("19" "21" "24")
 # testnum_arr=("20" "20" "23")
 num_of_input=0                  
 instr_name=(
