@@ -138,30 +138,22 @@ module alu_tb;
         forever #1 ref_clk = ~ref_clk;
     end
 
-    `ifdef FST
-        initial begin
+    initial begin
 
-            @(posedge ref_clk);
+        @(posedge ref_clk);
 
+        if ($test$plusargs("wave")) begin
             if ($value$plusargs("wname=%s", wave_file)) begin
             end
             else begin
                 wave_file = $sformatf("waves/alu_%d.fst", test_code);
             end
-            // else begin
-            //     if ($value$plusargs("tname=%s", wave_file)) begin
-            //         wave_file = $sformatf("alu_tb_%s.fst", wave_file);
-            //     end
-            //     else begin
-            //         wave_file = $sformatf("alu_tb_%d.fst", test_code);
-            //     end
-            // end
 
             $dumpfile(wave_file);
             $dumpvars(0, dut);
-
         end
-    `endif
+
+    end
 
     initial begin
 
@@ -282,9 +274,9 @@ module alu_tb;
     function int GetTestNum(input int ctrl);
         
         case (ctrl) inside
-            [ 0:21], [31:43], [53:65]   : return 2**19; 
-            [22:26], [44:48], [66:69]   : return 2**15; 
-            [27:30], [49:52]            : return 2**23; 
+            [ 0:21], [31:43], [53:65]   : return 2**21; 
+            [22:26], [44:48], [66:69]   : return 2**19; 
+            [27:30], [49:52]            : return 2**24; 
             default                     : return 1000;
         endcase
         

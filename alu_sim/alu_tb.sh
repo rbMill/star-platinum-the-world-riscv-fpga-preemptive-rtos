@@ -7,15 +7,21 @@ vtop="obj_dir/Valu_tb"
 
 test="I"
 targeted=0
-num_sims=10
+maxsims=10
 min_cover=5
 seed=1
 
 custom_test=0
 custom_seed=0
 endtest_arg=0
+const_start_test=0
 start_test=0
 end_test=26
+
+mulsim=1
+mulsim_count=1
+
+getwave=""
 
 RED=$(tput setaf 1)
 GREEN=$(tput setaf 2)
@@ -24,11 +30,11 @@ RESET=$(tput sgr0)
 ################################################
 #                    Arrays                    #
 ################################################
-testlist=("i" "s" "d" "all")
+testlist=("i" "s" "d" "fp" "all")
 timeout_arr=("1" "3" "7")
-# testnum_arr=("10" "11" "12")
+testnum_arr=("10" "11" "12")
 # testnum_arr=("18" "20" "20")
-testnum_arr=("18" "20" "23")
+# testnum_arr=("18" "21" "24")
 # testnum_arr=("20" "20" "23")
 num_of_input=0                  
 instr_name=(
@@ -77,7 +83,7 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         --maxsim)
-            num_sims="$2"
+            maxsims="$2"
             shift 2
             ;;
         --mincov)
@@ -89,6 +95,7 @@ while [[ $# -gt 0 ]]; do
             shift 1
             ;;
         --start)
+            const_start_test=$2
             start_test=$2
             custom_test=1
             shift 2
@@ -103,6 +110,14 @@ while [[ $# -gt 0 ]]; do
             custom_seed=1
             shift 2
             ;;
+        --sims)
+            mulsim=$2
+            shift 2
+            ;;
+        --wave)
+            getwave="+wave"
+            shift 1
+            ;;
         *)  
             echo "Unknown Argument: $1"
             echo "--test I --maxsim M --mincov N --targ"
@@ -116,7 +131,7 @@ done
 #                  Validation                  #
 ################################################
 
-if [[ ! $num_sims -gt 0 ]]; then
+if [[ ! $maxsims -gt 0 ]]; then
     echo "--sims accepts positive integer only"
     exit 1
 fi
@@ -124,18 +139,27 @@ fi
 if [[ $custom_test -eq 0 ]]; then
     case "${test,,}" in
         "i")
+            const_start_test=0
             start_test=0
             end_test=26
             ;;
         "s")
+            const_start_test=27
             start_test=27
             end_test=48
             ;;
         "d")
+            const_start_test=49
             start_test=49
             end_test=69
             ;;
+        "fp")
+            const_start_test=27
+            start_test=27
+            end_test=69
+            ;;
         "all")
+            const_start_test=0
             start_test=0
             end_test=69
             ;;
@@ -246,7 +270,7 @@ run_sim() {
         echo "===================================================="
         echo
 
-        stdbuf -oL -eL "$vtop" +wname="$wave_file" +tcode="$test_code" +tnum="$test_num" +timeout="$timeout" +mincov="$min_cover" +verilator+seed+"$seed"
+        stdbuf -oL -eL "$vtop" "$getwave" +wname="$wave_file" +tcode="$test_code" +tnum="$test_num" +timeout="$timeout" +mincov="$min_cover" +verilator+seed+"$seed"
         status=$?
 
     } &> "$log_file" 
@@ -321,14 +345,16 @@ compile_alu
 echo
 echo "===================================================="
 echo "Executable    : Valu_tb"
-echo "Simulations   : $num_sims"
+echo "Simulations   : $maxsims"
 echo "Log directory : $log_dir"
 echo "Wave directory: $wave_dir"
 echo "===================================================="
 
-while [[ ( ! $start_test -gt $end_test ) || $running_test -gt 0 ]]; do
+
+
+while [[ ( ( ! $start_test -gt $end_test ) && ( $mulsim_count -lt $mulsim ) ) || $running_test -gt 0 ]]; do
     
-    while [[ ( ! $start_test -gt $end_test ) && $running_test -lt $num_sims ]]; do
+    while [[ ( ! $start_test -gt $end_test ) && $running_test -lt $maxsims ]]; do
         
         if [[ $custom_seed -eq 0 ]]; then
             seed=$(($SRANDOM % 2147483648))
@@ -337,16 +363,21 @@ while [[ ( ! $start_test -gt $end_test ) || $running_test -gt 0 ]]; do
         get_datatype
         get_inputnum
 
-        run_sim "${instr_name[$start_test]}" "$start_test" "${testnum_arr[$num_of_input]}" "${timeout_arr[$num_of_input]}" "$seed" "$datatype" &
+        run_sim "${instr_name[$start_test]}_$mulsim_count" "$start_test" "${testnum_arr[$num_of_input]}" "${timeout_arr[$num_of_input]}" "$seed" "$datatype" &
         pid=$!
 
         pid_arr[$pid]="${instr_name[$start_test]}"
         
         (( running_test++ ))
 
-        echo "[SIM ${instr_name[$start_test]}] STARTED (PID=$pid, InstrCode=$start_test, seed=$seed)"
+        echo "[SIM ${instr_name[$start_test]}_$mulsim_count] STARTED (PID=$pid, InstrCode=$start_test, seed=$seed)"
 
         (( start_test++ ))
+
+        if [[ ( $start_test -gt $end_test ) && ( $mulsim_count -lt $mulsim ) ]]; then
+            (( mulsim_count++ ))
+            start_test=$const_start_test
+        fi
 
     done
 
@@ -366,6 +397,7 @@ while [[ ( ! $start_test -gt $end_test ) || $running_test -gt 0 ]]; do
     fi
 
 done
+
 
 ################################################
 #                 FINAL STATUS                 #
