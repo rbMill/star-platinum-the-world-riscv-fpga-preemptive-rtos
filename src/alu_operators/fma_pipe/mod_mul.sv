@@ -44,6 +44,8 @@ module mod_mul (
     output  logic [105:0] prod_o
 );
 
+    /*verilator tracing_off*/
+
     logic [53:0] IN1;
     logic [53:0] IN2;
     logic [0:0] IN3;

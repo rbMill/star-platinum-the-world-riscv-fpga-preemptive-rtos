@@ -1,0 +1,17 @@
+--binary -j 10
+-f alu_tb.f
+--top-module alu_tb
+--timing
+--O2
+
+-Wno-WIDTHEXPAND 
+-Wno-WIDTHTRUNC 
+-Wno-ASCRANGE 
+-Wno-TIMESCALEMOD 
+-Wno-UNSIGNED 
+-Wno-PINMISSING 
+-Wno-IMPLICITSTATIC 
+
++define+FST
+--trace
+--trace-fst

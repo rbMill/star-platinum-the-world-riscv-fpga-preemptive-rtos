@@ -660,7 +660,7 @@ module uni_fma #(
         isDouble_norm = &ctrl_P4[2:1] || (ctrl_P4[4:2] == 3'b101); 
     end
 
-    logic [51: 0] norm_mant;
+    logic [52: 0] norm_mant;
     logic [10: 0] norm_exp;
     logic [-1:-3] norm_grs;
     fma_norm normalizer (.isDouble_i(isDouble_norm),
@@ -682,7 +682,7 @@ module uni_fma #(
 
     logic         sign_P5;
     logic [10: 0] expab_P5;
-    logic [51: 0] mant_P5;
+    logic [52: 0] mant_P5;
     logic [-1:-3] grs_P5;
     always_ff @( posedge clk   ) begin
         if (!rst_n || !valid_i) begin
@@ -764,7 +764,7 @@ module uni_fma #(
     logic        round_nx;
     logic        round_of;
     logic        round_uf;
-    rounder rounder (.sign_i(sign_P5),
+    fma_round rounder (.sign_i(sign_P5),
                      .isDouble_i(isDouble_P5),
                      .rm_i(rm_P5),
                      .grs_i(grs_P5),

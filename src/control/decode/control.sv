@@ -13,7 +13,7 @@ module control (
     output  logic           id_fp_mode_rs1,
     output  logic           id_fp_mode_rs2,
     output  logic   [ 1:0]  id_csr_op,
-    output  logic   [ 2:0]  id_atomic_op,
+    output  logic   [ 3:0]  id_atomic_op,
     output  logic           id_atomic,
     output  logic           id_jalr,
     output  logic           id_int_store,
@@ -110,16 +110,15 @@ module control (
         i2f_move        = (opcode == 7'b1010011) && (funct7 == 7'b1111000) && (rs2 == 5'h0) && (funct3 == 3'h0);
 
         // Atomic
-        case (funct5)
-            5'h01: id_atomic_op = 1;    // Swap
-            5'h10: id_atomic_op = 2;    // Min
-            5'h14: id_atomic_op = 3;    // Max
-            5'h04: id_atomic_op = 4;    // Xor
-            5'h0A: id_atomic_op = 5;    // Or
-            5'h0C: id_atomic_op = 6;    // And
-            5'h00: id_atomic_op = 7;    // Add
-            default: id_atomic_op = 0;  // LR, SC, and invalid instructions
-        endcase
+        if (|funct5[4:2]) begin
+            id_atomic_op = {1'b0, funct5[4:2]};
+        end
+        else if (~|funct5[4:1]) begin
+            id_atomic_op = {3'b100, funct5[0]};
+        end
+        else begin
+            id_atomic_op = 0;
+        end
 
         id_atomic = (opcode == 7'b0101111) & (|id_atomic_op | funct5 == 5'h02 | funct5 == 5'h03);
 

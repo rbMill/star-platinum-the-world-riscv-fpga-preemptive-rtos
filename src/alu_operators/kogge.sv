@@ -15,7 +15,9 @@ module kogge #(parameter DWIDTH = 32) (
     input   logic [DWIDTH-1:0]  opb_i,
     output  logic [DWIDTH-1:0]  sum_o
 );
-    
+
+    /*verilator tracing_off*/
+
     generate
         if (DWIDTH < 5) begin
             assign sum_o = opa_i + opb_i + cin_i;

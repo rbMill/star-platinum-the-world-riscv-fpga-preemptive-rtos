@@ -15,7 +15,7 @@ module fma_norm (
     input   logic [ 1:-107] unnormalized_i,
     input   logic [12:   0] old_exp_i,                // MSB accounts for the Exponent Overflow in Multiplication
     input   logic           isSubnormFromNegExp_i,
-    output  logic [51:   0] normalized_o,
+    output  logic [52:   0] normalized_o,
     output  logic [10:   0] new_exp_o,
     output  logic [-1:  -3] grs_o
 );
@@ -107,7 +107,7 @@ module fma_norm (
     always_comb begin : NORMALIZED_OUTPUT
         normalized_o = (unnormalized_i[1] && 
                     ((isDouble_i && (old_exp_i >= 2046)) || (!isDouble_i && (old_exp_i >= 254)))
-                     ) ? 0 : norm_buf[-1:-52];
+                     ) ? 0 : norm_buf[0:-52];
     end
     
     always_comb begin : GRS_OUTPUT

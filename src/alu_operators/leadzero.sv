@@ -20,6 +20,9 @@ module leadzero #(
     input   logic [      DWIDTH-1:0] in,
     output  logic [$clog2(DWIDTH):0] out
 );
+
+    /*verilator tracing_off*/
+
     logic [EXACT_BASE2-1:0] base_2_input;
     logic [EXACT_BASE2-1:0] z [$clog2(DWIDTH)-1:0];
     logic [EXACT_BASE2-1:0] v [$clog2(DWIDTH)-1:0];

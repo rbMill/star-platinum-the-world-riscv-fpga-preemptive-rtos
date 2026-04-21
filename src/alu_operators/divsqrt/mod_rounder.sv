@@ -214,7 +214,7 @@ module mod_rounder #(
         nx_o  = isOF || |grs_i; 
 
         // Underflow Condition: Subnormal (exp is 0) and needs rounding
-        uf_o  = (new_exp == 0) && |grs_i;
+        uf_o  = (new_exp == 0 | (new_exp == 1 & old_exp_i == 0)) && |grs_i;
 
     end
 

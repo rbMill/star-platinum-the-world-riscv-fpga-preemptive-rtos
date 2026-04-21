@@ -13,7 +13,9 @@ module b_shift #(
     input  logic                        m,      // Mode: 0 -> Logical Right Shift
     output logic [      DWIDTH - 1 : 0] out     // Mode: 1 -> Arithmetic Right Shift
 );
-    
+
+    /*verilator tracing_off*/
+
     logic [DWIDTH - 1 : 0] mux [INT_SWIDTH - 1 : 0];
 
     generate

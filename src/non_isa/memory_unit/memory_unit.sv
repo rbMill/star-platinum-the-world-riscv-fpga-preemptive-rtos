@@ -16,7 +16,7 @@ module memory_unit #(
     input   logic   [ 2:0]  size,
     input   logic   [31:0]  address,
     input   logic           ex_atomic,
-    input   logic   [ 2:0]  ex_atomic_op,
+    input   logic   [ 3:0]  ex_atomic_op,
     input   logic   [63:0]  store_data,
     output  logic   [63:0]  load_data,
     output  logic           mmu_ready
