@@ -65,7 +65,7 @@ module fma_round #(
     input   logic                isDouble_i,          // 0 - Single       1 - Double
     input   rm_t                 rm_i,
     input   logic [GRSWIDTH-1:0] grs_i,
-    input   logic [  MWIDTH-1:0] unrounded_i,
+    input   logic [  MWIDTH  :0] unrounded_i,
     input   logic [  EWIDTH-1:0] old_exp_i,
     output  logic [        63:0] fp_o,
     output  logic                of_o,
@@ -83,7 +83,7 @@ module fma_round #(
     logic [  EWIDTH-1:0]    new_exp;
 
     // Adds 1 to round up, if needed
-    kogge #(MWIDTH+2) rounder ( .opa_i({hbit, unrounded_i}),
+    kogge #(MWIDTH+2) rounder ( .opa_i(unrounded_i),
                                 .opb_i({23'd0, s_rbit, 28'd0, d_rbit}),
                                 .cin_i(0),
                                 .sum_o(unnorm_rounded));
@@ -95,15 +95,18 @@ module fma_round #(
                                 .sum_o(new_exp_buf));
 
     // When unnorm_rounded[53](carry), norm_rounded = unnorm_rounded >> 1;
-    b_shift #(MWIDTH+2) bs    ( .in(unnorm_rounded),
-                                .s(unnorm_rounded[53]),
-                                .lr(1),
-                                .m(0),
-                                .out(norm_rounded)); 
-
-    always_comb begin : HIDDEN_BIT
-        hbit = |old_exp_i;
+    always_comb begin : NORMALIZE_ROUNDED_RESULT
+        norm_rounded = unnorm_rounded >> unnorm_rounded[53];
     end
+    // b_shift #(MWIDTH+2) bs    ( .in(unnorm_rounded),
+    //                             .s(unnorm_rounded[53]),
+    //                             .lr(1),
+    //                             .m(0),
+    //                             .out(norm_rounded)); 
+
+    // always_comb begin : HIDDEN_BIT
+    //     hbit = |old_exp_i;
+    // end
 
     always_comb begin : SINGLE_DOUBLE_ROUNDBITS
 
@@ -224,7 +227,10 @@ module fma_round #(
         nx_o  = isOF || |grs_i; 
 
         // Underflow Condition: Subnormal (exp is 0) and needs rounding
-        uf_o  = (new_exp == 0 | (new_exp == 1 & old_exp_i == 0)) && |grs_i;
+        // uf_o  = (new_exp == 0 | ( new_exp == 1 && old_exp_i == 0 && ( (~&grs_i[1:0]) & (rm_i != RTZ ) ) ) ) && |grs_i;
+        // uf_o  = (new_exp == 0 | ( new_exp == 1 && old_exp_i == 0 && ( ( (~&grs_i[1:0]) & (rm_i inside {RNE, RMM}) ) ) )) && |grs_i; 
+        // uf_o  = (new_exp == 0 | ( new_exp == 1 && old_exp_i == 0 && ( ( (~&grs_i[1:0]) & (rm_i inside {RNE, RMM}) ) | ( (~&grs_i) & (rm_i inside {RUP, RDN}) ) ) )) && |grs_i;
+        uf_o  = (new_exp == 0 | ( new_exp == 1 && old_exp_i == 0 && ( ( (~&grs_i[1:0]) & (rm_i inside {RNE, RMM}) ) | ( ( grs_i inside {1, 3, 4, 5} ) & (rm_i inside {RUP, RDN}) ) ) )) && |grs_i;
 
     end
 
