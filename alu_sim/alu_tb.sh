@@ -168,6 +168,14 @@ done
 ################################################
 #                   Functions                  #
 ################################################
+cleanup() {
+    echo
+    echo "Killing all the simulations"
+    echo
+    pkill -f Valu_tb
+    exit 1
+}
+
 compile_alu() {
     echo "COMPILING ALU TESTBENCH"
     echo
@@ -300,6 +308,8 @@ run_sim() {
 ################################################
 #              SIMULATION PROPER               #
 ################################################
+trap cleanup SIGINT
+
 declare -A pid_arr
 running_test=0
 pass_count=0
