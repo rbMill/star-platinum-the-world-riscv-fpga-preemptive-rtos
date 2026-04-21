@@ -218,6 +218,14 @@ module fma_round #(
         end
     end
 
+    logic uf_sub2norm_rne_rmm;
+    logic uf_sub2norm_rup_rdn;
+
+    always_comb begin : UNDERFLOW_FOR_SUBNORMAL_FLUSHING_TO_NORMAL
+        uf_sub2norm_rne_rmm =  ~grs_i[1] & (rm_i inside {RNE, RMM});
+        uf_sub2norm_rup_rdn = (~grs_i[2] | (grs_i == 3'b100) ) & (rm_i inside {RUP, RDN});
+    end
+
     always_comb begin : STATUS_FLAGS
 
         // Overflow Condition: new_exp is all 1's
@@ -227,10 +235,7 @@ module fma_round #(
         nx_o  = isOF || |grs_i; 
 
         // Underflow Condition: Subnormal (exp is 0) and needs rounding
-        // uf_o  = (new_exp == 0 | ( new_exp == 1 && old_exp_i == 0 && ( (~&grs_i[1:0]) & (rm_i != RTZ ) ) ) ) && |grs_i;
-        // uf_o  = (new_exp == 0 | ( new_exp == 1 && old_exp_i == 0 && ( ( (~&grs_i[1:0]) & (rm_i inside {RNE, RMM}) ) ) )) && |grs_i; 
-        // uf_o  = (new_exp == 0 | ( new_exp == 1 && old_exp_i == 0 && ( ( (~&grs_i[1:0]) & (rm_i inside {RNE, RMM}) ) | ( (~&grs_i) & (rm_i inside {RUP, RDN}) ) ) )) && |grs_i;
-        uf_o  = (new_exp == 0 | ( new_exp == 1 && old_exp_i == 0 && ( ( (~&grs_i[1:0]) & (rm_i inside {RNE, RMM}) ) | ( ( grs_i inside {1, 3, 4, 5} ) & (rm_i inside {RUP, RDN}) ) ) )) && |grs_i;
+        uf_o  = ( new_exp == 0 | ( new_exp == 1 && old_exp_i == 0 && ( uf_sub2norm_rne_rmm | uf_sub2norm_rup_rdn ) ) ) && |grs_i;
 
     end
 
