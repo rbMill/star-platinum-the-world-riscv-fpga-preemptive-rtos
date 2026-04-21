@@ -4,7 +4,7 @@ module axi_slave_raddr_ch #(
     parameter AXI_ID_WIDTH = 9,
     parameter AXI_ADDR_WIDTH = 32,
     parameter AXI_DATA_WIDTH = 32,
-    parameter AXI_USER_WIDTH = 36
+    parameter AXI_USER_WIDTH = 37
 ) (
     input   logic                           axi_clock,
     input   logic                           axi_reset_n,
@@ -24,7 +24,7 @@ module axi_slave_raddr_ch #(
     // input   logic                  [7:0]    read_length,
     output  logic                           read_enable,
     output  logic                           atomic,
-    output  logic                  [2:0]    atomic_op,
+    output  logic                  [3:0]    atomic_op,
     output  logic   [AXI_DATA_WIDTH-1:0]    atomic_data
 );
 
@@ -59,7 +59,7 @@ module axi_slave_raddr_ch #(
         if (~axi_reset_n)
             atomic <= 1'b0;
         else if (state == READ_ADDR)
-            atomic <= axi_aruser[AXI_USER_WIDTH-1] & |axi_aruser[AXI_USER_WIDTH-2:AXI_USER_WIDTH-4];
+            atomic <= axi_aruser[AXI_USER_WIDTH-1] & |axi_aruser[AXI_USER_WIDTH-2:AXI_DATA_WIDTH];
         else if (state == IDLE)
             atomic <= 1'b0;
     end
@@ -67,9 +67,9 @@ module axi_slave_raddr_ch #(
 
     always_ff @( posedge axi_clock ) begin : atomic_op_update
         if (~axi_reset_n)
-            atomic_op <= 3'b0;
+            atomic_op <= 4'b0;
         else if (state == READ_ADDR)
-            atomic_op <= axi_aruser[AXI_USER_WIDTH-2:AXI_USER_WIDTH-4];
+            atomic_op <= axi_aruser[AXI_USER_WIDTH-2:AXI_DATA_WIDTH];
     end
 
 

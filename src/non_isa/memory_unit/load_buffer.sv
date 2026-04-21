@@ -2,7 +2,7 @@ module load_buffer #(
     parameter AXI_ID_WIDTH     = 8,
     parameter AXI_ADDR_WIDTH   = 32,
     parameter AXI_DATA_WIDTH   = 32,
-    parameter AXI_USER_WIDTH   = 36,
+    parameter AXI_USER_WIDTH   = 37,
 
     parameter AXI_ID = 0
 ) (
@@ -12,7 +12,7 @@ module load_buffer #(
     input   logic           reset_n,
     input   logic           mm_stall,
     input   logic           ex_atomic,
-    input   logic   [ 2:0]  ex_atomic_op,
+    input   logic   [ 3:0]  ex_atomic_op,
     input   logic   [31:0]  atomic_data,
     input   logic   [31:0]  load_addr,
     input   logic   [ 2:0]  load_size,

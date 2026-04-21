@@ -12,7 +12,7 @@ module axi_sdram_bridge #(
     input   logic                           read_valid_sdram,
     input   logic   [AXI_DATA_WIDTH-1:0]    read_data [0:MAX_BURST_LENGTH-1],
     input   logic                           atomic,
-    input   logic                  [2:0]    atomic_op,
+    input   logic                  [3:0]    atomic_op,
     input   logic   [AXI_DATA_WIDTH-1:0]    atomic_data,
     input   logic                           write_enable,
     input   logic   [AXI_DATA_WIDTH-1:0]    write_data,

@@ -2,7 +2,7 @@ module axi_sdram_top #(
     parameter AXI_ID_WIDTH = 9,
     parameter AXI_ADDR_WIDTH = 32,
     parameter AXI_DATA_WIDTH = 32,
-    parameter AXI_USER_WIDTH = 36,
+    parameter AXI_USER_WIDTH = 37,
     parameter MAX_BURST_LENGTH = 8,
 
     parameter ROW_WIDTH     = 13,
@@ -84,7 +84,7 @@ module axi_sdram_top #(
 );
 
     logic atomic;
-    logic [2:0] atomic_op;
+    logic [3:0] atomic_op;
     logic [AXI_DATA_WIDTH-1:0]  atomic_data;
 
     logic read_valid;

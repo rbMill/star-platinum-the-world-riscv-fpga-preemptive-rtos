@@ -4,7 +4,7 @@ module axi_slave_top #(
     parameter AXI_ID_WIDTH = 9,
     parameter AXI_ADDR_WIDTH = 26,
     parameter AXI_DATA_WIDTH = 32,
-    parameter AXI_USER_WIDTH = 36,
+    parameter AXI_USER_WIDTH = 37,
     parameter MAX_BURST_LENGTH = 8
 ) (
     input   logic                           axi_clock,
@@ -60,7 +60,7 @@ module axi_slave_top #(
     input   logic   [AXI_DATA_WIDTH-1:0]    read_data   [0:MAX_BURST_LENGTH-1],
 
     output  logic                           atomic,
-    output  logic                  [2:0]    atomic_op,
+    output  logic                  [3:0]    atomic_op,
     output  logic   [AXI_DATA_WIDTH-1:0]    atomic_data,
 
     output  logic                           write_enable,
