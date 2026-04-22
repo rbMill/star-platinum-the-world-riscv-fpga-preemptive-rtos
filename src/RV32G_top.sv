@@ -44,6 +44,9 @@ module RV32G_top(
 	logic  	[31:0]	data_out;
 	logic			data_en;
 
+	logic	irq_uart;
+	logic	irq_i2c;
+
 
 	`TOP_AXI_IF(0)
 	`TOP_AXI_IF(1)
