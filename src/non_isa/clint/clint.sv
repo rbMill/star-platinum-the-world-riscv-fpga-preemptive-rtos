@@ -10,7 +10,7 @@
 // Platforms provide a real-time counter, exposed as a memory-mapped machine-mode register, mtime. mtime must run at
 // constant frequency, and the platform must provide a mechanism for determining the timebase of mtime (device tree).
 
-`include "include/clint/clint_registers.svh"
+`include "include/clint_registers.svh"
 
 module clint import clint_reg_pkg::*; #(
     parameter type reg_req_t = logic,
