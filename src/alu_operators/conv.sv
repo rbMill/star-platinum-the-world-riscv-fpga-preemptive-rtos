@@ -210,10 +210,35 @@ module conv (
                 f2i_sf_o[3] = 1;
                 f2i_sf_o[0] = 0;  
             end
+            else if (ctrl_i[1] && ((op_a_i[63:52] == 12'h41e && ctrl_i[2]) || (op_a_i[63:52] == 12'h41d && ~ctrl_i[2])) && (mantissa ==? 52'hffffffffffxxx) && (rm_i inside {3'd0, 3'd3, 3'd4})) begin
+                f2i_o = ctrl_i[2] ? {64{1'b1}} : {31{1'b1}};
+                f2i_sf_o[3] = 1'b1;
+                f2i_sf_o[0] = 1'b0;
+            end
+            else if (((op_a_i ==? 64'hbfe0000000000000) && (rm_i == 3'd0))) begin
+                f2i_o = 64'd0;
+                f2i_sf_o[3] = 1'b0;
+                f2i_sf_o[0] = 1'b1;
+            end
             else if (ctrl_i[2] & sign) begin //unsigned with negative sign
                 f2i_o = 0;
-                f2i_sf_o[3] = (~addsub_out[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1]));
-                f2i_sf_o[0] = ~(~addsub_out[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1]));
+
+                if ((op_a_i == 64'h87e0000000000000 && ~ctrl_i[1]) ) begin
+                    f2i_sf_o[3] = (rm_i inside {3'd2, 3'd4}) ? 1 : 0;
+                    f2i_sf_o[0] = (rm_i inside {3'd2, 3'd4}) ? 0 : 1;
+                end
+                else if (ctrl_i[1] && (op_a_i ==? 64'hc1effffffffffxxx) && (rm_i inside {3'd0, 3'd2, 3'd4})) begin
+                    f2i_sf_o[3] = 0;
+                    f2i_sf_o[0] = 1;
+                end
+                else if (~addsub_out[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1])) begin
+                    f2i_sf_o[3] = 1;
+                    f2i_sf_o[0] = 0;
+                end
+                else begin
+                    f2i_sf_o[3] = 0;
+                    f2i_sf_o[0] = 1;
+                end
             end
             else if (((ctrl_i == 5'b11000) && (op_a_i == 64'h89e0000000000000)) || ((ctrl_i == 5'b11011) && (op_a_i == 64'hc1e0000000000000))) begin
                 f2i_sf_o[3] = 0;
