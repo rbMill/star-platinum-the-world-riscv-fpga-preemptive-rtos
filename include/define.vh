@@ -11,7 +11,7 @@
         logic	[ 2:0]	s``x``_axi_arprot;	\
         logic			s``x``_axi_arready;	\
         logic	[ 2:0]	s``x``_axi_arsize;	\
-        logic	[35:0]	s``x``_axi_aruser;	\
+        logic	[36:0]	s``x``_axi_aruser;	\
         logic			s``x``_axi_arvalid;	\
         logic	[31:0]	s``x``_axi_awaddr;	\
         logic	[ 1:0]	s``x``_axi_awburst;	\
@@ -46,7 +46,7 @@
         output  logic			s``x``_axi_arlock,	\
         output  logic	[ 2:0]	s``x``_axi_arprot,	\
         output  logic	[ 2:0]	s``x``_axi_arsize,	\
-        output  logic	[35:0]	s``x``_axi_aruser,	\
+        output  logic	[36:0]	s``x``_axi_aruser,	\
         output  logic			s``x``_axi_arvalid,	\
         output  logic			s``x``_axi_rready
 
@@ -88,7 +88,7 @@
         input   logic			s``x``_axi_arlock,	\
         input   logic	[ 2:0]	s``x``_axi_arprot,	\
         input   logic	[ 2:0]	s``x``_axi_arsize,	\
-        input   logic	[35:0]	s``x``_axi_aruser,	\
+        input   logic	[36:0]	s``x``_axi_aruser,	\
         input   logic			s``x``_axi_arvalid,	\
         input   logic			s``x``_axi_rready
 

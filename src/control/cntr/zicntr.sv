@@ -24,13 +24,11 @@ module zicntr (
         end
     end
 
-    always_ff @( posedge wb_valid ) begin : INSTRET
-        if (~reset_n) begin
+    always_ff @( posedge clock ) begin : INSTRET
+        if (~reset_n)
             instret <= 64'd0;
-        end
-        else begin
+        else if (wb_valid)
             instret <= instret + 1'b1;
-        end
     end
 
     always_comb begin : OUTPUT

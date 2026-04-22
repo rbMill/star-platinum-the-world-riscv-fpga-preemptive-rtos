@@ -4,7 +4,7 @@ module axi_read_top #(
     parameter AXI_ID_WIDTH     = 8,
     parameter AXI_ADDR_WIDTH   = 32,
     parameter AXI_DATA_WIDTH   = 32,
-    parameter AXI_USER_WIDTH   = 36,
+    parameter AXI_USER_WIDTH   = 37,
     parameter MAX_BURST_LENGTH = 2,
 
     parameter AXI_ID = 0

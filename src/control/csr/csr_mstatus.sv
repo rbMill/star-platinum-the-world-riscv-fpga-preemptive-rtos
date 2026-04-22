@@ -7,6 +7,7 @@ module csr_mstatus (
     input   logic           ex_fp_mode,
     output  logic           fp_disabled,
 
+    input   logic           mret_trig,
     input   logic           trap_trig,
     output  logic           global_enable,
 
@@ -111,6 +112,7 @@ module csr_mstatus (
 
     csr_mstatus_mie mie (
         .*,
+        .mpie       (mstatus.mpie),
         .mie        (mstatus.mie),
         .mie_active (mstatus_active),
         .mie_in     (mstatus_in[3]),

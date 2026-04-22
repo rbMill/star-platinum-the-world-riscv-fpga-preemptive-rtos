@@ -4,16 +4,16 @@
 module RV32G_top(
 	input	logic			CLOCK0_50,
 	
-	// output             SDRAM_CLK,
-	// output             SDRAM_CKE,
-	// output   [12: 0]   SDRAM_ADDR,
-	// output   [ 1: 0]   SDRAM_BA,
-	// inout    [31: 0]   SDRAM_DQ,
-	// output             SDRAM_CS_N,
-	// output             SDRAM_WE_N,
-	// output             SDRAM_CAS_N,
-	// output             SDRAM_RAS_N,
-	// output   [ 3: 0]   SDRAM_DQM,
+	output             SDRAM_CLK,
+	output             SDRAM_CKE,
+	output   [12: 0]   SDRAM_ADDR,
+	output   [ 1: 0]   SDRAM_BA,
+	inout    [31: 0]   SDRAM_DQ,
+	output             SDRAM_CS_N,
+	output             SDRAM_WE_N,
+	output             SDRAM_CAS_N,
+	output             SDRAM_RAS_N,
+	output   [ 3: 0]   SDRAM_DQM,
 
 
 	// output	logic			SD_CLK,
@@ -40,6 +40,13 @@ module RV32G_top(
 	logic	scl_oe;
 	logic	sda_in;
 	logic	sda_oe;
+
+	logic  	[31:0]	data_out;
+	logic			data_en;
+
+	logic	irq_uart;
+	logic	irq_i2c;
+
 
 	`TOP_AXI_IF(0)
 	`TOP_AXI_IF(1)
@@ -96,6 +103,8 @@ module RV32G_top(
 	always_ff @( posedge clock ) begin : reset_n_update
 		reset_n <= reset_buffer2;
 	end
+
+	assign SDRAM_DQ = data_en ? data_out : 'Z;
 	
 
 endmodule

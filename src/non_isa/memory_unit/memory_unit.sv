@@ -33,9 +33,13 @@ module memory_unit #(
     logic store_ready;
     logic load_ready;
 
+    logic atomic_fail;
+
     logic axi_wr_done;
     logic [31:0] axi_wr_addr;
     logic [31:0] axi_wr_data;
+
+    logic [63:0] load_block_data;
 
 
     store_buffer #(
@@ -56,9 +60,14 @@ module memory_unit #(
         .atomic_data    (store_data_buffer),
         .load_enable    (load_enable_buffer),
         .load_addr      (address_buffer),
-        .load_size      (size_buffer)
+        .load_size      (size_buffer),
+        .load_data      (load_block_data)   
     );
 
+
+    always_comb begin : load_data_set
+        load_data = (ex_atomic & ~|ex_atomic_op) ? {63'b0, atomic_fail} : load_block_data;
+    end
 
     always_comb begin : ready_update
         mmu_ready = (~fence_enable_buffer0 | (fence_enable_buffer0 & fence_enable_buffer1)) & (~load_enable_buffer | load_ready) & (~store_enable_buffer | store_ready);

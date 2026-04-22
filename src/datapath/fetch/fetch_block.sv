@@ -2,7 +2,7 @@ module fetch_block #(
     parameter AXI_ID_WIDTH     = 8,
     parameter AXI_ADDR_WIDTH   = 32,
     parameter AXI_DATA_WIDTH   = 32,
-    parameter AXI_USER_WIDTH   = 36,
+    parameter AXI_USER_WIDTH   = 37,
 
     parameter AXI_ID = 0
 ) (
@@ -52,7 +52,7 @@ module fetch_block #(
         .read_error (),
         .read_ack   (1'b1),
         .atomic     (1'b0),
-        .atomic_op  (3'b0),
+        .atomic_op  (4'b0),
         .atomic_data(32'b0),
         .axi_clock  (bus.axi_clock),
         .axi_reset_n(bus.axi_reset_n),

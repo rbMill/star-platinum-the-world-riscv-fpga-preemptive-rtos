@@ -15,6 +15,7 @@ module store_buffer #(
     input   logic   [31:0]  address,
     input   logic   [63:0]  data,
     input   logic   [ 2:0]  size,
+    output  logic           atomic_fail,
     output  logic           store_ready
 );
 
@@ -38,6 +39,7 @@ module store_buffer #(
         .start_address  (address),
         .length         (length),
         .size           (wsize),
+        .atomic_fail    (atomic_fail),
         .store_enable   (store_enable),
         .store_data     (next_data),
         .store_mask     (wmask),
