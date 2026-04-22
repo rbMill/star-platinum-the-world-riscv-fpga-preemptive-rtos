@@ -67,9 +67,9 @@ module alu_top (
             prep_valid_i    = 0;
         end
         else if (inputSingle) begin
-            prep_opa        = (&opa_i[63:32]) ? {opa_i[31], 3'd0, opa_i[30:23], opa_i[22:0], 29'd0} : {opa_i[31], 3'd0, {9{1'b1}}, 51'd0};
-            prep_opb        = (&opb_i[63:32]) ? {opb_i[31], 3'd0, opb_i[30:23], opb_i[22:0], 29'd0} : {opb_i[31], 3'd0, {9{1'b1}}, 51'd0};
-            prep_opc        = (&opc_i[63:32]) ? {opc_i[31], 3'd0, opc_i[30:23], opc_i[22:0], 29'd0} : {opc_i[31], 3'd0, {9{1'b1}}, 51'd0};
+            prep_opa        = (&opa_i[63:32]) ? {opa_i[31], 3'd0, opa_i[30:23], opa_i[22:0], 29'd0} : {1'b0, {12{1'b1}}, 51'd0};
+            prep_opb        = (&opb_i[63:32]) ? {opb_i[31], 3'd0, opb_i[30:23], opb_i[22:0], 29'd0} : {1'b0, {12{1'b1}}, 51'd0};
+            prep_opc        = (&opc_i[63:32]) ? {opc_i[31], 3'd0, opc_i[30:23], opc_i[22:0], 29'd0} : {1'b0, {12{1'b1}}, 51'd0};
             prep_valid_i    = valid_i && ~ack_i;
         end
         else begin
