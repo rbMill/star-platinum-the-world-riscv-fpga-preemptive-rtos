@@ -156,7 +156,7 @@ module riscv_core #(
     write_top   write   (.*);
 
 
-    memory_unit #(AXI_ID + 1'b1) mmu (
+    memory_unit #(AXI_ID + 8'd128) mmu (
         .*,
         .bus            (bus1),
         .load_enable    (ex_memload),

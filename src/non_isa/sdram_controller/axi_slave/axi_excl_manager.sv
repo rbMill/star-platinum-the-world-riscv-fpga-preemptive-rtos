@@ -1,3 +1,5 @@
+import axi_slave_pkg::*;
+
 module axi_excl_manager #(
     parameter AXI_ID_WIDTH = 9,
     parameter AXI_ADDR_WIDTH = 32

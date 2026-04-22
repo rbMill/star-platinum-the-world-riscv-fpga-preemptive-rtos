@@ -1,3 +1,5 @@
+import axi_slave_pkg::*;
+
 module axi_slave_wdata_ch #(
     parameter AXI_DATA_WIDTH = 32
 ) (

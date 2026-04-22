@@ -1,3 +1,5 @@
+import axi_slave_pkg::*;
+
 module axi_slave_addr_cntr #(
     parameter AXI_ADDR_WIDTH = 32
 ) (

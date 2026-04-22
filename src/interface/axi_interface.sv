@@ -41,7 +41,7 @@ interface axi_if(
         logic   [ 1:0]  axi_arburst;
         logic           axi_arlock;
         logic   [ 2:0]  axi_arprot;
-        logic   [35:0]  axi_aruser;     // For consideration, from master
+        logic   [36:0]  axi_aruser;     // For consideration, from master
         logic           axi_arvalid;
         logic           axi_arready;
 

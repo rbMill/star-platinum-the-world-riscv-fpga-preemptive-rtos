@@ -1,3 +1,5 @@
+import axi_slave_pkg::*;
+
 module axi_slave_wresp_ch #(
     parameter AXI_ID_WIDTH = 9
 ) (
