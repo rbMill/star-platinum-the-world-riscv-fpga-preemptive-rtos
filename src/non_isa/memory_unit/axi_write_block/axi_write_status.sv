@@ -10,6 +10,8 @@ module axi_write_status (
     input   logic                       axi_bvalid,
     output  logic                       axi_bready,
 
+    output  logic                       atomic_fail,
+
     output  logic                       store_done
 );
 
@@ -19,6 +21,16 @@ module axi_write_status (
             axi_bready <= 1'b0;
         else
             axi_bready <= (next_state == WRITE_RESP);
+    end
+
+
+    always_ff @( posedge axi_clock ) begin : atomic_fail_update
+        if (~axi_reset_n)
+            atomic_fail <= 1'b0;
+        else if (next_state == WRITE_ADDR)
+            atomic_fail <= 1'b0;
+        else if (next_state == WRITE_DONE)
+            atomic_fail <= ~(axi_bresp == 2'b01);
     end
 
 

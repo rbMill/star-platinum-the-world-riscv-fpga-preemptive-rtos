@@ -2,6 +2,10 @@ module csr_mstatus_mie (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           mm_stall,
+
+    input   logic           trap_trig,
+    input   logic           mret_trig,
+    input   logic           mpie,
     
     input   logic           mie_active,
     input   logic   [ 1:0]  mie_op,
@@ -15,6 +19,10 @@ module csr_mstatus_mie (
             mie <= 1'b0;
         else if (mm_stall)
             mie <= mie;
+        else if (mret_trig)
+            mie <= mpie;
+        else if (trap_trig)
+            mie <= 1'b0;
         else if (mie_active)
             case (mie_op)
                 2'b01  : mie <=  mie_in;

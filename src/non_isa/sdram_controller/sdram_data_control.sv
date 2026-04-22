@@ -20,14 +20,14 @@ module sdram_data_control #(
     input   logic   [ ROW_WIDTH-1:0]    address_row,
     input   logic   [ COL_WIDTH-1:0]    address_col,
     input   logic   [BANK_WIDTH-1:0]    address_bank,
-    input   logic   [DATA_WIDTH-1:0]    write_data  [0:1],
+    input   logic   [DATA_WIDTH-1:0]    write_data,
     input   logic   [MASK_WIDTH-1:0]    write_mask,
-    input   logic                       write_double,
+    // input   logic                       write_double,
     output  logic   [DATA_WIDTH-1:0]    read_data   [0:BURST_LENGTH-1],
     output  logic                       r_valid,
     input   logic                       r_ack,
-    output  logic                       w_done,
-    input   logic                       w_ack,
+    // output  logic                       w_ready,
+    // input   logic                       w_ack,
     output  logic                       data_en,
     output  logic   [DATA_WIDTH-1:0]    data_out,
     input   logic   [DATA_WIDTH-1:0]    SDRAM_DQ,
@@ -58,10 +58,8 @@ module sdram_data_control #(
     always_ff @( posedge clock ) begin : data_out_update
         if (~reset_n)
             data_out <= '0;
-        else if (count_zero & (next_state == WRITE_1))
-            data_out <= write_data[0];
-        else if (count_zero & (next_state == WRITE_2))
-            data_out <= write_data[1];
+        else if (count_zero & (next_state == WRITE))
+            data_out <= write_data;
         else
             data_out <= '0;
     end
@@ -70,9 +68,7 @@ module sdram_data_control #(
     always_ff @( posedge clock ) begin : data_en_update
         if (~reset_n)
             data_en <= 1'b0;
-        else if (count_zero & (next_state == WRITE_1))
-            data_en <= 1'b1;
-        else if (count_zero & (next_state == WRITE_2))
+        else if (count_zero & (next_state == WRITE))
             data_en <= 1'b1;
         else
             data_en <= 1'b0;
@@ -82,11 +78,9 @@ module sdram_data_control #(
     always_ff @( posedge clock ) begin : sdram_dqm_update
         if (~reset_n)
             SDRAM_DQM <= '0;
-        else if (count_zero & (next_state == WRITE_1))
+        else if (count_zero & (next_state == WRITE))
             SDRAM_DQM <= ~write_mask;
-        else if (count_zero & (next_state == WRITE_2))
-            SDRAM_DQM <= ~write_mask;
-        else if (next_state == READ_DATA)
+        else if (next_state == SDRAM_READ_DATA)
             SDRAM_DQM <= '0;
         else
             SDRAM_DQM <= '0;
@@ -112,17 +106,17 @@ module sdram_data_control #(
             SDRAM_ADDR <= {(ROW_WIDTH - 10)'(0), 1'b1, 2'b0, 3'(CAS_LENGTH), 1'b0, 3'(INDEX_WIDTH)};
         else if (next_state == ACTIVE)
             SDRAM_ADDR <= address_row;
-        else if (next_state inside {READ_CMD, WRITE_1})
+        else if (next_state inside {READ_CMD, WRITE})
             SDRAM_ADDR <= {(ROW_WIDTH - COL_WIDTH)'(0), address_col};
-        else if (next_state == WRITE_2)
-            SDRAM_ADDR <= {(ROW_WIDTH - COL_WIDTH)'(0), address_col[8:1], ~address_col[0]};
+        // else if (next_state == WRITE_2)
+        //     SDRAM_ADDR <= {(ROW_WIDTH - COL_WIDTH)'(0), address_col[8:1], ~address_col[0]};
     end
 
 
     always_ff @( posedge clock ) begin : read_data_update
         if (~reset_n)
             read_data <= '{BURST_LENGTH{(DATA_WIDTH)'(0)}};
-        else if (state == READ_DATA)
+        else if (state == SDRAM_READ_DATA)
             read_data[index] <= DQ_buffer;
     end
 
@@ -130,21 +124,21 @@ module sdram_data_control #(
     always_ff @( posedge clock ) begin : r_valid_update
         if (~reset_n)
             r_valid <= 1'b0;
-        else if (count_zero & (state == READ_DATA))
+        else if (count_zero & (state == SDRAM_READ_DATA))
             r_valid <= 1'b1;
         else if (r_ack)
             r_valid <= 1'b0;
     end
 
 
-    always_ff @( posedge clock ) begin : w_done_update
-        if (~reset_n)
-            w_done <= 1'b0;
-        else if (count_zero & (next_state == (write_double ? WRITE_2: WRITE_1)))
-            w_done <= 1'b1;
-        else if (w_ack)
-            w_done <= 1'b0;
-    end
+    // always_ff @( posedge clock ) begin : w_done_update
+    //     if (~reset_n)
+    //         w_done <= 1'b0;
+    //     else if (count_zero & (next_state == (write_double ? WRITE_2: WRITE_1)))
+    //         w_done <= 1'b1;
+    //     else if (w_ack)
+    //         w_done <= 1'b0;
+    // end
 
     
 endmodule

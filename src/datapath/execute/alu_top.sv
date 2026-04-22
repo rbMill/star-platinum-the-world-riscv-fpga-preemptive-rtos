@@ -32,6 +32,11 @@ module alu_top (
         divsqrt_fpOps = ctrl_i[2];
     end
 
+    logic isMovIntToS;
+    always_comb begin : MOV_INT_TO_S
+        isMovIntToS = (opgroup_i == 3) & (ctrl_i == 5'b00011);
+    end
+
     logic inputSingle;
     always_comb begin : SINGLE_INPUT_INSTRUCTIONS
         inputSingle = ((opgroup_i == 0) && ( (ctrl_i ==? 5'b0x10x) || (ctrl_i ==? 5'b100xx))) ||
@@ -219,6 +224,7 @@ module alu_top (
                         .ack_i(ack_i),
                         .valid_i(store_valid),
                         .isOutputSingle_i(outputSingle),
+                        .isMovIntToS_i(isMovIntToS),
                         .result_i(store_result),
                         .flags_i(store_flags),
                         .result_o(out_o),

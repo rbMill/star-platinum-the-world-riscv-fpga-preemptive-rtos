@@ -285,7 +285,7 @@ module alu_tb;
     function bit [2:0] GetInputDataType(input int ctrl);
         
         case (ctrl) inside
-            [0 :22]: return 3'b001;
+            [0 :26]: return 3'b001;
             [27:48]: return 3'b010;
             [49:69]: return 3'b100;
             default: return 3'b000;
