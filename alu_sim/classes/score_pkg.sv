@@ -63,45 +63,88 @@ package score_pkg;
         endfunction
 
         function int GetIntExpected (input int opa, input int opb, input bit [6:0] ctrl);
-            case (ctrl)
-                0   : return opa + opb;
-                1   : return opa - opb;
-                2   : return 32'($signed(opa) * $signed(opb));
-                3   : begin
+            case (ctrl) inside
+                0       : return opa + opb;
+                1       : return opa - opb;
+                2       : return 32'($signed(opa) * $signed(opb));
+                3       : begin
                         signed_prod = $signed(opa) * $signed(opb);
                         return signed_prod[63:32];
-                    end
-                4   : begin
+                        end
+                4       : begin
                         signed_a        = opa[31] ? -$signed(opa) : opa;
                         unsigned_prod   = signed_a * opb;
                         signed_prod     = opa[31] ? ~unsigned_prod + 1 : unsigned_prod;
                         return signed_prod[63:32];
-                    end
-                5   : begin
-                        unsigned_prod   = opa * opb;
+                        end
+                5       : begin
+                        unsigned_prod   = $unsigned(opa) * $unsigned(opb);
                         return unsigned_prod[63:32];
-                    end
-                6   : return $signed(opa)        / $signed(opb);
-                7   : return $signed(opa)        % $signed(opb);
-                8   : return $unsigned(opa)      / $unsigned(opb);
-                9   : return $unsigned(opa)      % $unsigned(opb);
-                10  : return $signed(opa)   < $signed(opb);
-                11  : return $unsigned(opa) < $unsigned(opb);
-                12  : return $signed(opa)   >= $signed(opb);
-                13  : return $unsigned(opa) >= $unsigned(opb);
-                14  : return $signed(opa)   == $signed(opb);
-                15  : return $signed(opa)   != $signed(opb);
-                16  : return opa ^   opb;
-                17  : return opa |   opb;
-                18  : return opa &   opb;
-                19  : return opa <<  opb[4:0];
-                20  : return opa >>  opb[4:0];
-                21  : return opa >>> opb[4:0];
-                44  : return opa[31:0];         // Move F to Int
+                        end
+                [6:9]   : return GetIntDiv(ctrl, opa, opb);
+                10      : return $signed(opa)   < $signed(opb);
+                11      : return $unsigned(opa) < $unsigned(opb);
+                12      : return $signed(opa)   >= $signed(opb);
+                13      : return $unsigned(opa) >= $unsigned(opb);
+                14      : return $signed(opa)   == $signed(opb);
+                15      : return $signed(opa)   != $signed(opb);
+                16      : return opa ^   opb;
+                17      : return opa |   opb;
+                18      : return opa &   opb;
+                19      : return opa <<  opb[4:0];
+                20      : return opa >>  opb[4:0];
+                21      : return opa >>> opb[4:0];
+                44      : return opa[31:0];         // Move F to Int
                 default: return 0;
             endcase
             
         endfunction
+
+    function int GetIntDiv (input bit [6:0] ctrl_i, input int opa_i, input int opb_i);
+        case (ctrl_i)
+            6: begin
+                if (opb_i == 0) begin
+                    return -1;
+                end
+                else if (($signed(opa_i) == -2**31) && ($signed(opb_i) == -1)) begin
+                    return opa_i;
+                end
+                else begin
+                    return $signed(opa_i) / $signed(opb_i);
+                end   
+            end 
+            7: begin
+                if (opb_i == 0) begin
+                    return opa_i;
+                end
+                else if (($signed(opa_i) == -2**31) && ($signed(opb_i) == -1)) begin
+                    return 0;
+                end
+                else begin
+                    return $signed(opa_i) % $signed(opb_i);
+                end   
+            end 
+            8: begin
+                if (opb_i == 0) begin
+                    return 2**32 - 1;
+                end
+                else begin
+                    return $unsigned(opa_i) / $unsigned(opb_i); 
+                end   
+            end 
+            9: begin
+                if (opb_i == 0) begin
+                    return opa_i;
+                end
+                else begin
+                    return $unsigned(opa_i) % $unsigned(opb_i); 
+                end   
+            end 
+
+            default: return 0;
+        endcase
+        
+    endfunction
 
     endclass //score
 

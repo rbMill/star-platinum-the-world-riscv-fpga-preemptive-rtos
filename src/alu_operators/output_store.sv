@@ -4,6 +4,7 @@ module output_store (
     input   logic        ack_i,
     input   logic        valid_i,
     input   logic        isOutputSingle_i,
+    input   logic        isMovIntToS_i,
     input   logic [63:0] result_i,
     input   logic [ 4:0] flags_i,
     output  logic [63:0] result_o,
@@ -41,6 +42,9 @@ module output_store (
         if (valid_reg && isOutputSingle_i) begin
             result_o = {{32{1'b1}}, result_reg[63], result_reg[59:52], result_reg[51 -: 23]};
         end
+        else if (valid_reg && isMovIntToS_i) begin
+            result_o = {{32{1'b1}}, result_reg[31:0]};
+        end
         else if (valid_reg && ~isOutputSingle_i) begin
             result_o = result_reg;
         end
@@ -50,7 +54,7 @@ module output_store (
     end
 
     always_comb begin
-        if (valid_reg ) begin
+        if (valid_reg) begin
             flags_o  = flags_reg;
         end
         else begin
