@@ -39,22 +39,26 @@ module pma_check (
     output  excpt_type_t excpt_type_o,
     output  logic        exception_o
 );
-    localparam ROM_RANGE    = 2**$clog2(16_000_000);
-    localparam SDRAM_RANGE  = 2**$clog2(1_000_000);
-    localparam UART_RANGE   = 2**$clog2(1_000_000);
 
-    localparam START_ROM    = 32'h00_00_00_00;
-    localparam END_ROM      = START_ROM + ROM_RANGE;
-    localparam START_SDRAM  = 32'h02_00_00_00;
-    localparam END_SDRAM    = START_SDRAM + SDRAM_RANGE;
-    localparam START_UART   = 32'h04_00_00_00;
-    localparam END_UART     = START_UART + UART_RANGE;
-    // localparam START_ROM    = 32'h00_00_00_00;
-    // localparam END_ROM      = 32'hBF_FF_FF_FF;
-    // localparam START_SDRAM  = 32'hC0_00_00_00;
-    // localparam END_SDRAM    = 32'hEF_FF_FF_FF;
-    // localparam START_UART   = 32'hF0_00_00_00;
-    // localparam END_UART     = 32'hF1_FF_FF_FF;
+    `ifdef SYNTHESIS
+        localparam START_ROM    = 32'h0000_0000;
+        localparam END_ROM      = 32'h0003_FFFF;
+        localparam START_SDRAM  = 32'hC000_0000;
+        localparam END_SDRAM    = 32'hC3FF_FFFF;
+        localparam START_UART   = 32'hF000_0000;
+        localparam END_UART     = 32'hF000_0007;
+    `else
+        localparam ROM_RANGE    = 2**$clog2(16_000_000);
+        localparam SDRAM_RANGE  = 2**$clog2(1_000_000);
+        localparam UART_RANGE   = 2**$clog2(1_000_000);
+
+        localparam START_ROM    = 32'h00_00_00_00;
+        localparam END_ROM      = START_ROM + ROM_RANGE - 1;
+        localparam START_SDRAM  = 32'h02_00_00_00;
+        localparam END_SDRAM    = START_SDRAM + SDRAM_RANGE - 1;
+        localparam START_UART   = 32'h04_00_00_00;
+        localparam END_UART     = START_UART + UART_RANGE - 1;
+    `endif
 
     // UART SIGNALS
     logic mem_addr_inside_uart;
@@ -160,11 +164,13 @@ module pma_check (
 
         excpt_type_o.instr_accfault = uart_invalid_fetch;
         excpt_type_o.load_accfault  = uart_invalid_load | (load_i  & !legal_addr);
-        excpt_type_o.store_accfault = uart_invalid_store | (store_i & !legal_addr) | rom_invalid_store;
 
-        // excpt_type_o.instr_accfault = 0;
-        // excpt_type_o.load_accfault  = 0;
-        // excpt_type_o.store_accfault = 0;
+        `ifdef SYNTHESIS
+            excpt_type_o.store_accfault = uart_invalid_store | (store_i & !legal_addr) | rom_invalid_store;
+        `else
+            excpt_type_o.store_accfault = uart_invalid_store | (store_i & !legal_addr);
+        `endif
+
     end
 
     always_comb begin : EXCEPTION_OUTPUT
