@@ -340,6 +340,8 @@ pass_count=0
 failed_count=0
 timeout_count=0
 
+(( mulsim++ ))
+
 compile_alu
 
 echo
@@ -374,8 +376,11 @@ while [[ ( ( ! $start_test -gt $end_test ) && ( $mulsim_count -lt $mulsim ) ) ||
 
         (( start_test++ ))
 
-        if [[ ( $start_test -gt $end_test ) && ( $mulsim_count -lt $mulsim ) ]]; then
+        if [[ ( $start_test -gt $end_test ) ]]; then
             (( mulsim_count++ ))
+        fi
+
+        if [[ ( $start_test -gt $end_test ) && ( $mulsim_count -lt $mulsim ) ]]; then
             start_test=$const_start_test
         fi
 
