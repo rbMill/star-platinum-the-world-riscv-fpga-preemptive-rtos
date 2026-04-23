@@ -8,6 +8,8 @@ module csr #(
 
     input   logic   [ 1:0]  machine_state,
 
+    input   logic   [63:0]  mtime,
+
     input   logic           ex_fp_mode,
     input   logic   [ 4:0]  flags_in,
     output  logic           fp_disabled,

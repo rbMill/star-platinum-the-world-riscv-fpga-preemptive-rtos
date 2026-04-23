@@ -14,7 +14,9 @@ module core_wrapper #(
     `WR_MASTER_AXI_OUT_IF(1),
 
     input   logic   clock,
-    input   logic   reset_n
+    input   logic   reset_n,
+
+    input   logic   [63:0]  mtime
 );
 
     axi_if  bus0 (clock, reset_n);

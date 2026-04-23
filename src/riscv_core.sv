@@ -6,7 +6,8 @@ module riscv_core #(
     axi_if  bus1,
 
     input   logic           clock,
-    input   logic           reset_n
+    input   logic           reset_n,
+    input   logic   [63:0]  mtime
 );
 
     logic   [ 1:0]  machine_state;

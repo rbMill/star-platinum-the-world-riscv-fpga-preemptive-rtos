@@ -47,6 +47,11 @@ module RV32G_top(
 	logic	irq_uart;
 	logic	irq_i2c;
 
+	logic	soft_intr;
+	logic	timer_intr;
+
+	logic	[63:0]	mtime;
+
 
 	`TOP_AXI_IF(0)
 	`TOP_AXI_IF(1)

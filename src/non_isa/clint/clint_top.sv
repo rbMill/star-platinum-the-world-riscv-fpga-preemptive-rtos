@@ -23,7 +23,7 @@ module clint_top #(
     // Interrupts (To Microprocessor Cores)
     output logic [NR_CORES-1:0]    msip_o,     // Software Interrupts
     output logic [NR_CORES-1:0]    mtip_o,      // Timer Interrupts
-    output logic [NR_CORES-1:0]    mtime_o       // External Interrupts (not used in CLINT, but reserved)
+    output logic [63:0]            mtime_o       // External Interrupts (not used in CLINT, but reserved)
 );
 
     // 1. Declare the Internal Interface
@@ -49,6 +49,19 @@ module clint_top #(
         .reg_o     ( clint_bus.out ) // Connect to the bundle
     );
 
+    clint_reg_pkg::reg_req_t reg_req;
+    clint_reg_pkg::reg_rsp_t reg_rsp;
+
+    assign reg_req.addr = clint_bus.addr;
+    assign reg_req.write = clint_bus.write;
+    assign reg_req.wdata = clint_bus.wdata;
+    assign reg_req.wstrb = clint_bus.wstrb;
+    assign reg_req.valid = clint_bus.valid;
+
+    assign clint_bus.rdata = reg_rsp.rdata;
+    assign clint_bus.ready = reg_rsp.ready;
+    assign clint_bus.error = reg_rsp.error;
+
     // 3. Instantiate the CLINT
     // We "unwrap" the bundle here to map signals to the CLINT ports
     clint #(
@@ -60,20 +73,10 @@ module clint_top #(
         .rtc_i       ( rtc_i   ),
         .testmode_i  ( 1'b0    ),
         // Mapping the Interface signals to the CLINT's struct-like inputs
-        .reg_req_i   ( '{
-            addr:  clint_bus.addr,
-            write: clint_bus.write,
-            wdata: clint_bus.wdata,
-            be:    clint_bus.be,
-            valid: clint_bus.valid
-        } ),
-        .reg_rsp_o   ( '{
-            rdata: clint_bus.rdata,
-            ready: clint_bus.ready,
-            error: clint_bus.error
-        } ),
-        .msip_o      ( msip_o  ),
-        .mtip_o      ( mtip_o  ),
+        .reg_req_i   ( reg_req ),
+        .reg_rsp_o   ( reg_rsp ),
+        .ipi_o       ( msip_o  ),
+        .timer_irq_o ( mtip_o  ),
         .mtime_q     ( mtime_o )
     );
 
