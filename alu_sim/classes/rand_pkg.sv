@@ -18,6 +18,10 @@ package rand_pkg;
 
         bit        targeted_cov;
 
+        bit        NaNBoxOpA;
+        bit        NaNBoxOpB;
+        bit        NaNBoxOpC;
+
         function void manual_rand(input bit [6:0] ctrl);
 
             rm  = 3'($urandom);
@@ -29,6 +33,10 @@ package rand_pkg;
                 rm = rm % 3'b101;
             end
 
+            NaNBoxOpA = ($urandom % 2**14) != 14'd0;
+            NaNBoxOpB = ($urandom % 2**14) != 14'd0;
+            NaNBoxOpC = ($urandom % 2**14) != 14'd0;
+
             this.ctrl = ctrl;
 
             if (this.ctrl inside {[0:26]}) begin
@@ -38,9 +46,9 @@ package rand_pkg;
             end
             else if (this.ctrl inside {[27:48]}) begin
                 GetFPCovPoint();
-                opa = FP32Rand(expa_covpoint, manta_covpoint);
-                opb = FP32Rand(expb_covpoint, mantb_covpoint);
-                opc = FP32Rand(expc_covpoint, mantc_covpoint);
+                opa = FP32Rand(expa_covpoint, manta_covpoint, NaNBoxOpA);
+                opb = FP32Rand(expb_covpoint, mantb_covpoint, NaNBoxOpB);
+                opc = FP32Rand(expc_covpoint, mantc_covpoint, NaNBoxOpC);
             end
             else begin
                 GetFPCovPoint();

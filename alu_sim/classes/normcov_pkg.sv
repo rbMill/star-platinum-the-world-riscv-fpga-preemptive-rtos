@@ -14,6 +14,8 @@ package normcov_pkg;
         int fp_cov_arr2   [][][];
         int fp_cov_arr3   [][][][];
 
+        int notNaNBoxed;
+
         int int_opa_cat;
         int int_opb_cat;
 
@@ -80,6 +82,15 @@ package normcov_pkg;
 
         endfunction //new()
 
+        function void CheckNotNaNBox (bit [6:0] ctrl, longint opa, longint opb, longint opc);
+            
+            case (ctrl) inside
+                [27:30]         : notNaNBoxed += (~&opa[63:32] | ~&opb[63:32] | ~&opc[63:32]);
+                [31:34], [36:43]: notNaNBoxed += (~&opa[63:32] | ~&opb[63:32]);
+                default         : notNaNBoxed +=  ~&opa[63:32];
+            endcase
+            
+        endfunction
 
         function bit Sample(input bit [63:0] opa, input bit [63:0] opb, input bit [63:0] opc, 
                             input bit [ 2:0] rm , input bit [ 2:0] drm);
@@ -168,6 +179,11 @@ package normcov_pkg;
             
             if (datatype[0]) begin
                 PrintIntCov(min_cover);
+            end
+
+            else if (datatype[1]) begin
+                $display("\n Not NaN-Boxed Inputs = %0d\n", notNaNBoxed);
+                PrintFPCov(min_cover);
             end
 
             else begin

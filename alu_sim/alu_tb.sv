@@ -22,7 +22,7 @@ module alu_tb;
     longint                 dut_opa;
     longint                 dut_opb;
     longint                 dut_opc;
-    bit [6:0]               dut_ctrl;
+    bit [4:0]               dut_ctrl;
     bit [1:0]               dut_opgroup;
     bit [2:0]               dut_rm;
     bit [2:0]               dut_drm;
@@ -253,7 +253,8 @@ module alu_tb;
 
             if ( cov.Sample(dut_opa, dut_opb, dut_opc, rndm.rm, rndm.drm)) -> sampling;
             if (!scr.Check(rndm.ctrl, dut_opa, dut_opb, dut_out, ref_out, dut_flags, ref_flags, int_expected)) -> incorrect;
-            
+            cov.CheckNotNaNBox(rndm.ctrl, dut_opa, dut_opb, dut_opc);
+
             @(negedge dut_clk);
 
             valid_i = 0;

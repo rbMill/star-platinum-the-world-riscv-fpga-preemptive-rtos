@@ -812,11 +812,7 @@ module uni_fma #(
     */
 
     always_comb begin
-        if (op_checker_isSpecial) begin
-            out_o   = op_checker_out;
-            valid_o = valid_i;
-        end
-        else if ( isIntAddSub || (ctrl_i == 5'b01000) ) begin     // Int AddSub
+        if ( isIntAddSub || (ctrl_i == 5'b01000) ) begin     // Int AddSub
             out_o   = mul_o[-104 +:32];
             valid_o = valid_i;
         end
@@ -826,6 +822,10 @@ module uni_fma #(
         end
         else if ((ctrl_i[4:2] == 3'b010) && |ctrl_i[1:0]) begin         // Int MulH, MulSU, IntMulU
             out_o   = mul_o[-72 +:32];
+            valid_o = valid_i;
+        end
+        else if (op_checker_isSpecial) begin
+            out_o   = op_checker_out;
             valid_o = valid_i;
         end
         else begin
