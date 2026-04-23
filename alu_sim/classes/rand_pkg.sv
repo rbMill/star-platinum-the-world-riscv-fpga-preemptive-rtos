@@ -22,7 +22,7 @@ package rand_pkg;
         bit        NaNBoxOpB;
         bit        NaNBoxOpC;
 
-        function void manual_rand(input bit [6:0] ctrl, input bit isNaNBoxed = 1);
+        function void manual_rand(input bit [6:0] ctrl);
 
             rm  = 3'($urandom);
 
@@ -33,11 +33,9 @@ package rand_pkg;
                 rm = rm % 3'b101;
             end
 
-            if (~isNaNBoxed) begin
-                NaNBoxOpA = 1'($urandom);
-                NaNBoxOpB = 1'($urandom);
-                NaNBoxOpC = 1'($urandom);
-            end
+            NaNBoxOpA = ($urandom % 2**14) != 14'd0;
+            NaNBoxOpB = ($urandom % 2**14) != 14'd0;
+            NaNBoxOpC = ($urandom % 2**14) != 14'd0;
 
             this.ctrl = ctrl;
 

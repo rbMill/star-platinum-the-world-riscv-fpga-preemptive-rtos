@@ -16,9 +16,6 @@ module alu_tb;
     // VALID SIGNAL
     bit                     valid_i;
 
-    // ISNAN-BOXED SIGNAL
-    bit                     isNaNBoxed;
-
     // DUT SIGNALS
     bit                     dut_ack_i;
     bit                     dut_fpdisable_i;
@@ -242,8 +239,7 @@ module alu_tb;
 
         repeat (testnum) begin : TEST_LOOP
             dut_ack_i = 0;
-            isNaNBoxed = 4'($urandom) != 0; 
-            rndm.manual_rand(rndm.ctrl, isNaNBoxed);
+            rndm.manual_rand(rndm.ctrl);
             @(negedge dut_clk);
 
             valid_i = 1;
