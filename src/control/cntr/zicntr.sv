@@ -3,6 +3,7 @@ module zicntr (
     input   logic           reset_n,
     input   logic           mm_stall,
     input   logic           wb_valid,
+    input   logic   [63:0]  mtime,
     
     input   logic           mcycle_active,
     input   logic   [31:0]  mcycle_in,
@@ -25,8 +26,8 @@ module zicntr (
 
     output  logic   [31:0]  mcycle_h,
     output  logic   [31:0]  minstret_h,
-    output  logic   [31:0]  mcycle,
-    output  logic   [31:0]  minstret,
+    output  logic   [63:0]  mcycle,
+    output  logic   [63:0]  minstret,
 
     output  logic   [31:0]  rdcycle_h,
     output  logic   [31:0]  rdtime_h,
@@ -35,46 +36,17 @@ module zicntr (
     output  logic   [31:0]  rdtime,
     output  logic   [31:0]  rdinstret
 );
-    // COUNTERS -------------------------------------------------------------------------------------------
-    logic [63:0] cycle;
-    logic [63:0] instret;
 
-    always_ff @( posedge clock ) begin : cycle_and_time_cntr
+    // TIME COUNTER --------------------------------------------------------------------------------------
+    logic [63:0] time_buf;
+    always_ff @( posedge clock ) begin : time_cntr
         if (~reset_n) begin
-            cycle <= 64'd0;
+            time_buf <= 64'd0;
         end
-        else if (cycle_inhibit) begin
-            cycle <= cycle;
-        end
-        else begin
-            cycle <= cycle + 1'b1;
+        else if (mtime) begin
+            time_buf <= time_buf + 1'b1;
         end
     end
-
-    always_ff @( posedge clock ) begin : instret_cntr
-        if (~reset_n) begin
-            instret <= 64'd0;
-        end
-        else if (instret_inhibit) begin
-            instret <= instret;
-        end
-        else if (wb_valid) begin
-            instret <= instret + 1'b1;
-        end
-    end
-    
-    always_ff @( posedge clock ) begin : instret_cntr
-        if (~reset_n) begin
-            instret <= 64'd0;
-        end
-        else if (wb_valid) begin
-            instret <= instret + 1'b1;
-        end
-        else begin
-            instret <= instret;
-        end
-    end
-    
     //MCYCLE UPDATE ----------------------------------------------------------------------------------------
     always_ff @( posedge clock ) begin : cycle_update
         if (~reset_n) begin
@@ -85,36 +57,24 @@ module zicntr (
         end
         else if (mcycle_active) begin
             case (mcycle_op)
-                2'b01  : mcycle <=  mcycle_in;
-                2'b10  : mcycle <=  mcycle_in | mcycle;
-                2'b11  : mcycle <= ~mcycle_in & mcycle;
-                default: mcycle <= mcycle;
+                2'b01  : mcycle[31:0] <=  mcycle_in;
+                2'b10  : mcycle[31:0] <=  mcycle_in | mcycle[31:0];
+                2'b11  : mcycle[31:0] <= ~mcycle_in & mcycle[31:0];
+                default: mcycle[31:0] <= mcycle[31:0];
             endcase
-        end
-        else begin
-            mcycle <= cycle[31:0]
-        end
-    end
-
-    always_ff @( posedge clock ) begin : cycleh_update
-        if (~reset_n) begin
-            mcycle_h <= 64'd0;
-        end
-        else if (mm_stall) begin
-            mcycle_h <= mcycle_h;
         end
         else if (mcycleh_active) begin
             case (mcycleh_op)
-                2'b01  : mcycle_h <=  mcycleh_in;
-                2'b10  : mcycle_h <=  mcycleh_in | mcycle_h;
-                2'b11  : mcycle_h <= ~mcycleh_in & mcycle_h;
-                default: mcycle_h <= mcycle_h;
+                2'b01  : mcycle[63:32] <=  mcycleh_in;
+                2'b10  : mcycle[63:32] <=  mcycleh_in | mcycle[63:32];
+                2'b11  : mcycle[63:32] <= ~mcycleh_in & mcycle[63:32];
+                default: mcycle[63:32] <= mcycle[63:32];
             endcase
         end
         else begin
-            mcycle <= cycle[63:32]
+            mcycle <= mcycle + 1'b1;
         end
-    end
+    end 
 
     //MINSTRET UPDATE -----------------------------------------------------------------------------------------
     always_ff @( posedge clock ) begin : instret_update
@@ -124,45 +84,33 @@ module zicntr (
         else if (mm_stall) begin
             minstret <= minstret;
         end
-        else if (minstret_active) begin
+        else if (minstret_active) begin 
             case (minstret_op)
-                2'b01  : minstret <=  minstret_in;
-                2'b10  : minstret <=  minstret_in | minstret;
-                2'b11  : minstret <= ~minstret_in & minstret;
-                default: minstret <= minstret;
+                2'b01  : minstret[31:0] <=  minstret_in;
+                2'b10  : minstret[31:0] <=  minstret_in | minstret[31:0];
+                2'b11  : minstret[31:0] <= ~minstret_in & minstret[31:0];
+                default: minstret[31:0] <= minstret[31:0];
             endcase
-        end
-        else begin
-            minstret <= instret[31:0]
-        end
-    end
-
-    always_ff @( posedge clock ) begin : instreth_update
-        if (~reset_n) begin
-            minstret_h <= 64'd0;
-        end
-        else if (mm_stall) begin
-            minstret_h <= minstret_h;
         end
         else if (minstreth_active) begin
             case (minstreth_op)
-                2'b01  : minstret_h <=  minstreth_in;
-                2'b10  : minstret_h <=  minstreth_in | minstret_h;
-                2'b11  : minstret_h <= ~minstreth_in & minstret_h;
-                default: minstret_h <= minstret_h;
+                2'b01  : minstret[63:32] <=  minstreth_in;
+                2'b10  : minstret[63:32] <=  minstreth_in | minstret[63:32];
+                2'b11  : minstret[63:32] <= ~minstreth_in & minstret[63:32];
+                default: minstret[63:32] <= minstret[63:32];
             endcase
         end
-        else begin
-            minstret_h <= instret[63:32]
+        else if (wb_valid) begin
+            minstret <= minstret + 1'b1;
         end
     end
 
     // RD OUTPUT ---------------------------------------------------------------------------
     always_comb begin : OUTPUT
-        rdcycle_h = cycle[63:32];
+        rdcycle_h = mcycle[63:32];
         rdtime_h = time_buf[63:32];
-        rdinstret_h = instret[63:32];
-        rdcycle = cycle[31:0];
+        rdinstret_h = minstret[63:32];
+        rdcycle = mcycle[31:0];
         rdtime = time_buf[31:0];
         rdinstret = instret[31:0];
     end
