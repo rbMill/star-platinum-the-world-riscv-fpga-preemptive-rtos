@@ -80,7 +80,7 @@ module alu_check #(
     end
 
     always_comb begin : ERROR_LED
-        error_led = donetest_i & ~|error_arr;
+        error_led = donetest_i & ~(|error_arr | |error_count);
     end
 
 endmodule
