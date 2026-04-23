@@ -10,7 +10,7 @@
 // Platforms provide a real-time counter, exposed as a memory-mapped machine-mode register, mtime. mtime must run at
 // constant frequency, and the platform must provide a mechanism for determining the timebase of mtime (device tree).
 
-`include "include/clint/clint_registers.svh"
+`include "include/clint_registers.svh"
 
 module clint import clint_reg_pkg::*; #(
     parameter type reg_req_t = logic,
@@ -23,10 +23,11 @@ module clint import clint_reg_pkg::*; #(
     output reg_rsp_t            reg_rsp_o,
     input  logic                rtc_i,       // Real-time clock in (usually 32.768 kHz)
     output logic [1:0] timer_irq_o, // Timer interrupts
-    output logic [1:0] ipi_o        // software interrupt (a.k.a inter-process-interrupt)
+    output logic [1:0] ipi_o,        // software interrupt (a.k.a inter-process-interrupt)
+    output logic [63:0] mtime_q      // external interrupt (not used in CLINT, but reserved)
 );
 
-    logic [63:0]               mtime_q;
+    //logic [63:0]               mtime_q;
     logic [1:0][63:0] mtimecmp_q;
     // increase the timer
     logic increase_timer;
