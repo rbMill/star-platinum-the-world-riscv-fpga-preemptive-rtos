@@ -183,7 +183,6 @@ module csr #(
         .mscratch_op(csr_op)
     );
 
-
     csr_mtval trap_val (
         .*,
         .mtval_in   (csr_in),
@@ -194,6 +193,14 @@ module csr #(
         .*,
         .mcountinhibit_in (csr_in),
         .mcountinhibit_op (csr_op)
+    );
+
+    zicntr counter (
+        .*,
+        .cycle_inhibit  (mcountinhibit[0]),
+        .instret_inhibit(mcountinhibit[2]),
+        .mcount_in      (csr_in),
+        .mcount_op      (csr_op)
     );
 
 
@@ -253,17 +260,5 @@ module csr #(
         else
             csr_out <= 32'b0;
     end
-
-    `ifdef ZICNTR_ENABLE
-    
-    zicntr counter (
-        .*,
-        .cycle_inhibit  (mcountinhibit[0]),
-        .instret_inhibit(mcountinhibit[2]),
-        .mcount_in      (csr_in),
-        .mcount_op      (csr_op)
-    );
-
-    `endif
 
 endmodule
