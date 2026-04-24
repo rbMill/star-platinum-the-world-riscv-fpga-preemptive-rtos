@@ -8,7 +8,7 @@ module clint_top #(
 )(
     input  logic                   clk_i,
     input  logic                   rst_ni,
-    input  logic                   rtc_i,      // Real-time clock (usually 32.768kHz)
+    // input  logic                   rtc_i,      // Real-time clock (usually 32.768kHz)
 
     // APB Slave Interface (From Microprocessor)
     input  logic [ADDR_WIDTH-1:0]  paddr_i,
@@ -70,7 +70,7 @@ module clint_top #(
     ) i_clint (
         .clk_i       ( clk_i   ),
         .rst_ni      ( rst_ni  ),
-        .rtc_i       ( rtc_i   ),
+        // .rtc_i       ( rtc_i   ),
         .testmode_i  ( 1'b0    ),
         // Mapping the Interface signals to the CLINT's struct-like inputs
         .reg_req_i   ( reg_req ),

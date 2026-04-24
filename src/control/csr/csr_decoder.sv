@@ -17,7 +17,12 @@ module csr_decoder (
     output  logic           mepc_active,
     output  logic           mcause_active,
     output  logic           mtval_active,
-    output  logic           mip_active
+    output  logic           mip_active,
+    output  logic           mcountinhibit_active,
+    output  logic           mcycle_active,
+    output  logic           minstret_active,
+    output  logic           mcycleh_active,
+    output  logic           minstreth_active
 );
 
 
@@ -38,6 +43,13 @@ module csr_decoder (
         mcause_active   = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h342);
         mtval_active    = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h343);
         mip_active      = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h344);
+
+        // Machine counters
+        mcountinhibit_active = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'h320);
+        mcycle_active        = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'hB00);
+        minstret_active      = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'hB02);
+        mcycleh_active       = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'hB80);
+        minstreth_active     = ~invalid_csr_write & csr_active & (machine_state >= 2'b11) & (csr_addr == 12'hB82);
     end
 
     

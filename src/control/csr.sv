@@ -44,12 +44,21 @@ module csr #(
     logic   [31:0]  frm;
     logic   [31:0]  fcsr;
 
+    // Counter CSR
+    logic   [31:0]  rdcycle;
+    logic   [31:0]  rdtime;
+    logic   [31:0]  rdinstret;
+    logic   [31:0]  rdcycle_h;
+    logic   [31:0]  rdtime_h;
+    logic   [31:0]  rdinstret_h;
+
 
     // Machine-level CSR
     logic   [31:0]  mvendorid;
     logic   [31:0]  marchid;
     logic   [31:0]  mimpid;
     logic   [31:0]  mhartid;
+    logic   [31:0]  mconfigptr;
 
     logic   [31:0]  mstatus;
     logic   [31:0]  misa;
@@ -65,6 +74,7 @@ module csr #(
     logic   [31:0]  mcause;
     logic   [31:0]  mip;
     logic   [31:0]  mtval;
+    logic   [31:0]  mcountinhibit;
 
 
     always_comb begin : misa_set
@@ -89,6 +99,10 @@ module csr #(
         mhartid = CORE_ID;
     end
 
+    always_comb begin : mconfigptr_set
+        mconfigptr = 32'b0;
+    end
+
 
     logic   fflags_active;
     logic   frm_active;
@@ -103,6 +117,12 @@ module csr #(
     logic   mie_active;
     logic   mip_active;
     logic   mtval_active;
+    logic   mcountinhibit_active;
+
+    logic   mcycle_active;
+    logic   minstret_active;
+    logic   mcycleh_active;
+    logic   minstreth_active;
 
 
     csr_decoder decoder (.*);
@@ -170,9 +190,15 @@ module csr #(
         .mtval_op   (csr_op)
     );
 
+    csr_mcountinhibit cntr_inhibit (
+        .*,
+        .mcountinhibit_in (csr_in),
+        .mcountinhibit_op (csr_op)
+    );
+
 
     always_comb begin : invalid_csr_write_update
-        invalid_csr_write = (&csr_addr[11:10]) & (|csr_op) & (machine_state < csr_addr[9:8]) & !(csr_addr inside {[12'h01:12'h03], [12'hF11:12'hF14], 12'h300, 12'h301, 12'h304, 12'h305, 12'h310, [12'h340:12'h344]});
+        invalid_csr_write = (&csr_addr[11:10]) & (|csr_op) & (machine_state < csr_addr[9:8]) & !(csr_addr inside {[12'h01:12'h03], [12'hF11:12'hF14], [12'hC00:12'hC02], [12'hC80:12'hC82], [12'h300:12'h301], [12'h304:12'h305], 12'h310, 12'h320, [12'h340:12'h344], 12'hB00, 12'hB02, 12'hB80, 12'hB82});
     end
 
 
@@ -187,10 +213,18 @@ module csr #(
                 12'h002: csr_out <= frm;
                 12'h003: csr_out <= fcsr;
 
+                12'hC00: csr_out <= rdcycle;
+                12'hC01: csr_out <= rdtime;
+                12'hC02: csr_out <= rdinstret;
+                12'hC80: csr_out <= rdcycle_h;
+                12'hC81: csr_out <= rdtime_h;
+                12'hC82: csr_out <= rdinstret_h;
+
                 12'hF11: csr_out <= mvendorid;
                 12'hF12: csr_out <= marchid;
                 12'hF13: csr_out <= mimpid;
                 12'hF14: csr_out <= mhartid;
+                12'hF15: csr_out <= mconfigptr;
 
                 12'h300: csr_out <= mstatus;
                 12'h301: csr_out <= misa;
@@ -201,11 +235,18 @@ module csr #(
                 12'h310: csr_out <= mstatush;
                 // 12'h312: csr_out <= medelegh;
 
+                12'h320: csr_out <= mcountinhibit;
+
                 12'h340: csr_out <= mscratch;
                 12'h341: csr_out <= mepc;
                 12'h342: csr_out <= mcause;
                 12'h343: csr_out <= mtval;
                 12'h344: csr_out <= mip;
+
+                12'hB00: csr_out <= rdcycle;
+                12'hB02: csr_out <= rdinstret;
+                12'hB80: csr_out <= rdcycle_h;
+                12'hB82: csr_out <= rdinstret_h;
 
                 default: csr_out <= 32'b0;
             endcase
@@ -214,21 +255,15 @@ module csr #(
     end
 
     `ifdef ZICNTR_ENABLE
-    logic  [31:0]  rdcycle_h, rdcycle;
-    logic  [31:0]  rdtime_h, rdtime;
-    logic  [31:0]  rdinstret_h, rdinstret;
     
     zicntr counter (
-        .clock      (clock),
-        .wb_valid   (wb_valid),
-        .reset_n    (reset_n),
-        .rdcycle_h  (rdcycle_h),
-        .rdtime_h   (rdtime_h),
-        .rdinstret_h(rdinstret_h),
-        .rdcycle    (rdcycle),
-        .rdtime     (rdtime),
-        .rdinstret  (rdinstret)
+        .*,
+        .cycle_inhibit  (mcountinhibit[0]),
+        .instret_inhibit(mcountinhibit[2]),
+        .mcount_in      (csr_in),
+        .mcount_op      (csr_op)
     );
+
     `endif
 
 endmodule

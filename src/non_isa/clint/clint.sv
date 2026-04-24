@@ -21,7 +21,7 @@ module clint import clint_reg_pkg::*; #(
     input  logic                testmode_i,
     input  reg_req_t            reg_req_i,
     output reg_rsp_t            reg_rsp_o,
-    input  logic                rtc_i,       // Real-time clock in (usually 32.768 kHz)
+    // input  logic                rtc_i,       // Real-time clock in (usually 32.768 kHz)
     output logic [1:0] timer_irq_o, // Timer interrupts
     output logic [1:0] ipi_o,        // software interrupt (a.k.a inter-process-interrupt)
     output logic [63:0] mtime_q      // external interrupt (not used in CLINT, but reserved)
@@ -77,19 +77,23 @@ module clint import clint_reg_pkg::*; #(
         end
     end
 
-    // -----------------------------
+
     // RTC time tracking facilities
     // -----------------------------
     // 1. Put the RTC input through a classic two stage edge-triggered synchronizer to filter out any
     //    metastability effects (or at least make them unlikely :-))
-    clint_sync_wedge i_sync_edge (
-        .clk_i,
-        .rst_ni,
-        .serial_i  ( rtc_i          ),
-        .r_edge_o  ( increase_timer ),
-        .f_edge_o  (                ), // left open
-        .serial_o  (                )  // left open
-    );
+    // clint_sync_wedge i_sync_edge (
+    //     .clk_i,
+    //     .rst_ni,
+    //     .serial_i  ( rtc_i          ),
+    //     .r_edge_o  ( increase_timer ),
+    //     .f_edge_o  (                ), // left open
+    //     .serial_o  (                )  // left open
+    // );
+
+    always_comb begin
+        increase_timer = 1'b1;
+    end
 
 
 endmodule
