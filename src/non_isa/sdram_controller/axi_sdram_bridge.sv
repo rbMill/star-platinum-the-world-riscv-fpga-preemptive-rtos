@@ -45,13 +45,15 @@ module axi_sdram_bridge #(
         atomic_memdata = read_data[start_address[4:2]];
 
         case (atomic_op)
-            3'h1 : atomic_result = atomic_data;
-            3'h2 : atomic_result = ({atomic_memdata[AXI_DATA_WIDTH-1], atomic_data[AXI_DATA_WIDTH-2:0]} < {atomic_data[AXI_DATA_WIDTH-1], atomic_memdata[AXI_DATA_WIDTH-2:0]}) ? atomic_data : atomic_memdata; 
-            3'h3 : atomic_result = ({atomic_memdata[AXI_DATA_WIDTH-1], atomic_data[AXI_DATA_WIDTH-2:0]} < {atomic_data[AXI_DATA_WIDTH-1], atomic_memdata[AXI_DATA_WIDTH-2:0]}) ? atomic_memdata : atomic_data; 
-            3'h4 : atomic_result = atomic_data ^ atomic_memdata;
-            3'h5 : atomic_result = atomic_data | atomic_memdata;
-            3'h6 : atomic_result = atomic_data & atomic_memdata;
-            3'h7 : atomic_result = atomic_data + atomic_memdata;
+            4'h1 : atomic_result = atomic_data ^ atomic_memdata;
+            4'h2 : atomic_result = atomic_data | atomic_memdata;
+            4'h3 : atomic_result = atomic_data & atomic_memdata;
+            4'h4 : atomic_result = ({atomic_memdata[AXI_DATA_WIDTH-1], atomic_data[AXI_DATA_WIDTH-2:0]} < {atomic_data[AXI_DATA_WIDTH-1], atomic_memdata[AXI_DATA_WIDTH-2:0]}) ? atomic_data : atomic_memdata; 
+            4'h5 : atomic_result = ({atomic_memdata[AXI_DATA_WIDTH-1], atomic_data[AXI_DATA_WIDTH-2:0]} < {atomic_data[AXI_DATA_WIDTH-1], atomic_memdata[AXI_DATA_WIDTH-2:0]}) ? atomic_memdata : atomic_data; 
+            4'h6 : atomic_result = (atomic_data < atomic_memdata) ? atomic_data : atomic_memdata; 
+            4'h7 : atomic_result = (atomic_data < atomic_memdata) ? atomic_memdata : atomic_data; 
+            4'h8 : atomic_result = atomic_data + atomic_memdata;
+            4'h9 : atomic_result = atomic_data;
             default: atomic_result = '0;
         endcase
     end
@@ -90,7 +92,7 @@ module axi_sdram_bridge #(
 
         read_enable_sdram = read_enable & ~read_enable_inhibit;
         read_valid = read_active & ~read_valid_inhibit;
-        write_enable_sdram = write_enable | (atomic & read_enable & read_active & atomic_write_done);
+        write_enable_sdram = write_enable | (atomic & read_enable & read_active & ~atomic_write_done);
         write_ready = write_ready_sdram & ~write_ready_inhibit;
 
         if (atomic & read_active)
