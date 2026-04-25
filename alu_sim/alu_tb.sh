@@ -23,6 +23,8 @@ mulsim_count=1
 
 getwave=""
 
+isSepALU=""
+
 RED=$(tput setaf 1)
 GREEN=$(tput setaf 2)
 RESET=$(tput sgr0)
@@ -33,6 +35,7 @@ RESET=$(tput sgr0)
 testlist=("i" "s" "d" "fp" "all")
 timeout_arr=("1" "3" "7")
 # testnum_arr=("10" "11" "12")
+# testnum_arr=("15" "15" "15")
 # testnum_arr=("18" "20" "20")
 testnum_arr=("19" "21" "24")
 # testnum_arr=("20" "20" "23")
@@ -92,6 +95,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --targ)
             targeted=1
+            shift 1
+            ;;
+        --sep-alu)
+            isSepALU="SEP_ALU"
             shift 1
             ;;
         --start)
@@ -203,7 +210,7 @@ cleanup() {
 compile_alu() {
     echo "COMPILING ALU TESTBENCH"
     echo
-    verilator -f alu_args
+    verilator -f alu_args +define+$isSepALU
     if [ $? -ne 0 ]; then
         echo -e "\nVERILATOR COMPILE ERROR\n"
         exit 1

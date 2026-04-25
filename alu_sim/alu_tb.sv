@@ -63,24 +63,43 @@ module alu_tb;
     event sampling;
     event incorrect;
 
-    alu_top dut (
-        .clk        (dut_clk),
-        .rst_n      (dut_rst),
-        .fpdisable_i(dut_fpdisable_i),
-        .valid_i    (valid_i),
-        .ack_i      (dut_ack_i),
-        .opa_i      (dut_opa),
-        .opb_i      (dut_opb),
-        .opc_i      (dut_opc),
-        .opgroup_i  (dut_opgroup),
-        .ctrl_i     (dut_ctrl),
-        .rm_i       (dut_rm),
-        .drm_i      (dut_drm),
-        .out_o      (dut_out),
-        .flags_o    (dut_flags),
-        .valid_o    (dut_valid_o)
-    );
-
+    `ifdef SEP_ALU
+        sep_alu_top dut (
+            .clk        (dut_clk),
+            .rst_n      (dut_rst),
+            .fpdisable_i(dut_fpdisable_i),
+            .valid_i    (valid_i),
+            .ack_i      (dut_ack_i),
+            .opa_i      (dut_opa),
+            .opb_i      (dut_opb),
+            .opc_i      (dut_opc),
+            .opgroup_i  (dut_opgroup),
+            .ctrl_i     (dut_ctrl),
+            .rm_i       (dut_rm),
+            .drm_i      (dut_drm),
+            .out_o      (dut_out),
+            .flags_o    (dut_flags),
+            .valid_o    (dut_valid_o)
+        );
+    `else
+        alu_top dut (
+            .clk        (dut_clk),
+            .rst_n      (dut_rst),
+            .fpdisable_i(dut_fpdisable_i),
+            .valid_i    (valid_i),
+            .ack_i      (dut_ack_i),
+            .opa_i      (dut_opa),
+            .opb_i      (dut_opb),
+            .opc_i      (dut_opc),
+            .opgroup_i  (dut_opgroup),
+            .ctrl_i     (dut_ctrl),
+            .rm_i       (dut_rm),
+            .drm_i      (dut_drm),
+            .out_o      (dut_out),
+            .flags_o    (dut_flags),
+            .valid_o    (dut_valid_o)
+        );
+    `endif
     /*verilator tracing_off*/
     fpnew_top #(
         .Features       ( fpnew_pkg::RV64D          ),
