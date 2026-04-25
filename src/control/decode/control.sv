@@ -120,7 +120,7 @@ module control (
             id_atomic_op = 0;
         end
 
-        id_atomic = (opcode == 7'b0101111) & (|id_atomic_op | funct5 == 5'h02 | funct5 == 5'h03);
+        id_atomic = (opcode == 7'b0101111) & (funct5 ==? 5'bzzz00 | funct5 ==? 5'b000zz);
 
         id_invalid_instr = ~(int_add_sub    | int_logical       | int_logical_imm   | 
                              id_jump        | id_fence          | int_cmpr          | 
@@ -210,6 +210,8 @@ module control (
     always_comb begin : memsize_update
         if (opcode ==? 7'b0z00111)
             id_memsize = {1'b1, funct3[1:0]};
+        else if (id_atomic)
+            id_memsize = 3'b010;
         else
             id_memsize = funct3;
     end
@@ -238,7 +240,7 @@ module control (
         if ((opcode ==? 7'b00z0011) | (opcode ==? 7'b0z00111) | (opcode ==? 7'b0z00011) | (opcode ==? 7'b0z10111) | ((opcode == 7'b1110011) & funct3[2])) begin
             id_alu_imm = 2'b01;
         end
-        else if ((opcode == 7'b1010011) && (funct7 ==? 7'b111x000))  begin
+        else if (((opcode == 7'b1010011) && (funct7 ==? 7'b111x000)) | id_atomic)  begin
             id_alu_imm = 2'b10;
         end
         else begin
@@ -390,6 +392,7 @@ module control (
             fp_div_sqrt     : id_result_src = 2'b00;
             f2i_move        : id_result_src = 2'b00;
             i2f_move        : id_result_src = 2'b00;
+            id_atomic       : id_result_src = 2'b01;
 
             default: id_result_src = 2'bX;
         endcase

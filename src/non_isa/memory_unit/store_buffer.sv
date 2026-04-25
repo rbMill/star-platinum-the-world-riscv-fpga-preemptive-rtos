@@ -10,7 +10,7 @@ module store_buffer #(
     input   logic           clock,
     input   logic           reset_n,
     input   logic           mm_stall,
-    input   logic           ex_atomic,
+    input   logic           atomic,
     input   logic           store_enable,
     input   logic   [31:0]  address,
     input   logic   [63:0]  data,

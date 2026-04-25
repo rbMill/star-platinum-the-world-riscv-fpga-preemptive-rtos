@@ -33,6 +33,8 @@ module memory_unit #(
     logic store_ready;
     logic load_ready;
 
+    logic atomic;
+    logic [3:0] atomic_op;
     logic atomic_fail;
 
     logic axi_wr_done;
@@ -130,6 +132,30 @@ module memory_unit #(
             load_enable_buffer <= 1'b0;
         else if (mmu_ready)
             load_enable_buffer <= load_enable;
+    end
+
+
+    always_ff @( posedge clock ) begin : atomic_update
+        if (~reset_n)
+            atomic <= 1'b0;
+        else if (mm_stall)
+            atomic <= atomic;
+        else if (mm_flush)
+            atomic <= 1'b0;
+        else if (mmu_ready)
+            atomic <= ex_atomic;
+    end
+
+
+    always_ff @( posedge clock ) begin : atomic_op_update
+        if (~reset_n)
+            atomic_op <= 4'b0;
+        else if (mm_stall)
+            atomic_op <= atomic_op;
+        else if (mm_flush)
+            atomic_op <= 4'b0;
+        else if (mmu_ready)
+            atomic_op <= ex_atomic_op;
     end
 
 

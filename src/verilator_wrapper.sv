@@ -15,6 +15,14 @@ module verilator_wrapper (
     `WR_MASTER_AXI_OUT_IF(1)
 );
 
+    logic   [63:0]  mtime;
+
+    always_ff @( posedge clock ) begin : mtime_update
+        if (~reset_n)
+            mtime <= 64'b0;
+        else
+            mtime <= mtime + 1'b1;
+    end
 
     core_wrapper core (.*);
 

@@ -182,11 +182,11 @@ module decode_obuffer (
 
     always_ff @( posedge clock ) begin : atomic_op_update
         if (~reset_n)
-            ex_atomic_op <= 3'd0;
+            ex_atomic_op <= 4'd0;
         else if (ex_stall)
             ex_atomic_op <= ex_atomic_op;
         else if (ex_flush)
-            ex_atomic_op <= 3'd0;
+            ex_atomic_op <= 4'd0;
         else
             ex_atomic_op <= id_atomic_op;
     end
@@ -530,7 +530,7 @@ module decode_obuffer (
             ex_read_data2 <= 64'b0;
         else if (ex_stall)
             ex_read_data2 <= ex_read_data2;
-        else if (ex_flush | id_atomic)
+        else if (ex_flush)
             ex_read_data2 <= 64'b0;
         else
             ex_read_data2 <= id_read_data2;

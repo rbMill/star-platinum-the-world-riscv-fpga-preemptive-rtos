@@ -15,6 +15,8 @@ module axi_write_addr_ch #(
     input   logic                  [7:0]    length,
     input   logic                  [2:0]    size,
 
+    input   logic                           atomic,
+
     output  logic   [  AXI_ID_WIDTH-1:0]    axi_awid,
     output  logic   [AXI_ADDR_WIDTH-1:0]    axi_awaddr,
     output  logic                  [7:0]    axi_awlen,
@@ -71,6 +73,8 @@ module axi_write_addr_ch #(
     always_ff @( posedge axi_clock ) begin : axi_awlock_update
         if (~axi_reset_n)
             axi_awlock <= 1'b0;
+        else if (next_state == WRITE_ADDR)
+            axi_awlock <= atomic;
     end
 
 
