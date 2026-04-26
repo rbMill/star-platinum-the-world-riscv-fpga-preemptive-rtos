@@ -83,7 +83,7 @@ module fma_round #(
     logic [  EWIDTH-1:0]    new_exp;
 
     // Adds 1 to round up, if needed
-    kogge #(MWIDTH+2) rounder ( .opa_i(unrounded_i),
+    kogge #(MWIDTH+2) rounder ( .opa_i({1'b0, unrounded_i}),
                                 .opb_i({23'd0, s_rbit, 28'd0, d_rbit}),
                                 .cin_i(0),
                                 .sum_o(unnorm_rounded));
