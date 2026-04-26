@@ -113,7 +113,7 @@ module pma_check (
     end
 
     always_comb begin : UART_INVALID_STORE
-        uart_invalid_store = mem_addr_inside_uart & ( (store_i & (memsize_i ==? 3'bz00)) | amo_i );
+        uart_invalid_store = mem_addr_inside_uart & ( (store_i & (memsize_i !=? 3'bz00)) | amo_i );
     end
 
     always_comb begin : UART_INVALID_FETCH
