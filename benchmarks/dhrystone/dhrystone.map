@@ -1,0 +1,476 @@
+Archive member included to satisfy reference by file (symbol)
+
+/home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+                              dhry_1.o (__divsf3)
+/home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+                              dhry_1.o (__mulsf3)
+/home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+                              dhry_1.o (__fixsfsi)
+/home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+                              dhry_1.o (__floatsisf)
+/home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+                              /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o) (__mulsi3)
+/home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(div.o)
+                              dhry_1.o (__divsi3)
+/home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+                              /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o) (__clzsi2)
+/home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+                              /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o) (__clz_tab)
+
+Merging object attributes
+
+
+Discarded input sections
+
+ .text          0x00000000        0x0 crt0.o
+ .data          0x00000000        0x0 crt0.o
+ .bss           0x00000000        0x0 crt0.o
+ .data          0x00000000        0x0 strcmp.o
+ .bss           0x00000000        0x0 strcmp.o
+ .text          0x00000000        0x0 dhry_1.o
+ .data          0x00000000        0x0 dhry_1.o
+ .bss           0x00000000        0x0 dhry_1.o
+ .text.Proc_2   0x00000000       0x30 dhry_1.o
+ .text.Proc_3   0x00000000       0x30 dhry_1.o
+ .text.Proc_4   0x00000000       0x30 dhry_1.o
+ .text.Proc_5   0x00000000       0x18 dhry_1.o
+ .text          0x00000000        0x0 dhry_2.o
+ .data          0x00000000        0x0 dhry_2.o
+ .bss           0x00000000        0x0 dhry_2.o
+ .text.Func_3   0x00000000        0xc dhry_2.o
+ .text          0x00000000        0x0 syscalls.o
+ .data          0x00000000        0x0 syscalls.o
+ .bss           0x00000000        0x0 syscalls.o
+ .text          0x00000000        0x0 mini_libc.o
+ .data          0x00000000        0x0 mini_libc.o
+ .bss           0x00000000        0x0 mini_libc.o
+ .text.free     0x00000000        0x4 mini_libc.o
+ .text.putchar  0x00000000       0x30 mini_libc.o
+ .text.puts     0x00000000       0x2c mini_libc.o
+ .data          0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+ .bss           0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+ .data          0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+ .bss           0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+ .data          0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+ .bss           0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+ .data          0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+ .bss           0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+ .data          0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+ .bss           0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+ .data          0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(div.o)
+ .bss           0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(div.o)
+ .data          0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+ .bss           0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+ .text          0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+ .data          0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+ .bss           0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+ROM              0x00000000         0x00010000         xr
+RAM              0xc0000000         0x04000000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+                0x00000800                        __stack_size = 0x800
+                0x00001000                        __heap_size = 0x1000
+LOAD crt0.o
+LOAD strcmp.o
+LOAD dhry_1.o
+LOAD dhry_2.o
+LOAD syscalls.o
+LOAD mini_libc.o
+LOAD /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a
+                0x00000800                        __stack_size = DEFINED (__stack_size)?__stack_size:0x800
+                0x00001000                        __heap_size = DEFINED (__heap_size)?__heap_size:0x1000
+
+.text           0x00000000     0x18b4
+ *(.text.init)
+ .text.init     0x00000000       0x74 crt0.o
+                0x00000000                _start
+                0x00000070                _exit
+ *(.text.unlikely .text.unlikely.*)
+ *(.text.startup .text.startup.*)
+ .text.startup.main
+                0x00000074      0x664 dhry_1.o
+                0x00000074                main
+ *(.text .text.*)
+ .text          0x000006d8      0x17c strcmp.o
+                0x000006d8                strcmp
+ .text.Proc_1   0x00000854      0x180 dhry_1.o
+                0x00000854                Proc_1
+ .text.Proc_6   0x000009d4       0x50 dhry_2.o
+                0x000009d4                Proc_6
+ .text.Proc_7   0x00000a24       0x10 dhry_2.o
+                0x00000a24                Proc_7
+ .text.Proc_8   0x00000a34       0x6c dhry_2.o
+                0x00000a34                Proc_8
+ .text.Func_1   0x00000aa0       0x20 dhry_2.o
+                0x00000aa0                Func_1
+ .text.Func_2   0x00000ac0       0x40 dhry_2.o
+                0x00000ac0                Func_2
+ .text.uart_putchar
+                0x00000b00       0x20 syscalls.o
+                0x00000b00                uart_putchar
+ .text.uart_puts
+                0x00000b20       0x54 syscalls.o
+                0x00000b20                uart_puts
+ .text.times    0x00000b74       0x2c syscalls.o
+                0x00000b74                times
+ .text.out_uint
+                0x00000ba0      0x100 mini_libc.o
+ .text.malloc   0x00000ca0       0x5c mini_libc.o
+                0x00000ca0                malloc
+ .text.strcpy   0x00000cfc       0x1c mini_libc.o
+                0x00000cfc                strcpy
+ .text.printf   0x00000d18      0x240 mini_libc.o
+                0x00000d18                printf
+ .text          0x00000f58      0x374 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+                0x00000f58                __divsf3
+ .text          0x000012cc      0x348 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+                0x000012cc                __mulsf3
+ .text          0x00001614       0x70 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+                0x00001614                __fixsfsi
+ .text          0x00001684      0x10c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+                0x00001684                __floatsisf
+ .text          0x00001790       0x24 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+                0x00001790                __mulsi3
+ .text          0x000017b4       0xb4 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(div.o)
+                0x000017b4                __divsi3
+                0x000017bc                __hidden___udivsi3
+                0x000017bc                __udivsi3
+                0x00001804                __umodsi3
+                0x00001838                __modsi3
+ .text          0x00001868       0x4c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+                0x00001868                __clzsi2
+ *(.gnu.linkonce.t.*)
+
+.rodata         0x000018b4      0x7c0
+ *(.rdata)
+ *(.rodata .rodata.*)
+ .rodata.main.str1.4
+                0x000018b4      0x5f7 dhry_1.o
+                                0x5c1 (size before relaxing)
+ .rodata.out_uint.str1.4
+                0x00001eab        0x0 mini_libc.o
+                                 0x25 (size before relaxing)
+ .rodata.printf.str1.4
+                0x00001eab        0x0 mini_libc.o
+                                  0x7 (size before relaxing)
+ *fill*         0x00001eab        0x1 
+ .rodata.printf
+                0x00001eac       0x84 mini_libc.o
+ .rodata        0x00001f30       0x3c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+ .rodata        0x00001f6c      0x100 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+                0x00001f6c                __clz_tab
+ *(.gnu.linkonce.r.*)
+ *(.srodata.cst16)
+ *(.srodata.cst8)
+ *(.srodata.cst4)
+ .srodata.cst4  0x0000206c        0x8 dhry_1.o
+ *(.srodata.cst2)
+ *(.srodata .srodata.*)
+
+.rela.dyn       0x00002074        0x0
+ .rela.text.init
+                0x00002074        0x0 crt0.o
+ .rela.text.malloc
+                0x00002074        0x0 crt0.o
+
+.srodata
+ *(.srodata .srodata.*)
+                0x00002074                        _etext = .
+                [!provide]                        PROVIDE (etext = .)
+
+.data           0xc0000000        0x0 load address 0x00002074
+                0xc0000000                        _data_start = .
+                0xc0000000                        __DATA_BEGIN__ = .
+ *(.data .data.*)
+ *(.gnu.linkonce.d.*)
+                0xc0000000                        . = ALIGN (0x8)
+                0xc0000800                        PROVIDE (__global_pointer$ = (. + 0x800))
+ *(.sdata .sdata.*)
+ *(.sdata2 .sdata2.*)
+ *(.gnu.linkonce.s.*)
+                0xc0000000                        _data_end = .
+                0x00002074                        _data_load = LOADADDR (.data)
+
+.bss            0xc0000000     0x2818 load address 0x00002074
+                0xc0000000                        _bss_start = .
+                0xc0000000                        __BSS_START__ = .
+ *(.sbss .sbss.*)
+ .sbss.Dhrystones_Per_Second
+                0xc0000000        0x4 dhry_1.o
+                0xc0000000                Dhrystones_Per_Second
+ .sbss.Microseconds
+                0xc0000004        0x4 dhry_1.o
+                0xc0000004                Microseconds
+ .sbss.User_Time
+                0xc0000008        0x4 dhry_1.o
+                0xc0000008                User_Time
+ .sbss.End_Time
+                0xc000000c        0x4 dhry_1.o
+                0xc000000c                End_Time
+ .sbss.Begin_Time
+                0xc0000010        0x4 dhry_1.o
+                0xc0000010                Begin_Time
+ .sbss.Reg      0xc0000014        0x4 dhry_1.o
+                0xc0000014                Reg
+ .sbss.Ch_2_Glob
+                0xc0000018        0x1 dhry_1.o
+                0xc0000018                Ch_2_Glob
+ .sbss.Ch_1_Glob
+                0xc0000019        0x1 dhry_1.o
+                0xc0000019                Ch_1_Glob
+ *fill*         0xc000001a        0x2 
+ .sbss.Bool_Glob
+                0xc000001c        0x4 dhry_1.o
+                0xc000001c                Bool_Glob
+ .sbss.Int_Glob
+                0xc0000020        0x4 dhry_1.o
+                0xc0000020                Int_Glob
+ .sbss.Next_Ptr_Glob
+                0xc0000024        0x4 dhry_1.o
+                0xc0000024                Next_Ptr_Glob
+ .sbss.Ptr_Glob
+                0xc0000028        0x4 dhry_1.o
+                0xc0000028                Ptr_Glob
+ .sbss.g_brk    0xc000002c        0x4 mini_libc.o
+ *(.gnu.linkonce.sb.*)
+ *(.bss .bss.*)
+ .bss.time_info
+                0xc0000030       0x10 dhry_1.o
+                0xc0000030                time_info
+ .bss.Arr_2_Glob
+                0xc0000040     0x2710 dhry_1.o
+                0xc0000040                Arr_2_Glob
+ .bss.Arr_1_Glob
+                0xc0002750       0xc8 dhry_1.o
+                0xc0002750                Arr_1_Glob
+ *(.gnu.linkonce.b.*)
+ *(COMMON)
+                0xc0002818                        . = ALIGN (0x4)
+                0xc0002818                        _bss_end = .
+                0xc0002818                        __BSS_END__ = .
+
+.heap           0xc0002818     0x1000 load address 0x00002078
+                [!provide]                        PROVIDE (__heap_start = .)
+                0xc0002818                        PROVIDE (_heap_start = .)
+                0xc0003818                        . = (. + __heap_size)
+ *fill*         0xc0002818     0x1000 
+                [!provide]                        PROVIDE (__heap_end = .)
+                0xc0003818                        PROVIDE (_heap_end = .)
+
+.stack          0xc0003820      0x800 load address 0x00002080
+                [!provide]                        PROVIDE (__stack_bottom = .)
+                0xc0004020                        . = (. + __stack_size)
+ *fill*         0xc0003820      0x800 
+                0xc0004020                        PROVIDE (__stack_top = .)
+                [!provide]                        PROVIDE (_sp = .)
+                0xc0004020                        _end = .
+                [!provide]                        PROVIDE (end = .)
+OUTPUT(dhrystone.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x00000000       0x29
+ .riscv.attributes
+                0x00000000       0x23 crt0.o
+ .riscv.attributes
+                0x00000023       0x23 strcmp.o
+ .riscv.attributes
+                0x00000046       0x25 dhry_1.o
+ .riscv.attributes
+                0x0000006b       0x25 dhry_2.o
+ .riscv.attributes
+                0x00000090       0x29 syscalls.o
+ .riscv.attributes
+                0x000000b9       0x25 mini_libc.o
+ .riscv.attributes
+                0x000000de       0x1c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+ .riscv.attributes
+                0x000000fa       0x1c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+ .riscv.attributes
+                0x00000116       0x1c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+ .riscv.attributes
+                0x00000132       0x1c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+ .riscv.attributes
+                0x0000014e       0x1a /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+ .riscv.attributes
+                0x00000168       0x1a /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(div.o)
+ .riscv.attributes
+                0x00000182       0x1c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+ .riscv.attributes
+                0x0000019e       0x1c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+
+.comment        0x00000000       0x1b
+ .comment       0x00000000       0x1b dhry_1.o
+                                 0x1c (size before relaxing)
+ .comment       0x0000001b        0x0 dhry_2.o
+                                 0x1c (size before relaxing)
+ .comment       0x0000001b        0x0 syscalls.o
+                                 0x1c (size before relaxing)
+ .comment       0x0000001b        0x0 mini_libc.o
+                                 0x1c (size before relaxing)
+ .comment       0x0000001b        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+                                 0x1c (size before relaxing)
+ .comment       0x0000001b        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+                                 0x1c (size before relaxing)
+ .comment       0x0000001b        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+                                 0x1c (size before relaxing)
+ .comment       0x0000001b        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+                                 0x1c (size before relaxing)
+ .comment       0x0000001b        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+                                 0x1c (size before relaxing)
+ .comment       0x0000001b        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+                                 0x1c (size before relaxing)
+
+.note.GNU-stack
+                0x00000000        0x0
+ .note.GNU-stack
+                0x00000000        0x0 dhry_1.o
+ .note.GNU-stack
+                0x00000000        0x0 dhry_2.o
+ .note.GNU-stack
+                0x00000000        0x0 syscalls.o
+ .note.GNU-stack
+                0x00000000        0x0 mini_libc.o
+ .note.GNU-stack
+                0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+ .note.GNU-stack
+                0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+ .note.GNU-stack
+                0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+ .note.GNU-stack
+                0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+ .note.GNU-stack
+                0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+ .note.GNU-stack
+                0x00000000        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+
+.debug_info     0x00000000      0xf67
+ .debug_info    0x00000000      0x42e /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+ .debug_info    0x0000042e      0x445 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+ .debug_info    0x00000873      0x1ce /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+ .debug_info    0x00000a41      0x23c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+ .debug_info    0x00000c7d       0x31 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+ .debug_info    0x00000cae       0x5f /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(div.o)
+ .debug_info    0x00000d0d      0x168 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+ .debug_info    0x00000e75       0xf2 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+
+.debug_abbrev   0x00000000      0x74d
+ .debug_abbrev  0x00000000      0x150 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+ .debug_abbrev  0x00000150      0x187 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+ .debug_abbrev  0x000002d7      0x15b /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+ .debug_abbrev  0x00000432      0x17c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+ .debug_abbrev  0x000005ae       0x28 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+ .debug_abbrev  0x000005d6       0x28 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(div.o)
+ .debug_abbrev  0x000005fe       0xd9 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+ .debug_abbrev  0x000006d7       0x76 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+
+.debug_loclists
+                0x00000000      0xec7
+ .debug_loclists
+                0x00000000      0x714 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+ .debug_loclists
+                0x00000714      0x4b3 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+ .debug_loclists
+                0x00000bc7       0xc4 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+ .debug_loclists
+                0x00000c8b      0x1ea /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+ .debug_loclists
+                0x00000e75       0x52 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+
+.debug_aranges  0x00000000       0xf8
+ .debug_aranges
+                0x00000000       0x20 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+ .debug_aranges
+                0x00000020       0x20 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+ .debug_aranges
+                0x00000040       0x20 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+ .debug_aranges
+                0x00000060       0x20 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+ .debug_aranges
+                0x00000080       0x20 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+ .debug_aranges
+                0x000000a0       0x20 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(div.o)
+ .debug_aranges
+                0x000000c0       0x20 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+ .debug_aranges
+                0x000000e0       0x18 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+
+.debug_rnglists
+                0x00000000      0x15e
+ .debug_rnglists
+                0x00000000       0x78 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+ .debug_rnglists
+                0x00000078       0x79 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+ .debug_rnglists
+                0x000000f1       0x13 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+ .debug_rnglists
+                0x00000104       0x44 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+ .debug_rnglists
+                0x00000148       0x16 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+
+.debug_line     0x00000000     0x1d64
+ .debug_line    0x00000000      0xa2c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+ .debug_line    0x00000a2c      0xa41 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+ .debug_line    0x0000146d      0x245 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+ .debug_line    0x000016b2      0x3ad /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+ .debug_line    0x00001a5f       0x7a /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+ .debug_line    0x00001ad9      0x153 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(div.o)
+ .debug_line    0x00001c2c       0xef /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+ .debug_line    0x00001d1b       0x49 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+
+.debug_str      0x00000000      0x564
+ .debug_str     0x00000000      0x564 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+                                0x2e2 (size before relaxing)
+ .debug_str     0x00000564        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+                                0x28c (size before relaxing)
+ .debug_str     0x00000564        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+                                0x193 (size before relaxing)
+ .debug_str     0x00000564        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+                                0x223 (size before relaxing)
+ .debug_str     0x00000564        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+                                 0xd0 (size before relaxing)
+ .debug_str     0x00000564        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(div.o)
+                                 0xfd (size before relaxing)
+ .debug_str     0x00000564        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+                                0x1c8 (size before relaxing)
+ .debug_str     0x00000564        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+                                0x1ab (size before relaxing)
+
+.debug_line_str
+                0x00000000      0x1fc
+ .debug_line_str
+                0x00000000      0x1fc /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+                                 0xec (size before relaxing)
+ .debug_line_str
+                0x000001fc        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+                                 0xf6 (size before relaxing)
+ .debug_line_str
+                0x000001fc        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+                                 0xf8 (size before relaxing)
+ .debug_line_str
+                0x000001fc        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+                                 0xfc (size before relaxing)
+ .debug_line_str
+                0x000001fc        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+                                 0xbb (size before relaxing)
+ .debug_line_str
+                0x000001fc        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(div.o)
+                                 0xb8 (size before relaxing)
+ .debug_line_str
+                0x000001fc        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
+                                 0xdf (size before relaxing)
+ .debug_line_str
+                0x000001fc        0x0 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clz.o)
+                                 0xdf (size before relaxing)
+
+.debug_frame    0x00000000      0x11c
+ .debug_frame   0x00000000       0x58 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(divsf3.o)
+ .debug_frame   0x00000058       0x4c /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(mulsf3.o)
+ .debug_frame   0x000000a4       0x20 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(fixsfsi.o)
+ .debug_frame   0x000000c4       0x38 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(floatsisf.o)
+ .debug_frame   0x000000fc       0x20 /home/matthew/Documents/Capstone/ToolChain/lib/gcc/riscv64-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a(_clzsi2.o)
