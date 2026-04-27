@@ -33,8 +33,10 @@ module axi_slave_wdata_ch #(
     always_ff @( posedge axi_clock ) begin : write_enable_update
         if (~axi_reset_n)
             write_enable <= 1'b0;
-        else if (~write_enable | write_ready)
-            write_enable <= axi_wvalid;
+        else if (state == WRITE_DATA)
+            write_enable <= axi_wvalid | (write_enable & ~write_ready);
+        else if (state != WRITE_DATA)
+            write_enable <= write_enable & ~write_ready;
     end
 
 
