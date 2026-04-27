@@ -44,7 +44,7 @@ module sdram_state (
 
                 READ_CMD        : next_state = SDRAM_READ_DATA;
                 SDRAM_READ_DATA : next_state = PRECHARGE;
-                WRITE           : next_state = (write_en & row_match) ? WRITE : ACTIVE_WAIT;
+                WRITE           : next_state = (write_en & row_match & ~refresh_required) ? WRITE : ACTIVE_WAIT;
                 // WRITE_2         : next_state = PRECHARGE;
                 ACTIVE_WAIT     : next_state = PRECHARGE;
                 PRECHARGE       : next_state = SDRAM_IDLE;

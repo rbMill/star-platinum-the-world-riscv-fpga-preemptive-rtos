@@ -15,12 +15,13 @@
 
 #include <stdint.h>
 #include <sys/times.h>
+#include <uart.h>
 
 /* ============================================================
  * UART MMIO
  * ============================================================ */
-#define UART_TX_ADDR      (*(volatile uint8_t *)0xF0000000u)
-#define UART_STATUS_ADDR  (*(volatile uint8_t *)0xF0000006u)
+#define UART_TX_ADDR      (*(volatile char *)0xF0000000u)
+#define UART_STATUS_ADDR  (*(volatile char *)0xF0000006u)
 #define UART_MAX_SPACE    0x80u
 
 /* ============================================================
@@ -66,16 +67,11 @@ static void uart_wait_ready(void) {
 
 void uart_putchar(char c) {
     uart_wait_ready();
-    UART_TX_ADDR = (uint8_t)c;
+    UART_TX_ADDR = c;
 }
 
 void uart_puts(const char *s) {
-    while (*s) {
-        if (*s == '\n') {
-            uart_putchar('\r');
-        }
-        uart_putchar(*s++);
-    }
+    send_string((char *) s);
 }
 
 /* ============================================================

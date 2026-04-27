@@ -28,7 +28,7 @@ SECTIONS
     _data_lma = LOADADDR(.data);
 
     .bss : ALIGN(8) {
-        _bss_start = .;
+        PROVIDE(_bss_start = .);
         *(.bss*)
         *(COMMON)
         _bss_end = .;
@@ -37,6 +37,6 @@ SECTIONS
     _end = .;
     PROVIDE(end = .);
 
-    _stack_ptr = 0xC4000000; /* End of 64MB RAM */
+    _stack_ptr = ORIGIN(RAM) + LENGTH(RAM); /* End of 64MB RAM */
 
 }
