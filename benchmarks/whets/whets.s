@@ -1,0 +1,502 @@
+	.file	"whets.c"
+	.option nopic
+	.attribute arch, "rv32i2p1_m2p0_a2p1_f2p2_d2p2_zicntr2p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0"
+	.attribute unaligned_access, 0
+	.attribute stack_align, 16
+	.text
+	.align	2
+	.globl	PA
+	.type	PA, @function
+PA:
+	fld	ft0,T,a5
+	fld	ft1,T2,a5
+	fld	fa4,8(a0)
+	fld	fa5,16(a0)
+	fld	fa1,24(a0)
+	fld	fa3,32(a0)
+	li	a5,6
+.L2:
+	fadd.d	fa4,fa4,fa5
+	addi	a5,a5,-1
+	fadd.d	fa4,fa4,fa1
+	fsub.d	fa4,fa4,fa3
+	fmul.d	fa4,fa4,ft0
+	fadd.d	fa5,fa4,fa5
+	fsub.d	fa5,fa5,fa1
+	fadd.d	fa5,fa5,fa3
+	fmul.d	fa5,fa5,ft0
+	fsub.d	fa2,fa4,fa5
+	fsub.d	fa0,fa5,fa4
+	fadd.d	fa2,fa2,fa1
+	fadd.d	fa2,fa2,fa3
+	fmul.d	fa1,fa2,ft0
+	fadd.d	fa2,fa0,fa1
+	fadd.d	fa3,fa2,fa3
+	fdiv.d	fa3,fa3,ft1
+	bne	a5,zero,.L2
+	li	a5,6
+	fsd	fa4,8(a0)
+	fsd	fa5,16(a0)
+	fsd	fa1,24(a0)
+	fsd	fa3,32(a0)
+	sw	a5,J,a4
+	ret
+	.size	PA, .-PA
+	.align	2
+	.globl	P0
+	.type	P0, @function
+P0:
+	lw	a3,K
+	lla	a5,.LANCHOR0
+	lw	a4,J
+	slli	a3,a3,3
+	add	a3,a5,a3
+	lw	a2,L
+	fld	fa5,0(a3)
+	slli	a4,a4,3
+	add	a4,a5,a4
+	slli	a2,a2,3
+	fsd	fa5,0(a4)
+	add	a5,a5,a2
+	fld	fa5,0(a5)
+	fsd	fa5,0(a3)
+	fld	fa5,0(a4)
+	fsd	fa5,0(a5)
+	ret
+	.size	P0, .-P0
+	.align	2
+	.globl	P3
+	.type	P3, @function
+P3:
+	fadd.d	fa0,fa0,fa1
+	fld	fa5,T,a5
+	fld	fa4,T2,a5
+	fmadd.d	fa1,fa0,fa5,fa1
+	fmul.d	fa1,fa1,fa5
+	fmadd.d	fa0,fa0,fa5,fa1
+	fdiv.d	fa0,fa0,fa4
+	fsd	fa0,0(a0)
+	ret
+	.size	P3, .-P3
+	.section	.rodata.str1.4,"aMS",@progbits,1
+	.align	2
+.LC0:
+	.string	"\nCycle: %0ld InstRet: %0ld\n"
+	.align	2
+.LC1:
+	.string	"CPI: %3.2f \n\n"
+	.text
+	.align	2
+	.globl	printCPI
+	.type	printCPI, @function
+printCPI:
+	addi	sp,sp,-48
+	fcvt.s.w	fa5,a1
+	fsd	fs0,24(sp)
+	fcvt.s.w	fs0,a0
+	mv	a3,a0
+	mv	a4,a1
+	fdiv.s	fs0,fs0,fa5
+	sw	a1,12(sp)
+	sw	a0,0(sp)
+	lla	a2,.LC0
+	li	a1,60
+	lla	a0,.LANCHOR0+40
+	sw	ra,44(sp)
+	call	snprintf
+	lw	a4,12(sp)
+	lw	a3,0(sp)
+	lla	a2,.LC0
+	li	a1,60
+	lla	a0,.LANCHOR0+40
+	call	snprintf
+	lla	a0,.LANCHOR0+40
+	call	send_string
+	lla	a2,.LC1
+	li	a1,60
+	lla	a0,.LANCHOR0+40
+	fcvt.d.s	fa5,fs0
+	fsd	fa5,0(sp)
+	lw	a4,0(sp)
+	lw	a5,4(sp)
+	call	snprintf
+	lw	ra,44(sp)
+	fld	fs0,24(sp)
+	lla	a0,.LANCHOR0+40
+	addi	sp,sp,48
+	tail	send_string
+	.size	printCPI, .-printCPI
+	.section	.rodata.str1.4
+	.align	2
+.LC11:
+	.string	"\n"
+	.align	2
+.LC12:
+	.string	"Insufficient duration- Increase the LOOP count\n"
+	.align	2
+.LC13:
+	.string	"Loops: %ld, Iterations: %d, Duration: %ld sec.\n"
+	.align	2
+.LC17:
+	.string	"C Converted Double Precision Whetstones: %.1f MIPS\n"
+	.align	2
+.LC18:
+	.string	"C Converted Double Precision Whetstones: %.1f KIPS\n"
+	.section	.text.startup,"ax",@progbits
+	.align	2
+	.globl	main
+	.type	main, @function
+main:
+	addi	sp,sp,-96
+	sw	ra,92(sp)
+	sw	s0,88(sp)
+	sw	s1,84(sp)
+	sw	s2,80(sp)
+	sw	s3,76(sp)
+	fsd	fs0,56(sp)
+	fsd	fs1,48(sp)
+	fsd	fs2,40(sp)
+	fsd	fs3,32(sp)
+	fsd	fs4,24(sp)
+	fsd	fs5,16(sp)
+.L10:
+ #APP
+# 13 "functions.h" 1
+	rdcycleh a4
+# 0 "" 2
+# 20 "functions.h" 1
+	rdcycle s1
+# 0 "" 2
+# 13 "functions.h" 1
+	rdcycleh a5
+# 0 "" 2
+ #NO_APP
+	bne	a4,a5,.L10
+ #APP
+# 38 "functions.h" 1
+	rdinstret s2
+# 0 "" 2
+# 39 "functions.h" 1
+	rdinstreth a5
+# 0 "" 2
+ #NO_APP
+	fld	fa3,.LC2,a5
+	fld	fs2,.LC3,a5
+	fld	fa0,.LC6,a5
+	fld	fa2,.LC7,a5
+	fld	fs3,.LC8,a5
+	fmv.d	fa1,fa3
+	fmv.d	fa5,fa3
+	fmv.d	fa4,fs2
+	lla	a5,T2
+	lla	a3,T
+	lla	a4,T1
+	fsd	fs3,0(a5)
+	fsd	fa0,0(a3)
+	fsd	fa2,0(a4)
+	li	a5,60
+.L11:
+	fadd.d	fa4,fa5,fa4
+	addi	a5,a5,-1
+	fadd.d	fa4,fa4,fa1
+	fsub.d	fa4,fa4,fa3
+	fmul.d	fa4,fa4,fa0
+	fadd.d	fa5,fa4,fa5
+	fsub.d	fa5,fa5,fa1
+	fadd.d	fa5,fa5,fa3
+	fmul.d	fa5,fa5,fa0
+	fsub.d	fa2,fa4,fa5
+	fsub.d	ft0,fa5,fa4
+	fadd.d	fa2,fa2,fa1
+	fadd.d	fa2,fa2,fa3
+	fmul.d	fa1,fa2,fa0
+	fadd.d	fa2,ft0,fa1
+	fadd.d	fa3,fa2,fa3
+	fmul.d	fa3,fa3,fa0
+	bne	a5,zero,.L11
+	lla	s3,.LANCHOR0
+	fsd	fa4,8(s3)
+	fsd	fa5,16(s3)
+	fsd	fa1,24(s3)
+	fsd	fa3,32(s3)
+	li	s0,70
+.L12:
+	lla	a0,.LANCHOR0
+	addi	s0,s0,-1
+	call	PA
+	bne	s0,zero,.L12
+	fld	fs0,.LC4,a5
+	fld	fa5,.LC9,a5
+	li	a3,1
+	fmv.d	fs1,fs0
+	li	a4,2
+	li	a5,3
+	sw	a3,J,a2
+	fsd	fa5,16(s3)
+	sw	a4,K,a3
+	fsd	fa5,8(s3)
+	sw	a5,L,a4
+	li	s0,160
+.L13:
+	fmv.d	fa0,fs1
+	addi	s0,s0,-1
+	call	sin
+	fld	fa5,T2,a5
+	fmv.d	fs5,fa0
+	fmv.d	fa0,fs1
+	fmul.d	fs5,fs5,fa5
+	call	cos
+	fmv.d	fa5,fa0
+	fadd.d	fa0,fs1,fs0
+	fmul.d	fs5,fs5,fa5
+	call	cos
+	fmv.d	fs4,fa0
+	fsub.d	fa0,fs1,fs0
+	call	cos
+	fadd.d	fa0,fs4,fa0
+	fsub.d	fa0,fa0,fs2
+	fdiv.d	fa0,fs5,fa0
+	call	atan
+	fld	fa5,T,a5
+	fmv.d	fs1,fa0
+	fmv.d	fa0,fs0
+	fmul.d	fs1,fs1,fa5
+	call	sin
+	fld	fa5,T2,a5
+	fmv.d	fs5,fa0
+	fmv.d	fa0,fs0
+	fmul.d	fs5,fs5,fa5
+	call	cos
+	fmv.d	fa5,fa0
+	fadd.d	fa0,fs1,fs0
+	fmul.d	fs5,fs5,fa5
+	call	cos
+	fmv.d	fs4,fa0
+	fsub.d	fa0,fs1,fs0
+	call	cos
+	fadd.d	fa0,fs4,fa0
+	fsub.d	fa0,fa0,fs2
+	fdiv.d	fa0,fs5,fa0
+	call	atan
+	fld	fa5,T,a5
+	fmul.d	fs0,fa0,fa5
+	bne	s0,zero,.L13
+	fld	fa5,.LC10,a5
+	li	a3,1
+	li	a4,2
+	li	a5,3
+	li	s0,4096
+	sw	a3,J,a2
+	fsd	fs2,8(s3)
+	sw	a4,K,a3
+	fsd	fs3,16(s3)
+	fsd	fa5,24(s3)
+	sw	a5,L,a4
+	addi	s0,s0,-1016
+.L14:
+	addi	s0,s0,-1
+	call	P0
+	bne	s0,zero,.L14
+	fld	fa0,.LC5,a5
+	li	a4,2
+	li	a5,3
+	sw	a4,J,a3
+	li	s0,465
+	sw	a5,K,a4
+.L15:
+	call	log
+	fld	fa5,T1,a5
+	addi	s0,s0,-1
+	fdiv.d	fa0,fa0,fa5
+	call	exp
+	call	sqrt
+	bne	s0,zero,.L15
+.L16:
+ #APP
+# 13 "functions.h" 1
+	rdcycleh a4
+# 0 "" 2
+# 20 "functions.h" 1
+	rdcycle s0
+# 0 "" 2
+# 13 "functions.h" 1
+	rdcycleh a5
+# 0 "" 2
+ #NO_APP
+	bne	a4,a5,.L16
+ #APP
+# 38 "functions.h" 1
+	rdinstret s3
+# 0 "" 2
+# 39 "functions.h" 1
+	rdinstreth a5
+# 0 "" 2
+ #NO_APP
+	lla	a0,.LC11
+	call	send_string
+	sub	s0,s0,s1
+	sub	a1,s3,s2
+	ble	s0,zero,.L32
+	mv	a0,s0
+	call	printCPI
+	mv	a5,s0
+	li	a4,1
+	li	a3,5
+	lla	a2,.LC13
+	li	a1,60
+	lla	a0,.LANCHOR0+40
+	call	snprintf
+	lla	a0,.LANCHOR0+40
+	call	send_string
+	fcvt.s.w	fa3,s0
+	flw	fa5,.LC14,a5
+	flw	fa4,.LC15,a5
+	fdiv.s	fa5,fa5,fa3
+	fge.s	a5,fa5,fa4
+	fcvt.d.s	fa3,fa5
+	beq	a5,zero,.L30
+	fld	fa5,.LC16,a5
+	lla	a2,.LC17
+	li	a1,60
+	fdiv.d	fa5,fa3,fa5
+	lla	a0,.LANCHOR0+40
+	fsd	fa5,8(sp)
+	lw	a4,8(sp)
+	lw	a5,12(sp)
+	call	snprintf
+	lla	a0,.LANCHOR0+40
+	call	send_string
+.L21:
+	li	a0,0
+.L9:
+	lw	ra,92(sp)
+	lw	s0,88(sp)
+	lw	s1,84(sp)
+	lw	s2,80(sp)
+	lw	s3,76(sp)
+	fld	fs0,56(sp)
+	fld	fs1,48(sp)
+	fld	fs2,40(sp)
+	fld	fs3,32(sp)
+	fld	fs4,24(sp)
+	fld	fs5,16(sp)
+	addi	sp,sp,96
+	jr	ra
+.L30:
+	fsd	fa3,8(sp)
+	lw	a4,8(sp)
+	lw	a5,12(sp)
+	lla	a2,.LC18
+	li	a1,60
+	lla	a0,.LANCHOR0+40
+	call	snprintf
+	lla	a0,.LANCHOR0+40
+	call	send_string
+	j	.L21
+.L32:
+	lla	a0,.LC12
+	sw	a1,8(sp)
+	call	send_string
+	lw	a1,8(sp)
+	mv	a0,s0
+	call	printCPI
+	li	a0,1
+	j	.L9
+	.size	main, .-main
+	.globl	string_buf
+	.globl	L
+	.globl	K
+	.globl	J
+	.globl	E1
+	.globl	T2
+	.globl	T1
+	.globl	T
+	.section	.srodata.cst8,"aM",@progbits,8
+	.align	3
+.LC2:
+	.word	0
+	.word	-1074790400
+	.align	3
+.LC3:
+	.word	0
+	.word	1072693248
+	.align	3
+.LC4:
+	.word	0
+	.word	1071644672
+	.align	3
+.LC5:
+	.word	0
+	.word	1072168960
+	.align	3
+.LC6:
+	.word	611603343
+	.word	1071644567
+	.align	3
+.LC7:
+	.word	1236950581
+	.word	1071645196
+	.align	3
+.LC8:
+	.word	0
+	.word	1073741824
+	.align	3
+.LC9:
+	.word	0
+	.word	1075314688
+	.align	3
+.LC10:
+	.word	0
+	.word	1074266112
+	.section	.srodata.cst4,"aM",@progbits,4
+	.align	2
+.LC14:
+	.word	1140457472
+	.align	2
+.LC15:
+	.word	1148846080
+	.section	.srodata.cst8
+	.align	3
+.LC16:
+	.word	0
+	.word	1083129856
+	.bss
+	.align	3
+	.set	.LANCHOR0,. + 0
+	.type	E1, @object
+	.size	E1, 40
+E1:
+	.zero	40
+	.type	string_buf, @object
+	.size	string_buf, 60
+string_buf:
+	.zero	60
+	.section	.sbss,"aw",@nobits
+	.align	3
+	.type	L, @object
+	.size	L, 4
+L:
+	.zero	4
+	.type	K, @object
+	.size	K, 4
+K:
+	.zero	4
+	.type	J, @object
+	.size	J, 4
+J:
+	.zero	4
+	.zero	4
+	.type	T2, @object
+	.size	T2, 8
+T2:
+	.zero	8
+	.type	T1, @object
+	.size	T1, 8
+T1:
+	.zero	8
+	.type	T, @object
+	.size	T, 8
+T:
+	.zero	8
+	.ident	"GCC: (g5115c7e447f) 15.2.0"
+	.section	.note.GNU-stack,"",@progbits
