@@ -12,8 +12,6 @@ SECTIONS
     .text : {
         *(.text.init)
         *(.text*)
-        _stext = .;
-        _etext = .;
     } > ROM
 
     .rodata : { *(.rodata*) } > ROM
