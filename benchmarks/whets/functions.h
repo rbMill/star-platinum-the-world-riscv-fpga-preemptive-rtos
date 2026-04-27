@@ -2,10 +2,8 @@
 #define FUNCTIONS_H
 
 int send_string(char * c);
-// static inline unsigned int readcycleh (void); 
-// static inline unsigned int readcycle (void);
-// static inline unsigned long long readcycle64 (void);
-// static inline unsigned long long readinstret64 (void);
+char* long_long_to_str(long long val, char* buf);
+char* float_to_str(float val, char* buf, int precision);
 
 static inline unsigned int readcycleh (void) 
 {

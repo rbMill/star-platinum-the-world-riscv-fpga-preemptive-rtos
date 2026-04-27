@@ -55,8 +55,8 @@ C**********************************************************************
 #define CPU_FREQ 50000000 // 50 MHz
 
 /* standard C library headers required */
-#include <stdlib.h>
-#include <stdio.h>
+// #include <stdlib.h>
+// #include <stdio.h>
 #include <string.h>
 #include <math.h>
 #include "functions.h"
@@ -78,7 +78,7 @@ void POUT(long N, long J, long K, double X1, double X2, double X3, double X4);
 void PA(double E[]);
 void P0(void);
 void P3(double X, double Y, double *Z);
-void printCPI (long cycle, long instret);
+void printCPI (long long cycle, long long instret);
 
 #define USAGE	"usage: whetdc [-c] [loops]\n"
 
@@ -130,6 +130,8 @@ C
 C	Start benchmark timing at this point.
 C
 */
+	send_string("WHETSTONE BENCHMARK STARTING\n\n");
+
 	startsec 	 = readcycle64();
 	startinstret = readinstret64();
 
@@ -378,6 +380,7 @@ C      where TIME is in seconds.
 C--------------------------------------------------------------------
 */
 	send_string("\n");
+
 	if (finisec-startsec <= 0) {
 		send_string("Insufficient duration- Increase the LOOP count\n");
 		printCPI( (finisec - startsec) , (finiinstret - startinstret) );
@@ -386,27 +389,29 @@ C--------------------------------------------------------------------
 
 	printCPI( (finisec - startsec) , (finiinstret - startinstret) );
 
-	snprintf(string_buf, STR_LEN, "Loops: %ld, Iterations: %d, Duration: %ld sec.\n",
-			LOOP, II, finisec-startsec);
-	send_string(string_buf);
+	// snprintf(string_buf, STR_LEN, "Loops: %ld, Iterations: %d, Duration: %ld sec.\n",
+	// 		LOOP, II, finisec-startsec);
+	// send_string(string_buf);
 	
 	// printf("Loops: %ld, Iterations: %d, Duration: %ld sec.\n",
 	// 		LOOP, II, finisec-startsec);
 	
-	KIPS = (100.0*LOOP*II)/(float)(finisec-startsec);
-	if (KIPS >= 1000.0){
-		// printf("C Converted Double Precision Whetstones: %.1f MIPS\n", KIPS/1000.0);
-		snprintf(string_buf, STR_LEN, "C Converted Double Precision Whetstones: %.1f MIPS\n", KIPS/1000.0);
-		send_string(string_buf);
-	}
-	else {
-		// printf("C Converted Double Precision Whetstones: %.1f KIPS\n", KIPS);
-		snprintf(string_buf, STR_LEN, "C Converted Double Precision Whetstones: %.1f KIPS\n", KIPS);
-		send_string(string_buf);
-	}
+	// KIPS = (100.0*LOOP*II)/(float)(finisec-startsec);
+	// if (KIPS >= 1000.0){
+	// 	// printf("C Converted Double Precision Whetstones: %.1f MIPS\n", KIPS/1000.0);
+	// 	snprintf(string_buf, STR_LEN, "C Converted Double Precision Whetstones: %.1f MIPS\n", KIPS/1000.0);
+	// 	send_string(string_buf);
+	// }
+	// else {
+	// 	// printf("C Converted Double Precision Whetstones: %.1f KIPS\n", KIPS);
+	// 	snprintf(string_buf, STR_LEN, "C Converted Double Precision Whetstones: %.1f KIPS\n", KIPS);
+	// 	send_string(string_buf);
+	// }
 
-	if (continuous)
-		goto LCONT;
+	// if (continuous)
+	// 	goto LCONT;
+
+	send_string("\n\n END OF WHETSTONE BENCHMARK");
 
 	return(0);
 }
@@ -447,16 +452,33 @@ P3(double X, double Y, double *Z)
 	*Z  = (X1 + Y1) / T2;
 }
 
-void printCPI (long cycle, long instret)
+void printCPI (long long cycle, long long instret)
 {
 	float cpi;
 	cpi = (float)cycle / (float)instret;
-	snprintf(string_buf, STR_LEN, "\nCycle: %0ld InstRet: %0ld\n", cycle, instret);
-	snprintf(string_buf, STR_LEN, "\nCycle: %0ld InstRet: %0ld\n", cycle, instret);
+
+	send_string("Cycle: ");
+	long_long_to_str(cycle, string_buf);
 	send_string(string_buf);
-	snprintf(string_buf, STR_LEN, "CPI: %3.2f \n\n", cpi);
+
+	send_string("InstRet: ");
+	long_long_to_str(instret, string_buf);
+	send_string(string_buf);
+
+	float_to_str(cpi, string_buf, 2);
 	send_string(string_buf);
 }
+
+// void printCPI (long cycle, long instret)
+// {
+// 	float cpi;
+// 	cpi = (float)cycle / (float)instret;
+// 	snprintf(string_buf, STR_LEN, "\nCycle: %0ld InstRet: %0ld\n", cycle, instret);
+// 	snprintf(string_buf, STR_LEN, "\nCycle: %0ld InstRet: %0ld\n", cycle, instret);
+// 	send_string(string_buf);
+// 	snprintf(string_buf, STR_LEN, "CPI: %3.2f \n\n", cpi);
+// 	send_string(string_buf);
+// }
 
 #ifdef PRINTOUT
 void

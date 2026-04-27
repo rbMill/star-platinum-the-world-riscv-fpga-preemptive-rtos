@@ -81,73 +81,83 @@ P3:
 	.section	.rodata.str1.4,"aMS",@progbits,1
 	.align	2
 .LC0:
-	.string	"\nCycle: %0ld InstRet: %0ld\n"
+	.string	"Cycle: "
 	.align	2
 .LC1:
-	.string	"CPI: %3.2f \n\n"
+	.string	"InstRet: "
 	.text
 	.align	2
 	.globl	printCPI
 	.type	printCPI, @function
 printCPI:
-	addi	sp,sp,-48
-	fcvt.s.w	fa5,a1
+	addi	sp,sp,-64
+	sw	ra,60(sp)
+	sw	s0,56(sp)
+	sw	s1,52(sp)
+	sw	s2,48(sp)
+	mv	s1,a3
+	sw	s3,44(sp)
 	fsd	fs0,24(sp)
-	fcvt.s.w	fs0,a0
-	mv	a3,a0
-	mv	a4,a1
-	fdiv.s	fs0,fs0,fa5
-	sw	a1,12(sp)
-	sw	a0,0(sp)
-	lla	a2,.LC0
-	li	a1,60
-	lla	a0,.LANCHOR0+40
-	sw	ra,44(sp)
-	call	snprintf
-	lw	a4,12(sp)
-	lw	a3,0(sp)
-	lla	a2,.LC0
-	li	a1,60
-	lla	a0,.LANCHOR0+40
-	call	snprintf
+	mv	s0,a2
+	mv	s2,a0
+	mv	s3,a1
+	call	__floatdisf
+	fmv.s	fs0,fa0
+	mv	a1,s1
+	mv	a0,s0
+	call	__floatdisf
+	fdiv.s	fa0,fs0,fa0
+	lla	a0,.LC0
+	fsw	fa0,12(sp)
+	call	send_string
+	mv	a1,s3
+	lla	a2,.LANCHOR0+40
+	mv	a0,s2
+	call	long_long_to_str
 	lla	a0,.LANCHOR0+40
 	call	send_string
-	lla	a2,.LC1
-	li	a1,60
+	lla	a0,.LC1
+	call	send_string
+	mv	a1,s1
+	lla	a2,.LANCHOR0+40
+	mv	a0,s0
+	call	long_long_to_str
 	lla	a0,.LANCHOR0+40
-	fcvt.d.s	fa5,fs0
-	fsd	fa5,0(sp)
-	lw	a4,0(sp)
-	lw	a5,4(sp)
-	call	snprintf
-	lw	ra,44(sp)
+	call	send_string
+	flw	fa0,12(sp)
+	li	a1,2
+	lla	a0,.LANCHOR0+40
+	call	float_to_str
+	lw	s0,56(sp)
+	lw	ra,60(sp)
+	lw	s1,52(sp)
+	lw	s2,48(sp)
+	lw	s3,44(sp)
 	fld	fs0,24(sp)
 	lla	a0,.LANCHOR0+40
-	addi	sp,sp,48
+	addi	sp,sp,64
 	tail	send_string
 	.size	printCPI, .-printCPI
 	.section	.rodata.str1.4
 	.align	2
-.LC11:
-	.string	"\n"
+.LC6:
+	.string	"WHETSTONE BENCHMARK STARTING\n\n"
 	.align	2
 .LC12:
-	.string	"Insufficient duration- Increase the LOOP count\n"
+	.string	"\n"
 	.align	2
 .LC13:
-	.string	"Loops: %ld, Iterations: %d, Duration: %ld sec.\n"
+	.string	"Insufficient duration- Increase the LOOP count\n"
 	.align	2
-.LC17:
-	.string	"C Converted Double Precision Whetstones: %.1f MIPS\n"
-	.align	2
-.LC18:
-	.string	"C Converted Double Precision Whetstones: %.1f KIPS\n"
+.LC14:
+	.string	"\n\n END OF WHETSTONE BENCHMARK"
 	.section	.text.startup,"ax",@progbits
 	.align	2
 	.globl	main
 	.type	main, @function
 main:
 	addi	sp,sp,-96
+	lla	a0,.LC6
 	sw	ra,92(sp)
 	sw	s0,88(sp)
 	sw	s1,84(sp)
@@ -159,32 +169,33 @@ main:
 	fsd	fs3,32(sp)
 	fsd	fs4,24(sp)
 	fsd	fs5,16(sp)
+	call	send_string
 .L10:
  #APP
-# 13 "functions.h" 1
+# 11 "functions.h" 1
 	rdcycleh a4
 # 0 "" 2
-# 20 "functions.h" 1
+# 18 "functions.h" 1
 	rdcycle s1
 # 0 "" 2
-# 13 "functions.h" 1
+# 11 "functions.h" 1
 	rdcycleh a5
 # 0 "" 2
  #NO_APP
 	bne	a4,a5,.L10
  #APP
-# 38 "functions.h" 1
+# 36 "functions.h" 1
 	rdinstret s2
 # 0 "" 2
-# 39 "functions.h" 1
+# 37 "functions.h" 1
 	rdinstreth a5
 # 0 "" 2
  #NO_APP
 	fld	fa3,.LC2,a5
 	fld	fs2,.LC3,a5
-	fld	fa0,.LC6,a5
-	fld	fa2,.LC7,a5
-	fld	fs3,.LC8,a5
+	fld	fa0,.LC7,a5
+	fld	fa2,.LC8,a5
+	fld	fs3,.LC9,a5
 	fmv.d	fa1,fa3
 	fmv.d	fa5,fa3
 	fmv.d	fa4,fs2
@@ -226,7 +237,7 @@ main:
 	call	PA
 	bne	s0,zero,.L12
 	fld	fs0,.LC4,a5
-	fld	fa5,.LC9,a5
+	fld	fa5,.LC10,a5
 	li	a3,1
 	fmv.d	fs1,fs0
 	li	a4,2
@@ -281,7 +292,7 @@ main:
 	fld	fa5,T,a5
 	fmul.d	fs0,fa0,fa5
 	bne	s0,zero,.L13
-	fld	fa5,.LC10,a5
+	fld	fa5,.LC11,a5
 	li	a3,1
 	li	a4,2
 	li	a5,3
@@ -313,60 +324,36 @@ main:
 	bne	s0,zero,.L15
 .L16:
  #APP
-# 13 "functions.h" 1
+# 11 "functions.h" 1
 	rdcycleh a4
 # 0 "" 2
-# 20 "functions.h" 1
+# 18 "functions.h" 1
 	rdcycle s0
 # 0 "" 2
-# 13 "functions.h" 1
+# 11 "functions.h" 1
 	rdcycleh a5
 # 0 "" 2
  #NO_APP
 	bne	a4,a5,.L16
  #APP
-# 38 "functions.h" 1
+# 36 "functions.h" 1
 	rdinstret s3
 # 0 "" 2
-# 39 "functions.h" 1
+# 37 "functions.h" 1
 	rdinstreth a5
 # 0 "" 2
  #NO_APP
-	lla	a0,.LC11
+	lla	a0,.LC12
 	call	send_string
 	sub	s0,s0,s1
-	sub	a1,s3,s2
-	ble	s0,zero,.L32
+	sub	a2,s3,s2
+	srai	a1,s0,31
+	srai	a3,a2,31
+	ble	s0,zero,.L27
 	mv	a0,s0
 	call	printCPI
-	mv	a5,s0
-	li	a4,1
-	li	a3,5
-	lla	a2,.LC13
-	li	a1,60
-	lla	a0,.LANCHOR0+40
-	call	snprintf
-	lla	a0,.LANCHOR0+40
+	lla	a0,.LC14
 	call	send_string
-	fcvt.s.w	fa3,s0
-	flw	fa5,.LC14,a5
-	flw	fa4,.LC15,a5
-	fdiv.s	fa5,fa5,fa3
-	fge.s	a5,fa5,fa4
-	fcvt.d.s	fa3,fa5
-	beq	a5,zero,.L30
-	fld	fa5,.LC16,a5
-	lla	a2,.LC17
-	li	a1,60
-	fdiv.d	fa5,fa3,fa5
-	lla	a0,.LANCHOR0+40
-	fsd	fa5,8(sp)
-	lw	a4,8(sp)
-	lw	a5,12(sp)
-	call	snprintf
-	lla	a0,.LANCHOR0+40
-	call	send_string
-.L21:
 	li	a0,0
 .L9:
 	lw	ra,92(sp)
@@ -382,22 +369,15 @@ main:
 	fld	fs5,16(sp)
 	addi	sp,sp,96
 	jr	ra
-.L30:
-	fsd	fa3,8(sp)
-	lw	a4,8(sp)
-	lw	a5,12(sp)
-	lla	a2,.LC18
-	li	a1,60
-	lla	a0,.LANCHOR0+40
-	call	snprintf
-	lla	a0,.LANCHOR0+40
+.L27:
+	lla	a0,.LC13
+	sw	a3,12(sp)
+	sw	a2,8(sp)
+	sw	a1,4(sp)
 	call	send_string
-	j	.L21
-.L32:
-	lla	a0,.LC12
-	sw	a1,8(sp)
-	call	send_string
-	lw	a1,8(sp)
+	lw	a2,8(sp)
+	lw	a3,12(sp)
+	lw	a1,4(sp)
 	mv	a0,s0
 	call	printCPI
 	li	a0,1
@@ -429,37 +409,25 @@ main:
 	.word	0
 	.word	1072168960
 	.align	3
-.LC6:
+.LC7:
 	.word	611603343
 	.word	1071644567
 	.align	3
-.LC7:
+.LC8:
 	.word	1236950581
 	.word	1071645196
 	.align	3
-.LC8:
+.LC9:
 	.word	0
 	.word	1073741824
 	.align	3
-.LC9:
+.LC10:
 	.word	0
 	.word	1075314688
 	.align	3
-.LC10:
+.LC11:
 	.word	0
 	.word	1074266112
-	.section	.srodata.cst4,"aM",@progbits,4
-	.align	2
-.LC14:
-	.word	1140457472
-	.align	2
-.LC15:
-	.word	1148846080
-	.section	.srodata.cst8
-	.align	3
-.LC16:
-	.word	0
-	.word	1083129856
 	.bss
 	.align	3
 	.set	.LANCHOR0,. + 0
@@ -498,5 +466,6 @@ T1:
 	.size	T, 8
 T:
 	.zero	8
+	.globl	__floatdisf
 	.ident	"GCC: (g5115c7e447f) 15.2.0"
 	.section	.note.GNU-stack,"",@progbits
