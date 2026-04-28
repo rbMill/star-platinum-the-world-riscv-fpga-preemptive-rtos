@@ -84,7 +84,13 @@ P3:
 	.string	"Cycle: "
 	.align	2
 .LC1:
-	.string	"InstRet: "
+	.string	"\nInstRet: "
+	.align	2
+.LC2:
+	.string	"\nCycle: "
+	.align	2
+.LC3:
+	.string	"\n"
 	.text
 	.align	2
 	.globl	printCPI
@@ -124,32 +130,54 @@ printCPI:
 	call	long_long_to_str
 	lla	a0,.LANCHOR0+40
 	call	send_string
+	lla	a0,.LC2
+	call	send_string
 	flw	fa0,12(sp)
 	li	a1,2
 	lla	a0,.LANCHOR0+40
 	call	float_to_str
+	lla	a0,.LANCHOR0+40
+	call	send_string
 	lw	s0,56(sp)
 	lw	ra,60(sp)
 	lw	s1,52(sp)
 	lw	s2,48(sp)
 	lw	s3,44(sp)
 	fld	fs0,24(sp)
-	lla	a0,.LANCHOR0+40
+	lla	a0,.LC3
 	addi	sp,sp,64
 	tail	send_string
 	.size	printCPI, .-printCPI
 	.section	.rodata.str1.4
 	.align	2
-.LC6:
+.LC8:
 	.string	"WHETSTONE BENCHMARK STARTING\n\n"
 	.align	2
-.LC12:
-	.string	"\n"
-	.align	2
-.LC13:
+.LC14:
 	.string	"Insufficient duration- Increase the LOOP count\n"
 	.align	2
-.LC14:
+.LC15:
+	.string	"Loops: "
+	.align	2
+.LC16:
+	.string	"\nIterations: "
+	.align	2
+.LC17:
+	.string	"\nDuration: "
+	.align	2
+.LC18:
+	.string	" sec\n"
+	.align	2
+.LC21:
+	.string	"C Converted Double Precision Whetstones: "
+	.align	2
+.LC22:
+	.string	"MIPS \n"
+	.align	2
+.LC23:
+	.string	"KIPS \n"
+	.align	2
+.LC24:
 	.string	"\n\n END OF WHETSTONE BENCHMARK"
 	.section	.text.startup,"ax",@progbits
 	.align	2
@@ -157,7 +185,7 @@ printCPI:
 	.type	main, @function
 main:
 	addi	sp,sp,-96
-	lla	a0,.LC6
+	lla	a0,.LC8
 	sw	ra,92(sp)
 	sw	s0,88(sp)
 	sw	s1,84(sp)
@@ -191,11 +219,11 @@ main:
 	rdinstreth a5
 # 0 "" 2
  #NO_APP
-	fld	fa3,.LC2,a5
-	fld	fs2,.LC3,a5
-	fld	fa0,.LC7,a5
-	fld	fa2,.LC8,a5
-	fld	fs3,.LC9,a5
+	fld	fa3,.LC4,a5
+	fld	fs2,.LC5,a5
+	fld	fa0,.LC9,a5
+	fld	fa2,.LC10,a5
+	fld	fs3,.LC11,a5
 	fmv.d	fa1,fa3
 	fmv.d	fa5,fa3
 	fmv.d	fa4,fs2
@@ -236,8 +264,8 @@ main:
 	addi	s0,s0,-1
 	call	PA
 	bne	s0,zero,.L12
-	fld	fs0,.LC4,a5
-	fld	fa5,.LC10,a5
+	fld	fs0,.LC6,a5
+	fld	fa5,.LC12,a5
 	li	a3,1
 	fmv.d	fs1,fs0
 	li	a4,2
@@ -292,7 +320,7 @@ main:
 	fld	fa5,T,a5
 	fmul.d	fs0,fa0,fa5
 	bne	s0,zero,.L13
-	fld	fa5,.LC11,a5
+	fld	fa5,.LC13,a5
 	li	a3,1
 	li	a4,2
 	li	a5,3
@@ -308,7 +336,7 @@ main:
 	addi	s0,s0,-1
 	call	P0
 	bne	s0,zero,.L14
-	fld	fa0,.LC5,a5
+	fld	fa0,.LC7,a5
 	li	a4,2
 	li	a5,3
 	sw	a4,J,a3
@@ -343,16 +371,61 @@ main:
 	rdinstreth a5
 # 0 "" 2
  #NO_APP
-	lla	a0,.LC12
+	lla	a0,.LC3
 	call	send_string
-	sub	s0,s0,s1
 	sub	a2,s3,s2
-	srai	a1,s0,31
+	sub	s0,s0,s1
 	srai	a3,a2,31
-	ble	s0,zero,.L27
+	ble	s0,zero,.L32
+	srai	a1,s0,31
 	mv	a0,s0
 	call	printCPI
-	lla	a0,.LC14
+	lla	a0,.LC15
+	call	send_string
+	lla	a2,.LANCHOR0+40
+	li	a1,0
+	li	a0,5
+	call	long_long_to_str
+	lla	a0,.LANCHOR0+40
+	call	send_string
+	lla	a0,.LC16
+	call	send_string
+	lla	a2,.LANCHOR0+40
+	li	a1,0
+	li	a0,1
+	call	long_long_to_str
+	lla	a0,.LANCHOR0+40
+	call	send_string
+	lla	a0,.LC17
+	call	send_string
+	srai	a1,s0,31
+	lla	a2,.LANCHOR0+40
+	mv	a0,s0
+	call	long_long_to_str
+	lla	a0,.LANCHOR0+40
+	call	send_string
+	lla	a0,.LC18
+	call	send_string
+	fcvt.s.w	fa5,s0
+	flw	fs0,.LC19,a5
+	flw	fs1,.LC20,a5
+	lla	a0,.LC21
+	fdiv.s	fs0,fs0,fa5
+	fge.s	a5,fs0,fs1
+	bne	a5,zero,.L33
+	call	send_string
+	fmv.s	fa0,fs0
+	li	a1,2
+	lla	a0,.LANCHOR0+40
+	call	float_to_str
+	lla	a0,.LANCHOR0+40
+	call	send_string
+	lla	a0,.LC23
+	call	send_string
+	lla	a0,.LANCHOR0+40
+	call	send_string
+.L21:
+	lla	a0,.LC24
 	call	send_string
 	li	a0,0
 .L9:
@@ -369,16 +442,26 @@ main:
 	fld	fs5,16(sp)
 	addi	sp,sp,96
 	jr	ra
-.L27:
-	lla	a0,.LC13
+.L33:
+	call	send_string
+	fdiv.s	fa0,fs0,fs1
+	li	a1,2
+	lla	a0,.LANCHOR0+40
+	call	float_to_str
+	lla	a0,.LANCHOR0+40
+	call	send_string
+	lla	a0,.LC22
+	call	send_string
+	j	.L21
+.L32:
+	lla	a0,.LC14
 	sw	a3,12(sp)
 	sw	a2,8(sp)
-	sw	a1,4(sp)
 	call	send_string
 	lw	a2,8(sp)
 	lw	a3,12(sp)
-	lw	a1,4(sp)
 	mv	a0,s0
+	srai	a1,s0,31
 	call	printCPI
 	li	a0,1
 	j	.L9
@@ -393,41 +476,48 @@ main:
 	.globl	T
 	.section	.srodata.cst8,"aM",@progbits,8
 	.align	3
-.LC2:
+.LC4:
 	.word	0
 	.word	-1074790400
 	.align	3
-.LC3:
+.LC5:
 	.word	0
 	.word	1072693248
 	.align	3
-.LC4:
+.LC6:
 	.word	0
 	.word	1071644672
 	.align	3
-.LC5:
+.LC7:
 	.word	0
 	.word	1072168960
 	.align	3
-.LC7:
+.LC9:
 	.word	611603343
 	.word	1071644567
 	.align	3
-.LC8:
+.LC10:
 	.word	1236950581
 	.word	1071645196
 	.align	3
-.LC9:
+.LC11:
 	.word	0
 	.word	1073741824
 	.align	3
-.LC10:
+.LC12:
 	.word	0
 	.word	1075314688
 	.align	3
-.LC11:
+.LC13:
 	.word	0
 	.word	1074266112
+	.section	.srodata.cst4,"aM",@progbits,4
+	.align	2
+.LC19:
+	.word	1140457472
+	.align	2
+.LC20:
+	.word	1148846080
 	.bss
 	.align	3
 	.set	.LANCHOR0,. + 0

@@ -388,25 +388,39 @@ C--------------------------------------------------------------------
 	}
 
 	printCPI( (finisec - startsec) , (finiinstret - startinstret) );
-
-	// snprintf(string_buf, STR_LEN, "Loops: %ld, Iterations: %d, Duration: %ld sec.\n",
-	// 		LOOP, II, finisec-startsec);
-	// send_string(string_buf);
 	
 	// printf("Loops: %ld, Iterations: %d, Duration: %ld sec.\n",
 	// 		LOOP, II, finisec-startsec);
 	
-	// KIPS = (100.0*LOOP*II)/(float)(finisec-startsec);
-	// if (KIPS >= 1000.0){
-	// 	// printf("C Converted Double Precision Whetstones: %.1f MIPS\n", KIPS/1000.0);
-	// 	snprintf(string_buf, STR_LEN, "C Converted Double Precision Whetstones: %.1f MIPS\n", KIPS/1000.0);
-	// 	send_string(string_buf);
-	// }
-	// else {
-	// 	// printf("C Converted Double Precision Whetstones: %.1f KIPS\n", KIPS);
-	// 	snprintf(string_buf, STR_LEN, "C Converted Double Precision Whetstones: %.1f KIPS\n", KIPS);
-	// 	send_string(string_buf);
-	// }
+	send_string("Loops: ");
+	long_long_to_str(LOOP, string_buf);
+	send_string(string_buf);
+
+	send_string("\nIterations: ");
+	long_long_to_str(II, string_buf);
+	send_string(string_buf);
+
+	send_string("\nDuration: ");
+	long_long_to_str(finisec-startsec, string_buf);
+	send_string(string_buf);
+	send_string(" sec\n");
+
+	KIPS = (100.0*LOOP*II)/(float)(finisec-startsec);
+	if (KIPS >= 1000.0){
+		// printf("C Converted Double Precision Whetstones: %.1f MIPS\n", KIPS/1000.0);
+		send_string("C Converted Double Precision Whetstones: ");
+		float_to_str(KIPS/1000.0, string_buf, 2);
+		send_string(string_buf);
+		send_string("MIPS \n");
+	}
+	else {
+		// printf("C Converted Double Precision Whetstones: %.1f KIPS\n", KIPS);
+		send_string("C Converted Double Precision Whetstones: ");
+		float_to_str(KIPS, string_buf, 2);
+		send_string(string_buf);
+		send_string("KIPS \n");
+		send_string(string_buf);
+	}
 
 	// if (continuous)
 	// 	goto LCONT;
@@ -461,12 +475,14 @@ void printCPI (long long cycle, long long instret)
 	long_long_to_str(cycle, string_buf);
 	send_string(string_buf);
 
-	send_string("InstRet: ");
+	send_string("\nInstRet: ");
 	long_long_to_str(instret, string_buf);
 	send_string(string_buf);
-
+	
+	send_string("\nCycle: ");
 	float_to_str(cpi, string_buf, 2);
 	send_string(string_buf);
+	send_string("\n");
 }
 
 // void printCPI (long cycle, long instret)
