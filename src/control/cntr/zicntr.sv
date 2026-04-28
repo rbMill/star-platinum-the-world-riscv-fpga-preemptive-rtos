@@ -41,7 +41,7 @@ module zicntr (
         if (~reset_n) begin
             mcycle <= 64'd0;
         end
-        else if (mm_stall | cycle_inhibit) begin
+        else if (cycle_inhibit) begin
             mcycle <= mcycle;
         end
         else if (mcycle_active) begin

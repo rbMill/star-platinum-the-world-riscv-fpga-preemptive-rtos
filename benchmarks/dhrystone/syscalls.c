@@ -68,6 +68,7 @@ static void uart_wait_ready(void) {
 void uart_putchar(char c) {
     uart_wait_ready();
     UART_TX_ADDR = c;
+    if (c == '\n') UART_TX_ADDR = '\r';
 }
 
 void uart_puts(const char *s) {
