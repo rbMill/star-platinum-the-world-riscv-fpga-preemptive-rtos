@@ -227,13 +227,14 @@ main:
 	fmv.d	fa1,fa3
 	fmv.d	fa5,fa3
 	fmv.d	fa4,fs2
-	lla	a5,T2
-	lla	a3,T
-	lla	a4,T1
-	fsd	fs3,0(a5)
-	fsd	fa0,0(a3)
-	fsd	fa2,0(a4)
-	li	a5,60
+	lla	a2,T
+	lla	a3,T1
+	lla	a4,T2
+	li	a5,12288
+	fsd	fa0,0(a2)
+	fsd	fa2,0(a3)
+	fsd	fs3,0(a4)
+	addi	a5,a5,-288
 .L11:
 	fadd.d	fa4,fa5,fa4
 	addi	a5,a5,-1
@@ -254,11 +255,12 @@ main:
 	fmul.d	fa3,fa3,fa0
 	bne	a5,zero,.L11
 	lla	s3,.LANCHOR0
+	li	s0,12288
 	fsd	fa4,8(s3)
 	fsd	fa5,16(s3)
 	fsd	fa1,24(s3)
 	fsd	fa3,32(s3)
-	li	s0,70
+	addi	s0,s0,1712
 .L12:
 	lla	a0,.LANCHOR0
 	addi	s0,s0,-1
@@ -270,12 +272,13 @@ main:
 	fmv.d	fs1,fs0
 	li	a4,2
 	li	a5,3
+	li	s0,32768
 	sw	a3,J,a2
 	fsd	fa5,16(s3)
 	sw	a4,K,a3
 	fsd	fa5,8(s3)
 	sw	a5,L,a4
-	li	s0,160
+	addi	s0,s0,-768
 .L13:
 	fmv.d	fa0,fs1
 	addi	s0,s0,-1
@@ -324,14 +327,14 @@ main:
 	li	a3,1
 	li	a4,2
 	li	a5,3
-	li	s0,4096
+	li	s0,614400
 	sw	a3,J,a2
 	fsd	fs2,8(s3)
 	sw	a4,K,a3
 	fsd	fs3,16(s3)
 	fsd	fa5,24(s3)
 	sw	a5,L,a4
-	addi	s0,s0,-1016
+	addi	s0,s0,1600
 .L14:
 	addi	s0,s0,-1
 	call	P0
@@ -339,8 +342,9 @@ main:
 	fld	fa0,.LC7,a5
 	li	a4,2
 	li	a5,3
+	li	s0,94208
 	sw	a4,J,a3
-	li	s0,465
+	addi	s0,s0,-1208
 	sw	a5,K,a4
 .L15:
 	call	log
@@ -384,7 +388,7 @@ main:
 	call	send_string
 	lla	a2,.LANCHOR0+40
 	li	a1,0
-	li	a0,5
+	li	a0,1000
 	call	long_long_to_str
 	lla	a0,.LANCHOR0+40
 	call	send_string
@@ -514,7 +518,7 @@ main:
 	.section	.srodata.cst4,"aM",@progbits,4
 	.align	2
 .LC19:
-	.word	1140457472
+	.word	1203982336
 	.align	2
 .LC20:
 	.word	1148846080

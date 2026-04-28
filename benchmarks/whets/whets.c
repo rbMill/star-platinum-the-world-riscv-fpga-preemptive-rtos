@@ -54,6 +54,10 @@ C**********************************************************************
 /* Add this at the top of your whets.c */
 #define CPU_FREQ 50000000 // 50 MHz
 
+#ifndef LCOUNT
+	#define LCOUNT 1000
+#endif
+
 /* standard C library headers required */
 // #include <stdlib.h>
 // #include <stdio.h>
@@ -108,7 +112,7 @@ main(void)
 	float KIPS;
 	int continuous;
 
-	loopstart = 5;		/* see the note about LOOP below */
+	loopstart = LCOUNT;		/* see the note about LOOP below */
 	continuous = 0;
 
 	II = 1;		/* start at the first arg (temp use of II here) */

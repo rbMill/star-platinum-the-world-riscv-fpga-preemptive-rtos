@@ -8,10 +8,13 @@ CC      = $(PREFIX)gcc
 AS      = $(PREFIX)gcc
 OBJDUMP = $(PREFIX)objdump
 
+# LoopCount
+LCOUNT ?= 1000 
+
 # Flags
 ARCH_FLAGS = -march=rv32g_zicntr -mabi=ilp32d -mcmodel=medany
 CFLAGS     = $(ARCH_FLAGS) -Wall -O2 -ffreestanding
-LDFLAGS    = $(ARCH_FLAGS) -T linker.ld -nostdlib -Wl,-melf32lriscv \
+LDFLAGS    = -DLCOUNT=$(LCOUNT) $(ARCH_FLAGS) -T linker.ld -nostdlib -Wl,-melf32lriscv \
              --specs=nano.specs --specs=nosys.specs \
              -u _printf_float -Wl,--start-group -lc -lm -lgcc -Wl,--end-group
 
