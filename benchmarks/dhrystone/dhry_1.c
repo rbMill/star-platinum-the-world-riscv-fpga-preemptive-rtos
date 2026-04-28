@@ -16,6 +16,7 @@
  */
 
 #include "dhry.h"
+#include "functions.h"
 
 #ifndef DHRY_ITERS
 #define DHRY_ITERS 2000
@@ -68,6 +69,15 @@ extern clock_t	clock();
 long            Begin_Time,
                 End_Time,
                 User_Time;
+
+long            Begin_Cycle,
+                End_Cycle,
+                User_Cycle;
+
+long            Begin_Instret,
+                End_Instret,
+                User_Instret;
+
 float           Microseconds,
                 Dhrystones_Per_Second;
 
@@ -139,7 +149,10 @@ main ()
   /***************/
   /* Start timer */
   /***************/
- 
+
+  Begin_Cycle = readcycle64();
+  Begin_Instret = readinstret64();
+
 #ifdef TIMES
   times (&time_info);
   Begin_Time = (long) time_info.tms_utime;
@@ -200,7 +213,7 @@ main ()
   /**************/
   /* Stop timer */
   /**************/
-  
+
 #ifdef TIMES
   times (&time_info);
   End_Time = (long) time_info.tms_utime;
@@ -211,6 +224,9 @@ main ()
 #ifdef MSC_CLOCK
   End_Time = clock();
 #endif
+
+  End_Cycle = readcycle64();
+  End_Instret = readinstret64();
 
   printf ("Execution ends\n");
   printf ("\n");
@@ -293,7 +309,14 @@ main ()
     printf ("%d \n", (int)Dhrystones_Per_Second);
     printf ("\n");
   }
-  
+
+  User_Time    = End_Time - Begin_Time;
+  User_Cycle   = End_Cycle - Begin_Cycle;
+  User_Instret = End_Instret - Begin_Instret;
+
+  printf("Cycles: %ld ", User_Cycle);
+  printf("Instret: %ld ", User_Instret);
+
 }
 
 
@@ -401,5 +424,3 @@ register int    l;
         while (l--) *d++ = *s++;
 }
 #endif
-
-
