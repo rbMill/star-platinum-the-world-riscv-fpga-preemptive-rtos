@@ -81,11 +81,11 @@ void uart_puts(const char *s) {
  *
  * NOTE: return type is int because Dhrystone declares `extern int times();`
  * ============================================================ */
-int times(buf)
+unsigned long long times(buf)
 struct tms *buf;
 {
     uint64_t cycles = read_mcycle64();
-    long ticks = (long)cycles;
+    unsigned long long ticks = (unsigned long long)cycles;
 
     if (buf) {
         buf->tms_utime  = ticks;
@@ -94,5 +94,5 @@ struct tms *buf;
         buf->tms_cstime = 0;
     }
 
-    return (int)ticks;
+    return (unsigned long long)ticks;
 }

@@ -20,14 +20,14 @@ extern "C" {
 #endif
 
 struct tms {
-    long tms_utime;
-    long tms_stime;
-    long tms_cutime;
-    long tms_cstime;
+    unsigned long long tms_utime;
+    unsigned long long tms_stime;
+    unsigned long long tms_cutime;
+    unsigned long long tms_cstime;
 };
 
 /* K&R-style (no prototype) */
-int times();
+unsigned long long times();
 
 #ifdef __cplusplus
 }
