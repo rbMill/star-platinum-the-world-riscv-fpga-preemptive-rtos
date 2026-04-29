@@ -65,11 +65,14 @@ module execute_top (
     logic [31:0]    fwd_pc_op;
     logic [31:0]    pc_target;
 
+    logic           mem_dependency;
+
+
     alu_top alu (
         .clk        (clock),
         .rst_n      (reset_n),
         .fpdisable_i(fp_disabled),
-        .valid_i    (mm_done),
+        .valid_i    (mm_done | ~mem_dependency),
         .ack_i      (~mm_stall),
         .opa_i      (ex_fwd_op1),
         .opb_i      (ex_fwd_op2),
@@ -155,6 +158,7 @@ module execute_top (
     );
 
 
+    assign mem_dependency = mm_memload & ((ex_fwd_sel1 == 2'b01) | (ex_fwd_sel2 == 2'b01) | (ex_fwd_sel3 == 2'b01));
     assign pc_target = fwd_pc_op + ex_imm_ext[31:0];
     assign ex_pc_target = {pc_target[31:1], 1'b0};
     assign ex_pc_src = ex_jump | (ex_branch & |ex_alu_result);
