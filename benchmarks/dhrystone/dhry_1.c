@@ -155,10 +155,10 @@ main ()
 
 #ifdef TIMES
   times (&time_info);
-  Begin_Time = (long) time_info.tms_utime;
+  Begin_Time = (long long unsigned) time_info.tms_utime;
 #endif
 #ifdef TIME
-  Begin_Time = time ( (long *) 0);
+  Begin_Time = time ( (long long unsigned *) 0L);
 #endif
 #ifdef MSC_CLOCK
   Begin_Time = clock();
@@ -216,10 +216,10 @@ main ()
 
 #ifdef TIMES
   times (&time_info);
-  End_Time = (long) time_info.tms_utime;
+  End_Time = (long long unsigned) time_info.tms_utime;
 #endif
 #ifdef TIME
-  End_Time = time ( (long *) 0);
+  End_Time = time ( (long long unsigned *) 0L);
 #endif
 #ifdef MSC_CLOCK
   End_Time = clock();

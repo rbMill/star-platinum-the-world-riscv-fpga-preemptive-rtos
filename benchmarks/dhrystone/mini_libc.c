@@ -91,7 +91,7 @@ static void out_str(const char *s) {
     uart_puts(s ? s : "(null)");
 }
 
-static void out_uint(unsigned long v, unsigned base, int upper) {
+static void out_uint(unsigned long long v, unsigned base, int upper) {
     char buf[32];
     const char *digits = upper ? "0123456789ABCDEF" : "0123456789abcdef";
     int i = 0;
@@ -111,12 +111,12 @@ static void out_uint(unsigned long v, unsigned base, int upper) {
     }
 }
 
-static void out_int(long v) {
+static void out_int(long long v) {
     if (v < 0) {
         out_char('-');
-        out_uint((unsigned long)(-v), 10u, 0);
+        out_uint((unsigned long long)(-v), 10u, 0);
     } else {
-        out_uint((unsigned long)v, 10u, 0);
+        out_uint((unsigned long long)v, 10u, 0);
     }
 }
 
