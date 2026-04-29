@@ -145,6 +145,12 @@ int printf(const char *fmt, ...) {
             fmt++;
         }
 
+        int is_long_long = 0;
+        if (*fmt == 'l') {
+            is_long_long = 1;
+            fmt++;
+        }
+
         char spec = *fmt ? *fmt++ : '\0';
         switch (spec) {
             case '%':
@@ -165,22 +171,22 @@ int printf(const char *fmt, ...) {
             }
             case 'd':
             case 'i': {
-                long v = is_long ? va_arg(ap, long) : (long)va_arg(ap, int);
+                long long v = is_long_long ? va_arg(ap, long long) : is_long ? va_arg(ap, long) : (long)va_arg(ap, int);
                 out_int(v);
                 break;
             }
             case 'u': {
-                unsigned long v = is_long ? va_arg(ap, unsigned long) : (unsigned long)va_arg(ap, unsigned int);
+                unsigned long long v = is_long_long ? va_arg(ap, unsigned long long) : is_long ? va_arg(ap, unsigned long) : (unsigned long)va_arg(ap, unsigned int);
                 out_uint(v, 10u, 0);
                 break;
             }
             case 'x': {
-                unsigned long v = is_long ? va_arg(ap, unsigned long) : (unsigned long)va_arg(ap, unsigned int);
+                unsigned long long v = is_long_long ? va_arg(ap, unsigned long long) : is_long ? va_arg(ap, unsigned long) : (unsigned long)va_arg(ap, unsigned int);
                 out_uint(v, 16u, 0);
                 break;
             }
             case 'X': {
-                unsigned long v = is_long ? va_arg(ap, unsigned long) : (unsigned long)va_arg(ap, unsigned int);
+                unsigned long long v = is_long_long ? va_arg(ap, unsigned long long) : is_long ? va_arg(ap, unsigned long) : (unsigned long)va_arg(ap, unsigned int);
                 out_uint(v, 16u, 1);
                 break;
             }
