@@ -87,7 +87,7 @@ P3:
 	.string	"\nInstRet: "
 	.align	2
 .LC2:
-	.string	"\nCycle: "
+	.string	"\nCPI: "
 	.align	2
 .LC3:
 	.string	"\n"
@@ -168,16 +168,16 @@ printCPI:
 .LC18:
 	.string	" sec\n"
 	.align	2
-.LC21:
+.LC22:
 	.string	"C Converted Double Precision Whetstones: "
 	.align	2
-.LC22:
-	.string	"MIPS \n"
-	.align	2
 .LC23:
-	.string	"KIPS \n"
+	.string	" MIPS \n"
 	.align	2
 .LC24:
+	.string	" KIPS \n"
+	.align	2
+.LC25:
 	.string	"\n\n END OF WHETSTONE BENCHMARK"
 	.section	.text.startup,"ax",@progbits
 	.align	2
@@ -423,10 +423,14 @@ main:
 	mv	a0,s2
 	mv	a1,s0
 	call	__floatundisf
-	flw	fs0,.LC19,a5
-	flw	fs1,.LC20,a5
-	lla	a0,.LC21
-	fdiv.s	fs0,fs0,fa0
+	fld	fa4,.LC19,a5
+	fcvt.d.s	fa5,fa0
+	flw	fs0,.LC20,a5
+	flw	fs1,.LC21,a5
+	fmul.d	fa5,fa5,fa4
+	lla	a0,.LC22
+	fcvt.s.d	fa5,fa5
+	fdiv.s	fs0,fs0,fa5
 	fge.s	a5,fs0,fs1
 	bne	a5,zero,.L33
 	call	send_string
@@ -436,12 +440,12 @@ main:
 	call	float_to_str
 	lla	a0,.LANCHOR0+40
 	call	send_string
-	lla	a0,.LC23
+	lla	a0,.LC24
 	call	send_string
 	lla	a0,.LANCHOR0+40
 	call	send_string
 .L21:
-	lla	a0,.LC24
+	lla	a0,.LC25
 	call	send_string
 	li	a0,0
 .L9:
@@ -470,7 +474,7 @@ main:
 	call	float_to_str
 	lla	a0,.LANCHOR0+40
 	call	send_string
-	lla	a0,.LC22
+	lla	a0,.LC23
 	call	send_string
 	j	.L21
 .L32:
@@ -532,12 +536,16 @@ main:
 .LC13:
 	.word	0
 	.word	1074266112
+	.align	3
+.LC19:
+	.word	-500134854
+	.word	1045789070
 	.section	.srodata.cst4,"aM",@progbits,4
 	.align	2
-.LC19:
+.LC20:
 	.word	1203982336
 	.align	2
-.LC20:
+.LC21:
 	.word	1148846080
 	.bss
 	.align	3

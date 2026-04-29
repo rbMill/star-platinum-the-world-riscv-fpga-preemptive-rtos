@@ -51,13 +51,6 @@ C
 C**********************************************************************   
 */
 
-/* Add this at the top of your whets.c */
-#define CPU_FREQ 50000000 // 50 MHz
-
-#ifndef LCOUNT
-	#define LCOUNT 1000
-#endif
-
 /* standard C library headers required */
 // #include <stdlib.h>
 // #include <stdio.h>
@@ -67,6 +60,14 @@ C**********************************************************************
 
 /* the following is optional depending on the timing function used */
 // #include <time.h>
+#ifndef LCOUNT
+	#define LCOUNT 1000
+#endif
+
+#ifndef HZ
+	#define HZ 50000000
+#endif
+
 
 /* map the FORTRAN math functions, etc. to the C versions */
 #define DSIN	sin
@@ -109,6 +110,7 @@ main(void)
 	long loopstart;
 	unsigned long long startsec, finisec;
 	unsigned long long startinstret, finiinstret;
+	float timesec;
 	float KIPS;
 	int continuous;
 
@@ -116,17 +118,6 @@ main(void)
 	continuous = 0;
 
 	II = 1;		/* start at the first arg (temp use of II here) */
-	// while (II < argc) {
-	// 	if (strncmp(argv[II], "-c", 2) == 0 || argv[II][0] == 'c') {
-	// 		continuous = 1;
-	// 	} else if (atol(argv[II]) > 0) {
-	// 		loopstart = atol(argv[II]);
-	// 	} else {
-	// 		fprintf(stderr, USAGE);
-	// 		return(1);
-	// 	}
-	// 	II++;
-	// }
 
 LCONT:
 /*
@@ -409,20 +400,21 @@ C--------------------------------------------------------------------
 	send_string(string_buf);
 	send_string(" sec\n");
 
-	KIPS = (100.0*LOOP*II)/(float)(finisec-startsec);
+	timesec = (1.0/HZ)*(float)(finisec-startsec);
+	KIPS = (100.0*LOOP*II)/timesec;
 	if (KIPS >= 1000.0){
 		// printf("C Converted Double Precision Whetstones: %.1f MIPS\n", KIPS/1000.0);
 		send_string("C Converted Double Precision Whetstones: ");
 		float_to_str(KIPS/1000.0, string_buf, 2);
 		send_string(string_buf);
-		send_string("MIPS \n");
+		send_string(" MIPS \n");
 	}
 	else {
 		// printf("C Converted Double Precision Whetstones: %.1f KIPS\n", KIPS);
 		send_string("C Converted Double Precision Whetstones: ");
 		float_to_str(KIPS, string_buf, 2);
 		send_string(string_buf);
-		send_string("KIPS \n");
+		send_string(" KIPS \n");
 		send_string(string_buf);
 	}
 
