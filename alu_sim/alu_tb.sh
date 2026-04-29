@@ -27,9 +27,12 @@ isSepALU="UNI_ALU"
 alufolder="unified"
 main_log="custom"
 
-RED=$(tput setaf 1)
-GREEN=$(tput setaf 2)
-RESET=$(tput sgr0)
+RED="\e[31m"
+GREEN="\e[32m"
+RESET="\e[0m"
+# RED=$(tput setaf 1)
+# GREEN=$(tput setaf 2)
+# RESET=$(tput sgr0)
 
 ################################################
 #                    Arrays                    #
@@ -314,23 +317,23 @@ run_sim() {
 
     case "$result" in
         PASSED)
-            echo -n "[SIM $sim_name] Accuracy: ${GREEN}PASSED${RESET} "
+            echo -n -e "[SIM $sim_name] Accuracy: ${GREEN}PASSED${RESET} "
             ;;
         FAILED)
-            echo -n "[SIM $sim_name] Accuracy: ${RED}FAILED${RESET}"
+            echo -n -e "[SIM $sim_name] Accuracy: ${RED}FAILED${RESET}"
             ;;
         TIMEOUT)
-            echo "[SIM $sim_name] Accuracy: ${RED}TIMEOUT${RESET}"
+            echo -e "[SIM $sim_name] Accuracy: ${RED}TIMEOUT${RESET}"
             exit 124
             ;;
     esac
 
     case "$cov_result" in
         PASSED)
-            echo " Coverage: ${GREEN}PASSED${RESET} "
+            echo -e " Coverage: ${GREEN}PASSED${RESET} "
             ;;
         FAILED)
-            echo " Coverage: ${RED}FAILED${RESET}"
+            echo -e " Coverage: ${RED}FAILED${RESET}"
             ;;
     esac
 
