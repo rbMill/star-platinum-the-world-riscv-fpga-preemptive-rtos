@@ -3,7 +3,6 @@
 ################################################
 #               Default Values                 #
 ################################################
-vtop="obj_dir/Valu_tb"
 
 test="I"
 targeted=0
@@ -23,7 +22,10 @@ mulsim_count=1
 
 getwave=""
 
-isSepALU=""
+isSepALU="UNI_ALU"
+
+alufolder="unified"
+main_log="custom"
 
 RED=$(tput setaf 1)
 GREEN=$(tput setaf 2)
@@ -99,6 +101,7 @@ while [[ $# -gt 0 ]]; do
             ;;
         --sep-alu)
             isSepALU="SEP_ALU"
+            alufolder="separate"
             shift 1
             ;;
         --start)
@@ -149,26 +152,31 @@ if [[ $custom_test -eq 0 ]]; then
             const_start_test=0
             start_test=0
             end_test=26
+            main_log="int"
             ;;
         "s")
             const_start_test=27
             start_test=27
             end_test=48
+            main_log="single"
             ;;
         "d")
             const_start_test=49
             start_test=49
             end_test=69
+            main_log="double"
             ;;
         "fp")
             const_start_test=27
             start_test=27
             end_test=69
+            main_log="fp"
             ;;
         "all")
             const_start_test=0
             start_test=0
             end_test=69
+            main_log="all"
             ;;
         *)
             echo "Invalid --test argument"
@@ -192,8 +200,8 @@ log_dir="sim_logs"
 wave_dir="waves"
 datatype="int"
 for dtype in "${datatype_arr[@]}"; do
-    mkdir -p "$log_dir/${dtype}"
-    mkdir -p "$wave_dir/${dtype}"
+    mkdir -p "$log_dir/$alufolder/${dtype}"
+    mkdir -p "$wave_dir/$alufolder/${dtype}"
 done
 
 ################################################
@@ -203,14 +211,14 @@ cleanup() {
     echo
     echo "Killing all the simulations"
     echo
-    pkill -f Valu_tb
+    pkill -f "V${isSepALU}"
     exit 1
 }
 
 compile_alu() {
     echo "COMPILING ALU TESTBENCH"
     echo
-    verilator -f alu_args +define+$isSepALU
+    verilator -f alu_args +define+$isSepALU --prefix V$isSepALU
     if [ $? -ne 0 ]; then
         echo -e "\nVERILATOR COMPILE ERROR\n"
         exit 1
@@ -262,8 +270,8 @@ run_sim() {
     local timeout="$4"
     local seed="$5"
     local datatype="$6"
-    local log_file="$log_dir/${datatype}/${sim_name}.log"
-    local wave_file="$wave_dir/${datatype}/${sim_name}.fst"
+    local log_file="$log_dir/$alufolder/${datatype}/${sim_name}.log"
+    local wave_file="$wave_dir/$alufolder/${datatype}/${sim_name}.fst"
 
     local result="PASSED"
     local cov_result="PASSED"
@@ -341,6 +349,8 @@ run_sim() {
 ################################################
 trap cleanup SIGINT
 
+vtop="obj_dir/V${isSepALU}"
+
 declare -A pid_arr
 running_test=0
 pass_count=0
@@ -349,85 +359,88 @@ timeout_count=0
 
 (( mulsim++ ))
 
-compile_alu
+{
+    compile_alu
 
-echo
-echo "===================================================="
-echo "Executable    : Valu_tb"
-echo "Simulations   : $maxsims"
-echo "Log directory : $log_dir"
-echo "Wave directory: $wave_dir"
-echo "===================================================="
+    echo
+    echo "===================================================="
+    echo "Executable        : Valu_tb"
+    echo "Simulations       : $((mulsim - 1))"
+    echo "Concurrent Sims   : $maxsims"
+    echo "Log directory     : $log_dir"
+    echo "Wave directory    : $wave_dir"
+    echo "===================================================="
 
 
 
-while [[ ( ( ! $start_test -gt $end_test ) && ( $mulsim_count -lt $mulsim ) ) || $running_test -gt 0 ]]; do
-    
-    while [[ ( ! $start_test -gt $end_test ) && $running_test -lt $maxsims ]]; do
+    while [[ ( ( ! $start_test -gt $end_test ) && ( $mulsim_count -lt $mulsim ) ) || $running_test -gt 0 ]]; do
         
-        if [[ $custom_seed -eq 0 ]]; then
-            seed=$(($SRANDOM % 2147483648))
-        fi
+        while [[ ( ! $start_test -gt $end_test ) && $running_test -lt $maxsims ]]; do
+            
+            if [[ $custom_seed -eq 0 ]]; then
+                seed=$(($SRANDOM % 2147483648))
+            fi
 
-        get_datatype
-        get_inputnum
+            get_datatype
+            get_inputnum
 
-        run_sim "${instr_name[$start_test]}_$mulsim_count" "$start_test" "${testnum_arr[$num_of_input]}" "${timeout_arr[$num_of_input]}" "$seed" "$datatype" &
-        pid=$!
+            run_sim "${instr_name[$start_test]}_$mulsim_count" "$start_test" "${testnum_arr[$num_of_input]}" "${timeout_arr[$num_of_input]}" "$seed" "$datatype" &
+            pid=$!
 
-        pid_arr[$pid]="${instr_name[$start_test]}"
-        
-        (( running_test++ ))
+            pid_arr[$pid]="${instr_name[$start_test]}"
+            
+            (( running_test++ ))
 
-        echo "[SIM ${instr_name[$start_test]}_$mulsim_count] STARTED (PID=$pid, InstrCode=$start_test, seed=$seed)"
+            echo "[SIM ${instr_name[$start_test]}_$mulsim_count] STARTED (PID=$pid, InstrCode=$start_test, seed=$seed)"
 
-        (( start_test++ ))
+            (( start_test++ ))
 
-        if [[ ( $start_test -gt $end_test ) ]]; then
-            (( mulsim_count++ ))
-        fi
+            if [[ ( $start_test -gt $end_test ) ]]; then
+                (( mulsim_count++ ))
+            fi
 
-        if [[ ( $start_test -gt $end_test ) && ( $mulsim_count -lt $mulsim ) ]]; then
-            start_test=$const_start_test
+            if [[ ( $start_test -gt $end_test ) && ( $mulsim_count -lt $mulsim ) ]]; then
+                start_test=$const_start_test
+            fi
+
+        done
+
+        if [[ $running_test -gt 0 ]]; then
+            wait -n -p finished_pid
+            exit_code=$?
+
+            finished_sim="${pid_arr[$finished_pid]:-UNKNOWN}"
+            unset JOB_PIDS[$finished_pid]
+            ((running_test--))
+
+            case "$exit_code" in
+                0)   ((pass_count++)) ;;
+                124) ((timeout_count++)) ;;
+                *)   ((failed_count++)) ;;
+            esac
         fi
 
     done
 
-    if [[ $running_test -gt 0 ]]; then
-        wait -n -p finished_pid
-        exit_code=$?
 
-        finished_sim="${pid_arr[$finished_pid]:-UNKNOWN}"
-        unset JOB_PIDS[$finished_pid]
-        ((running_test--))
+    ################################################
+    #                 FINAL STATUS                 #
+    ################################################
+    total_considered=$((pass_count + failed_count))
 
-        case "$exit_code" in
-            0)   ((pass_count++)) ;;
-            124) ((timeout_count++)) ;;
-            *)   ((failed_count++)) ;;
-        esac
+    if [[ $total_considered -gt 0 ]]; then
+        pass_percent=$(awk "BEGIN { printf \"%.2f\", ($pass_count / $total_considered) * 100 }")
+    else
+        pass_percent="N/A"
     fi
 
-done
-
-
-################################################
-#                 FINAL STATUS                 #
-################################################
-total_considered=$((pass_count + failed_count))
-
-if [[ $total_considered -gt 0 ]]; then
-    pass_percent=$(awk "BEGIN { printf \"%.2f\", ($pass_count / $total_considered) * 100 }")
-else
-    pass_percent="N/A"
-fi
-
-echo "===================================================="
-echo "All simulations completed"
-echo "Passed            : $pass_count"
-echo "Failed            : $failed_count"
-echo "Timeouts          : $timeout_count (excluded from pass %)"
-echo "Pass rate         : ${pass_percent}%"
-echo "Logs available in : $log_dir"
-echo "Waves available in: $wave_dir"
-echo "===================================================="
+    echo "===================================================="
+    echo "All simulations completed"
+    echo "Passed            : $pass_count"
+    echo "Failed            : $failed_count"
+    echo "Timeouts          : $timeout_count (excluded from pass %)"
+    echo "Pass rate         : ${pass_percent}%"
+    echo "Logs available in : $log_dir"
+    echo "Waves available in: $wave_dir"
+    echo "===================================================="
+} 2>&1 | tee "sim_logs/${alufolder}_${main_log}.log" 
