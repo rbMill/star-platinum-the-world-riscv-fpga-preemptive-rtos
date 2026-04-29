@@ -483,7 +483,7 @@ void printCPI (long long cycle, long long instret)
 	long_long_to_str(instret, string_buf);
 	send_string(string_buf);
 	
-	send_string("\nCycle: ");
+	send_string("\nCPI: ");
 	float_to_str(cpi, string_buf, 2);
 	send_string(string_buf);
 	send_string("\n");
