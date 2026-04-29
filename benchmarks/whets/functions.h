@@ -38,6 +38,4 @@ static inline unsigned long long readinstret64 (void)
     return ((unsigned long long)hi << 32) | (unsigned long long)lo;
 }
 
-
-
 #endif
