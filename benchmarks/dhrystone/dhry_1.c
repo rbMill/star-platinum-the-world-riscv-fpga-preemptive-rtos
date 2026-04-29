@@ -310,7 +310,6 @@ main ()
     printf ("\n");
   }
 
-  User_Time    = End_Time - Begin_Time;
   User_Cycle   = End_Cycle - Begin_Cycle;
   User_Instret = End_Instret - Begin_Instret;
 
