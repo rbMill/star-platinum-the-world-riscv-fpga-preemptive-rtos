@@ -38,48 +38,38 @@ send_string:
 	.globl	long_long_to_str
 	.type	long_long_to_str, @function
 long_long_to_str:
-	mv	t0,a1
+	li	a7,-858992640
+	li	t4,-858992640
 	mv	a3,a0
-	mv	a7,a2
-	bge	a1,zero,.L11
-	neg	t0,a1
-	snez	a4,a0
-	li	a5,45
-	sub	t0,t0,a4
-	neg	a3,a0
-	sb	a5,0(a2)
-	addi	a7,a2,1
-.L11:
-	li	t1,-858992640
-	li	t5,-858992640
-	addi	t1,t1,-819
-	addi	t5,t5,-820
-	mv	t3,a7
+	mv	t6,a1
+	mv	t1,a2
+	addi	a7,a7,-819
+	addi	t4,t4,-820
 	li	a0,9
-.L24:
-	add	a5,a3,t0
+.L21:
+	add	a5,a3,t6
 	sltu	a4,a5,a3
 	add	a5,a5,a4
-	mulhu	a4,a5,t1
-	mv	t4,t0
-	mv	a6,t3
-	addi	t3,t3,1
-	mv	t6,a3
+	mulhu	a4,a5,a7
+	mv	t3,t6
+	mv	a6,t1
+	addi	t1,t1,1
+	mv	t5,a3
 	srli	a1,a4,2
 	andi	a4,a4,-4
 	add	a4,a4,a1
 	sub	a5,a5,a4
 	sub	a5,a3,a5
 	sgtu	a1,a5,a3
-	sub	a1,t0,a1
-	mul	a1,a1,t1
-	mul	t0,a5,t5
-	mulhu	a4,a5,t1
-	add	a1,a1,t0
-	mul	a5,a5,t1
+	sub	a1,t6,a1
+	mul	a1,a1,a7
+	mul	t6,a5,t4
+	mulhu	a4,a5,a7
+	add	a1,a1,t6
+	mul	a5,a5,a7
 	add	a1,a1,a4
 	slli	a4,a1,31
-	srli	t0,a1,1
+	srli	t6,a1,1
 	srli	a5,a5,1
 	add	a5,a4,a5
 	slli	a4,a5,2
@@ -87,21 +77,22 @@ long_long_to_str:
 	slli	a4,a4,1
 	sub	a4,a3,a4
 	addi	a4,a4,48
-	sb	a4,-1(t3)
+	sb	a4,-1(t1)
 	mv	a3,a5
-	bne	t4,zero,.L24
-	bgtu	t6,a0,.L24
-	sb	zero,0(t3)
-	bleu	a6,a7,.L19
-.L20:
-	lbu	a4,0(a6)
-	lbu	a5,0(a7)
+	bne	t3,zero,.L21
+	bgtu	t5,a0,.L21
+	sb	zero,0(t1)
+	bleu	a6,a2,.L17
+	mv	a5,a2
+.L18:
+	lbu	a3,0(a6)
+	lbu	a4,0(a5)
 	addi	a6,a6,-1
-	sb	a4,0(a7)
-	sb	a5,1(a6)
-	addi	a7,a7,1
-	bltu	a7,a6,.L20
-.L19:
+	sb	a3,0(a5)
+	sb	a4,1(a6)
+	addi	a5,a5,1
+	bltu	a5,a6,.L18
+.L17:
 	mv	a0,a2
 	ret
 	.size	long_long_to_str, .-long_long_to_str
@@ -110,51 +101,98 @@ long_long_to_str:
 	.type	float_to_str, @function
 float_to_str:
 	fmv.s.x	fa5,zero
-	addi	sp,sp,-48
-	sw	s0,40(sp)
+	addi	sp,sp,-32
+	sw	s0,24(sp)
 	flt.s	a5,fa0,fa5
-	sw	s1,36(sp)
-	sw	s2,32(sp)
+	sw	s1,20(sp)
+	sw	s2,16(sp)
 	fsd	fs0,8(sp)
-	sw	ra,44(sp)
-	sw	s3,28(sp)
-	sw	s4,24(sp)
+	sw	ra,28(sp)
 	fmv.s	fs0,fa0
-	mv	s1,a0
-	mv	s2,a1
 	mv	s0,a0
-	beq	a5,zero,.L26
+	mv	s1,a1
+	mv	s2,a0
+	beq	a5,zero,.L23
 	fneg.s	fs0,fa0
 	li	a5,45
 	sb	a5,0(a0)
-	addi	s0,a0,1
-.L26:
+	addi	s2,a0,1
+.L23:
 	fmv.s	fa0,fs0
 	call	__fixsfdi
-	mv	a2,s0
-	mv	s3,a0
-	mv	s4,a1
-	call	long_long_to_str
-	lbu	a5,0(s0)
-	beq	a5,zero,.L28
-.L29:
-	lbu	a5,1(s0)
-	addi	s0,s0,1
-	bne	a5,zero,.L29
-.L28:
-	ble	s2,zero,.L30
-	mv	a0,s3
-	mv	a1,s4
+	li	a2,-858992640
+	li	t1,-858992640
+	mv	t5,a0
+	mv	t6,a1
+	mv	a6,s2
+	addi	a2,a2,-819
+	addi	t1,t1,-820
+	li	t3,9
+.L45:
+	add	a5,t5,t6
+	sltu	a4,a5,t5
+	add	a5,a5,a4
+	mulhu	a4,a5,a2
+	mv	a7,t6
+	mv	a3,a6
+	addi	a6,a6,1
+	mv	t4,t5
+	srli	t0,a4,2
+	andi	a4,a4,-4
+	add	a4,a4,t0
+	sub	a5,a5,a4
+	sub	a5,t5,a5
+	sgtu	a4,a5,t5
+	sub	a4,t6,a4
+	mul	t0,a5,t1
+	mul	a4,a4,a2
+	mulhu	t6,a5,a2
+	add	a4,a4,t0
+	mul	a5,a5,a2
+	add	a4,a4,t6
+	slli	t0,a4,31
+	srli	t6,a4,1
+	srli	a5,a5,1
+	add	a5,t0,a5
+	slli	a4,a5,2
+	add	a4,a4,a5
+	slli	a4,a4,1
+	sub	a4,t5,a4
+	addi	a4,a4,48
+	sb	a4,-1(a6)
+	mv	t5,a5
+	bne	a7,zero,.L45
+	bgtu	t4,t3,.L45
+	sb	zero,0(a6)
+	bgeu	s2,a3,.L49
+	mv	a5,s2
+.L32:
+	lbu	a2,0(a3)
+	lbu	a4,0(a5)
+	addi	a3,a3,-1
+	sb	a2,0(a5)
+	sb	a4,1(a3)
+	addi	a5,a5,1
+	bltu	a5,a3,.L32
+	lbu	a5,0(s2)
+	beq	a5,zero,.L50
+.L34:
+	addi	s2,s2,1
+.L49:
+	lbu	a5,0(s2)
+	bne	a5,zero,.L34
+.L50:
+	ble	s1,zero,.L35
 	call	__floatdisf
-	flw	fa4,.LC0,a5
 	fsub.s	fa0,fs0,fa0
+	flw	fa4,.LC0,a5
+	addi	a2,s2,1
 	li	a5,46
-	sb	a5,0(s0)
-	addi	a3,s0,1
-	addi	a5,s2,1
-	add	s0,s0,a5
-	mv	a4,a3
-.L31:
+	addi	a3,s1,1
+	sb	a5,0(s2)
+	add	a3,s2,a3
+	mv	a4,a2
+.L36:
 	fmul.s	fa0,fa0,fa4
 	addi	a4,a4,1
 	fcvt.w.s a5,fa0,rtz
@@ -162,19 +200,17 @@ float_to_str:
 	addi	a5,a5,48
 	sb	a5,-1(a4)
 	fsub.s	fa0,fa0,fa5
-	bne	s0,a4,.L31
-	add	s0,a3,s2
-.L30:
-	sb	zero,0(s0)
-	lw	ra,44(sp)
-	lw	s0,40(sp)
-	lw	s2,32(sp)
-	lw	s3,28(sp)
-	lw	s4,24(sp)
+	bne	a4,a3,.L36
+	add	s2,a2,s1
+.L35:
+	sb	zero,0(s2)
+	lw	ra,28(sp)
+	mv	a0,s0
+	lw	s0,24(sp)
+	lw	s1,20(sp)
+	lw	s2,16(sp)
 	fld	fs0,8(sp)
-	mv	a0,s1
-	lw	s1,36(sp)
-	addi	sp,sp,48
+	addi	sp,sp,32
 	jr	ra
 	.size	float_to_str, .-float_to_str
 	.align	2
@@ -276,8 +312,8 @@ _kill:
 	.globl	_exit
 	.type	_exit, @function
 _exit:
-.L54:
-	j	.L54
+.L64:
+	j	.L64
 	.size	_exit, .-_exit
 	.section	.srodata.cst4,"aM",@progbits,4
 	.align	2

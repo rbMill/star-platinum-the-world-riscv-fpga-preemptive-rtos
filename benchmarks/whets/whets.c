@@ -107,8 +107,8 @@ main(void)
 
 	/* added for this version */
 	long loopstart;
-	long startsec, finisec;
-	long startinstret, finiinstret;
+	unsigned long long startsec, finisec;
+	unsigned long long startinstret, finiinstret;
 	float KIPS;
 	int continuous;
 

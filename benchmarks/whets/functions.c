@@ -33,7 +33,7 @@ int send_string(char * c)
  * @param buf The character buffer to store the result.
  * @return A pointer to the resulting string (buf).
  */
-char* long_long_to_str(long long val, char* buf) 
+char* long_long_to_str(unsigned long long val, char* buf) 
 {
     char* ptr = buf;
     char* start = buf;

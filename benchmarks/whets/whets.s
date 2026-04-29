@@ -184,13 +184,17 @@ printCPI:
 	.globl	main
 	.type	main, @function
 main:
-	addi	sp,sp,-96
+	addi	sp,sp,-112
 	lla	a0,.LC8
-	sw	ra,92(sp)
-	sw	s0,88(sp)
-	sw	s1,84(sp)
-	sw	s2,80(sp)
-	sw	s3,76(sp)
+	sw	ra,108(sp)
+	sw	s0,104(sp)
+	sw	s1,100(sp)
+	sw	s2,96(sp)
+	sw	s3,92(sp)
+	sw	s4,88(sp)
+	sw	s5,84(sp)
+	sw	s6,80(sp)
+	sw	s7,76(sp)
 	fsd	fs0,56(sp)
 	fsd	fs1,48(sp)
 	fsd	fs2,40(sp)
@@ -201,22 +205,22 @@ main:
 .L10:
  #APP
 # 11 "functions.h" 1
-	rdcycleh a4
+	rdcycleh s1
 # 0 "" 2
 # 18 "functions.h" 1
-	rdcycle s1
+	rdcycle s2
 # 0 "" 2
 # 11 "functions.h" 1
 	rdcycleh a5
 # 0 "" 2
  #NO_APP
-	bne	a4,a5,.L10
+	bne	s1,a5,.L10
  #APP
 # 36 "functions.h" 1
-	rdinstret s2
+	rdinstret s3
 # 0 "" 2
 # 37 "functions.h" 1
-	rdinstreth a5
+	rdinstreth s4
 # 0 "" 2
  #NO_APP
 	fld	fa3,.LC4,a5
@@ -254,12 +258,12 @@ main:
 	fadd.d	fa3,fa2,fa3
 	fmul.d	fa3,fa3,fa0
 	bne	a5,zero,.L11
-	lla	s3,.LANCHOR0
+	lla	s5,.LANCHOR0
 	li	s0,12288
-	fsd	fa4,8(s3)
-	fsd	fa5,16(s3)
-	fsd	fa1,24(s3)
-	fsd	fa3,32(s3)
+	fsd	fa4,8(s5)
+	fsd	fa5,16(s5)
+	fsd	fa1,24(s5)
+	fsd	fa3,32(s5)
 	addi	s0,s0,1712
 .L12:
 	lla	a0,.LANCHOR0
@@ -274,9 +278,9 @@ main:
 	li	a5,3
 	li	s0,32768
 	sw	a3,J,a2
-	fsd	fa5,16(s3)
+	fsd	fa5,16(s5)
 	sw	a4,K,a3
-	fsd	fa5,8(s3)
+	fsd	fa5,8(s5)
 	sw	a5,L,a4
 	addi	s0,s0,-768
 .L13:
@@ -329,10 +333,10 @@ main:
 	li	a5,3
 	li	s0,614400
 	sw	a3,J,a2
-	fsd	fs2,8(s3)
+	fsd	fs2,8(s5)
 	sw	a4,K,a3
-	fsd	fs3,16(s3)
-	fsd	fa5,24(s3)
+	fsd	fs3,16(s5)
+	fsd	fa5,24(s5)
 	sw	a5,L,a4
 	addi	s0,s0,1600
 .L14:
@@ -357,32 +361,38 @@ main:
 .L16:
  #APP
 # 11 "functions.h" 1
-	rdcycleh a4
+	rdcycleh s0
 # 0 "" 2
 # 18 "functions.h" 1
-	rdcycle s0
+	rdcycle s5
 # 0 "" 2
 # 11 "functions.h" 1
 	rdcycleh a5
 # 0 "" 2
  #NO_APP
-	bne	a4,a5,.L16
+	bne	s0,a5,.L16
  #APP
 # 36 "functions.h" 1
-	rdinstret s3
+	rdinstret s7
 # 0 "" 2
 # 37 "functions.h" 1
-	rdinstreth a5
+	rdinstreth s6
 # 0 "" 2
  #NO_APP
 	lla	a0,.LC3
 	call	send_string
-	sub	a2,s3,s2
+	sub	a2,s7,s3
+	sgtu	s7,a2,s7
+	sub	s6,s6,s4
+	sub	a3,s6,s7
+	beq	s2,s5,.L32
+.L17:
+	sub	s2,s5,s2
+	sgtu	s5,s2,s5
 	sub	s0,s0,s1
-	srai	a3,a2,31
-	ble	s0,zero,.L32
-	srai	a1,s0,31
-	mv	a0,s0
+	sub	s0,s0,s5
+	mv	a1,s0
+	mv	a0,s2
 	call	printCPI
 	lla	a0,.LC15
 	call	send_string
@@ -402,19 +412,21 @@ main:
 	call	send_string
 	lla	a0,.LC17
 	call	send_string
-	srai	a1,s0,31
+	mv	a1,s0
 	lla	a2,.LANCHOR0+40
-	mv	a0,s0
+	mv	a0,s2
 	call	long_long_to_str
 	lla	a0,.LANCHOR0+40
 	call	send_string
 	lla	a0,.LC18
 	call	send_string
-	fcvt.s.w	fa5,s0
+	mv	a0,s2
+	mv	a1,s0
+	call	__floatundisf
 	flw	fs0,.LC19,a5
 	flw	fs1,.LC20,a5
 	lla	a0,.LC21
-	fdiv.s	fs0,fs0,fa5
+	fdiv.s	fs0,fs0,fa0
 	fge.s	a5,fs0,fs1
 	bne	a5,zero,.L33
 	call	send_string
@@ -433,18 +445,22 @@ main:
 	call	send_string
 	li	a0,0
 .L9:
-	lw	ra,92(sp)
-	lw	s0,88(sp)
-	lw	s1,84(sp)
-	lw	s2,80(sp)
-	lw	s3,76(sp)
+	lw	ra,108(sp)
+	lw	s0,104(sp)
+	lw	s1,100(sp)
+	lw	s2,96(sp)
+	lw	s3,92(sp)
+	lw	s4,88(sp)
+	lw	s5,84(sp)
+	lw	s6,80(sp)
+	lw	s7,76(sp)
 	fld	fs0,56(sp)
 	fld	fs1,48(sp)
 	fld	fs2,40(sp)
 	fld	fs3,32(sp)
 	fld	fs4,24(sp)
 	fld	fs5,16(sp)
-	addi	sp,sp,96
+	addi	sp,sp,112
 	jr	ra
 .L33:
 	call	send_string
@@ -458,14 +474,15 @@ main:
 	call	send_string
 	j	.L21
 .L32:
+	bne	s1,s0,.L17
 	lla	a0,.LC14
-	sw	a3,12(sp)
-	sw	a2,8(sp)
+	sw	a2,12(sp)
+	sw	a3,8(sp)
 	call	send_string
-	lw	a2,8(sp)
-	lw	a3,12(sp)
-	mv	a0,s0
-	srai	a1,s0,31
+	lw	a2,12(sp)
+	lw	a3,8(sp)
+	li	a0,0
+	li	a1,0
 	call	printCPI
 	li	a0,1
 	j	.L9
@@ -560,6 +577,7 @@ T1:
 	.size	T, 8
 T:
 	.zero	8
+	.globl	__floatundisf
 	.globl	__floatdisf
 	.ident	"GCC: (g5115c7e447f) 15.2.0"
 	.section	.note.GNU-stack,"",@progbits
