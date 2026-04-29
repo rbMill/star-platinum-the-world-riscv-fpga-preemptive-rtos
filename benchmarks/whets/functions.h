@@ -27,7 +27,7 @@ static inline unsigned long long readcycle64 (void)
         lo  = readcycle();
         hi2 = readcycleh();
     } while ( hi != hi2 );
-    return ((unsigned long long)hi << 32) | lo;
+    return ((unsigned long long)hi << 32) | (unsigned long long)lo;
 }
 
 static inline unsigned long long readinstret64 (void)
@@ -35,7 +35,7 @@ static inline unsigned long long readinstret64 (void)
     unsigned int lo, hi;
     asm volatile ("rdinstret %0" : "=r"(lo));
     asm volatile ("rdinstreth %0" : "=r"(hi));
-    return ((unsigned long long)hi << 32) | lo;
+    return ((unsigned long long)hi << 32) | (unsigned long long)lo;
 }
 
 
