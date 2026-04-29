@@ -50,7 +50,7 @@ Enumeration     Func_1 ();
 
 #ifdef TIMES
 struct tms      time_info;
-extern  int     times ();
+extern  unsigned long long times ();
                 /* see library function "times" */
 #define Too_Small_Time (2*HZ)
                 /* Measurements should last at least about 2 seconds */
@@ -66,17 +66,17 @@ extern clock_t	clock();
 #define Too_Small_Time (2*HZ)
 #endif
 
-long            Begin_Time,
-                End_Time,
-                User_Time;
+unsigned long long  Begin_Time,
+                    End_Time,
+                    User_Time;
 
-long            Begin_Cycle,
-                End_Cycle,
-                User_Cycle;
+unsigned long long  Begin_Cycle,
+                    End_Cycle,
+                    User_Cycle;
 
-long            Begin_Instret,
-                End_Instret,
-                User_Instret;
+unsigned long long  Begin_Instret,
+                    End_Instret,
+                    User_Instret;
 
 float           Microseconds,
                 Dhrystones_Per_Second;
@@ -310,12 +310,11 @@ main ()
     printf ("\n");
   }
 
-  User_Time    = End_Time - Begin_Time;
   User_Cycle   = End_Cycle - Begin_Cycle;
   User_Instret = End_Instret - Begin_Instret;
 
-  printf("Cycles: %ld ", User_Cycle);
-  printf("Instret: %ld ", User_Instret);
+  printf("Cycles: %llu ", User_Cycle);
+  printf("Instret: %llu ", User_Instret);
 
 }
 
