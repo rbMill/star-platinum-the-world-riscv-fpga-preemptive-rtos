@@ -18,6 +18,9 @@ module alu_top (
     output  logic        valid_o
 );
 
+    logic outputstore_valid_reg;
+    logic onecycleOps;
+
     /****************************************************************************
                       START OF FLOATING POINT OPERATION DETECTION
     ****************************************************************************/
@@ -51,6 +54,8 @@ module alu_top (
                        ((opgroup_i == 3) && ( (ctrl_i ==? 5'b001xx) || (ctrl_i ==? 5'b10001) || (ctrl_i ==? 5'b11x10) || (ctrl_i ==? 5'bx01x0)));
     end
 
+    assign onecycleOps = ~(fma_fpOps | opgroup_i == 1 | opgroup_i == 3);
+
     /****************************************************************************
                        END OF FLOATING POINT OPERATION DETECTION
     ****************************************************************************/
@@ -71,6 +76,12 @@ module alu_top (
             prep_opb        = (&opb_i[63:32]) ? {opb_i[31], 3'd0, opb_i[30:23], opb_i[22:0], 29'd0} : {1'b0, {12{1'b1}}, 51'd0};
             prep_opc        = (&opc_i[63:32]) ? {opc_i[31], 3'd0, opc_i[30:23], opc_i[22:0], 29'd0} : {1'b0, {12{1'b1}}, 51'd0};
             prep_valid_i    = valid_i && ~ack_i;
+        end
+        else if (onecycleOps) begin
+            prep_opa        = opa_i;
+            prep_opb        = opb_i;
+            prep_opc        = opc_i;
+            prep_valid_i    = valid_i;
         end
         else begin
             prep_opa        = opa_i;
@@ -96,8 +107,8 @@ module alu_top (
 
     logic fma_valid_i;
     always_comb begin
-        if ((fma_fpOps || ctrl_i[4:3] == 2'b01) ) begin
-            fma_valid_i = prep_valid_i && ~valid_o && opgroup_i == 0;
+        if (fma_fpOps) begin
+            fma_valid_i = prep_valid_i && ~outputstore_valid_reg && opgroup_i == 0;
         end
         else begin
             fma_valid_i = prep_valid_i && opgroup_i == 0;
@@ -110,20 +121,22 @@ module alu_top (
     logic        fma_uf;
     logic        fma_nx;
     logic        fma_nv;
-    uni_fma fma (   .clk(clk),
-                    .rst_n(rst_n),
-                    .valid_i(fma_valid_i),
-                    .opa_i(prep_opa),
-                    .opb_i(prep_opb),
-                    .opc_i(prep_opc),
-                    .ctrl_i(ctrl_i),
-                    .rm_i(prep_rm),
-                    .out_o(fma_out),
-                    .valid_o(fma_valid_o),
-                    .of_o(fma_of),
-                    .uf_o(fma_uf),
-                    .nx_o(fma_nx),
-                    .nv_o(fma_nv));
+    uni_fma fma (   
+        .clk    (clk),
+        .rst_n  (rst_n),
+        .valid_i(fma_valid_i),
+        .opa_i  (prep_opa),
+        .opb_i  (prep_opb),
+        .opc_i  (prep_opc),
+        .ctrl_i (ctrl_i),
+        .rm_i   (prep_rm),
+        .out_o  (fma_out),
+        .valid_o(fma_valid_o),
+        .of_o   (fma_of),
+        .uf_o   (fma_uf),
+        .nx_o   (fma_nx),
+        .nv_o   (fma_nv)
+    );
 
     /****************************************************************************
                                 END OF OPERATION GROUP 0
@@ -136,7 +149,7 @@ module alu_top (
 
     logic divsqrt_valid_i;
     always_comb begin
-        divsqrt_valid_i = prep_valid_i && ~valid_o && opgroup_i == 1;
+        divsqrt_valid_i = prep_valid_i && ~outputstore_valid_reg && opgroup_i == 1;
     end
 
     logic [63:0] divsqrt_out;
@@ -192,7 +205,7 @@ module alu_top (
     always_comb begin
         case (opgroup_i)
             0: begin
-                store_valid     = fma_valid_o;
+                store_valid     = fma_fpOps ? fma_valid_o : prep_valid_i;
                 store_result    = fma_out;
                 store_flags     = {fma_nv, 1'b0, fma_of, fma_uf, fma_nx};    
             end
@@ -219,17 +232,21 @@ module alu_top (
         endcase
     end
 
-    output_store store (.clk(clk),
-                        .rst_n(rst_n),
-                        .ack_i(ack_i),
-                        .valid_i(store_valid),
-                        .isOutputSingle_i(outputSingle),
-                        .isMovIntToS_i(isMovIntToS),
-                        .result_i(store_result),
-                        .flags_i(store_flags),
-                        .result_o(out_o),
-                        .flags_o(flags_o),
-                        .valid_o(valid_o));
+    output_store store (
+        .clk                (clk),
+        .rst_n              (rst_n),
+        .ack_i              (ack_i),
+        .valid_i            (store_valid),
+        .isOutputSingle_i   (outputSingle),
+        .isMovIntToS_i      (isMovIntToS),
+        .onecycleOps_i      (onecycleOps),
+        .result_i           (store_result),
+        .flags_i            (store_flags),
+        .result_o           (out_o),
+        .flags_o            (flags_o),
+        .validreg_o         (outputstore_valid_reg),
+        .valid_o            (valid_o)
+    );
 
     /****************************************************************************
                                  END OF OUTPUT STORAGE
