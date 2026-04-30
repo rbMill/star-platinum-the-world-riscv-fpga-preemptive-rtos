@@ -400,7 +400,7 @@ C--------------------------------------------------------------------
 	send_string(string_buf);
 	send_string(" sec\n");
 
-	timesec = (1.0/HZ)*(float)(finisec-startsec);
+	timesec = (float) (finisec-startsec) / (float) HZ;
 	KIPS = (100.0*LOOP*II)/timesec;
 	if (KIPS >= 1000.0){
 		// printf("C Converted Double Precision Whetstones: %.1f MIPS\n", KIPS/1000.0);

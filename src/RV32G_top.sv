@@ -34,7 +34,6 @@ module RV32G_top(
 	logic	reset_n;
 
 	logic	clock;
-	logic	p_clock;
 
 	logic	scl_in;
 	logic	scl_oe;
@@ -69,8 +68,7 @@ module RV32G_top(
 		.refclk		(CLOCK0_50),
 		.rst		(rst),
 		.locked		(reset_async),
-		.clock		(clock),
-		.p_clock	(p_clock)
+		.clock		(clock)
 	);
 	
 	// Instantiate core
