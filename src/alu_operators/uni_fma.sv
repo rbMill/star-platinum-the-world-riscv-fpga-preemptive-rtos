@@ -7,6 +7,7 @@ module uni_fma #(
 )(
     input   logic        clk,
     input   logic        rst_n,
+    input   logic        ack_i,
     input   logic        valid_i,
     input   logic [63:0] opa_i,
     input   logic [63:0] opb_i,
@@ -95,7 +96,6 @@ module uni_fma #(
     *********************************************************/
 
     // VALID REGISTERS
-    logic valid_P1;
     logic valid_P2;
     logic valid_P3;
     logic valid_P4;
@@ -337,16 +337,28 @@ module uni_fma #(
         if (!rst_n || !valid_i) begin
             ctrl_P2  <= 0;
             rm_P2    <= RNE;
-            valid_P2 <= 0;
         end
         // else if (align_stall) begin
         //     ctrl_P2  <= ctrl_P2;
         //     rm_P2    <= rm_P2;
-        //     valid_P2 <= valid_P2;
         // end
         else begin
             ctrl_P2  <= ctrl_i;
             rm_P2    <= rm_i;
+        end
+    end 
+
+    always_ff @( posedge clk   ) begin
+        if (!rst_n || !valid_i) begin
+            valid_P2 <= 0;
+        end
+        // else if (align_stall) begin
+        //     valid_P2 <= valid_P2;
+        // end
+        else if (ack_i & valid_P5) begin
+            valid_P2 <= valid_i;
+        end
+        else begin
             valid_P2 <= valid_i && ((~(valid_P3 || valid_P4 || valid_P5) && ((ctrl_i[4:3] == 2'b10) || ((ctrl_i[4:3] != 2'b11) && (ctrl_i[2])))));
         end
     end 
@@ -380,6 +392,7 @@ module uni_fma #(
     fma_align aligner ( .clk(clk),
                         .rst_n(rst_n),
                         .valid_i(valid_P2),
+                        .rst_state_i(ack_i),
                         .isDouble_i(isDouble_P2),
                         // .isInt_i(isInt),
                         .isFPAddSub_i(isFPAddSub),
@@ -460,21 +473,32 @@ module uni_fma #(
         if (!rst_n || !valid_i) begin
             ctrl_P3  <= 0;
             rm_P3    <= RNE;
-            valid_P3 <= 0;
         end
         else if (!align_valid || ~valid_i) begin
             ctrl_P3  <= 0;
             rm_P3    <= RNE;
-            valid_P3 <= 0;
         end
         else if (align_stall) begin
             ctrl_P3  <= ctrl_P3;
             rm_P3    <= rm_P3;
-            valid_P3 <= valid_P3;
         end
         else begin
             ctrl_P3  <= ctrl_P2;
             rm_P3    <= rm_P2;
+        end
+    end 
+
+    always_ff @( posedge clk   ) begin
+        if (!rst_n || !valid_i || !align_valid) begin
+            valid_P3 <= 0;
+        end
+        else if (ack_i & valid_P5) begin
+            valid_P3 <= 0;
+        end
+        else if (align_stall) begin
+            valid_P3 <= valid_P3;
+        end
+        else begin
             valid_P3 <= align_valid;
         end
     end 
@@ -613,10 +637,10 @@ module uni_fma #(
     end 
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n || !valid_i) begin
+        if (!rst_n || !valid_i || !valid_P3) begin
             valid_P4 <= 0;
         end
-        else if (!valid_P3 || ~valid_i) begin
+        else if (ack_i & valid_P5) begin
             valid_P4 <= 0;
         end
         else if (!align_stall) begin
@@ -691,11 +715,11 @@ module uni_fma #(
             mant_P5 <= 0;
             grs_P5  <= 0;
         end
-        else if (!valid_P4) begin
-            sign_P5 <= 0;
-            expab_P5  <= 0;
-            mant_P5 <= 0;
-            grs_P5  <= 0;
+        else if (~ack_i & valid_P5) begin
+            sign_P5 <= sign_P5;
+            expab_P5  <= expab_P5;
+            mant_P5 <= mant_P5;
+            grs_P5  <= grs_P5;
         end
         // else if (align_stall) begin
         //     sign_P5 <= sign_P5;
@@ -716,8 +740,8 @@ module uni_fma #(
         if (!rst_n || !valid_i) begin
             isDouble_P5 <= 0;
         end
-        else if (!valid_P4) begin
-            isDouble_P5 <= 0;
+        else if (~ack_i & valid_P5) begin
+            isDouble_P5 <= isDouble_P5;
         end
         // else if (align_stall) begin
         //     isDouble_P5 <= isDouble_P5;
@@ -733,21 +757,36 @@ module uni_fma #(
         if (!rst_n || !valid_i) begin
             ctrl_P5  <= 0;
             rm_P5    <= RNE;
-            valid_P5 <= 0;
-        end
-        else if (!valid_P4 || ~valid_i) begin
-            ctrl_P5  <= 0;
-            rm_P5    <= RNE;
-            valid_P5 <= 0;
         end
         // else if (align_stall) begin
         //     ctrl_P5  <= ctrl_P5;
         //     rm_P5    <= rm_P5;
         //     valid_P5 <= valid_P5;
         // end
+        else if (~ack_i & valid_P5) begin
+            ctrl_P5  <= ctrl_P5;
+            rm_P5    <= rm_P5;
+        end
         else begin
             ctrl_P5  <= ctrl_P4;
             rm_P5    <= rm_P4;
+        end
+    end
+
+    always_ff @( posedge clk   ) begin
+        if (!rst_n || !valid_i) begin
+            valid_P5 <= 0;
+        end
+        else if (ack_i & valid_P5) begin
+            valid_P5 <= 0;
+        end
+        else if (~ack_i & valid_P5) begin
+            valid_P5 <= valid_P5;
+        end
+        // else if (align_stall) begin
+        //     valid_P5 <= valid_P5;
+        // end
+        else begin
             valid_P5 <= valid_P4;
         end
     end
