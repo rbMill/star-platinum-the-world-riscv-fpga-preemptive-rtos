@@ -349,15 +349,15 @@ module uni_fma #(
     end 
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n || !valid_i) begin
+        if (!rst_n | !valid_i | ack_i) begin
             valid_P2 <= 0;
         end
         // else if (align_stall) begin
         //     valid_P2 <= valid_P2;
         // end
-        else if (ack_i & valid_P5) begin
-            valid_P2 <= valid_i;
-        end
+        // else if (ack_i & valid_P5) begin
+        //     valid_P2 <= valid_i;
+        // end
         else begin
             valid_P2 <= valid_i && ((~(valid_P3 || valid_P4 || valid_P5) && ((ctrl_i[4:3] == 2'b10) || ((ctrl_i[4:3] != 2'b11) && (ctrl_i[2])))));
         end
@@ -489,12 +489,12 @@ module uni_fma #(
     end 
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n || !valid_i || !align_valid) begin
+        if (!rst_n || !valid_i || !align_valid || ack_i) begin
             valid_P3 <= 0;
         end
-        else if (ack_i & valid_P5) begin
-            valid_P3 <= 0;
-        end
+        // else if (ack_i & valid_P5) begin
+        //     valid_P3 <= 0;
+        // end
         else if (align_stall) begin
             valid_P3 <= valid_P3;
         end
@@ -637,10 +637,7 @@ module uni_fma #(
     end 
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n || !valid_i || !valid_P3) begin
-            valid_P4 <= 0;
-        end
-        else if (ack_i & valid_P5) begin
+        if (!rst_n || !valid_i || !valid_P3 || ack_i) begin
             valid_P4 <= 0;
         end
         else if (!align_stall) begin
@@ -774,10 +771,7 @@ module uni_fma #(
     end
 
     always_ff @( posedge clk   ) begin
-        if (!rst_n || !valid_i) begin
-            valid_P5 <= 0;
-        end
-        else if (ack_i & valid_P5) begin
+        if (!rst_n || !valid_i || ack_i) begin
             valid_P5 <= 0;
         end
         else if (~ack_i & valid_P5) begin
