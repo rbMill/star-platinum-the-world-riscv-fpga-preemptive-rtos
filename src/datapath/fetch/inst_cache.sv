@@ -85,10 +85,12 @@ module inst_cache #(
             always_ff @( posedge clock ) begin : active_update
                 if (~reset_n)
                     active[i] <= 1'b0;
-                else if (ex_fencei)
-                    active[i] <= 1'b0;
                 else if ((least_recent == i) & fetch_valid)
                     active[i] <= 1'b1;
+                else if (id_stall)
+                    active[i] <= active[i];
+                else if (ex_fencei)
+                    active[i] <= 1'b0;
             end
 
             assign tag_match[i] = prefix == tag[i];
