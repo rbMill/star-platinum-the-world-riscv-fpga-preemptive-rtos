@@ -30,7 +30,7 @@ module trap_handler (
 
     always_comb begin : exception_trig_update
         intr_triggered = mie_csr & mip_csr;
-        trap_trig = invalid_instr | pma_exception | invalid_csr_write | ecall_trig | ebreak_trig | |intr_triggered;
+        trap_trig = invalid_instr | pma_exception | invalid_csr_write | ecall_trig | ebreak_trig | (global_enable & |intr_triggered);
     end
 
     always_comb begin
@@ -54,7 +54,7 @@ module trap_handler (
             trap_number = 32'h5;
         else if (pma_excpt_type.store_accfault)
             trap_number = 32'h7;
-        else if (global_enable && (mie_csr & mip_csr)) begin
+        else if (global_enable && intr_triggered) begin
 
             priority case (1'b1)
                 intr_triggered[ 0]: trap_number = {1'b1, 26'b0, 5'h00};
