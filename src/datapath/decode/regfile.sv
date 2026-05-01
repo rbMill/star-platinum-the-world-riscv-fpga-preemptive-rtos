@@ -38,7 +38,7 @@ module regfile #(
 	
 	
 	always_ff @(negedge clock) begin
-		if (write_enable & (return_addr == read_addr1) & |return_addr)
+		if (write_enable & (return_addr == read_addr1) & (INT_MODE == 0 | |return_addr))
 			read_data1 <= {{PAD_WIDTH{1'b0}}, write_data[DATA_WIDTH-1:0]};
 		else
 			read_data1 <= {{PAD_WIDTH{1'b0}}, mem[read_addr1]};
@@ -46,7 +46,7 @@ module regfile #(
 	
 	
 	always_ff @(negedge clock) begin
-		if (write_enable & (return_addr == read_addr2) & |return_addr)
+		if (write_enable & (return_addr == read_addr2) & (INT_MODE == 0 | |return_addr))
 			read_data2 <= {{PAD_WIDTH{1'b0}}, write_data[DATA_WIDTH-1:0]};
 		else
 			read_data2 <= {{PAD_WIDTH{1'b0}}, mem[read_addr2]};
@@ -54,7 +54,7 @@ module regfile #(
 
 
 	always_ff @(negedge clock) begin
-		if (write_enable & (return_addr == read_addr3) & |return_addr)
+		if (write_enable & (return_addr == read_addr3) & (INT_MODE == 0 | |return_addr))
 			read_data3 <= {{PAD_WIDTH{1'b0}}, write_data[DATA_WIDTH-1:0]};
 		else
 			read_data3 <= {{PAD_WIDTH{1'b0}}, mem[read_addr3]};
