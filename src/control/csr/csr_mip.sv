@@ -2,6 +2,11 @@ module csr_mip (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           mm_stall,
+
+    input   logic           soft_intr,
+    input   logic           timer_intr,
+
+    input   logic           irq_uart,
     
     input   logic           mip_active,
     input   logic   [ 1:0]  mip_op,
@@ -23,6 +28,11 @@ module csr_mip (
                 2'b11  : mip <= ~mip_in & mip; 
                 default: mip <= mip;
             endcase
+        else if (irq_uart | soft_intr | timer_intr) begin
+            mip[ 3] <= soft_intr;
+            mip[ 7] <= timer_intr;
+            mip[16] <= irq_uart;
+        end
     end
 
 

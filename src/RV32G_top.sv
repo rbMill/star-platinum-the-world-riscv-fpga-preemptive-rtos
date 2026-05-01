@@ -2,7 +2,8 @@
 
 
 module RV32G_top(
-	input	logic			CLOCK0_50,
+	input			   CLOCK0_50,
+	input	 [ 0: 0]   KEY,
 	
 	output             SDRAM_CLK,
 	output             SDRAM_CKE,
@@ -94,7 +95,7 @@ module RV32G_top(
 
 
 	always_ff @( posedge clock ) begin : reset_buffer1_update
-		reset_buffer1 <= reset_async;
+		reset_buffer1 <= reset_async & KEY[0];
 	end
 
 

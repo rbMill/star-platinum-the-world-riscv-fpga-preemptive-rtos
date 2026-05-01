@@ -16,7 +16,12 @@ module core_wrapper #(
     input   logic   clock,
     input   logic   reset_n,
 
-    input   logic   [63:0]  mtime
+    input   logic   [63:0]  mtime,
+
+    input   logic           soft_intr,
+    input   logic           timer_intr,
+
+    input   logic           irq_uart
 );
 
     axi_if  bus0 (clock, reset_n);

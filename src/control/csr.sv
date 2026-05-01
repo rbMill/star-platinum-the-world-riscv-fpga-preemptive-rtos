@@ -10,6 +10,11 @@ module csr #(
 
     input   logic   [63:0]  mtime,
 
+    input   logic           soft_intr,
+    input   logic           timer_intr,
+
+    input   logic           irq_uart,
+
     input   logic           ex_fp_mode,
     input   logic   [ 4:0]  flags_in,
     output  logic           fp_disabled,
