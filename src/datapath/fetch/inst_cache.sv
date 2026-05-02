@@ -102,21 +102,17 @@ module inst_cache #(
     always_comb begin : comb_set
         active_match = active & tag_match;
 
-        if (|active_match)
+        matched_line = '0;
+
+        // if (|active_match)
             for (int j = 0; j < LINES; j++) begin
                 if (active_match[j]) begin
                     matched_line = ($clog2(LINES))'(j);
                     break;
                 end
-                else if (j == (LINES-1)) begin
-                    matched_line = '1;
-                    break;
-                end
-                else
-                    matched_line = 'X;
             end
-        else
-            matched_line = '0;
+        // else
+        //     matched_line = '0;
 
 
         prefix = pc_addr[31:$clog2(WORD_PER_LINE*4)];
