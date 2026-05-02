@@ -132,6 +132,8 @@ module riscv_core #(
     logic   mret_trig;
     
     logic           global_enable;
+    logic           trap_pending;
+    logic           trap_confirm;
     logic           trap_trig;
     logic   [31:0]  trap_number;
     logic   [31:0]  trap_pc;

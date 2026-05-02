@@ -1,6 +1,8 @@
 module hazard_unit (
     input   logic           if_done,
     input   logic           ex_fencei,
+    input   logic           trap_pending,
+    input   logic           trap_confirm,
     input   logic           trap_trig,
     input   logic           mret_trig,
     input   logic           alu_done,
@@ -23,27 +25,27 @@ module hazard_unit (
 
 
     always_comb begin : fetch_stall_update
-        if_stall = ~if_done | ~mm_done | ~alu_done;
+        if_stall = ~if_done | ~mm_done | ~alu_done | (trap_pending & ~trap_confirm);
     end
 
 
     always_comb begin : decode_stall_update
-        id_stall = ~if_done | ~mm_done | ~alu_done;
+        id_stall = ~if_done | ~mm_done | ~alu_done | (trap_pending & ~trap_confirm);
     end
 
 
     always_comb begin : execute_stall_update
-        ex_stall = ~if_done | ~mm_done | ~alu_done;
+        ex_stall = ~if_done | ~mm_done | ~alu_done | (trap_pending & ~trap_confirm);
     end
 
 
     always_comb begin : memory_stall_update
-        mm_stall = ~if_done | ~mm_done | ~alu_done;
+        mm_stall = ~if_done | ~mm_done | ~alu_done | (trap_pending & ~trap_confirm);
     end
 
 
     always_comb begin : writeback_stall_update
-        wb_stall = ~if_done | ~mm_done | ~alu_done;
+        wb_stall = ~if_done | ~mm_done | ~alu_done | (trap_pending & ~trap_confirm);
     end
 
 
