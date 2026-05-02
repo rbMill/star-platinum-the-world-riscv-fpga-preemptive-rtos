@@ -103,7 +103,6 @@ module inst_cache #(
         active_match = active & tag_match;
 
         matched_line = '0;
-<<<<<<< HEAD
         for (int j = 0; j < LINES; j++) begin
             if (active_match[j]) begin
                 matched_line = ($clog2(LINES))'(j);
