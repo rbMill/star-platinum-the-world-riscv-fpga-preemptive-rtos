@@ -96,6 +96,7 @@ module uni_fma #(
     *********************************************************/
 
     // VALID REGISTERS
+    logic valid_P1;
     logic valid_P2;
     logic valid_P3;
     logic valid_P4;
@@ -175,6 +176,10 @@ module uni_fma #(
 
     logic [1:-104] mul_o;
     mod_mul mul ( 
+        .clk(clk),
+        .rst_n(rst_n),
+        .ack_i(ack_i),
+        .valid_i(valid_i),
         .isMul_i(isMul),
         .isComp_i(isComp_intSub),
         .opa_i(mul_a),
@@ -185,6 +190,28 @@ module uni_fma #(
     /*********************************************************
         END OF MULTIPLACTION SIGN & MANTISSA MULTIPLICATION
     *********************************************************/
+
+
+    //////////////////////////////////////////////////////////
+    /*            START OF PIPELINE 1 REGISTERS             */
+    //////////////////////////////////////////////////////////
+
+    always_ff @( posedge clk ) begin
+        if (!rst_n | !valid_i | ack_i) begin
+            valid_P1 <= 0;
+        end
+        // else if (align_stall) begin
+        //     valid_P1 <= valid_P1;
+        // end
+        else begin
+            valid_P1 <= valid_i;
+        end
+    end 
+
+    //////////////////////////////////////////////////////////
+    /*             END OF PIPELINE 1 REGISTERS              */
+    //////////////////////////////////////////////////////////
+
 
     /*********************************************************
                     START OF COMPARISON LOGIC
@@ -355,11 +382,9 @@ module uni_fma #(
         // else if (align_stall) begin
         //     valid_P2 <= valid_P2;
         // end
-        // else if (ack_i & valid_P5) begin
-        //     valid_P2 <= valid_i;
-        // end
         else begin
-            valid_P2 <= valid_i && ((~(valid_P3 || valid_P4 || valid_P5) && ((ctrl_i[4:3] == 2'b10) || ((ctrl_i[4:3] != 2'b11) && (ctrl_i[2])))));
+            valid_P2 <= valid_P1 & ((~(valid_P3 || valid_P4 || valid_P5) && ((ctrl_i[4:3] == 2'b10) || ((ctrl_i[4:3] != 2'b11) && (ctrl_i[2])))));
+            // valid_P2 <= valid_i && ((~(valid_P3 || valid_P4 || valid_P5) && ((ctrl_i[4:3] == 2'b10) || ((ctrl_i[4:3] != 2'b11) && (ctrl_i[2])))));
         end
     end 
 
@@ -845,17 +870,21 @@ module uni_fma #(
     */
 
     always_comb begin
-        if ( isIntAddSub || (ctrl_i == 5'b01000) ) begin     // Int AddSub
+        if ( isIntAddSub ) begin                // Int AddSub
             out_o   = mul_o[-104 +:32];
             valid_o = valid_i;
         end
-        else if ( isComp_intSub ) begin          // Int Compare
+        else if ( isComp_intSub ) begin         // Int Compare
             out_o   = int_comp_result;
             valid_o = valid_i;
         end
+        else if ( ctrl_i == 5'b01000 ) begin    // Int Mul
+            out_o   = mul_o[-104 +:32];
+            valid_o = valid_P1;
+        end
         else if ((ctrl_i[4:2] == 3'b010) && |ctrl_i[1:0]) begin         // Int MulH, MulSU, IntMulU
             out_o   = mul_o[-72 +:32];
-            valid_o = valid_i;
+            valid_o = valid_P1;
         end
         else if (op_checker_isSpecial) begin
             out_o   = op_checker_out;
