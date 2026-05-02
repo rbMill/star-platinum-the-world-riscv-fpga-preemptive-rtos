@@ -18,6 +18,7 @@ module fma_align (
     input   logic            clk,
     input   logic            rst_n,
     input   logic            valid_i,
+    input   logic            rst_state_i,
     input   logic            isDouble_i,
     // input   logic            isInt_i,
     input   logic            isFPAddSub_i,
@@ -35,7 +36,7 @@ module fma_align (
 
     logic state;
     always_ff @( posedge clk   ) begin
-        if(!rst_n || !valid_i) begin
+        if(!rst_n | !valid_i | rst_state_i) begin
             state <= 0;
         end
         else begin

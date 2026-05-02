@@ -18,9 +18,6 @@ module alu_top (
     output  logic        valid_o
 );
 
-    logic outputstore_valid_reg;
-    logic onecycleOps;
-
     /****************************************************************************
                       START OF FLOATING POINT OPERATION DETECTION
     ****************************************************************************/
@@ -54,8 +51,6 @@ module alu_top (
                        ((opgroup_i == 3) && ( (ctrl_i ==? 5'b001xx) || (ctrl_i ==? 5'b10001) || (ctrl_i ==? 5'b11x10) || (ctrl_i ==? 5'bx01x0)));
     end
 
-    assign onecycleOps = ~(fma_fpOps | opgroup_i == 1 | opgroup_i == 3);
-
     /****************************************************************************
                        END OF FLOATING POINT OPERATION DETECTION
     ****************************************************************************/
@@ -75,19 +70,13 @@ module alu_top (
             prep_opa        = (&opa_i[63:32]) ? {opa_i[31], 3'd0, opa_i[30:23], opa_i[22:0], 29'd0} : {1'b0, {12{1'b1}}, 51'd0};
             prep_opb        = (&opb_i[63:32]) ? {opb_i[31], 3'd0, opb_i[30:23], opb_i[22:0], 29'd0} : {1'b0, {12{1'b1}}, 51'd0};
             prep_opc        = (&opc_i[63:32]) ? {opc_i[31], 3'd0, opc_i[30:23], opc_i[22:0], 29'd0} : {1'b0, {12{1'b1}}, 51'd0};
-            prep_valid_i    = valid_i && ~ack_i;
-        end
-        else if (onecycleOps) begin
-            prep_opa        = opa_i;
-            prep_opb        = opb_i;
-            prep_opc        = opc_i;
             prep_valid_i    = valid_i;
         end
         else begin
             prep_opa        = opa_i;
             prep_opb        = opb_i;
             prep_opc        = opc_i;
-            prep_valid_i    = valid_i && ~ack_i;
+            prep_valid_i    = valid_i;
         end
     end
 
@@ -107,12 +96,7 @@ module alu_top (
 
     logic fma_valid_i;
     always_comb begin
-        if (fma_fpOps) begin
-            fma_valid_i = prep_valid_i && ~outputstore_valid_reg && opgroup_i == 0;
-        end
-        else begin
-            fma_valid_i = prep_valid_i && opgroup_i == 0;
-        end
+        fma_valid_i = prep_valid_i && opgroup_i == 0;
     end
 
     logic [63:0] fma_out;
@@ -121,22 +105,21 @@ module alu_top (
     logic        fma_uf;
     logic        fma_nx;
     logic        fma_nv;
-    uni_fma fma (   
-        .clk    (clk),
-        .rst_n  (rst_n),
-        .valid_i(fma_valid_i),
-        .opa_i  (prep_opa),
-        .opb_i  (prep_opb),
-        .opc_i  (prep_opc),
-        .ctrl_i (ctrl_i),
-        .rm_i   (prep_rm),
-        .out_o  (fma_out),
-        .valid_o(fma_valid_o),
-        .of_o   (fma_of),
-        .uf_o   (fma_uf),
-        .nx_o   (fma_nx),
-        .nv_o   (fma_nv)
-    );
+    uni_fma fma (   .clk(clk),
+                    .rst_n(rst_n),
+                    .ack_i(ack_i),
+                    .valid_i(fma_valid_i),
+                    .opa_i(prep_opa),
+                    .opb_i(prep_opb),
+                    .opc_i(prep_opc),
+                    .ctrl_i(ctrl_i),
+                    .rm_i(prep_rm),
+                    .out_o(fma_out),
+                    .valid_o(fma_valid_o),
+                    .of_o(fma_of),
+                    .uf_o(fma_uf),
+                    .nx_o(fma_nx),
+                    .nv_o(fma_nv));
 
     /****************************************************************************
                                 END OF OPERATION GROUP 0
@@ -149,7 +132,7 @@ module alu_top (
 
     logic divsqrt_valid_i;
     always_comb begin
-        divsqrt_valid_i = prep_valid_i && ~outputstore_valid_reg && opgroup_i == 1;
+        divsqrt_valid_i = prep_valid_i && opgroup_i == 1;
     end
 
     logic [63:0] divsqrt_out;
@@ -157,6 +140,7 @@ module alu_top (
     logic [ 4:0] divsqrt_flags;
     uni_divsqrt divsqrt (.clk(clk),
                          .rst_n(rst_n),
+                         .ack_i(ack_i),
                          .valid_i(divsqrt_valid_i),
                          .opa_i(prep_opa),
                          .opb_i(prep_opb),
@@ -184,72 +168,90 @@ module alu_top (
     ****************************************************************************/
     logic [63:0] grp3_out;
     logic [ 4:0] grp3_flags;
-    op_grp3 grp3 (  .opa_i(prep_opa),
+    logic        grp3_valid_o;
+    op_grp3 grp3 (  .clk(clk),
+                    .rst_n(rst_n),
+                    .opa_i(prep_opa),
                     .opb_i(prep_opb),
                     .ctrl_i(ctrl_i),
                     .rm_i(prep_rm),
+                    .valid_i(prep_valid_i),
+                    .ack_i(ack_i),
                     .out_o(grp3_out),
-                    .flags_o(grp3_flags));
+                    .flags_o(grp3_flags),
+                    .valid_o(grp3_valid_o));
 
     /****************************************************************************
                                 END OF OPERATION GROUP 3
     ****************************************************************************/
 
     /****************************************************************************
-                                START OF OUTPUT STORAGE
+                            START OF OUTPUT SELECTION
     ****************************************************************************/
 
-    logic        store_valid;
-    logic [63:0] store_result;
-    logic [ 4:0] store_flags;
+    logic        outputter_valid;
+    logic [63:0] outputter_result;
+    logic [ 4:0] outputter_flags;
     always_comb begin
         case (opgroup_i)
             0: begin
-                store_valid     = fma_fpOps ? fma_valid_o : prep_valid_i;
-                store_result    = fma_out;
-                store_flags     = {fma_nv, 1'b0, fma_of, fma_uf, fma_nx};    
+                outputter_valid     = fma_valid_o;
+                outputter_result    = fma_out;
+                outputter_flags     = {fma_nv, 1'b0, fma_of, fma_uf, fma_nx};    
             end
             1: begin
-                store_valid     = divsqrt_valid_o;
-                store_result    = divsqrt_out;
-                store_flags     = divsqrt_flags;    
+                outputter_valid     = divsqrt_valid_o;
+                outputter_result    = divsqrt_out;
+                outputter_flags     = divsqrt_flags;    
             end
             2: begin
-                store_valid     = prep_valid_i;
-                store_result    = {32'b0, logicOp_out};
-                store_flags     = 0;    
+                outputter_valid     = prep_valid_i;
+                outputter_result    = {32'b0, logicOp_out};
+                outputter_flags     = 0;    
             end
             3: begin
-                store_valid     = prep_valid_i;
-                store_result    = grp3_out;
-                store_flags     = grp3_flags;    
+                outputter_valid     = grp3_valid_o;
+                outputter_result    = grp3_out;
+                outputter_flags     = grp3_flags;    
             end
             default: begin
-                store_valid     = 0;
-                store_result    = 0;
-                store_flags     = 0;    
+                outputter_valid     = 0;
+                outputter_result    = 0;
+                outputter_flags     = 0;    
             end
         endcase
     end
 
-    output_store store (
-        .clk                (clk),
-        .rst_n              (rst_n),
-        .ack_i              (ack_i),
-        .valid_i            (store_valid),
-        .isOutputSingle_i   (outputSingle),
-        .isMovIntToS_i      (isMovIntToS),
-        .onecycleOps_i      (onecycleOps),
-        .result_i           (store_result),
-        .flags_i            (store_flags),
-        .result_o           (out_o),
-        .flags_o            (flags_o),
-        .validreg_o         (outputstore_valid_reg),
-        .valid_o            (valid_o)
-    );
+    always_comb begin
+        if (outputter_valid && outputSingle) begin
+            out_o = {{32{1'b1}}, outputter_result[63], outputter_result[59:52], outputter_result[51 -: 23]};
+        end
+        else if (outputter_valid && isMovIntToS) begin
+            out_o = {{32{1'b1}}, outputter_result[31:0]};
+        end
+        else if (outputter_valid && ~outputSingle) begin
+            out_o = outputter_result;
+        end
+        else begin
+            out_o = 0;
+        end
+    end
+
+    always_comb begin
+        if (outputter_valid) begin
+            flags_o  = outputter_flags;
+        end
+        else begin
+            flags_o  = 0;
+        end
+    end
+
+    always_comb begin
+        valid_o = outputter_valid;
+    end
 
     /****************************************************************************
-                                 END OF OUTPUT STORAGE
+                            END OF OUTPUT SELECTION
     ****************************************************************************/
 
 endmodule

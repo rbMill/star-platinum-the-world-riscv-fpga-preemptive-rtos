@@ -47,6 +47,8 @@ module pma_check (
         localparam END_SDRAM    = 32'hC3FF_FFFF;
         localparam START_UART   = 32'hF000_0000;
         localparam END_UART     = 32'hF000_0007;
+        localparam START_CLINT  = 32'hF800_0000;
+        localparam END_CLINT    = 32'hF800_FFFF;
     `else
         localparam ROM_RANGE    = 2**$clog2(16_000_000);
         localparam SDRAM_RANGE  = 2**$clog2(1_000_000);
@@ -58,6 +60,8 @@ module pma_check (
         localparam END_SDRAM    = START_SDRAM + SDRAM_RANGE - 1;
         localparam START_UART   = 32'h04_00_00_00;
         localparam END_UART     = START_UART + UART_RANGE - 1;
+        localparam START_CLINT  = 32'hF800_0000;
+        localparam END_CLINT    = 32'hF800_FFFF;
     `endif
 
     // UART SIGNALS
@@ -65,7 +69,6 @@ module pma_check (
     logic pc_inside_uart;
     logic uart_invalid_store;       // Instructions that are not store byte or load byte (signed or unsigned)
     logic uart_invalid_load;       // Instructions that are not store byte or load byte (signed or unsigned)
-    logic uart_invalid_fetch;       // PC_next or PC_target goes to the UART memory addresses
 
     // ROM SIGNALS
     logic mem_addr_inside_rom;
@@ -75,6 +78,10 @@ module pma_check (
     // SDRAM SIGNALS
     logic mem_addr_inside_sdram;
     logic pc_inside_sdram;
+
+    // CLINT SIGNALS
+    logic mem_addr_inside_clint;
+    logic pc_inside_clint;
 
     // MISALIGN SIGNAL
     logic misalign_store;
@@ -116,10 +123,6 @@ module pma_check (
         uart_invalid_store = mem_addr_inside_uart & ( (store_i & (memsize_i !=? 3'bz00)) | amo_i );
     end
 
-    always_comb begin : UART_INVALID_FETCH
-        uart_invalid_fetch = pc_inside_uart;
-    end
-
     // SDRAM CHECKING
     always_comb begin : MEMORY_ADDRESS_INSIDE_SDRAM
         mem_addr_inside_sdram = mem_addr_i inside {[START_SDRAM : END_SDRAM]};
@@ -128,6 +131,16 @@ module pma_check (
     always_comb begin : PC_ADDRESS_INSIDE_SDRAM
         pc_inside_sdram =  pc_next_i   inside {[START_SDRAM : END_SDRAM]} | 
                           (pc_target_i inside {[START_SDRAM : END_SDRAM]} & pc_src_i);
+    end
+
+    // CLINT CHECKING
+    always_comb begin : MEMORY_ADDRESS_INSIDE_CLINT
+        mem_addr_inside_clint = mem_addr_i inside {[START_CLINT : END_CLINT]};
+    end
+
+    always_comb begin : PC_ADDRESS_INSIDE_CLINT
+        pc_inside_clint =  pc_next_i   inside {[START_CLINT : END_CLINT]} | 
+                          (pc_target_i inside {[START_CLINT : END_CLINT]} & pc_src_i);
     end
 
     // MISALIGN CHECKING
@@ -154,7 +167,8 @@ module pma_check (
     end
 
     always_comb begin : LEGAL_ADDRESS_CHECKING
-        legal_addr = mem_addr_inside_rom | mem_addr_inside_sdram | mem_addr_inside_uart | pc_inside_rom | pc_inside_sdram;
+        legal_addr = mem_addr_inside_rom    | mem_addr_inside_sdram | mem_addr_inside_uart | mem_addr_inside_clint | 
+                     pc_inside_rom          | pc_inside_sdram;
     end
 
     always_comb begin : EXCEPTION_TYPE_OUTPUT
@@ -162,7 +176,7 @@ module pma_check (
         excpt_type_o.misalign_load  = misalign_load;
         excpt_type_o.misalign_store = misalign_store;
 
-        excpt_type_o.instr_accfault = uart_invalid_fetch;
+        excpt_type_o.instr_accfault = pc_inside_clint | pc_inside_uart;
         excpt_type_o.load_accfault  = uart_invalid_load | (load_i  & !legal_addr);
 
         `ifdef SYNTHESIS

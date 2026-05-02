@@ -16,6 +16,9 @@ module verilator_wrapper (
 );
 
     logic   [63:0]  mtime;
+    logic           irq_uart;
+    logic           soft_intr;
+    logic           timer_intr;
 
     always_ff @( posedge clock ) begin : mtime_update
         if (~reset_n)

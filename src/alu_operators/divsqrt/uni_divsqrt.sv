@@ -6,6 +6,7 @@ module uni_divsqrt #(
 )(
     input   logic        clk,
     input   logic        rst_n,
+    input   logic        ack_i,
     input   logic        valid_i,
     input   logic [63:0] opa_i,
     input   logic [63:0] opb_i,
@@ -93,7 +94,7 @@ module uni_divsqrt #(
 
 
     always_ff @( posedge clk ) begin    : UNI_DIVSQRT_STATE
-        if (!rst_n || !valid_i) begin
+        if (!rst_n | !valid_i | ack_i) begin
             state <= 0;
         end
         else begin
@@ -328,15 +329,50 @@ module uni_divsqrt #(
     **********************************************************************/
 
     /**********************************************************************
+                            START OF OUTPUT BUFFER
+    **********************************************************************/   
+
+    logic [63:0] result_reg;
+    logic [ 4:0] flags_reg;
+    logic        valid_o_reg;
+
+    always_ff @( posedge clk ) begin
+        if (~rst_n | ack_i) begin
+            valid_o_reg <= 0;
+        end
+        else if (valid_o) begin
+            valid_o_reg <= 1;
+        end
+    end
+
+    always_ff @( posedge clk ) begin
+        if (~rst_n | ack_i) begin
+            result_reg <= 0;
+            flags_reg  <= 0;
+        end
+        else if (valid_o) begin
+            result_reg <= out_o;
+            flags_reg  <= flags_o;
+        end
+    end
+
+    /**********************************************************************
+                              END OF OUTPUT BUFFER
+    **********************************************************************/     
+
+    /**********************************************************************
                             START OF OUTPUT LOGIC
     **********************************************************************/   
 
     always_comb begin   : OUTPUT_FINAL_VALID
-        valid_o = fsm_SpecialOrInvalidOp || (state == 1 && quo_valid && !ctrl_i[2]) || (state == 2 && ctrl_i[2]);
+        valid_o = valid_o_reg | ( fsm_SpecialOrInvalidOp || (state == 1 && quo_valid && !ctrl_i[2]) || (state == 2 && ctrl_i[2]) );
     end
 
     always_comb begin   : OUTPUT_FINAL
-        if (fsm_SpecialOrInvalidOp) begin
+        if (valid_o_reg) begin
+            out_o = result_reg;
+        end
+        else if (fsm_SpecialOrInvalidOp) begin
             out_o = op_checker_result;
         end
         else if (state == 1 && quo_valid && !ctrl_i[2]) begin
@@ -351,7 +387,12 @@ module uni_divsqrt #(
     end
 
     always_comb begin   : OUTPUT_FLAGS
-        flags_o = {op_checker_nv, op_checker_dz, (rounder_flags & {3{~fsm_SpecialOrInvalidOp}})};
+        if (valid_o_reg) begin
+            flags_o = flags_reg;
+        end
+        else begin
+            flags_o = {op_checker_nv, op_checker_dz, (rounder_flags & {3{~fsm_SpecialOrInvalidOp}})};
+        end
     end
 
     /**********************************************************************
