@@ -1,15 +1,21 @@
 import typedefs::*;
 
 module conv (
+    input logic             clk,
+    input logic             rst_n,
     input logic     [63:0]  op_a_i,
     input logic     [4:0]   ctrl_i,
     input logic     [2:0]   rm_i,
+    input logic             valid_i,
+    input logic             ack_i,
     output logic    [63:0]  out,
-    output logic    [3:0]   status_flags_o // {NV, OF, UF, NX}
+    output logic    [3:0]   status_flags_o, // {NV, OF, UF, NX}
+    output logic            valid_o
 );
 
     // SHIFTER AND ADDSUB BLOCK
     logic [105:0] shifter_in;
+    logic [105:0] shift_out_unbuffed;
     logic [105:0] shift_out;
     logic [5:0]   shift_count;
     logic         lr;
@@ -60,6 +66,7 @@ module conv (
     logic [3:0] dpsp_sf_o;
 
     //FP32 TO FP64 ----------------------------------------------------------------------------------------------------------
+    logic [51:0] normalized_unbuffed;
     logic [51:0] normalized;
     logic [10:0] final_exp;
     logic [2:0] grs_bits;
@@ -71,7 +78,21 @@ module conv (
                                .lr(lr),
                                .s(shift_count),
                                .m(0),
-                               .out(shift_out));
+                               .out(shift_out_unbuffed));
+
+
+    always_ff @( posedge clk ) begin : valid_o_update
+        if (~rst_n | ack_i)
+            valid_o <= 1'b0;
+        else if (valid_i)
+            valid_o <= 1'b1;
+    end
+
+
+    always_ff @( posedge clk ) begin : shift_out_update
+        shift_out <= shift_out_unbuffed;
+    end
+
 
     always_comb begin : SHIFTER_CONFIG
         if (&ctrl_i[4:3] & ~^ctrl_i[1:0] ) begin //f2i
@@ -323,9 +344,14 @@ module conv (
                       .isInt_n('0),  
                       .unnormalized_i({3'b000, op_a_i[51:28], 32'd0}),
                       .old_exp_i(addsub_out),
-                      .normalized_o(normalized),
+                      .normalized_o(normalized_unbuffed),
                       .new_exp_o(final_exp),
-                      .grs_o(grs_bits));      
+                      .grs_o(grs_bits));    
+
+
+    always_ff @( posedge clk ) begin : normalized_update
+        normalized <= normalized_unbuffed;
+    end
 
     always_comb begin : FP32_TO_FP64_OUT
         spdp_sf_o[2:0] = 3'd0;

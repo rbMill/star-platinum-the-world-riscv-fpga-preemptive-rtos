@@ -168,12 +168,18 @@ module alu_top (
     ****************************************************************************/
     logic [63:0] grp3_out;
     logic [ 4:0] grp3_flags;
-    op_grp3 grp3 (  .opa_i(prep_opa),
+    logic        grp3_valid_o;
+    op_grp3 grp3 (  .clk(clk),
+                    .rst_n(rst_n),
+                    .opa_i(prep_opa),
                     .opb_i(prep_opb),
                     .ctrl_i(ctrl_i),
                     .rm_i(prep_rm),
+                    .valid_i(prep_valid_i),
+                    .ack_i(ack_i),
                     .out_o(grp3_out),
-                    .flags_o(grp3_flags));
+                    .flags_o(grp3_flags),
+                    .valid_o(grp3_valid_o));
 
     /****************************************************************************
                                 END OF OPERATION GROUP 3
@@ -204,7 +210,7 @@ module alu_top (
                 outputter_flags     = 0;    
             end
             3: begin
-                outputter_valid     = prep_valid_i;
+                outputter_valid     = grp3_valid_o;
                 outputter_result    = grp3_out;
                 outputter_flags     = grp3_flags;    
             end
