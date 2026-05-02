@@ -23,11 +23,12 @@ module conv (
     logic mode;
     logic [12:0] addsub_a, addsub_b;
     logic [12:0] addsub_out;
+    logic [12:0] addsub_out_buffered;
 
     // INT to FP --------------------------------------------------------------------------------------------------------
     logic [31:0] abs_value;
     logic [5:0] zero_count;
-    logic [51:0] mantissa_buf;
+    // logic [51:0] mantissa_buf;
     logic [10:0] bias_ifp;
     logic overflow_buf, underflow_buf, inexact_buf;
 
@@ -41,6 +42,7 @@ module conv (
     logic [10:0] exp_in;
     logic [10:0] bias_fpi;
     logic [51:0] mantissa;
+    logic [51:0] mantissa_buffered;
     logic        hidden_bit;
     logic [31:0] int_buf;
     logic [63:0] int_out;
@@ -117,6 +119,12 @@ module conv (
                       .opb_i(addsub_b),
                       .out(addsub_out));
 
+
+    always_ff @( posedge clk ) begin : addsub_out_update
+        addsub_out_buffered <= addsub_out;
+    end
+
+
     always_comb begin : ADDSUB_CONFIG
        if (&ctrl_i[4:3]) begin
             if (^ctrl_i[1:0]) begin
@@ -152,7 +160,7 @@ module conv (
                         .rm_i(rm_t'(rm_i)),
                         .grs_i({shift_out[7:6], |shift_out[5:0]}),
                         .unrounded_i({shift_out[30:8],29'd0}),
-                        .old_exp_i(addsub_out[10:0]),
+                        .old_exp_i(addsub_out_buffered[10:0]),
                         .fp_o(i2f_round_out),
                         .of_o(overflow_buf),
                         .uf_o(underflow_buf),
@@ -161,11 +169,11 @@ module conv (
     always_comb begin : I2F_OUT
         if (ctrl_i[0]) begin
             if (ctrl_i[2]) begin
-                i2f_o = |op_a_i ? {1'b0, addsub_out[10:0], shift_out[30:0],21'b0} : 64'd0;
+                i2f_o = |op_a_i ? {1'b0, addsub_out_buffered[10:0], shift_out[30:0],21'b0} : 64'd0;
                 i2f_sf_o = 4'd0;
             end
             else begin
-                i2f_o = |op_a_i ? {op_a_i[31], addsub_out[10:0], shift_out[30:0],21'b0} : 64'd0;
+                i2f_o = |op_a_i ? {op_a_i[31], addsub_out_buffered[10:0], shift_out[30:0],21'b0} : 64'd0;
                 i2f_sf_o = 4'd0;
             end
         end
@@ -177,6 +185,11 @@ module conv (
     end
 
 
+    always_ff @( posedge clk ) begin : mantissa_buffered_update
+        mantissa_buffered <= mantissa;
+    end
+
+
     always_comb begin : PREPROCESS_IN
         sign = op_a_i[63];
         exp_in = ctrl_i[1] ? op_a_i[62:52] : op_a_i[59:52];
@@ -185,6 +198,7 @@ module conv (
         hidden_bit = |exp_in ? 1 : 0;
     end
 
+
     always_comb begin : F2I_ROUNDER_IN
         if (~|exp_in && |op_a_i[51:0])  begin
             f2i_round_i = 0;
@@ -192,9 +206,9 @@ module conv (
         end
         else if ((~ctrl_i[1] && exp_in == 8'b01111110) || (ctrl_i[1] && exp_in == 11'b01111111110)) begin
             f2i_round_i = 0;
-            grs_i = {1'b1, mantissa[51:1]};
+            grs_i = {1'b1, mantissa_buffered[51:1]};
         end
-        else if (addsub_out[12] & |exp_in) begin
+        else if (addsub_out_buffered[12] & |exp_in) begin
             f2i_round_i = 0;
             grs_i = 3'b001;
         end
@@ -221,7 +235,7 @@ module conv (
                 f2i_sf_o[3] = 0;
                 f2i_sf_o[0] = 0;
             end
-            else if ( ~ctrl_i[1] && (&exp_in && ~|mantissa)) begin //inf di pa sure
+            else if ( ~ctrl_i[1] && (&exp_in && ~|mantissa_buffered)) begin //inf di pa sure
                 f2i_sf_o[3] = 0;
                 f2i_sf_o[0] = 0;
                 f2i_o = ctrl_i[2] ? {64{1'b1}} : (sign ? {{33{1'b1}}, 31'd0} : {31{1'b1}}); 
@@ -231,7 +245,7 @@ module conv (
                 f2i_sf_o[3] = 1;
                 f2i_sf_o[0] = 0;  
             end
-            else if (ctrl_i[1] && ((op_a_i[63:52] == 12'h41e && ctrl_i[2]) || (op_a_i[63:52] == 12'h41d && ~ctrl_i[2])) && (mantissa ==? 52'hffffffffffxxx) && (rm_i inside {3'd0, 3'd3, 3'd4})) begin
+            else if (ctrl_i[1] && ((op_a_i[63:52] == 12'h41e && ctrl_i[2]) || (op_a_i[63:52] == 12'h41d && ~ctrl_i[2])) && (mantissa_buffered ==? 52'hffffffffffxxx) && (rm_i inside {3'd0, 3'd3, 3'd4})) begin
                 f2i_o = ctrl_i[2] ? {64{1'b1}} : {31{1'b1}};
                 f2i_sf_o[3] = 1'b1;
                 f2i_sf_o[0] = 1'b0;
@@ -252,7 +266,7 @@ module conv (
                     f2i_sf_o[3] = 0;
                     f2i_sf_o[0] = 1;
                 end
-                else if (~addsub_out[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1])) begin
+                else if (~addsub_out_buffered[12] | rm_i == 3'b010 | (exp_in == 8'b01111110 & ~rm_i[0] & ~ctrl_i[1]) | (exp_in == 11'b01111111110 & ~|rm_i[1:0] & ctrl_i[1])) begin
                     f2i_sf_o[3] = 1;
                     f2i_sf_o[0] = 0;
                 end
@@ -266,7 +280,7 @@ module conv (
                 f2i_sf_o[0] = 0;
                 f2i_o ={{33{1'b1}}, 31'd0};
             end
-            else if ((addsub_out > (ctrl_i[2] ? 31: 30)) & ~addsub_out[12]) begin //overflow
+            else if ((addsub_out_buffered > (ctrl_i[2] ? 31: 30)) & ~addsub_out_buffered[12]) begin //overflow
                 f2i_sf_o[3] = 1;
                 f2i_sf_o[0] = 0;
                 f2i_o = ctrl_i[2] ? {64{1'b1}} : (sign ? {{33{1'b1}}, 31'd0} : {31{1'b1}});    
@@ -279,30 +293,30 @@ module conv (
     end    
 
     always_comb begin : EXP_ABS
-        exp_abs = ~addsub_out + 1;
+        exp_abs = ~addsub_out_buffered + 1;
         status_flags_buf[3] = 1'b0;
     end
 
     always_comb begin : ROUNDER_IN
-        if (addsub_out[12]) begin
+        if (addsub_out_buffered[12]) begin
             old_exp_i = 0;
             unrounded_i = (exp_abs < 52) ? {shift_out[105:83], 29'd0} : 0;
             grs_ff[2:1] = (exp_abs < 52) ? shift_out[82:81] : shifter_in[105:104];
             grs_ff[0] = (exp_abs < 52) ? |shift_out[80:0] : |shifter_in[103:0];
         end
-        else if (addsub_out == 0) begin
+        else if (addsub_out_buffered == 0) begin
             old_exp_i = 0;
             unrounded_i = {1'b1, op_a_i[51:30], 29'd0};
             grs_ff[2:1] = op_a_i[29:28];
             grs_ff[0] = |op_a_i[27:0];
         end
-        else if (|addsub_out[11:8] & ~(&op_a_i[62:52] & ~op_a_i[52])) begin
+        else if (|addsub_out_buffered[11:8] & ~(&op_a_i[62:52] & ~op_a_i[52])) begin
             old_exp_i = 8'b11111111;
             unrounded_i = 0;
             grs_ff = 3'b100;
        end
        else begin
-            old_exp_i = addsub_out[7:0];
+            old_exp_i = addsub_out_buffered[7:0];
             unrounded_i = {op_a_i[51-:23], 29'd0};
             grs_ff[2:1] = op_a_i[28:27];
             grs_ff[0] = |op_a_i[26:0];
@@ -373,7 +387,7 @@ module conv (
             spdp_sf_o[3] = op_a_i[51] ? 0 : 1;
         end
         else begin
-            spdp_o = {sign, addsub_out[10:0], op_a_i[51-:23], 29'd0};
+            spdp_o = {sign, addsub_out_buffered[10:0], op_a_i[51-:23], 29'd0};
             spdp_sf_o[3] = 0;
         end
     end
