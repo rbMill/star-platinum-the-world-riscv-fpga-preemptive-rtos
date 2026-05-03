@@ -395,13 +395,14 @@ C--------------------------------------------------------------------
 	long_long_to_str(II, string_buf);
 	send_string(string_buf);
 
+	timesec = (float) (finisec-startsec) / ((float) HZ);
+
 	send_string("\nDuration: ");
-	long_long_to_str(finisec-startsec, string_buf);
+	float_to_str(timesec, string_buf, 2);
 	send_string(string_buf);
 	send_string(" sec\n");
-
-	timesec = (float) (finisec-startsec) / (float) HZ;
 	KIPS = (100.0*LOOP*II)/timesec;
+
 	if (KIPS >= 1000.0){
 		// printf("C Converted Double Precision Whetstones: %.1f MIPS\n", KIPS/1000.0);
 		send_string("C Converted Double Precision Whetstones: ");
