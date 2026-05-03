@@ -91,6 +91,7 @@ module uni_fma_test;
                     .nv_o(dut_flags[3])
                     );
 
+    /*verilator tracing_off*/
     fpnew_top #(
         .Features       ( fpnew_pkg::RV64D          ),
         .Implementation ( fpnew_pkg::DEFAULT_NOREGS ),
@@ -109,7 +110,7 @@ module uni_fma_test;
         .status_o(ref_flags64),
         .out_valid_o(valid_o_64)
     );
-
+    
     fpnew_top #(
         .Features       ( fpnew_pkg::RV32F          ),
         .Implementation ( fpnew_pkg::DEFAULT_NOREGS ),
@@ -128,6 +129,7 @@ module uni_fma_test;
         .status_o(ref_flags32),
         .out_valid_o(valid_o_32)
     );
+    /*verilator tracing_on*/
 
     // Clock Generation
     initial begin
@@ -241,10 +243,11 @@ module uni_fma_test;
                     @(posedge clk);
                     
                     `ifdef SAMPLE
-                        cov.ctrl = 14;
-                        cov.rm   = 3'b011;
-                        cov.op_a = 64'h07d2377660000000;
-                        cov.op_b = 64'h002c1b2d00000000;
+                        cov.ctrl = 15;
+                        cov.rm   = 3'b010;
+                        cov.op_a = 64'h00032d32a0000000;
+                        cov.op_b = 64'h8000000080000000;
+                        cov.op_c = 64'h800fffffe0000000;
                     `else
                         void'(cov.randomize()); 
                     `endif

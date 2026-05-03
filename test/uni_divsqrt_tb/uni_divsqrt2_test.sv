@@ -17,6 +17,8 @@ module uni_divsqrt2_test;
     bit [ 4:0] flags_o;
     bit        valid_o;
 
+    event incorrect;
+
     // Reference Model Signals
     bit [2:0][63:0]         bin64_ops_i;
     fpnew_pkg::roundmode_e  rnd_mode_i;
@@ -288,6 +290,7 @@ module uni_divsqrt2_test;
                 assert(isCorrect) begin
                 end
                 else begin
+                    -> incorrect;
                     `ifdef MUL_SIM
                         $display("TEST FAILED");
                         $display("Time: %-t", $time());
