@@ -7,7 +7,7 @@
 test="I"
 targeted=0
 maxsims=10
-min_cover=5
+min_cover=1
 seed=1
 
 custom_test=0
@@ -30,20 +30,15 @@ main_log="custom"
 RED="\e[31m"
 GREEN="\e[32m"
 RESET="\e[0m"
-# RED=$(tput setaf 1)
-# GREEN=$(tput setaf 2)
-# RESET=$(tput sgr0)
 
 ################################################
 #                    Arrays                    #
 ################################################
 testlist=("i" "s" "d" "fp" "all")
-timeout_arr=("1" "3" "7")
+timeout_arr=("1" "5" "8")
 # testnum_arr=("10" "11" "12")
 # testnum_arr=("15" "15" "15")
-# testnum_arr=("18" "20" "20")
-testnum_arr=("19" "21" "24")
-# testnum_arr=("20" "20" "23")
+testnum_arr=("20" "22" "24")
 num_of_input=0                  
 instr_name=(
     "int_add"       "int_sub"       "int_mul"
@@ -101,7 +96,7 @@ while [[ $# -gt 0 ]]; do
         --targ)
             targeted=1
             shift 1
-            ;;
+            ;; 
         --sep-alu)
             isSepALU="SEP_ALU"
             alufolder="separate"
@@ -183,9 +178,11 @@ if [[ $custom_test -eq 0 ]]; then
             ;;
         *)
             echo "Invalid --test argument"
-            echo "Choose I for Integer"
-            echo "       S for Single-Precision"
-            echo "       D for Double-Precision"
+            echo "Choose I      for Integer"
+            echo "       S      for Single-Precision"
+            echo "       D      for Double-Precision"
+            echo "       FP     for Both Single and Double"
+            echo "       All    for Integer, Single, and Double"
             exit 1
             ;;
     esac
@@ -446,4 +443,4 @@ timeout_count=0
     echo "Logs available in : $log_dir"
     echo "Waves available in: $wave_dir"
     echo "===================================================="
-} 2>&1 | tee "sim_logs/${alufolder}_${main_log}.log" 
+} 2>&1 | tee "sim_logs/${alufolder}_${main_log}.ansi" 

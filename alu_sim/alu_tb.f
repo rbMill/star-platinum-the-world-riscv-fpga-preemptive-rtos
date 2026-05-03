@@ -222,7 +222,6 @@
 ../src/alu_operators/multiplier/wallace.sv
 ../src/alu_operators/multiplier/wallace78.sv
 ../src/alu_operators/op_grp3.sv
-../src/alu_operators/output_store.sv
 ../src/alu_operators/past_designs/aligner.sv
 ../src/alu_operators/past_designs/combuni_addsub.sv
 ../src/alu_operators/past_designs/int_comp.sv
