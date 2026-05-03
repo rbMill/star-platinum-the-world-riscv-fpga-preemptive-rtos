@@ -6,6 +6,7 @@ module sint_divrem_top #(
 )(
     input   logic        clk,
     input   logic        rst_n,
+    input   logic        ack_i,
     input   logic        valid_i,
     input   logic [31:0] opa_i,
     input   logic [31:0] opb_i,
@@ -17,12 +18,9 @@ module sint_divrem_top #(
     /* verilator hier_block */
 
     // SPECIAL OPERATION SIGNALS
-    logic [63:0] op_checker_result;
+    logic [31:0] op_checker_result;
     logic        op_checker_isSpecial;
-    logic        op_checker_isInvalidOp;
     logic        op_checker_intComp;
-    logic        op_checker_nv;
-    logic        op_checker_dz;
     logic        fsm_SpecialOrInvalidOp;
 
     // STATE SIGNALS
@@ -62,10 +60,6 @@ module sint_divrem_top #(
     rm_t            rm_DR;
     logic           sign_DR;
 
-    // ROUNDER OUTPUTS
-    logic [63:0] fp_o;
-    logic [ 2:0] rounder_flags;
-
     /*********************************************************************************
                             START OF SPECIAL OPERATION CHECKER
     *********************************************************************************/
@@ -89,7 +83,7 @@ module sint_divrem_top #(
 
 
     always_ff @( posedge clk ) begin    : UNI_DIVSQRT_STATE
-        if (!rst_n || !valid_i) begin
+        if (!rst_n || !valid_i || ack_i) begin
             state <= 0;
         end
         else begin
@@ -200,15 +194,47 @@ module sint_divrem_top #(
     **********************************************************************/
 
     /**********************************************************************
+                            START OF OUTPUT BUFFER
+    **********************************************************************/   
+
+    logic [31:0] result_reg;
+    logic        valid_o_reg;
+
+    always_ff @( posedge clk ) begin
+        if (~rst_n | ack_i) begin
+            valid_o_reg <= 0;
+        end
+        else if (valid_o) begin
+            valid_o_reg <= 1;
+        end
+    end
+
+    always_ff @( posedge clk ) begin
+        if (~rst_n | ack_i) begin
+            result_reg <= 0;
+        end
+        else if (valid_o) begin
+            result_reg <= out_o;
+        end
+    end
+
+    /**********************************************************************
+                              END OF OUTPUT BUFFER
+    **********************************************************************/   
+
+    /**********************************************************************
                             START OF OUTPUT LOGIC
     **********************************************************************/   
 
     always_comb begin   : OUTPUT_FINAL_VALID
-        valid_o = fsm_SpecialOrInvalidOp || quo_valid;
+        valid_o = valid_o_reg || fsm_SpecialOrInvalidOp || quo_valid;
     end
 
     always_comb begin   : OUTPUT_FINAL
-        if (fsm_SpecialOrInvalidOp) begin
+        if (valid_o_reg) begin
+            out_o = result_reg;
+        end
+        else if (fsm_SpecialOrInvalidOp) begin
             out_o = op_checker_result;
         end
         else begin
