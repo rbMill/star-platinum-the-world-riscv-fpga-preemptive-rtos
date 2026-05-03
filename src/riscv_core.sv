@@ -219,29 +219,45 @@ module riscv_core #(
         misalign_store = pma_excpt_type.misalign_store;
     end
 
-    // always_comb begin : misalign_jump_update
-    //     misalign_jump = ex_pc_src && ex_pc_target[1:0];
-    // end
 
 
-    // always_comb begin : misalign_load_update
-    //     casez (ex_memsize)
-    //         3'bz00 : misalign_load = 1'b0;
-    //         3'bz01 : misalign_load = ex_memload &  ex_alu_result[0];
-    //         3'bz1z : misalign_load = ex_memload & |ex_alu_result[1:0];
-    //         default: misalign_load = 1'bX;
-    //     endcase
-    // end
+    // Performance counters
+    (* noprune *) logic [63:0]  cycles_ls;
+    (* noprune *) logic [63:0]  count_ls;
+    (* noprune *) logic [63:0]  count_jump;
+    (* noprune *) logic [63:0]  count_other;
 
 
-    // always_comb begin : misalign_store_update
-    //     casez (ex_memsize)
-    //         3'bz00 : misalign_store = 1'b0;
-    //         3'bz01 : misalign_store = ex_memstore &  ex_alu_result[0];
-    //         3'bz1z : misalign_store = ex_memstore & |ex_alu_result[1:0];
-    //         default: misalign_store = 1'bX;
-    //     endcase
-    // end
+    always_ff @( posedge clock ) begin : cycles_ls_update
+        if (~reset_n)
+            cycles_ls <= '0;
+        else if (mm_memload | mm_memstore)
+            cycles_ls <= cycles_ls + 1'b1;
+    end
+
+
+    always_ff @( posedge clock ) begin : count_ls_update
+        if (~reset_n)
+            count_ls <= '0;
+        else if ((mm_memload | mm_memstore) & ~mm_stall)
+            count_ls <= count_ls + 1'b1;
+    end
+
+
+    always_ff @( posedge clock ) begin : count_jump_update
+        if (~reset_n)
+            count_jump <= '0;
+        else if (ex_pc_src & ~mm_stall)
+            count_jump <= count_jump + 1'b1;
+    end
+
+
+    always_ff @( posedge clock ) begin : count_other_update
+        if (~reset_n)
+            count_other <= '0;
+        else if (~(mm_memload | mm_memstore | ex_pc_src) & ~mm_stall)
+            count_other <= count_other + 1'b1;
+    end
     
     
 endmodule
