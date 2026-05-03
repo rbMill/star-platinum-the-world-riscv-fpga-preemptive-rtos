@@ -71,31 +71,31 @@ module op_grp3 (
             conv_valid_i = 1'b0;
             out_o = sign_inj_o;
             flags_o = {sign_inj_nv_o, 4'd0};
-            valid_o = 1'b1;
+            valid_o = valid_i;
         end
         else if ((ctrl_i[4:3] ==? 2'b0x && (ctrl_i[2:0] inside {3'h0, 3'h1, 3'h2})) || (ctrl_i ==? 5'b101xx)) begin
             conv_valid_i = 1'b0;
             out_o = comp_o;
             flags_o = {comp_nv_o, 4'd0};
-            valid_o = 1'b1;
+            valid_o = valid_i;
         end
         else if (ctrl_i ==? 5'b1001x) begin
             conv_valid_i = 1'b0;
             out_o = classify_o;
             flags_o = 5'd0;
-            valid_o = 1'b1;
+            valid_o = valid_i;
         end
         else if (ctrl_i ==? 5'b0x011) begin
             conv_valid_i = 1'b0;
             out_o = opa_i;
             flags_o = 5'd0;
-            valid_o = 1'b1;
+            valid_o = valid_i;
         end
         else begin
             conv_valid_i = 1'b0;
             out_o = 0;
             flags_o = 0;
-            valid_o = 1'b1;
+            valid_o = 0;
         end 
     end
     

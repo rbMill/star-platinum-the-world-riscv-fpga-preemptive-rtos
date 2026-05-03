@@ -108,7 +108,7 @@ module alu_mem #(
             valid_input_o <= 0;
         end
         else begin
-            valid_input_o <= ~alu_valid_out_i;
+            valid_input_o <= ~ack_i;
         end
     end
 
