@@ -120,7 +120,7 @@ module uni_mul # (
     logic        overflow_buf, underflow_buf, inexact_buf;
     rounder round ( .sign_i(out_sign_fp),
                     .isDouble_i(ctrl_i[1]),
-                    .rm_i(rm_i),
+                    .rm_i(rm_t'(rm_i)),
                     .grs_i(grs_bits),
                     .unrounded_i(normalized),
                     .old_exp_i(final_exp),
