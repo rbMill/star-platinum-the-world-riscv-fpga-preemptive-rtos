@@ -222,42 +222,42 @@ module riscv_core #(
 
 
     // Performance counters
-    (* noprune *) logic [63:0]  cycles_ls;
-    (* noprune *) logic [63:0]  count_ls;
-    (* noprune *) logic [63:0]  count_jump;
-    (* noprune *) logic [63:0]  count_other;
+    // (* noprune *) logic [63:0]  cycles_ls;
+    // (* noprune *) logic [63:0]  count_ls;
+    // (* noprune *) logic [63:0]  count_jump;
+    // (* noprune *) logic [63:0]  count_other;
 
 
-    always_ff @( posedge clock ) begin : cycles_ls_update
-        if (~reset_n)
-            cycles_ls <= '0;
-        else if (mm_memload | mm_memstore)
-            cycles_ls <= cycles_ls + 1'b1;
-    end
+    // always_ff @( posedge clock ) begin : cycles_ls_update
+    //     if (~reset_n)
+    //         cycles_ls <= '0;
+    //     else if (mm_memload | mm_memstore)
+    //         cycles_ls <= cycles_ls + 1'b1;
+    // end
 
 
-    always_ff @( posedge clock ) begin : count_ls_update
-        if (~reset_n)
-            count_ls <= '0;
-        else if ((mm_memload | mm_memstore) & ~mm_stall)
-            count_ls <= count_ls + 1'b1;
-    end
+    // always_ff @( posedge clock ) begin : count_ls_update
+    //     if (~reset_n)
+    //         count_ls <= '0;
+    //     else if ((mm_memload | mm_memstore) & ~mm_stall)
+    //         count_ls <= count_ls + 1'b1;
+    // end
 
 
-    always_ff @( posedge clock ) begin : count_jump_update
-        if (~reset_n)
-            count_jump <= '0;
-        else if (ex_pc_src & ~mm_stall)
-            count_jump <= count_jump + 1'b1;
-    end
+    // always_ff @( posedge clock ) begin : count_jump_update
+    //     if (~reset_n)
+    //         count_jump <= '0;
+    //     else if (ex_pc_src & ~mm_stall)
+    //         count_jump <= count_jump + 1'b1;
+    // end
 
 
-    always_ff @( posedge clock ) begin : count_other_update
-        if (~reset_n)
-            count_other <= '0;
-        else if (~(mm_memload | mm_memstore | ex_pc_src) & ~mm_stall)
-            count_other <= count_other + 1'b1;
-    end
+    // always_ff @( posedge clock ) begin : count_other_update
+    //     if (~reset_n)
+    //         count_other <= '0;
+    //     else if (~(mm_memload | mm_memstore | ex_pc_src) & ~mm_stall)
+    //         count_other <= count_other + 1'b1;
+    // end
     
     
 endmodule
