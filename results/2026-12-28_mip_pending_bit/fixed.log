@@ -1,0 +1,4 @@
+ok:   after reset: MTIP=0
+ok:   timer output high: MTIP=1
+ok:   5 cycles after timer output goes low: MTIP=0
+PASS

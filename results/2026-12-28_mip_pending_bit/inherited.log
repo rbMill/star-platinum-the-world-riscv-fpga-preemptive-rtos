@@ -1,0 +1,4 @@
+ok:   after reset: MTIP=0
+ok:   timer output high: MTIP=1
+FAIL: 5 cycles after timer output goes low: MTIP=1, expected 0
+RESULT: 1 check(s) failed

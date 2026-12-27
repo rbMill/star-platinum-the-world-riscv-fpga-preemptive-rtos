@@ -1,27 +1,84 @@
-testbuild
-testbuild/*
-**.out
-**.vvp
-**.vp
-**.vcd
-**.txt
-uvm_**
-**.drawio.svg
+# Vivado output (rebuilt from source)
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+.Xil/
+*.jou
+*.str
+vivado*.log
+vivado_pid*
+webtalk*
+*.bit
+*.bin
+*.mcs
+*.prm
+*.ltx
+*.dcp
+
+# Simulation
 obj_dir/
-**.bak
-coverage**
+sim_build/
+testbuild/
+xsim.dir/
+xvlog.*
+xelab.*
+*.vcd
+*.fst
+*.vvp
+*.wdb
+*.pb
+
+# Inherited simulation output
+test_run/
+sim_logs/
+*.out
+*.vp
+*.gtkw
+*.surf.ron
+coverage*
 profile.vlt
-sim_logs
-.bender
-**.gtkw
+uvm_*
 flags.f
+.bender/
 Bender.lock
 Bender.local
-bash_*
-args
-test_run
-sim_build
-**.fst
-.gitmodules
-**.surf.ron
-src/fpga_wreg
+src/fpga_wreg/
+
+# RISCOF
+riscof_work/
+
+# Compiled programs
+*.o
+*.d
+*.elf
+*.a
+*.map
+*.hex
+*.gch
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and systems
+.vscode/
+*.swp
+*~
+*.bak
+*.bkp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Evidence is always kept
+!results/**/*.log
+!results/**/*.vcd

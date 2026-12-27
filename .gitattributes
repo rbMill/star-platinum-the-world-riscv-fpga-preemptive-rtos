@@ -1,0 +1,10 @@
+# Inherited files are left exactly as they are.
+# Only our own folders are kept on Linux line endings.
+rtl/**  text=auto eol=lf
+sw/**   text=auto eol=lf
+tb/**   text=auto eol=lf
+fpga/** text=auto eol=lf
+
+*.sv  linguist-language=SystemVerilog
+*.svh linguist-language=SystemVerilog
+cvfpu/** linguist-vendored
