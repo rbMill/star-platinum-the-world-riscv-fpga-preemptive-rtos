@@ -185,7 +185,7 @@ module riscv_core #(
         .*,
         .ex_fp_mode (ex_fp_mode_rs2 | ex_fp_store),
         .flags_in   (fpu_flags),
-        .csr_active (ex_csr_active),
+        .csr_active (ex_csr_active & ~trap_trig),   // a cancelled instruction must not write
         .csr_op     (ex_csr_op),
         .csr_in     (ex_csr_in),
         .csr_addr   (ex_csr_addr),
