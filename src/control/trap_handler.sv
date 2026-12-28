@@ -173,7 +173,7 @@ module trap_handler (
         else if (pma_excpt_type.store_accfault)
             trap_pc <= ex_pc;
         else if (global_enable & (|intr_triggered))
-            trap_pc <= ex_pc_next;
+            trap_pc <= ex_pc;
         else
             trap_pc <= 32'bX;
     end
