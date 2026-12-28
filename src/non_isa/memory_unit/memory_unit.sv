@@ -68,7 +68,7 @@ module memory_unit #(
 
 
     always_comb begin : load_data_set
-        load_data = (ex_atomic & ~|ex_atomic_op) ? {63'b0, atomic_fail} : load_block_data;
+        load_data = (atomic & store_enable_buffer) ? {63'b0, atomic_fail} : load_block_data;     // sc.w returns 0 or 1
     end
 
     always_comb begin : ready_update

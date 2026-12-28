@@ -39,6 +39,7 @@ module store_buffer #(
         .start_address  (address),
         .length         (length),
         .size           (wsize),
+        .atomic         (atomic),
         .atomic_fail    (atomic_fail),
         .store_enable   (store_enable),
         .store_data     (next_data),

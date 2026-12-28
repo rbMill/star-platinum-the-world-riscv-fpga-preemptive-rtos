@@ -189,7 +189,7 @@ module control (
 
 
     always_comb begin : int_store_update
-        id_int_store = (opcode ==? 7'b0z10011) || int_load || (opcode == 7'b1101111) || ((opcode == 7'b1100111) && (funct3 == 3'b000)) || (opcode ==? 7'b0z10111) || id_csr_active || fp_cmpr || f2i_conv || fp_classify || f2i_move;
+        id_int_store = (opcode ==? 7'b0z10011) || int_load || (opcode == 7'b1101111) || ((opcode == 7'b1100111) && (funct3 == 3'b000)) || (opcode ==? 7'b0z10111) || id_csr_active || fp_cmpr || f2i_conv || fp_classify || f2i_move || id_atomic;
     end
 
     // TO-DO: Store FP to reg signal

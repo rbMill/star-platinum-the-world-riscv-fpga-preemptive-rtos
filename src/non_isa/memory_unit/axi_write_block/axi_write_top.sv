@@ -22,7 +22,7 @@ module axi_write_top #(
     output  logic                           store_done,
     input   logic                           store_ack,
 
-    output  logic                           atomic,
+    input   logic                           atomic,
     output  logic                           atomic_fail,
 
     output  logic   [  AXI_ID_WIDTH-1:0]    axi_awid,

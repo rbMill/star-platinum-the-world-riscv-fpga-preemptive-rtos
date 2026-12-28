@@ -158,7 +158,8 @@ module execute_top (
     );
 
 
-    assign mem_dependency = mm_memload & ((ex_fwd_sel1 == 2'b01) | (ex_fwd_sel2 == 2'b01) | (ex_fwd_sel3 == 2'b01));
+    assign mem_dependency = (mm_memload | (mm_memstore & mm_int_store)) &     // the second part is sc.w
+                            ((ex_fwd_sel1 == 2'b01) | (ex_fwd_sel2 == 2'b01) | (ex_fwd_sel3 == 2'b01));
     assign pc_target = fwd_pc_op + ex_imm_ext[31:0];
     assign ex_pc_target = {pc_target[31:1], 1'b0};
     assign ex_pc_src = ex_jump | (ex_branch & |ex_alu_result);
