@@ -1,0 +1,70 @@
+set_property top tb_logic_op [get_filesets sim_1]
+set_property top_lib xil_defaultlib [get_filesets sim_1]
+launch_simulation
+Command: launch_simulation 
+INFO: [Vivado 12-25911] Executing simulation for 'XSim' simulator
+INFO: [Vivado 12-28535] Process started - Mon Dec 28 15:13:49 2026
+
+INFO: [Vivado 12-12493] Simulation top is 'tb_logic_op'
+INFO: [Vivado 12-5682] Launching behavioral simulation in '<vivado-project>/RISC_V_TEST.sim/sim_1/behav/xsim'
+INFO: [SIM-utils-51] Simulation object is 'sim_1'
+INFO: [SIM-utils-72] Using boost library from '<vivado>/tps/boost_1_72_0'
+INFO: [SIM-utils-54] Inspecting design source files for 'tb_logic_op' in fileset 'sim_1'...
+INFO: [USF-XSim-97] Finding global include files...
+INFO: [USF-XSim-98] Fetching design files from 'sim_1'...
+INFO: [USF-XSim-2] XSim::Compile design
+INFO: [USF-XSim-61] Executing 'COMPILE and ANALYZE' step in '<vivado-project>/RISC_V_TEST.sim/sim_1/behav/xsim'
+"xvlog --incr --relax -L uvm -prj tb_logic_op_vlog.prj"
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "<baseline>/src/alu_operators/b_shift.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module b_shift
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "<baseline>/src/alu_operators/logic_op.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module logic_op
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "<vivado-project>/RISC_V_TEST.srcs/sources_1/new/tb_logic_op.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module tb_logic_op
+INFO: [VRFC 10-2263] Analyzing Verilog file "<vivado-project>/RISC_V_TEST.sim/sim_1/behav/xsim/glbl.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module glbl
+INFO: [USF-XSim-69] 'compile' step finished in '2' seconds
+INFO: [USF-XSim-3] XSim::Elaborate design
+INFO: [USF-XSim-61] Executing 'ELABORATE' step in '<vivado-project>/RISC_V_TEST.sim/sim_1/behav/xsim'
+"xelab --incr --debug typical --relax --mt 2 -L xil_defaultlib -L uvm -L unisims_ver -L unimacro_ver -L secureip --snapshot tb_logic_op_behav xil_defaultlib.tb_logic_op xil_defaultlib.glbl -log elaborate.log"
+Vivado Simulator v2025.2
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: <vivado>/bin/unwrapped/win64.o/xelab.exe --incr --debug typical --relax --mt 2 -L xil_defaultlib -L uvm -L unisims_ver -L unimacro_ver -L secureip --snapshot tb_logic_op_behav xil_defaultlib.tb_logic_op xil_defaultlib.glbl -log elaborate.log 
+Using 2 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module xil_defaultlib.b_shift_default
+Compiling module xil_defaultlib.logic_op
+Compiling module xil_defaultlib.tb_logic_op
+Compiling module xil_defaultlib.glbl
+Built simulation snapshot tb_logic_op_behav
+run_program: Time (s): cpu = 00:00:01 ; elapsed = 00:00:08 . Memory (MB): peak = 2140.117 ; gain = 8.336
+INFO: [USF-XSim-69] 'elaborate' step finished in '8' seconds
+INFO: [USF-XSim-4] XSim::Simulate design
+INFO: [USF-XSim-61] Executing 'SIMULATE' step in '<vivado-project>/RISC_V_TEST.sim/sim_1/behav/xsim'
+INFO: [USF-XSim-98] *** Running xsim
+   with args "tb_logic_op_behav -key {Behavioral:sim_1:Functional:tb_logic_op} -tclbatch {tb_logic_op.tcl} -log {simulate.log}"
+INFO: [USF-XSim-8] Loading simulator feature
+Time resolution is 1 ps
+source tb_logic_op.tcl
+# set curr_wave [current_wave_config]
+# if { [string length $curr_wave] == 0 } {
+#   if { [llength [get_objects]] > 0} {
+#     add_wave /
+#     set_property needs_save false [current_wave_config]
+#   } else {
+#      send_msg_id Add_Wave-1 WARNING "No top level signals found. Simulator will start without a wave window. If you want to open a wave window go to 'File->New Waveform Configuration' or type 'create_wave_config' in the TCL console."
+#   }
+# }
+# run 1000ns
+INFO: [USF-XSim-96] XSim completed. Design snapshot 'tb_logic_op_behav' loaded.
+INFO: [USF-XSim-97] XSim simulation ran for 1000ns
+launch_simulation: Time (s): cpu = 00:00:08 ; elapsed = 00:00:15 . Memory (MB): peak = 2148.945 ; gain = 25.543
+run all
+PASS: 12057 checks, 0 errors
+$finish called at time : 120570 ns : File "<vivado-project>/RISC_V_TEST.srcs/sources_1/new/tb_logic_op.sv" Line 77
