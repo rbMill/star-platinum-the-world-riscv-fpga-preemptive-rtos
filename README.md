@@ -40,7 +40,8 @@ The exact minimum operating system is awaiting written approval from the project
 | Item | State | Evidence |
 | --- | --- | --- |
 | Original core passes RISCOF | Reported by the original authors: 1,115 passed, 0 failed | [Report](riscof/reports/all_report.html) in the inherited files. Not yet repeated by us |
-| Timer-pending bit clears correctly | **Fails in the inherited code** | [`results/2026-12-28_mip_pending_bit`](results/2026-12-28_mip_pending_bit) |
+| Timer-pending bit clears correctly | Failed in the inherited code. **Fixed**, and passes the block test in simulation | [Before and after in Vivado](results/2026-12-28_mip_pending_bit_vivado), [first finding in Verilator](results/2026-12-28_mip_pending_bit) |
+| Logic and shift block (`logic_op`) gives correct results | **Proven** in simulation: 12,057 checks, 0 errors | [Vivado](results/2026-12-28_logic_op_vivado) |
 | Original core runs in our simulation | Planned | |
 | Core fits and meets timing on our board | Planned | |
 | Timer interrupt and return | Planned | |
