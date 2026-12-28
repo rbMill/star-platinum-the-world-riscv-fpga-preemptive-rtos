@@ -3,6 +3,7 @@ module trap_handler (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           ex_stall,
+    input   logic           ex_ready,      // all results that execute waits for have arrived
     input   logic           global_enable,
     input   logic           ex_valid,
     input   logic   [ 1:0]  machine_state,
@@ -54,7 +55,7 @@ module trap_handler (
     always_ff @( posedge clock ) begin : trap_number_update
         if (~reset_n)
             trap_number <= 32'b0;
-        else if (intr_pending)      // first: while a load is waiting, a false exception can appear here
+        else if (intr_pending)
             trap_number <= {1'b1, 26'b0, intr_number};
         else if (pma_excpt_type.instr_accfault)
             trap_number <= 32'h1;
@@ -142,7 +143,7 @@ module trap_handler (
             trap_confirm <= 1'b0;
         else if (~ex_stall)
             trap_confirm <= 1'b0;
-        else if (trap_pending)
+        else if (trap_pending & ex_ready)
             trap_confirm <= 1'b1;
     end
     

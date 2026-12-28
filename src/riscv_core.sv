@@ -138,6 +138,7 @@ module riscv_core #(
     logic   [31:0]  trap_number;
     logic   [31:0]  trap_pc;
     logic   [31:0]  trap_value;
+    logic           ex_ready;
     logic           mode_vector;
 
     // PMA Signals
@@ -180,6 +181,8 @@ module riscv_core #(
     forwarding_unit fwd_unit    (.*);
     hazard_unit     hzd_unit    (.*);
     trap_handler    trp_hndl    (.*);
+
+    assign ex_ready = if_done & mm_done & alu_done;
 
     csr rvcsr (
         .*,
