@@ -32,10 +32,12 @@ module trap_handler (
 
     logic [31:0] intr_triggered;
     logic [ 4:0] intr_number;
+    logic        intr_pending;
 
     always_comb begin : exception_trig_update
         intr_triggered = mie_csr & mip_csr;
-        trap_pending = invalid_instr | pma_exception | invalid_csr_write | ecall_trig | ebreak_trig | (global_enable & ex_valid & |intr_triggered);
+        intr_pending = global_enable & ex_valid & (|intr_triggered);
+        trap_pending = invalid_instr | pma_exception | invalid_csr_write | ecall_trig | ebreak_trig | intr_pending;
         trap_trig = trap_pending & trap_confirm;
     end
 
@@ -51,6 +53,8 @@ module trap_handler (
     always_ff @( posedge clock ) begin : trap_number_update
         if (~reset_n)
             trap_number <= 32'b0;
+        else if (intr_pending)      // first: while a load is waiting, a false exception can appear here
+            trap_number <= {1'b1, 26'b0, intr_number};
         else if (pma_excpt_type.instr_accfault)
             trap_number <= 32'h1;
         else if (pma_excpt_type.misalign_jump)
@@ -71,44 +75,6 @@ module trap_handler (
             trap_number <= 32'h5;
         else if (pma_excpt_type.store_accfault)
             trap_number <= 32'h7;
-        else if (global_enable & ex_valid & (|intr_triggered)) begin
-            trap_number <= {1'b1, 26'b0, intr_number};
-            // priority case (1'b1)
-            //     intr_triggered[ 0]: trap_number <= {1'b1, 26'b0, 5'h00};
-            //     intr_triggered[ 1]: trap_number <= {1'b1, 26'b0, 5'h01};
-            //     intr_triggered[ 2]: trap_number <= {1'b1, 26'b0, 5'h02};
-            //     intr_triggered[ 3]: trap_number <= {1'b1, 26'b0, 5'h03};
-            //     intr_triggered[ 4]: trap_number <= {1'b1, 26'b0, 5'h04};
-            //     intr_triggered[ 5]: trap_number <= {1'b1, 26'b0, 5'h05};
-            //     intr_triggered[ 6]: trap_number <= {1'b1, 26'b0, 5'h06};
-            //     intr_triggered[ 7]: trap_number <= {1'b1, 26'b0, 5'h07};
-            //     intr_triggered[ 8]: trap_number <= {1'b1, 26'b0, 5'h08};
-            //     intr_triggered[ 9]: trap_number <= {1'b1, 26'b0, 5'h09};
-            //     intr_triggered[10]: trap_number <= {1'b1, 26'b0, 5'h0A};
-            //     intr_triggered[11]: trap_number <= {1'b1, 26'b0, 5'h0B};
-            //     intr_triggered[12]: trap_number <= {1'b1, 26'b0, 5'h0C};
-            //     intr_triggered[13]: trap_number <= {1'b1, 26'b0, 5'h0D};
-            //     intr_triggered[14]: trap_number <= {1'b1, 26'b0, 5'h0E};
-            //     intr_triggered[15]: trap_number <= {1'b1, 26'b0, 5'h0F};
-            //     intr_triggered[16]: trap_number <= {1'b1, 26'b0, 5'h10};
-            //     intr_triggered[17]: trap_number <= {1'b1, 26'b0, 5'h11};
-            //     intr_triggered[18]: trap_number <= {1'b1, 26'b0, 5'h12};
-            //     intr_triggered[19]: trap_number <= {1'b1, 26'b0, 5'h13};
-            //     intr_triggered[20]: trap_number <= {1'b1, 26'b0, 5'h14};
-            //     intr_triggered[21]: trap_number <= {1'b1, 26'b0, 5'h15};
-            //     intr_triggered[22]: trap_number <= {1'b1, 26'b0, 5'h16};
-            //     intr_triggered[23]: trap_number <= {1'b1, 26'b0, 5'h17};
-            //     intr_triggered[24]: trap_number <= {1'b1, 26'b0, 5'h18};
-            //     intr_triggered[25]: trap_number <= {1'b1, 26'b0, 5'h19};
-            //     intr_triggered[26]: trap_number <= {1'b1, 26'b0, 5'h1A};
-            //     intr_triggered[27]: trap_number <= {1'b1, 26'b0, 5'h1B};
-            //     intr_triggered[28]: trap_number <= {1'b1, 26'b0, 5'h1C};
-            //     intr_triggered[29]: trap_number <= {1'b1, 26'b0, 5'h1D};
-            //     intr_triggered[30]: trap_number <= {1'b1, 26'b0, 5'h1E};
-            //     intr_triggered[31]: trap_number <= {1'b1, 26'b0, 5'h1F};
-            //     default: trap_number <= 32'bX;
-            // endcase
-        end
         else
             trap_number <= 32'b0;
     end
@@ -117,6 +83,8 @@ module trap_handler (
     always_ff @( posedge clock ) begin : trap_pc_update
         if (~reset_n)
             trap_pc <= 32'b0;
+        else if (intr_pending)
+            trap_pc <= ex_pc;
         else if (pma_excpt_type.instr_accfault)
             trap_pc <= ex_pc_src ? ex_pc_target : ex_pc_next;
         else if (pma_excpt_type.misalign_jump)
@@ -137,8 +105,6 @@ module trap_handler (
             trap_pc <= ex_pc;
         else if (pma_excpt_type.store_accfault)
             trap_pc <= ex_pc;
-        else if (global_enable & ex_valid & (|intr_triggered))
-            trap_pc <= ex_pc;
         else
             trap_pc <= 32'bX;
     end
@@ -146,6 +112,8 @@ module trap_handler (
 
     always_ff @( posedge clock ) begin : trap_value_update
         if (~reset_n)
+            trap_value <= 32'b0;
+        else if (intr_pending)
             trap_value <= 32'b0;
         else if (pma_excpt_type.instr_accfault)
             trap_value <= ex_pc_src ? ex_pc_target : ex_pc_next;
