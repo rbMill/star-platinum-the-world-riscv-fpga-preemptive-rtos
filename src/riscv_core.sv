@@ -155,6 +155,7 @@ module riscv_core #(
 
     logic   [ 4:0]  fpu_flags;
     logic           fp_disabled;
+    logic           fp_illegal;
 
 
     // Pipeline stages top blocks
@@ -180,7 +181,10 @@ module riscv_core #(
 
     forwarding_unit fwd_unit    (.*);
     hazard_unit     hzd_unit    (.*);
-    trap_handler    trp_hndl    (.*);
+    trap_handler    trp_hndl    (.*, .invalid_instr (invalid_instr | fp_illegal));
+
+    // Any floating-point instruction is illegal while mstatus.FS is off
+    assign fp_illegal = fp_disabled & (ex_fp_mode_rs1 | ex_fp_mode_rs2 | ex_fp_store);
 
     assign ex_ready = if_done & mm_done & alu_done;
 

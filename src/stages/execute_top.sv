@@ -71,7 +71,7 @@ module execute_top (
     alu_top alu (
         .clk        (clock),
         .rst_n      (reset_n),
-        .fpdisable_i(fp_disabled),
+        .fpdisable_i(1'b0),              // the trap handler stops these instructions
         .valid_i    (mm_done | ~mem_dependency),
         .ack_i      (~mm_stall),
         .opa_i      (ex_fwd_op1),
