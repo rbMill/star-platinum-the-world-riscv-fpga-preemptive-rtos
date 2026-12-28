@@ -1,16 +1,4 @@
-# Runs both interrupt tests in Vivado, one after the other.
-#
-# In Vivado: Tools > Run Tcl Script..., then pick this file. It can be run again at any time.
-#
-#   1. Makes the project riscv_core_sim in Documents/Vivado, or opens it if it exists.
-#   2. Adds the processor files from this repository. Nothing is copied.
-#   3. Runs tb_trap_handler, then tb_core_timer.
-#   4. Saves both logs in the project folder.
-
-set repo [file normalize [file join [file dirname [info script]] ..]]
-set home [expr {[info exists ::env(USERPROFILE)] ? $::env(USERPROFILE) : $::env(HOME)}]
-set proj [file normalize [file join $home Documents Vivado riscv_core_sim]]
-
+# The processor files, shared by the scripts in this folder. Packages come first.
 set sources {
     include/typedefs.sv
     src/control/excpt_typedefs.sv
@@ -123,41 +111,3 @@ set sources {
     src/stages/writeback_top.sv
     src/alu_operators/past_designs/normalizer.sv
 }
-set tests {
-    tb/tb_trap_handler.sv
-    tb/core/axi_memory.sv
-    tb/core/tb_core_timer.sv
-    tb/core/core_timer.mem
-}
-
-# Use the project again if it exists. The files are links, so it always has the latest code.
-set open_name [current_project -quiet]
-if {$open_name eq "riscv_core_sim"} {
-    catch { close_sim -force -quiet }
-} elseif {$open_name ne ""} {
-    error "Close the project $open_name first, then run this script again."
-} elseif {[file exists [file join $proj riscv_core_sim.xpr]]} {
-    open_project [file join $proj riscv_core_sim.xpr]
-} else {
-    create_project riscv_core_sim $proj -part xc7a200tfbg484-2
-    set source_paths {}
-    set test_paths   {}
-    foreach f $sources { lappend source_paths [file join $repo $f] }
-    foreach f $tests   { lappend test_paths   [file join $repo $f] }
-    add_files -norecurse -fileset sources_1 $source_paths
-    add_files -norecurse -fileset sim_1     $test_paths
-}
-
-set_property top riscv_core [get_filesets sources_1]
-set_property -name {xsim.simulate.runtime} -value {0ns} -objects [get_filesets sim_1]
-
-foreach test {tb_trap_handler tb_core_timer} {
-    set_property top $test [get_filesets sim_1]
-    update_compile_order -fileset sim_1
-    launch_simulation
-    run all
-    if {$test eq "tb_trap_handler"} { close_sim }
-    set log [file join $proj riscv_core_sim.sim sim_1 behav xsim simulate.log]
-    if {[file exists $log]} { file copy -force $log [file join $proj $test.log] }
-}
-puts "Done. The logs are in $proj"
