@@ -99,6 +99,10 @@ module inst_cache #(
     endgenerate
 
 
+    // These must be separate: comb_set reads tag_match, which depends on prefix.
+    assign prefix = pc_addr[31:$clog2(WORD_PER_LINE*4)];
+    assign index  = pc_addr[$clog2(WORD_PER_LINE*4)-1:2];
+
     always_comb begin : comb_set
         active_match = active & tag_match;
 
@@ -110,8 +114,6 @@ module inst_cache #(
             end
         end
 
-        prefix = pc_addr[31:$clog2(WORD_PER_LINE*4)];
-        index = pc_addr[$clog2(WORD_PER_LINE*4)-1:2];
         if_done = |active_match;
         match_middle = ~((matched_line == most_recent)| (matched_line == least_recent));
     end
