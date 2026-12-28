@@ -1,0 +1,12 @@
+result 0 = 00000000
+result 1 = 00000000
+result 2 = 00000000
+result 3 = 00000000
+result 4 = 00000000
+result 5 = 00000000
+result 6 = 00000000
+result 7 = 00000000
+result 8 = 00000000
+result 9 = 00000000
+FAIL: the program does not work even without interrupts
+$finish called at time : 80040 ns : File "C:/Users/REIMILLANO/Documents/GitHub/star-platinum-the-world-riscv-fpga-preemptive-rtos/tb/core/tb_core_timer.sv" Line 85

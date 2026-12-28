@@ -1,0 +1,34 @@
+Time resolution is 1 ps
+-- Exceptions
+ok   t=120000 ecall          , trap taken: 00000001
+ok   t=120000 ecall          , cause     : 0000000b
+ok   t=120000 ecall          , saved PC  : 00000100
+ok   t=200000 ebreak         , trap taken: 00000001
+ok   t=200000 ebreak         , cause     : 00000003
+ok   t=200000 ebreak         , saved PC  : 00000100
+ok   t=280000 invalid instr  , trap taken: 00000001
+ok   t=280000 invalid instr  , cause     : 00000002
+ok   t=280000 invalid instr  , saved PC  : 00000100
+-- Interrupts that must be ignored
+ok   t=440000 global off     , no trap   : 00000000
+ok   t=600000 timer not in mie, no trap   : 00000000
+ok   t=760000 nothing pending, no trap   : 00000000
+ok   t=920000 execute empty  , no trap   : 00000000
+-- Interrupts that must be taken
+ok   t=1000000 timer          , trap taken: 00000001
+ok   t=1000000 timer          , cause     : 80000007
+ok   t=1000000 timer          , saved PC  : 00000100
+ok   t=1080000 software       , trap taken: 00000001
+ok   t=1080000 software       , cause     : 80000003
+ok   t=1080000 software       , saved PC  : 00000100
+ok   t=1160000 software+timer , trap taken: 00000001
+ok   t=1160000 software+timer , cause     : 80000003
+ok   t=1160000 software+timer , saved PC  : 00000100
+ok   t=1240000 UART           , trap taken: 00000001
+ok   t=1240000 UART           , cause     : 80000010
+ok   t=1240000 UART           , saved PC  : 00000100
+ok   t=1320000 timer+ecall    , trap taken: 00000001
+ok   t=1320000 timer+ecall    , cause     : 80000007
+ok   t=1320000 timer+ecall    , saved PC  : 00000100
+PASS: 28 checks, 0 errors
+$finish called at time : 1380 ns : File "C:/Users/REIMILLANO/Documents/GitHub/star-platinum-the-world-riscv-fpga-preemptive-rtos/tb/tb_trap_handler.sv" Line 102
