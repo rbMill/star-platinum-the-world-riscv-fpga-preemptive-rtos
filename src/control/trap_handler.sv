@@ -38,49 +38,13 @@ module trap_handler (
         trap_trig = trap_pending & trap_confirm;
     end
 
+    // The lowest pending bit wins: software (3), then timer (7), then UART (16).
     always_comb begin : intr_selection
-        logic [15:0] intr_bit_0;
-        logic [ 7:0] intr_bit_1;
-        logic [ 3:0] intr_bit_2;
-        logic [ 1:0] intr_bit_3;
-        logic        intr_bit_4;
-
-        logic [ 1:0] temp_intr_1 [0:7];
-        logic [ 2:0] temp_intr_2 [0:3];
-        logic [ 3:0] temp_intr_3 [0:1];
-
-
-        for (int i = 0; i < 16; i++) begin
-            intr_bit_0[i] = ~intr_triggered[2*i] & intr_triggered[2*i+1]; 
+        intr_number = 5'd0;
+        for (int i = 31; i >= 0; i--) begin
+            if (intr_triggered[i])
+                intr_number = 5'(i);
         end
-
-        for (int i = 0; i < 8; i++) begin
-            intr_bit_1[i] = ~intr_bit_0[2*i] & intr_bit_0[2*i+1]; 
-        end
-
-        for (int i = 0; i < 8; i++) begin
-            temp_intr_1[i] = {intr_bit_1[i], intr_bit_1[i] ? intr_bit_0[2*i+1] : intr_bit_0[2*i]};
-        end
-
-        for (int i = 0; i < 4; i++) begin
-            intr_bit_2[i] = ~intr_bit_1[2*i] & intr_bit_1[2*i+1]; 
-        end
-
-        for (int i = 0; i < 4; i++) begin
-            temp_intr_2[i] = {intr_bit_2[i], intr_bit_2[i] ? temp_intr_1[2*i+1] : temp_intr_1[2*i]};
-        end
-
-        for (int i = 0; i < 2; i++) begin
-            intr_bit_3[i] = ~intr_bit_2[2*i] & intr_bit_2[2*i+1];
-        end
-
-        for (int i = 0; i < 2; i++) begin
-            temp_intr_3[i] = {intr_bit_3[i], intr_bit_3[i] ? temp_intr_2[2*i+1] : temp_intr_2[2*i]};
-        end
-
-        intr_bit_4 = ~intr_bit_3[0] & intr_bit_3[1];
-
-        intr_number = {intr_bit_4, intr_bit_4 ? temp_intr_3[1] : temp_intr_3[0]};
     end
 
     always_ff @( posedge clock ) begin : trap_number_update
