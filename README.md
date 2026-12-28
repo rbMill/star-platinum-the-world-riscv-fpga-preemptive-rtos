@@ -51,13 +51,45 @@ An item becomes **Proven** only when its log, report or video is linked here.
 
 ## Hardware and tools
 
-| Part | Used for |
+| Part | Used for | State |
+| --- | --- | --- |
+| MicroPhase A7-Lite with AMD Artix-7 XC7A200T | Target board | Available |
+| On-board 50 MHz clock, two LEDs, two keys and a reset key | First tests on the board | Not yet used |
+| On-board CH340 USB-UART | Text shell from a computer | Planned |
+| On-board DDR3 (MT41K256M16, 4 Gbit) | Possible main memory | Not yet decided |
+| 52Pi 10.1-inch HDMI screen | Possible text display | Planned |
+| Goojodoq Bluetooth keyboard | Possible input, through a separate bridge | Planned |
+
+| Tool | Used for |
 | --- | --- |
-| MicroPhase A7-Lite, AMD Artix-7 XC7A200T | Target board |
-| Vivado 2025.2 | Synthesis, implementation and on-board debugging |
+| Vivado 2025.2 | Simulation, synthesis, implementation and on-board debugging |
 | Verilator, Icarus Verilog | Simulation |
 | RISCOF with Spike | RISC-V compliance tests |
 | RISC-V GNU Toolchain, QEMU | Building and trying the kernel |
+
+## Vivado project settings
+
+| Setting | Value |
+| --- | --- |
+| Project type | RTL Project |
+| Project part | `xc7a200tfbg484-2` |
+| Simulator | Vivado Simulator (XSim) |
+| Project folder | Outside this repository, because Vivado output is not committed |
+| Adding sources | Add the files from your clone and leave **Copy sources into project** unticked, so that edits reach Git |
+| Running a test | Set the testbench as the simulation top, run behavioral simulation, then use **Run All** |
+
+### Pin constraints
+
+These pins appear in both the [board manual](https://fpga-docs.microphase.cn/en/latest/DEV_BOARD/A7-LITE/A7-Lite_Reference_Manual.html) and the community constraints file. They have not been tested on our board yet.
+
+| Signal | Pin |
+| --- | --- |
+| 50 MHz clock | J19 |
+| LED1, LED2 | M18, N18 |
+| KEY1, KEY2 | AA1, W1 |
+| UART_TX, UART_RX | V2, U2 |
+
+For the other pins we refer to [aleiei/A7-LITE-xdc](https://github.com/aleiei/A7-LITE-xdc) by Alessandro Orlando (AGPL-3.0-or-later). The file is not copied into this repository. Its author advises checking the 200T board against the schematic. Our copy also assigns pin L20 to both `HDMI1_CLK_N` and `ETH_nRST`, so check HDMI and Ethernet before using them.
 
 ## Folders
 
