@@ -85,7 +85,7 @@ module csr #(
     always_comb begin : misa_set
         misa[31:30] = 2'b01;    // Indicate 32-bit CSR
         misa[29:26] = 4'b0;     // Default padding
-        misa[25: 0] = 26'b00_0000_0000_0001_0001_0000_0000; // Implemented I, M
+        misa[25: 0] = 26'b00_0000_0000_0001_0001_0010_1001; // Implemented I, M, A, F, D
     end
 
     always_comb begin : mvendorid_set
