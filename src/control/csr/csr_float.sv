@@ -32,7 +32,7 @@ module csr_fcsr (
         else if (mm_stall)
             flags <= flags;
         else if (ex_fp_mode)
-            flags <= flags_in;
+            flags <= flags | flags_in;     // flags add up until software clears them
         else if (fcsr_active | fflags_active)
             case (fcsr_op)
                 2'b01  : flags <=  fcsr_in[4:0];
