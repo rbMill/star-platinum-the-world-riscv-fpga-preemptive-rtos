@@ -31,7 +31,7 @@ Tools: Verilator 5.054 and Icarus Verilog 12.0. Fixes and tests are AI-assisted.
 - `ma_data` needs misaligned loads and stores to work. This core traps on them, which the standard allows.
 - `pmpaddr` needs memory protection (PMP), which this core does not have.
 
-`move` from `rv32ud` could not be built for a 32-bit core, so it is not counted. `riscv-tests` commit and files are not stored here. They came from github.com/riscv-software-src/riscv-tests with a small start file for this memory map.
+`move` from `rv32ud` could not be built for a 32-bit core, so it is not counted. The test files are not stored here. They came from github.com/riscv-software-src/riscv-tests, commit `d11abcf`, with a small start file for this memory map.
 
 ## Limits
 
