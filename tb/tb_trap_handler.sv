@@ -5,7 +5,7 @@
 module tb_trap_handler;
     import excpt_typedefs::*;
 
-    logic        clock = 0, reset_n = 0, global_enable = 0;
+    logic        clock = 0, reset_n = 0, global_enable = 0, ex_valid = 1;
     logic        invalid_instr = 0, ecall = 0, ebreak = 0;
     logic [31:0] mie = 0, mip = 0;
     logic        ex_stall, trap_pending, trap_confirm, trap_trig;
@@ -23,7 +23,7 @@ module tb_trap_handler;
     assign ex_stall = trap_pending & ~trap_confirm;
 
     trap_handler dut (
-        .clock, .reset_n, .ex_stall, .global_enable,
+        .clock, .reset_n, .ex_stall, .global_enable, .ex_valid,
         .mie_csr(mie), .mip_csr(mip), .invalid_instr,
         .pma_excpt_type(no_pma), .pma_exception(1'b0), .invalid_csr_write(1'b0),
         .ecall_trig(ecall), .ebreak_trig(ebreak),
@@ -44,7 +44,7 @@ module tb_trap_handler;
     // Remove every request and let the block go idle.
     task idle;
         global_enable = 0;  mie = 0;  mip = 0;
-        invalid_instr = 0;  ecall = 0;  ebreak = 0;
+        invalid_instr = 0;  ecall = 0;  ebreak = 0;  ex_valid = 1;
         repeat (3) @(negedge clock);
     endtask
 
@@ -86,12 +86,16 @@ module tb_trap_handler;
         mie = 32'h80; mip = 32'h80;                     expect_no_trap("global off     ");
         mie = 32'h08; mip = 32'h80; global_enable = 1;  expect_no_trap("timer not in mie");
         mie = 32'h80; mip = 32'h00; global_enable = 1;  expect_no_trap("nothing pending");
+        // After a jump or mret, execute is empty for a while and ex_pc is not a real address.
+        mie = 32'h80; mip = 32'h80; global_enable = 1; ex_valid = 0;  expect_no_trap("execute empty  ");
 
         $display("-- Interrupts that must be taken");
         mie = 32'h0000_0080; mip = mie; global_enable = 1;  expect_trap("timer          ", 32'h8000_0007);
         mie = 32'h0000_0008; mip = mie; global_enable = 1;  expect_trap("software       ", 32'h8000_0003);
         mie = 32'h0000_0088; mip = mie; global_enable = 1;  expect_trap("software+timer ", 32'h8000_0003);
         mie = 32'h0001_0000; mip = mie; global_enable = 1;  expect_trap("UART           ", 32'h8000_0010);
+        // The interrupt goes first. The ecall runs again after mret, so it is not lost.
+        mie = 32'h0000_0080; mip = mie; global_enable = 1; ecall = 1;  expect_trap("timer+ecall    ", 32'h8000_0007);
 
         if (errors == 0) $display("PASS: %0d checks, 0 errors", checks);
         else             $display("FAIL: %0d checks, %0d errors", checks, errors);
