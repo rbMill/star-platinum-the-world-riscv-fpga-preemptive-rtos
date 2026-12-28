@@ -1,0 +1,47 @@
+-- Fix A: floating-point flags
+FAIL  0 an exact operation keeps the inexact flag: got 00000000, expected 00000001
+ok    1 software can clear the flags
+-- Fix B: atomic instructions
+FAIL  2 amoadd returns the old value: got 00000001, expected 00000065
+ok    3 amoadd changes memory
+ok    4 amoswap returns the old value
+FAIL  5 lr returns the value: got 00000069, expected 00000007
+FAIL  6 sc after lr succeeds: got 00000079, expected 00000010
+FAIL  7 sc without lr fails: got 00000089, expected 00000011
+ok    8 sc stored its value once
+-- Fix C: fence and wfi
+FAIL  9 every fence is legal: got 00000001, expected 00000000
+FAIL 10 wfi is legal: got 00000002, expected 00000000
+-- Fix D: bad addresses
+FAIL 11 load from nowhere, cause: got ffffffff, expected 00000005
+FAIL 12 load from nowhere, address: got ffffffff, expected 50000000
+FAIL 13 store to nowhere, cause: got ffffffff, expected 00000007
+FAIL 14 store to nowhere, address: got ffffffff, expected 50000004
+ok   15 timer block is a valid address
+-- Fix E: trap report after a waiting load
+ok   16 misaligned jump, cause
+FAIL 17 misaligned jump, address: got fffffffe, expected 02000102
+-- Fix F: floating point while it is off
+FAIL 18 fadd traps: got deaddead, expected 00000002
+FAIL 19 fsd traps: got deaddead, expected 00000002
+FAIL 20 reading fcsr traps: got deaddead, expected 00000002
+-- Fix G: CSR rules
+FAIL 21 unknown CSR traps: got deaddead, expected 00000002
+FAIL 22 writing a read-only CSR traps: got deaddead, expected 00000002
+FAIL 23 reading a read-only CSR works: got deaddead, expected 00000000
+FAIL 24 misa lists A, D, F, I and M: got deaddead, expected 40001129
+-- Fix H: mret and mstatus
+FAIL 25 mret sets MPIE: got deaddead, expected 00000080
+FAIL 26 a mode that does not exist is ignored: got deaddead, expected 00000000
+-- Fix I: user mode
+FAIL 27 machine CSR in user mode traps: got deaddead, expected 00000002
+FAIL 28 a trap returns to machine mode: got deaddead, expected 02001000
+FAIL 29 ecall from user mode, cause: got deaddead, expected 00000008
+-- Interrupt sources on the full core
+FAIL 30 software interrupt: got deaddead, expected 80000003
+FAIL 31 timer interrupt: got deaddead, expected 80000007
+FAIL 32 UART interrupt: got deaddead, expected 80000010
+FAIL 33 vectored mode uses entry 7: got deaddead, expected 00000007
+FAIL 34 interrupt waiting during mret: got deaddead, expected 00000001
+The program stopped: pc=00000178 instr=02a576d3 fetch done=1 alu done=0 memory done=1 trap pending=0
+FAIL: 35 checks, 29 errors

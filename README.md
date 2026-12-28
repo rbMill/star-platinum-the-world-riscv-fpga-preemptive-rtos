@@ -45,6 +45,7 @@ The exact minimum operating system is awaiting written approval from the project
 | Original core runs in our simulation | Planned | |
 | Core fits and meets timing on our board | Planned | |
 | Timer interrupt and return | Failed in the inherited code. **Fixed**, and passes on the full core in Verilator. In Vivado, the block test passes and the full core must be run again after a cache fix. The timer block is not connected yet | [Fixes and logs](results/2026-12-28_timer_interrupt_fixes), [Vivado](results/2026-12-28_timer_interrupt_vivado) |
+| Atomics, FP flags, illegal instructions, user mode | Failed in the inherited code. **Fixed**, and passes in Verilator and Icarus. Not yet run in Vivado | [Fixes and logs](results/2026-12-29_core_fixes) |
 | Process switching | Planned | |
 | UART shell | Planned | |
 

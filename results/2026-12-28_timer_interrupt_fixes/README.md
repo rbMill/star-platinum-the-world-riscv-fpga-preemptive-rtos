@@ -40,7 +40,7 @@ The program mixes arithmetic, loads, stores, branches, calls, multiply, divide, 
 
 ## Repeat it in Vivado
 
-With no project open, use **Tools > Run Tcl Script** and pick `fpga/run_interrupt_tests.tcl`. It tries every 25th clock (42 runs) to save time.
+With no project open, use **Tools > Run Tcl Script** and pick `fpga/run_core_tests.tcl`. It tries every 25th clock (42 runs) to save time.
 
 ## Limits
 
