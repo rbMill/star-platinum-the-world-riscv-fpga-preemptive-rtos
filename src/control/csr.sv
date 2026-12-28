@@ -40,6 +40,7 @@ module csr #(
     input   logic   [ 1:0]  csr_op,
     input   logic   [31:0]  csr_in,
     input   logic   [11:0]  csr_addr,
+    input   logic           csr_write,     // 0 for csrr, which only reads
     output  logic   [31:0]  csr_out,
     output  logic           invalid_csr_write
 );
@@ -209,8 +210,16 @@ module csr #(
     );
 
 
+    // Illegal: unknown CSR, too little privilege, writing a read-only CSR, or fcsr while FP is off
+    logic   known_csr;
+
     always_comb begin : invalid_csr_write_update
-        invalid_csr_write = (&csr_addr[11:10]) & (|csr_op) & (machine_state < csr_addr[9:8]) & !(csr_addr inside {[12'h01:12'h03], [12'hF11:12'hF14], [12'hC00:12'hC02], [12'hC80:12'hC82], [12'h300:12'h301], [12'h304:12'h305], 12'h310, 12'h320, [12'h340:12'h344], 12'hB00, 12'hB02, 12'hB80, 12'hB82});
+        known_csr = csr_addr inside {[12'h001:12'h003], [12'h300:12'h301], [12'h304:12'h305], 12'h310, 12'h320, [12'h323:12'h33F],
+                                     [12'h340:12'h344], [12'h7A0:12'h7A3], 12'hB00, [12'hB02:12'hB1F], 12'hB80, [12'hB82:12'hB9F],
+                                     [12'hC00:12'hC02], [12'hC80:12'hC82], [12'hF11:12'hF15]};
+
+        invalid_csr_write = (|csr_op) & (~known_csr | (machine_state < csr_addr[9:8]) | ((&csr_addr[11:10]) & csr_write) |
+                                         (fp_disabled & (csr_addr inside {[12'h001:12'h003]})));
     end
 
 

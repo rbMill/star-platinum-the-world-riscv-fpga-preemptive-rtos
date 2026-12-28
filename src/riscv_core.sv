@@ -196,6 +196,7 @@ module riscv_core #(
         .csr_op     (ex_csr_op),
         .csr_in     (ex_csr_in),
         .csr_addr   (ex_csr_addr),
+        .csr_write  ((ex_csr_op == 2'b01) | (|ex_instr[19:15])),
         .csr_out    (mm_csr_out)
     );
 
