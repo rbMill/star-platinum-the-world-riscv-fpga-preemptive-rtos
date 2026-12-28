@@ -59,6 +59,7 @@ module control (
     logic   fp_fused_mul;
     logic   fp_div_sqrt;
     logic   f2i_move;
+    logic   wfi;
     logic   i2f_move;
 
 
@@ -93,6 +94,7 @@ module control (
         id_ecall_trig   = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h0);
         id_ebreak_trig  = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h1);
         id_mret_trig    = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h302);
+        wfi             = (opcode == 7'b1110011) & (funct3 == 3'b0) & (system_imm == 12'h105);     // does nothing, which is allowed
         
         fp_load         = (opcode == 7'b0000111) & (funct3 inside {3'h2, 3'h3});
         fp_store        = (opcode == 7'b0100111) & (funct3 inside {3'h2, 3'h3});
@@ -132,7 +134,7 @@ module control (
                              f2i_conv       | i2f_conv          | f2f_conv          | 
                              fp_classify    | fp_add_sub_mul    | fp_fused_mul      | 
                              fp_div_sqrt    | f2i_move          | i2f_move          |
-                             id_atomic      | id_fencei   );
+                             id_atomic      | id_fencei         | wfi         );
 
     end
 
@@ -228,7 +230,7 @@ module control (
 
 
     always_comb begin
-        id_fence = (opcode == 7'b0001111) & (funct3 == 3'b000) & (fence_pred != 4'b0) & (fence_succ != 4'b0);
+        id_fence = (opcode == 7'b0001111) & (funct3 == 3'b000);
     end
 
     always_comb begin
