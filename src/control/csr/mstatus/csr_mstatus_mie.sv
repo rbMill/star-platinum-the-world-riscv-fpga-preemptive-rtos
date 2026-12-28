@@ -19,10 +19,10 @@ module csr_mstatus_mie (
             mie <= 1'b0;
         else if (mm_stall)
             mie <= mie;
-        else if (mret_trig)
-            mie <= mpie;
         else if (trap_trig)
             mie <= 1'b0;
+        else if (mret_trig)
+            mie <= mpie;
         else if (mie_active)
             case (mie_op)
                 2'b01  : mie <=  mie_in;
