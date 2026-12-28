@@ -29,6 +29,16 @@ module tb_core_timer #(
     axi_memory #(.LATENCY(LATENCY)) imem (.bus(bus0), .clock(clock), .reset_n(reset_n), .write_seen(unused), .write_address(unused_addr));
     axi_memory #(.LATENCY(LATENCY)) dmem (.bus(bus1), .clock(clock), .reset_n(reset_n), .write_seen(wrote),  .write_address(waddr));
 
+    // Every instruction in execute must be the one stored at its address.
+    integer bad_fetch = 0;
+    always @(negedge clock) begin
+        if (reset_n && core.ex_valid && core.ex_instr !== imem.rom[core.ex_pc[13:2]]) begin
+            bad_fetch = bad_fetch + 1;
+            if (bad_fetch == 1)
+                $display("FAIL t=%0t wrong instruction at pc=%h: got %h, expected %h", $time, core.ex_pc, core.ex_instr, imem.rom[core.ex_pc[13:2]]);
+        end
+    end
+
     logic [31:0] golden [0:SIGN-1];
     integer length, runs, bad, taken, cycles, cleared;
     logic   finished;
@@ -82,6 +92,9 @@ module tb_core_timer #(
         // golden[3] is the loop counter in memory: it must be 3. The stack must be back in place.
         if (!finished || golden[3] !== 32'd3 || golden[9] !== 32'h0200_0800) begin
             $display("FAIL: the program does not work even without interrupts");
+            $display("stopped after %0d clocks: pc=%h valid=%b instr=%h", cycles, core.ex_pc, core.ex_valid, core.ex_instr);
+            $display("fetch done=%b alu done=%b memory done=%b trap pending=%b confirm=%b wrong instructions=%0d",
+                     core.if_done, core.alu_done, core.mm_done, core.trap_pending, core.trap_confirm, bad_fetch);
             $finish;
         end
         $display("No interrupts: finished in %0d clocks", length);
@@ -93,7 +106,7 @@ module tb_core_timer #(
         for (int p = 60; p < 260; p = p + STEP) begin run(p, p); judge("period", p, 1'b0); end
         $display("Repeated as well:  %0d runs, %0d wrong, %0d interrupts taken", runs, bad, taken);
 
-        if (bad == 0 && taken > 0) $display("PASS: %0d runs, 0 wrong", runs);
+        if (bad == 0 && taken > 0 && bad_fetch == 0) $display("PASS: %0d runs, 0 wrong", runs);
         else                       $display("FAIL: %0d runs, %0d wrong", runs, bad);
         $finish;
     end
