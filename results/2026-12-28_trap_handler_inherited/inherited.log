@@ -1,0 +1,28 @@
+-- Exceptions
+ok   t=120000 ecall          , trap taken: 00000001
+ok   t=120000 ecall          , cause     : 0000000b
+ok   t=120000 ecall          , saved PC  : 00000100
+ok   t=200000 ebreak         , trap taken: 00000001
+ok   t=200000 ebreak         , cause     : 00000003
+ok   t=200000 ebreak         , saved PC  : 00000100
+ok   t=280000 invalid instr  , trap taken: 00000001
+ok   t=280000 invalid instr  , cause     : 00000002
+ok   t=280000 invalid instr  , saved PC  : 00000100
+-- Interrupts that must be ignored
+ok   t=440000 global off     , no trap   : 00000000
+ok   t=600000 timer not in mie, no trap   : 00000000
+ok   t=760000 nothing pending, no trap   : 00000000
+-- Interrupts that must be taken
+ok   t=840000 timer          , trap taken: 00000001
+FAIL t=840000 timer          , cause     : got 00000000, expected 80000007
+FAIL t=840000 timer          , saved PC  : got 00000000, expected 00000100
+ok   t=920000 software       , trap taken: 00000001
+FAIL t=920000 software       , cause     : got 00000000, expected 80000003
+FAIL t=920000 software       , saved PC  : got 00000000, expected 00000100
+ok   t=1000000 software+timer , trap taken: 00000001
+FAIL t=1000000 software+timer , cause     : got 00000000, expected 80000003
+FAIL t=1000000 software+timer , saved PC  : got 00000000, expected 00000100
+ok   t=1080000 UART           , trap taken: 00000001
+FAIL t=1080000 UART           , cause     : got 00000000, expected 80000010
+FAIL t=1080000 UART           , saved PC  : got 00000000, expected 00000100
+FAIL: 24 checks, 8 errors

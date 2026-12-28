@@ -44,7 +44,7 @@ The exact minimum operating system is awaiting written approval from the project
 | Logic and shift block (`logic_op`) gives correct results | **Proven** in simulation: 12,057 checks, 0 errors | [Vivado](results/2026-12-28_logic_op_vivado) |
 | Original core runs in our simulation | Planned | |
 | Core fits and meets timing on our board | Planned | |
-| Timer interrupt and return | Planned | |
+| Timer interrupt and return | Failed in the inherited code. **Fixed**, and passes on the full core in Verilator. Not yet repeated in Vivado. The timer block is not connected yet | [Fixes and logs](results/2026-12-28_timer_interrupt_fixes) |
 | Process switching | Planned | |
 | UART shell | Planned | |
 

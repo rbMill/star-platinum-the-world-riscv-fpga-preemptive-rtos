@@ -1,0 +1,59 @@
+=== stage 0
+FAIL clock=1: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=2: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=3: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=4: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=5: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+One interrupt:     826 runs, 769 wrong, 18 interrupts taken
+Repeated as well:  1026 runs, 969 wrong, 67 interrupts taken
+FAIL: 1026 runs, 969 wrong
+=== stage 1
+FAIL clock=1: finished=1 interrupts=1 mcause=80000007 wrong_causes=0 s3=7603375a expected=7aedc9dc
+FAIL clock=2: finished=1 interrupts=1 mcause=80000007 wrong_causes=0 s3=7603375a expected=7aedc9dc
+FAIL clock=3: finished=1 interrupts=1 mcause=80000007 wrong_causes=0 s3=7603375a expected=7aedc9dc
+FAIL clock=4: finished=1 interrupts=1 mcause=80000007 wrong_causes=0 s3=7603375a expected=7aedc9dc
+FAIL clock=5: finished=1 interrupts=1 mcause=80000007 wrong_causes=0 s3=7603375a expected=7aedc9dc
+One interrupt:     826 runs, 657 wrong, 769 interrupts taken
+Repeated as well:  1026 runs, 856 wrong, 1827 interrupts taken
+FAIL: 1026 runs, 856 wrong
+=== stage 2
+FAIL clock=174: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=175: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=177: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=178: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=179: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+One interrupt:     826 runs, 143 wrong, 683 interrupts taken
+Repeated as well:  1026 runs, 309 wrong, 1493 interrupts taken
+FAIL: 1026 runs, 309 wrong
+=== stage 3
+FAIL clock=174: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=175: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=177: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=178: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=179: finished=1 interrupts=0 mcause=00000000 wrong_causes=0 s3=7aedc9dc expected=7aedc9dc
+One interrupt:     826 runs, 143 wrong, 683 interrupts taken
+Repeated as well:  1026 runs, 309 wrong, 1493 interrupts taken
+FAIL: 1026 runs, 309 wrong
+=== stage 4
+FAIL clock=270: finished=1 interrupts=1 mcause=00000000 wrong_causes=1 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=271: finished=1 interrupts=1 mcause=00000000 wrong_causes=1 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=272: finished=1 interrupts=1 mcause=00000000 wrong_causes=1 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=273: finished=1 interrupts=1 mcause=00000000 wrong_causes=1 s3=7aedc9dc expected=7aedc9dc
+FAIL clock=274: finished=1 interrupts=1 mcause=00000000 wrong_causes=1 s3=7aedc9dc expected=7aedc9dc
+One interrupt:     826 runs, 57 wrong, 769 interrupts taken
+Repeated as well:  1026 runs, 129 wrong, 1982 interrupts taken
+FAIL: 1026 runs, 129 wrong
+
+=== stage 5
+FAIL clock=363: finished=1 interrupts=1 mcause=80000007 wrong_causes=0 s3=476cee53 expected=7aedc9dc
+FAIL clock=364: finished=1 interrupts=1 mcause=80000007 wrong_causes=0 s3=476cee53 expected=7aedc9dc
+FAIL clock=365: finished=1 interrupts=1 mcause=80000007 wrong_causes=0 s3=476cee53 expected=7aedc9dc
+FAIL clock=366: finished=1 interrupts=1 mcause=80000007 wrong_causes=0 s3=476cee53 expected=7aedc9dc
+FAIL clock=367: finished=1 interrupts=1 mcause=80000007 wrong_causes=0 s3=476cee53 expected=7aedc9dc
+One interrupt:     826 runs, 39 wrong, 769 interrupts taken
+Repeated as well:  1026 runs, 88 wrong, 1982 interrupts taken
+FAIL: 1026 runs, 88 wrong
+=== stage 6
+One interrupt:     826 runs, 0 wrong, 769 interrupts taken
+Repeated as well:  1026 runs, 0 wrong, 1982 interrupts taken
+PASS: 1026 runs, 0 wrong
