@@ -196,7 +196,9 @@ module riscv_core #(
     always_ff @( posedge clock ) begin : machine_state_update
         if (~reset_n)
             machine_state <= 2'b11;
-        else if (mret_trig)
+        else if (trap_trig & ~mm_stall)
+            machine_state <= 2'b11;
+        else if (mret_trig & ~mm_stall)
             machine_state <= mpp_csr;
     end
 

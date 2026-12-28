@@ -5,6 +5,7 @@ module trap_handler (
     input   logic           ex_stall,
     input   logic           global_enable,
     input   logic           ex_valid,
+    input   logic   [ 1:0]  machine_state,
     input   logic   [31:0]  mie_csr,
     input   logic   [31:0]  mip_csr,
     input   logic           invalid_instr,
@@ -36,7 +37,7 @@ module trap_handler (
 
     always_comb begin : exception_trig_update
         intr_triggered = mie_csr & mip_csr;
-        intr_pending = global_enable & ex_valid & (|intr_triggered);
+        intr_pending = (global_enable | (machine_state != 2'b11)) & ex_valid & (|intr_triggered);
         trap_pending = invalid_instr | pma_exception | invalid_csr_write | ecall_trig | ebreak_trig | intr_pending;
         trap_trig = trap_pending & trap_confirm;
     end
@@ -68,7 +69,7 @@ module trap_handler (
         else if (invalid_csr_write)
             trap_number <= 32'h2;
         else if (ecall_trig)
-            trap_number <= 32'hB;
+            trap_number <= {28'b0, 2'b10, machine_state};      // 8 from user mode, 11 from machine mode
         else if (ebreak_trig)
             trap_number <= 32'h3;
         else if (pma_excpt_type.load_accfault)
