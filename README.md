@@ -94,16 +94,23 @@ For the other pins we refer to [aleiei/A7-LITE-xdc](https://github.com/aleiei/A7
 
 ## Folders
 
+The project has three parts. The [system map](docs/boards) shows how they fit together, with one page and one diagram per block.
+
+| Part | Inherited code, stays in place | New code |
+| --- | --- | --- |
+| [**Hardware**](docs/boards/hardware) | [`src/`](src), [`include/`](include). We edit these files in place | [`rtl/`](rtl) |
+| [**Kernel**](docs/boards/kernel) | None | [`sw/kernel/`](sw/kernel), including the boot code |
+| [**Programs**](docs/boards/programs) | None | [`sw/programs/`](sw/programs): shell and demo programs |
+
+These folders support all three parts:
+
 | Folder | Contents |
 | --- | --- |
-| `src/`, `include/` | The inherited processor. We edit these files in place |
+| [`results/`](results) | Master checklist, and the logs that prove each claim |
+| [`docs/`](docs) | System map, resources, media, defense plan and the [original README](docs/ORIGINAL_README.md) |
+| [`tb/`](tb) | Our testbenches |
+| [`fpga/`](fpga) | Vivado scripts and pin constraints |
 | `test/`, `riscof/`, `benchmarks/`, `alu_sim/`, `cvfpu/` | Inherited tests, benchmarks and floating-point unit |
-| `rtl/` | New hardware written for this project |
-| `sw/` | Kernel, shell and demonstration programs |
-| `tb/` | Testbenches |
-| `fpga/` | Vivado scripts and pin constraints |
-| `docs/` | Diagrams, memory map, design decisions and the [original README](docs/ORIGINAL_README.md) |
-| `results/` | Logs and reports that prove a claim, one folder per test |
 
 ## Built on earlier work
 
