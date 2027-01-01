@@ -138,6 +138,7 @@ module riscv_core #(
     logic   [31:0]  trap_number;
     logic   [31:0]  trap_pc;
     logic   [31:0]  trap_value;
+    logic           ex_ready;
     logic           mode_vector;
 
     // PMA Signals
@@ -154,6 +155,7 @@ module riscv_core #(
 
     logic   [ 4:0]  fpu_flags;
     logic           fp_disabled;
+    logic           fp_illegal;
 
 
     // Pipeline stages top blocks
@@ -179,16 +181,22 @@ module riscv_core #(
 
     forwarding_unit fwd_unit    (.*);
     hazard_unit     hzd_unit    (.*);
-    trap_handler    trp_hndl    (.*);
+    trap_handler    trp_hndl    (.*, .invalid_instr (invalid_instr | fp_illegal));
+
+    // Any floating-point instruction is illegal while mstatus.FS is off
+    assign fp_illegal = fp_disabled & (ex_fp_mode_rs1 | ex_fp_mode_rs2 | ex_fp_store);
+
+    assign ex_ready = if_done & mm_done & alu_done;
 
     csr rvcsr (
         .*,
-        .ex_fp_mode (ex_fp_mode_rs2 | ex_fp_store),
+        .ex_fp_mode ((ex_fp_mode_rs2 | ex_fp_store) & ~trap_trig),
         .flags_in   (fpu_flags),
         .csr_active (ex_csr_active & ~trap_trig),   // a cancelled instruction must not write
         .csr_op     (ex_csr_op),
         .csr_in     (ex_csr_in),
         .csr_addr   (ex_csr_addr),
+        .csr_write  ((ex_csr_op == 2'b01) | (|ex_instr[19:15])),
         .csr_out    (mm_csr_out)
     );
 
@@ -196,7 +204,9 @@ module riscv_core #(
     always_ff @( posedge clock ) begin : machine_state_update
         if (~reset_n)
             machine_state <= 2'b11;
-        else if (mret_trig)
+        else if (trap_trig & ~mm_stall)
+            machine_state <= 2'b11;
+        else if (mret_trig & ~mm_stall)
             machine_state <= mpp_csr;
     end
 

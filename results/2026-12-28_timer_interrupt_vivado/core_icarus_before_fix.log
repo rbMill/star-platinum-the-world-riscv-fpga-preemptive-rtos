@@ -1,0 +1,14 @@
+FAIL t=1280 wrong instruction at pc=00000080: got 00000297, expected 0124a823
+result 0 = 00000000
+result 1 = 00000000
+result 2 = 00000000
+result 3 = 00000000
+result 4 = 00000000
+result 5 = 401c0000
+result 6 = 00000000
+result 7 = 00000000
+result 8 = 00000000
+result 9 = 00000000
+FAIL: the program does not work even without interrupts
+stopped after 8000 clocks: pc=000000fc valid=1 instr=0354b427
+fetch done=1 alu done=1 memory done=1 trap pending=0 confirm=0 wrong instructions=625

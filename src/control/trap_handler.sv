@@ -3,8 +3,10 @@ module trap_handler (
     input   logic           clock,
     input   logic           reset_n,
     input   logic           ex_stall,
+    input   logic           ex_ready,      // all results that execute waits for have arrived
     input   logic           global_enable,
     input   logic           ex_valid,
+    input   logic   [ 1:0]  machine_state,
     input   logic   [31:0]  mie_csr,
     input   logic   [31:0]  mip_csr,
     input   logic           invalid_instr,
@@ -36,7 +38,7 @@ module trap_handler (
 
     always_comb begin : exception_trig_update
         intr_triggered = mie_csr & mip_csr;
-        intr_pending = global_enable & ex_valid & (|intr_triggered);
+        intr_pending = (global_enable | (machine_state != 2'b11)) & ex_valid & (|intr_triggered);
         trap_pending = invalid_instr | pma_exception | invalid_csr_write | ecall_trig | ebreak_trig | intr_pending;
         trap_trig = trap_pending & trap_confirm;
     end
@@ -53,7 +55,7 @@ module trap_handler (
     always_ff @( posedge clock ) begin : trap_number_update
         if (~reset_n)
             trap_number <= 32'b0;
-        else if (intr_pending)      // first: while a load is waiting, a false exception can appear here
+        else if (intr_pending)
             trap_number <= {1'b1, 26'b0, intr_number};
         else if (pma_excpt_type.instr_accfault)
             trap_number <= 32'h1;
@@ -68,7 +70,7 @@ module trap_handler (
         else if (invalid_csr_write)
             trap_number <= 32'h2;
         else if (ecall_trig)
-            trap_number <= 32'hB;
+            trap_number <= {28'b0, 2'b10, machine_state};      // 8 from user mode, 11 from machine mode
         else if (ebreak_trig)
             trap_number <= 32'h3;
         else if (pma_excpt_type.load_accfault)
@@ -141,7 +143,7 @@ module trap_handler (
             trap_confirm <= 1'b0;
         else if (~ex_stall)
             trap_confirm <= 1'b0;
-        else if (trap_pending)
+        else if (trap_pending & ex_ready)
             trap_confirm <= 1'b1;
     end
     

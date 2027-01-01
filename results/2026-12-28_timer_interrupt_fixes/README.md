@@ -1,6 +1,6 @@
 # Timer interrupt fixes
 
-**Result: PASS in Verilator.** Six problems were fixed. After the fixes, a program interrupted at every possible clock gives the same results as without interrupts. Not yet run in Vivado.
+**Result: PASS in Verilator.** Six problems were fixed. After the fixes, a program interrupted at every possible clock gives the same results as without interrupts. The Vivado results are [here](../2026-12-28_timer_interrupt_vivado).
 
 | | |
 | --- | --- |
@@ -40,11 +40,11 @@ The program mixes arithmetic, loads, stores, branches, calls, multiply, divide, 
 
 ## Repeat it in Vivado
 
-With no project open, use **Tools > Run Tcl Script** and pick `fpga/run_interrupt_tests.tcl`. It tries every 25th clock (42 runs) to save time.
+With no project open, use **Tools > Run Tcl Script** and pick `fpga/run_core_tests.tcl`. It tries every 25th clock (42 runs) to save time.
 
 ## Limits
 
 - The testbench drives the timer signal. The inherited CLINT is not connected yet.
 - UART and software interrupts were tested on the block only, not on the full core.
-- Not tested: Vivado, synthesis, timing, the board, and the RISCOF suite after these changes.
+- Not tested: synthesis, timing, the board, and the RISCOF suite after these changes.
 - Atomic instructions are not in the program.

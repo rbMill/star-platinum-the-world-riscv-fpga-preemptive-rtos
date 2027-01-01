@@ -167,8 +167,7 @@ module pma_check (
     end
 
     always_comb begin : LEGAL_ADDRESS_CHECKING
-        legal_addr = mem_addr_inside_rom    | mem_addr_inside_sdram | mem_addr_inside_uart | mem_addr_inside_clint | 
-                     pc_inside_rom          | pc_inside_sdram;
+        legal_addr = mem_addr_inside_rom    | mem_addr_inside_sdram | mem_addr_inside_uart | mem_addr_inside_clint;
     end
 
     always_comb begin : EXCEPTION_TYPE_OUTPUT

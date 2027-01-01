@@ -1,0 +1,41 @@
+-- Exceptions
+ok   t=120000 ecall          , trap taken: 00000001
+ok   t=120000 ecall          , cause     : 0000000b
+ok   t=120000 ecall          , saved PC  : 00000100
+ok   t=200000 ebreak         , trap taken: 00000001
+ok   t=200000 ebreak         , cause     : 00000003
+ok   t=200000 ebreak         , saved PC  : 00000100
+ok   t=280000 invalid instr  , trap taken: 00000001
+ok   t=280000 invalid instr  , cause     : 00000002
+ok   t=280000 invalid instr  , saved PC  : 00000100
+ok   t=360000 ecall from user, trap taken: 00000001
+ok   t=360000 ecall from user, cause     : 00000008
+ok   t=360000 ecall from user, saved PC  : 00000100
+ok   t=480000 after a wait   , trap taken: 00000001
+ok   t=480000 after a wait   , cause     : 00000003
+ok   t=480000 after a wait   , saved PC  : 00000100
+-- Interrupts that must be ignored
+ok   t=640000 global off     , no trap   : 00000000
+ok   t=800000 timer not in mie, no trap   : 00000000
+ok   t=960000 nothing pending, no trap   : 00000000
+ok   t=1120000 execute empty  , no trap   : 00000000
+-- Interrupts that must be taken
+ok   t=1200000 timer          , trap taken: 00000001
+ok   t=1200000 timer          , cause     : 80000007
+ok   t=1200000 timer          , saved PC  : 00000100
+ok   t=1280000 software       , trap taken: 00000001
+ok   t=1280000 software       , cause     : 80000003
+ok   t=1280000 software       , saved PC  : 00000100
+ok   t=1360000 software+timer , trap taken: 00000001
+ok   t=1360000 software+timer , cause     : 80000003
+ok   t=1360000 software+timer , saved PC  : 00000100
+ok   t=1440000 UART           , trap taken: 00000001
+ok   t=1440000 UART           , cause     : 80000010
+ok   t=1440000 UART           , saved PC  : 00000100
+ok   t=1520000 timer+ecall    , trap taken: 00000001
+ok   t=1520000 timer+ecall    , cause     : 80000007
+ok   t=1520000 timer+ecall    , saved PC  : 00000100
+ok   t=1600000 timer in user  , trap taken: 00000001
+ok   t=1600000 timer in user  , cause     : 80000007
+ok   t=1600000 timer in user  , saved PC  : 00000100
+PASS: 37 checks, 0 errors

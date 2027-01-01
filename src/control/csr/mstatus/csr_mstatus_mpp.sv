@@ -12,6 +12,18 @@ module csr_mstatus_mpp (
 );
 
 
+    logic   [1:0]   mpp_next;
+
+    always_comb begin : mpp_next_set
+        case (mpp_op)
+            2'b01  : mpp_next =  mpp_in;
+            2'b10  : mpp_next =  mpp_in | mpp;
+            2'b11  : mpp_next = ~mpp_in & mpp;
+            default: mpp_next =  mpp;
+        endcase
+    end
+
+
     always_ff @( posedge clock ) begin : mpp_update
         if (~reset_n)
             mpp <= 2'b11;
@@ -19,13 +31,8 @@ module csr_mstatus_mpp (
             mpp <= mpp;
         else if (trap_trig)
             mpp <= machine_state;
-        else if (mpp_active)
-            case (mpp_op)
-                2'b01  : mpp <=  mpp_in;
-                2'b10  : mpp <=  mpp_in | mpp;
-                2'b11  : mpp <= ~mpp_in & mpp; 
-                default: mpp <=  mpp;
-            endcase
+        else if (mpp_active & ((mpp_next == 2'b11) | (mpp_next == 2'b00)))    // only M and U exist
+            mpp <= mpp_next;
     end
 
 

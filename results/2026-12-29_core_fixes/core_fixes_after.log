@@ -1,0 +1,46 @@
+-- Fix A: floating-point flags
+ok    0 an exact operation keeps the inexact flag
+ok    1 software can clear the flags
+-- Fix B: atomic instructions
+ok    2 amoadd returns the old value
+ok    3 amoadd changes memory
+ok    4 amoswap returns the old value
+ok    5 lr returns the value
+ok    6 sc after lr succeeds
+ok    7 sc without lr fails
+ok    8 sc stored its value once
+-- Fix C: fence and wfi
+ok    9 every fence is legal
+ok   10 wfi is legal
+-- Fix D: bad addresses
+ok   11 load from nowhere, cause
+ok   12 load from nowhere, address
+ok   13 store to nowhere, cause
+ok   14 store to nowhere, address
+ok   15 timer block is a valid address
+-- Fix E: trap report after a waiting load
+ok   16 misaligned jump, cause
+ok   17 misaligned jump, address
+-- Fix F: floating point while it is off
+ok   18 fadd traps
+ok   19 fsd traps
+ok   20 reading fcsr traps
+-- Fix G: CSR rules
+ok   21 unknown CSR traps
+ok   22 writing a read-only CSR traps
+ok   23 reading a read-only CSR works
+ok   24 misa lists A, D, F, I and M
+-- Fix H: mret and mstatus
+ok   25 mret sets MPIE
+ok   26 a mode that does not exist is ignored
+-- Fix I: user mode
+ok   27 machine CSR in user mode traps
+ok   28 a trap returns to machine mode
+ok   29 ecall from user mode, cause
+-- Interrupt sources on the full core
+ok   30 software interrupt
+ok   31 timer interrupt
+ok   32 UART interrupt
+ok   33 vectored mode uses entry 7
+ok   34 interrupted mret saves its own address
+PASS: 35 checks, 0 errors

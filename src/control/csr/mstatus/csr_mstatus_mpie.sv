@@ -4,6 +4,7 @@ module csr_mstatus_mpie (
     input   logic           mm_stall,
 
     input   logic           trap_trig,
+    input   logic           mret_trig,
     input   logic           mie,
 
     input   logic           mpie_active,
@@ -20,6 +21,8 @@ module csr_mstatus_mpie (
             mpie <= mpie;
         else if (trap_trig)
             mpie <= mie;
+        else if (mret_trig)
+            mpie <= 1'b1;
         else if (mpie_active)
             case (mpie_op)
                 2'b01  : mpie <=  mpie_in;
